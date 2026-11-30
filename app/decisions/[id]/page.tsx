@@ -306,7 +306,7 @@ function Verification({ detail, onVerify, busy }: { detail: DecisionDetail; onVe
         )}
         {v && (
           <>
-            {!!v.predictions.length && <div className="overflow-x-auto mt-4">
+            {!!v.predictions.length && detail.decision.kind !== "SUPPLIER_DELAY" && <div className="overflow-x-auto mt-4">
               <table className="w-full text-[12px]">
                 <thead>
                   <tr style={{ color: C.faint }}>
