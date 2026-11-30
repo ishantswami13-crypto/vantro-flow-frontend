@@ -163,6 +163,11 @@ export interface Contract {
   verification?: {
     checkedAt: string; status: string; reason: string; realizedScenario: string; attributionNote: string;
     predictions: { target: string; horizonDays: number; expected: number | null; range: [number, number] | null; status: string; actual: number | null; insideRange: boolean | null }[];
+    /** Supplier delay: each affected order, checked against the ledger. */
+    observation?: {
+      receivedInFullOn?: string | null;
+      orders?: { orderId: string; customerName: string; neededBy: string | null; outcome: 'ON_TIME' | 'LATE' | 'PENDING' | 'UNKNOWN'; told: boolean }[];
+    } | null;
   } | null;
   regret?: { exAnte: number; bestAtDecisionTime: string; note: string } | null;
   attribution?: string | null;
