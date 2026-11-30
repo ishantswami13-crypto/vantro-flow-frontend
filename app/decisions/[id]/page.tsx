@@ -262,6 +262,8 @@ function SimilarDecisions({ id }: { id: string }) {
   );
 }
 
+const ORDER_OUTCOME: Record<string, string> = { ON_TIME: "Arrived in time", LATE: "Late", PENDING: "Waiting", UNKNOWN: "Unknown" };
+
 function Verification({ detail, onVerify, busy }: { detail: DecisionDetail; onVerify: () => void; busy: boolean }) {
   const c = detail.contract;
   if (!c || !c.activated_at) return null;
@@ -278,9 +280,33 @@ function Verification({ detail, onVerify, busy }: { detail: DecisionDetail; onVe
           <Button size="xs" variant="ghost" loading={busy} onClick={onVerify} className="ml-auto">Check now</Button>
         </div>
         <p className="text-[13px] mt-3" style={{ color: C.body }}>{v?.reason || "Not checked yet. The first comparison with the forecast happens when its horizon has passed."}</p>
+        {v && !!v.observation?.orders?.length && (
+          <div className="overflow-x-auto mt-4">
+            <table className="w-full text-[12px]">
+              <thead>
+                <tr style={{ color: C.faint }}>
+                  <th className="text-left font-normal py-1.5 pr-3">Order</th>
+                  <th className="text-right font-normal py-1.5 pr-3">Promised</th>
+                  <th className="text-right font-normal py-1.5 pr-3">Goods by then</th>
+                  <th className="text-right font-normal py-1.5">Customer told in time</th>
+                </tr>
+              </thead>
+              <tbody>
+                {v.observation.orders.map((o) => (
+                  <tr key={o.orderId} style={{ borderTop: `1px solid ${C.line}` }}>
+                    <td className="py-2 pr-3" style={{ color: C.body }}>{o.customerName}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{o.neededBy ? shortDate(o.neededBy) : "—"}</td>
+                    <td className="py-2 pr-3 text-right" style={{ color: o.outcome === "LATE" ? C.bad : o.outcome === "ON_TIME" ? C.ink : C.faint }}>{ORDER_OUTCOME[o.outcome] || o.outcome}</td>
+                    <td className="py-2 text-right" style={{ color: C.faint }}>{o.told ? "Yes" : "No"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
         {v && (
           <>
-            <div className="overflow-x-auto mt-4">
+            {!!v.predictions.length && detail.decision.kind !== "SUPPLIER_DELAY" && <div className="overflow-x-auto mt-4">
               <table className="w-full text-[12px]">
                 <thead>
                   <tr style={{ color: C.faint }}>
@@ -303,7 +329,7 @@ function Verification({ detail, onVerify, busy }: { detail: DecisionDetail; onVe
                   ))}
                 </tbody>
               </table>
-            </div>
+            </div>}
             <p className="text-[12px] mt-3" style={{ color: C.faint }}>{v.attributionNote}</p>
           </>
         )}
