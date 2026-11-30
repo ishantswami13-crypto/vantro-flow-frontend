@@ -6,9 +6,10 @@
 // but they do not follow the person to another device; the UI says so.
 
 import type { AnsweredBy, ChatMessage } from "./api";
+import type { RetrievedSource } from "./retrieval";
 import { getUser } from "./api";
 
-export type ScanResponse = { message: string; actions: string[]; navigate: string | null; waLinks: { to: string; phone: string; message: string; url: string }[]; model?: AnsweredBy | null; requested_model?: string };
+export type ScanResponse = { message: string; actions: string[]; navigate: string | null; waLinks: { to: string; phone: string; message: string; url: string }[]; sources?: RetrievedSource[]; model?: AnsweredBy | null; requested_model?: string };
 
 export interface ScanTurn {
   question: string;

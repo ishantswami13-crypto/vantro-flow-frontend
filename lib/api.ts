@@ -390,7 +390,7 @@ export const api = {
 
   // ─── AI Chat ─────────────────────────────────────────────
   aiChat: (userId: string, messages: ChatMessage[], businessName: string, model?: string) =>
-    request<{ message: string; actions: string[]; navigate: string | null; waLinks: WaLink[]; model?: AnsweredBy | null; requested_model?: string }>('/api/ai-chat', {
+    request<{ message: string; actions: string[]; navigate: string | null; waLinks: WaLink[]; sources?: import('./retrieval').RetrievedSource[]; model?: AnsweredBy | null; requested_model?: string }>('/api/ai-chat', {
       method: 'POST',
       body: JSON.stringify({ user_id: userId, messages, business_name: businessName, ...(model && model !== 'auto' ? { model } : {}) }),
     }),
