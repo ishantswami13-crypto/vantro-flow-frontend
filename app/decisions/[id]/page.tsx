@@ -8,6 +8,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { FiArrowLeft, FiCheck, FiX } from "react-icons/fi";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import FeedbackBar from "@/components/decisions/FeedbackBar";
+import DecisionReconciliation from "@/components/decisions/DecisionReconciliation";
 import { ErrorState } from "@/components/ui/ErrorState";
 import Button from "@/components/ui/Button";
 import { C, ConfidencePill, Notice, Pill, RangeBar, SectionLabel, Skeleton } from "@/components/decisions/ui";
@@ -42,7 +43,13 @@ const INTENT_WORDS: Record<string, string> = {
   CREATE_DUNNING_RULES: "Create reminder rules",
   CHANGE_PAYMENT_TERMS: "Shorten default terms for new invoices",
   CREATE_PO: "Draft a purchase order",
+  PREPARE_CUSTOMER_UPDATE: "Prepare delay updates to customers for your approval",
 };
+
+// Supplier-delay decisions are a fixed calculation (stock and inbound goods
+// allocated to orders, earliest promise first), not a simulation: they show
+// counts, never a range of futures.
+const isDeterministic = (kind: string) => kind === "SUPPLIER_DELAY";
 
 function stepsOf(o?: DecisionOption | null): string[] {
   if (!o || o.isDoNothing) return [];
@@ -81,6 +88,19 @@ function OptionCard({ o, d, max, recommended, selected, canChoose, onChoose, bus
 
       {!o.valid && o.invalidReason && <p className="text-[12px] mt-3" style={{ color: C.bad }}>{o.invalidReason}</p>}
 
+      {isDeterministic(d.kind) ? (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4 text-[12px]">
+          <div>
+            <p style={{ color: C.faint }}>Orders late</p>
+            <p className="tabular-nums" style={{ color: C.ink }}>{o.futures.ordersLate ?? "—"}{o.futures.valueAtRisk != null ? ` · ${money(o.futures.valueAtRisk, d.currency)}` : ""}</p>
+          </div>
+          <div>
+            <p style={{ color: C.faint }}>Customers told before the date</p>
+            <p className="tabular-nums" style={{ color: C.ink }}>{o.futures.customersToldInAdvance ?? 0}</p>
+          </div>
+        </div>
+      ) : (
+      <>
       <div className="mt-4">
         <p className="text-[12px] mb-2" style={{ color: C.faint }}>{h.label} · 80% range</p>
         <RangeBar interval={h.interval} max={max} currency={d.currency} highlight={recommended} />
@@ -122,6 +142,8 @@ function OptionCard({ o, d, max, recommended, selected, canChoose, onChoose, bus
           </div>
         )}
       </div>
+      </>
+      )}
 
       {!o.isDoNothing && (
         <div className="flex flex-wrap gap-2 mt-4">
@@ -240,6 +262,8 @@ function SimilarDecisions({ id }: { id: string }) {
   );
 }
 
+const ORDER_OUTCOME: Record<string, string> = { ON_TIME: "Arrived in time", LATE: "Late", PENDING: "Waiting", UNKNOWN: "Unknown" };
+
 function Verification({ detail, onVerify, busy }: { detail: DecisionDetail; onVerify: () => void; busy: boolean }) {
   const c = detail.contract;
   if (!c || !c.activated_at) return null;
@@ -256,9 +280,33 @@ function Verification({ detail, onVerify, busy }: { detail: DecisionDetail; onVe
           <Button size="xs" variant="ghost" loading={busy} onClick={onVerify} className="ml-auto">Check now</Button>
         </div>
         <p className="text-[13px] mt-3" style={{ color: C.body }}>{v?.reason || "Not checked yet. The first comparison with the forecast happens when its horizon has passed."}</p>
+        {v && !!v.observation?.orders?.length && (
+          <div className="overflow-x-auto mt-4">
+            <table className="w-full text-[12px]">
+              <thead>
+                <tr style={{ color: C.faint }}>
+                  <th className="text-left font-normal py-1.5 pr-3">Order</th>
+                  <th className="text-right font-normal py-1.5 pr-3">Promised</th>
+                  <th className="text-right font-normal py-1.5 pr-3">Goods by then</th>
+                  <th className="text-right font-normal py-1.5">Customer told in time</th>
+                </tr>
+              </thead>
+              <tbody>
+                {v.observation.orders.map((o) => (
+                  <tr key={o.orderId} style={{ borderTop: `1px solid ${C.line}` }}>
+                    <td className="py-2 pr-3" style={{ color: C.body }}>{o.customerName}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{o.neededBy ? shortDate(o.neededBy) : "—"}</td>
+                    <td className="py-2 pr-3 text-right" style={{ color: o.outcome === "LATE" ? C.bad : o.outcome === "ON_TIME" ? C.ink : C.faint }}>{ORDER_OUTCOME[o.outcome] || o.outcome}</td>
+                    <td className="py-2 text-right" style={{ color: C.faint }}>{o.told ? "Yes" : "No"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
         {v && (
           <>
-            <div className="overflow-x-auto mt-4">
+            {!!v.predictions.length && detail.decision.kind !== "SUPPLIER_DELAY" && <div className="overflow-x-auto mt-4">
               <table className="w-full text-[12px]">
                 <thead>
                   <tr style={{ color: C.faint }}>
@@ -281,7 +329,7 @@ function Verification({ detail, onVerify, busy }: { detail: DecisionDetail; onVe
                   ))}
                 </tbody>
               </table>
-            </div>
+            </div>}
             <p className="text-[12px] mt-3" style={{ color: C.faint }}>{v.attributionNote}</p>
           </>
         )}
@@ -296,8 +344,8 @@ function Verification({ detail, onVerify, busy }: { detail: DecisionDetail; onVe
 // Where the decision is in its life, on the shared step rail: found in the
 // ledger, your choice, your approval, carried out (or recorded, in shadow
 // mode), and the outcome checked against the books.
-function decisionSteps(status: string, shadow: boolean): RailStep[] {
-  const labels = ["Found in your ledger", "You choose an option", "You approve it", shadow ? "Recorded in shadow mode" : "Starlane carries it out", "Outcome checked in your books"];
+function decisionSteps(status: string, shadow: boolean, kind = ""): RailStep[] {
+  const labels = [kind === "SUPPLIER_DELAY" ? "Found in your orders and purchases" : "Found in your ledger", "You choose an option", "You approve it", shadow ? "Recorded in shadow mode" : "Starlane carries it out", "Outcome checked in your books"];
   const stage: Record<string, number> = { OPEN: 1, NEEDS_INFORMATION: 1, SELECTED: 2, APPROVED: 3, EXECUTING: 3, SHADOWED: 4, EXECUTED: 4, VERIFIED: 5, RESOLVED: 5 };
   const stopped = ["REJECTED", "EXPIRED", "SUPERSEDED"].includes(status);
   const at = stopped ? 1 : stage[status] ?? 1;
@@ -371,6 +419,8 @@ export default function DecisionDetailPage() {
   const recOption = rec ? d.options.find((o) => o.key === rec.key) : undefined;
   const chosen = d.options.find((o) => o.key === d.selectedOption) || null;
   const canChoose = ["OPEN", "NEEDS_INFORMATION", "SELECTED"].includes(d.status);
+  // A superseded or resolved decision is history: never shown as a current recommendation.
+  const isCurrent = detail.lineage ? detail.lineage.current : !["SUPERSEDED", "RESOLVED", "REJECTED", "EXPIRED"].includes(d.status);
   const days = daysUntil(d.deadline || d.window?.latestSafeAt || null);
   const cod = (d.window?.costOfDelayPerWeek as unknown as { valueLost?: number } | null) || null;
   const steps = stepsOf(chosen);
@@ -389,13 +439,14 @@ export default function DecisionDetailPage() {
         <div className="flex flex-wrap items-center gap-2 text-[12px] mb-2" style={{ color: C.faint }}>
           <span>{STATUS_LABEL[d.status] || d.status}</span>
           <span>·</span>
-          <span>Analysed {relTime(d.updatedAt)} from data as of {shortDate(d.asOf)}</span>
+          <span>{isCurrent ? <>Analysed {relTime(d.updatedAt)} from data as of {shortDate(d.asOf)}</> : <>Closed {relTime(d.resolvedAt || d.updatedAt)} · last analysed from data as of {shortDate(d.asOf)}</>}</span>
           {detail.pilotMode === "SHADOW" && <Pill tone="accent">Shadow mode</Pill>}
           {d.evidence.length > 0 && <span className="dd-chip">Evidence · {d.evidence.length} record{d.evidence.length === 1 ? "" : "s"}</span>}
         </div>
         <h1 className="text-[28px] lg:text-[34px] max-w-[820px]" style={{ color: C.ink }}>{d.title}</h1>
-        <StepRail className="is-row mt-4 mb-1" label="Where this decision is" steps={decisionSteps(d.status, detail.pilotMode === "SHADOW")} />
+        <StepRail className="is-row mt-4 mb-1" label="Where this decision is" steps={decisionSteps(d.status, detail.pilotMode === "SHADOW", d.kind)} />
         {d.description && <p className="text-[15px] mt-3 max-w-[760px] leading-[1.55]" style={{ color: C.body }}><mark className="dd-bottom">Bottom line:</mark> {d.description}</p>}
+        <DecisionReconciliation detail={detail} />
 
         {/* The evidence behind the headline, one card per kind of figure, as
             on the public site: a ledger fact, a calculation, an assumption and
@@ -482,7 +533,7 @@ export default function DecisionDetailPage() {
         </section>
 
         {/* Recommendation */}
-        {rec && (
+        {rec && isCurrent && (
           <section className="mt-10 rounded-md p-5" style={{ background: "#FFFFFF", border: "1px solid rgba(25,25,23,0.10)", boxShadow: "inset 2px 0 0 #191917, 0 1px 2px rgba(25,25,23,0.04)" }}>
             <SectionLabel>{rec.informationFirst ? "Find out first" : "Starlane suggests"}</SectionLabel>
             <p className="text-[18px]" style={{ color: C.ink, fontWeight: 500 }}>{rec.label}</p>
@@ -498,6 +549,10 @@ export default function DecisionDetailPage() {
                   ))}
                 </ul>
               </div>
+            ) : isDeterministic(d.kind) ? (
+              (rec.wouldChangeIf || []).length > 0 && (
+                <p className="text-[12px] mt-3" style={{ color: C.faint }}>This would change if {(rec.wouldChangeIf || []).map((w) => w.label).join("; ")}.</p>
+              )
             ) : (
               <p className="text-[12px] mt-3" style={{ color: C.faint }}>No single assumption, moved across its full range, changes this recommendation.</p>
             )}
@@ -562,7 +617,9 @@ export default function DecisionDetailPage() {
             ))}
           </div>
           <p className="text-[12px] mt-3" style={{ color: C.faint }}>
-            Ranges are the middle 80% of simulated futures built from this customer&apos;s own payment history. The marker is the expected value.
+            {isDeterministic(d.kind)
+              ? "Counts come from a fixed calculation: stock on hand and inbound goods are allocated to open orders, earliest promised date first. No simulation and no language model."
+              : <>Ranges are the middle 80% of simulated futures built from this customer&apos;s own payment history. The marker is the expected value.</>}
           </p>
         </section>
 
