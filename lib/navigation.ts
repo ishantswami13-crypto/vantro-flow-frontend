@@ -1,7 +1,7 @@
 import type React from "react";
 import {
   IconBridge, IconWatch, IconMissions, IconLibrary, IconHistory,
-  IconDiscover, IconPrepared, IconSimulate, IconMemory, IconSources, IconAgents, IconControl, IconDecision, IconChart, IconBank, IconBill,
+  IconDiscover, IconPrepared, IconSimulate, IconMemory, IconSources, IconAgents, IconControl, IconDecision, IconChart, IconBank, IconBill, IconSearch,
 } from "@/components/v32/icons";
 
 export interface PrimaryNavItem {
@@ -16,6 +16,7 @@ export interface PrimaryNavItem {
 export const V32_NAV_ITEMS: PrimaryNavItem[] = [
   { href: "/agents",  label: "Agents",         icon: IconAgents },
   { href: "/library", label: "Vault",          icon: IconLibrary },
+  { href: "/knowledge", label: "Knowledge",    icon: IconSearch },
   { href: "/command", label: "Command Center", icon: IconChart },
 ];
 
