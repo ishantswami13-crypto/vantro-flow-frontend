@@ -22,7 +22,7 @@ import { PageHeader } from "@/components/v32/ui";
 
 type Item = {
   id: string; name: string; category: string; type: string; status?: string; modified_at: string | null;
-  size: { rows?: number; invoices?: number; bytes?: number }; outstanding?: number; overdue?: number; agent_key?: string;
+  size: { rows?: number; invoices?: number; bytes?: number }; outstanding?: number; overdue?: number; agent_key?: string; link?: string;
 };
 type Folder = { id: string; name: string; modified_at: string | null; count: number; items: Item[] };
 type Vault = { folders: Folder[]; last_synced_at: string | null };
@@ -134,6 +134,7 @@ export default function VaultPage() {
   function open(i: Item & { folder?: Folder }) {
     if (i.folder) { setFolder(i.folder.id); setQuery(""); return; }
     if (i.agent_key) { router.push(`/agents/${encodeURIComponent(i.agent_key)}/run/${i.id}`); return; }
+    if (i.link) { router.push(i.link); return; }
     if (i.type === "Ledger") { ask(`Show me ${i.name}'s ledger: every invoice, what is paid and what is still owed.`, "table"); return; }
     router.push("/sources");
   }
