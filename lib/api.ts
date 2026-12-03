@@ -925,6 +925,8 @@ export interface Connector {
   unavailableReason?: string; objects: string[]; access: string[]; setup: string[];
   /** What Starlane can do through it: READ, SEARCH, SUBSCRIBE, WRITE, EXECUTE. */
   capabilities?: string[];
+  /** Live connectors only: what Starlane does with the app once connected (null while Coming soon). */
+  accessMode?: ConnectorAccessMode | null;
   state: {
     /** Canonical health (CONNECTED, STALE, AUTH_EXPIRED, ...) and what the connection allows. */
     canonicalHealth?: string; capabilityLabel?: string;
@@ -940,11 +942,18 @@ export interface Connector {
   };
 }
 
+export type ConnectorAccessMode = 'read_only' | 'receive_only' | 'post_only' | 'upload' | 'read_and_send_approved' | 'calls_you_configure' | 'public_data';
+
 export interface AppConnectorField { name: string; label: string; secret: boolean; placeholder?: string; help?: string }
 export interface AppConnectorAccount { id: string; connectorId: string; status: 'CONNECTED' | 'AUTH_REQUIRED'; statusReason: string | null; label: string | null; lastSyncAt: string | null; lastSuccessAt: string | null; lastError: string | null; connectedAt: string }
 export interface AppSyncResult {
   runId: string;
-  counts: { inserted: number; updated: number; unchanged: number; skippedOtherSource: number; rejected: number; customersCreated: number; customersMatched: number };
+  counts: {
+    inserted: number; updated: number; unchanged: number; skippedOtherSource: number; rejected: number;
+    customersCreated: number; customersMatched?: number;
+    /** CRM connectors (customers only): customers given a missing phone or email, and those already complete. */
+    customersUpdated?: number; customersUnchanged?: number;
+  };
   rejected: Array<{ sourceId: string | null; reason: string }>;
 }
 
