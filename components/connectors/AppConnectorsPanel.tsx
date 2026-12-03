@@ -1,7 +1,8 @@
 "use client";
 
-// Live app connectors: Zoho Books, QuickBooks Online, Razorpay and WhatsApp
-// Business (backend lib/connectors/apps).
+// Live app connectors (backend lib/connectors/apps): Zoho Books, QuickBooks
+// Online, Razorpay, Stripe and WhatsApp Business, and the CRMs HubSpot,
+// Salesforce, Pipedrive and Zoho CRM (customers and their contact details only).
 //
 // Only connectors the backend reports as available appear here; until an
 // app's feature flag is on and its developer credentials are set it stays
@@ -10,8 +11,9 @@
 // shown again. All state shown comes from GET /api/connectors.
 
 import { useState } from "react";
-import { api, type Connector } from "@/lib/api";
+import { api, type AppSyncResult, type Connector } from "@/lib/api";
 import { Button, Card, StatusDot, V, ago } from "@/components/v32/ui";
+import AccessBadge from "@/components/connectors/AccessBadge";
 
 const field: React.CSSProperties = { padding: "8px 10px", border: `1px solid ${V.input}`, borderRadius: 6, font: "inherit", fontSize: 13.5, background: "#fff", color: V.ink, minWidth: 0, width: "100%" };
 const small: React.CSSProperties = { fontSize: 12, color: V.tertiary };
@@ -25,6 +27,15 @@ const HEALTH: Record<string, { label: string; color: string }> = {
   error: { label: "Needs attention", color: V.critical },
   not_connected: { label: "Not connected", color: V.neutralDot },
 };
+
+// What a sync did, in words. CRMs bring customers, never invoices.
+export function syncSummary(counts: AppSyncResult["counts"]): string {
+  const rejected = counts.rejected ? `, ${counts.rejected} could not be read` : "";
+  if (counts.customersUpdated !== undefined || counts.customersUnchanged !== undefined) {
+    return `${counts.customersCreated} new customer${counts.customersCreated === 1 ? "" : "s"}, ${counts.customersUpdated || 0} given a missing phone or email, ${counts.customersUnchanged || 0} already complete${rejected}`;
+  }
+  return `${counts.inserted} new, ${counts.updated} updated, ${counts.unchanged} unchanged${counts.skippedOtherSource ? `, ${counts.skippedOtherSource} already in Starlane from another source` : ""}${rejected}`;
+}
 
 function errText(e: unknown, fallback: string) {
   return e instanceof Error ? e.message : fallback;
@@ -44,7 +55,7 @@ function KeyForm({ c, onSaved }: { c: Connector; onSaved: (note: string) => void
       const s = r.sync;
       onSaved(!s ? `${c.name} is connected.`
         : "error" in s ? `${c.name} is connected, but the first sync failed: ${s.error}`
-          : `${c.name} is connected. ${s.counts.inserted} new, ${s.counts.updated} updated${s.counts.skippedOtherSource ? `, ${s.counts.skippedOtherSource} already in Starlane from another source` : ""}${s.counts.rejected ? `, ${s.counts.rejected} could not be read` : ""}.`);
+          : `${c.name} is connected. ${syncSummary(s.counts)}.`);
     } catch (err) { setError(errText(err, "Could not connect.")); }
     finally { setBusy(false); }
   };
@@ -87,13 +98,13 @@ function AppCard({ c, onChanged }: { c: Connector; onChanged: () => void }) {
     setBusy("sync"); setError(null); setNote(null);
     try {
       const r = await api.connectors.appSync(c.id);
-      setNote(`Synced: ${r.counts.inserted} new, ${r.counts.updated} updated, ${r.counts.unchanged} unchanged${r.counts.skippedOtherSource ? `, ${r.counts.skippedOtherSource} already in Starlane from another source` : ""}${r.counts.rejected ? `, ${r.counts.rejected} could not be read` : ""}.`);
+      setNote(`Synced: ${syncSummary(r.counts)}.`);
       onChanged();
     } catch (e) { setError(errText(e, "The sync failed.")); onChanged(); }
     finally { setBusy(null); }
   };
   const disconnect = async () => {
-    if (!window.confirm(`Disconnect ${c.name}? Starlane forgets its access. Invoices already synced stay.`)) return;
+    if (!window.confirm(`Disconnect ${c.name}? Starlane forgets its access. ${c.objects.some((o) => o.includes("invoice")) ? "Invoices" : "Customers"} already synced stay.`)) return;
     setBusy("disconnect"); setError(null);
     try { await api.connectors.appDisconnect(c.id); setNote(null); onChanged(); }
     catch (e) { setError(errText(e, "Could not disconnect.")); }
@@ -106,6 +117,7 @@ function AppCard({ c, onChanged }: { c: Connector; onChanged: () => void }) {
         <div style={{ minWidth: 0, flex: "1 1 260px" }}>
           <div className="flex items-center flex-wrap" style={{ gap: 10 }}>
             <p style={heading}>{c.name}</p>
+            <AccessBadge c={c} />
             <StatusDot label={h.label} color={h.color} />
           </div>
           <p style={{ ...small, margin: "4px 0 0", lineHeight: 1.5 }}>{c.summary}</p>

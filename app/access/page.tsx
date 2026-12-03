@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ContactShell } from "@/components/marketing/hx/ContactShell";
 import { accessApi, TIER_TONE, type ApplicationInput, type CatalogConnector, type SubmitResult } from "@/lib/access";
+import { CONNECTOR_CATEGORIES } from "@/lib/connectorCategories";
 
 // Request access — three short steps, then an immediate, explained result.
 // The assessment shown is produced by the backend's deterministic rules
@@ -11,11 +12,7 @@ import { accessApi, TIER_TONE, type ApplicationInput, type CatalogConnector, typ
 
 const SIZES = ["1-10", "11-50", "51-200", "201-1000", "1000+"];
 const COUNTRIES = ["IN", "AE", "SA", "SG", "MY", "ID", "BD", "LK", "NP", "KE", "NG", "ZA", "GB", "IE", "DE", "FR", "NL", "US", "CA", "AU", "NZ"];
-const CATEGORY_LABEL: Record<string, string> = {
-  accounting: "Accounting", spreadsheets: "Spreadsheets", banking: "Banking", crm: "CRM", ecommerce: "E-commerce",
-  erp: "ERP", logistics: "Logistics", support: "Support", inventory: "Inventory", communication: "Communication",
-  custom: "Any other app", email: "Email", messaging: "Messaging", payments: "Payments", productivity: "Docs and files", hr_payroll: "HR and payroll",
-};
+const CATEGORY_LABEL: Record<string, string> = Object.fromEntries(CONNECTOR_CATEGORIES.map((c) => [c.key, c.label]));
 const STEPS = ["Company", "Systems", "Goals"] as const;
 
 const EMPTY: ApplicationInput = {
@@ -88,7 +85,8 @@ export default function RequestAccessPage() {
   const grouped = useMemo(() => {
     const term = q.trim().toLowerCase();
     const list = (catalog || []).filter((c) => c.authType !== "public_feed" && (!term || c.name.toLowerCase().includes(term) || (CATEGORY_LABEL[c.category] || c.category).toLowerCase().includes(term)));
-    const order = ["custom", "accounting", "spreadsheets", "email", "messaging", "banking", "payments", "erp", "crm", "ecommerce", "productivity", "hr_payroll", "logistics", "support"];
+    // "Any other app" first (the webhook and REST API work for anything), then every category.
+    const order = ["custom", ...CONNECTOR_CATEGORIES.map((c) => c.key).filter((k) => k !== "custom" && k !== "external_signals")];
     return order.map((cat) => ({ cat, items: list.filter((c) => c.category === cat) })).filter((g) => g.items.length);
   }, [catalog, q]);
 

@@ -11,6 +11,8 @@ import { IconSources } from "@/components/v32/icons";
 import { BridgeHealthPanel } from "@/components/os/BridgePanels";
 import IntegrationsPanel from "@/components/os/IntegrationsPanel";
 import AppConnectorsPanel from "@/components/connectors/AppConnectorsPanel";
+import AccessBadge from "@/components/connectors/AccessBadge";
+import { CONNECTOR_CATEGORIES, categoryLabel } from "@/lib/connectorCategories";
 
 // Sources — every system a business runs on that Starlane can connect to,
 // and its live state. Accounting, ERP, banks, payments, CRM, e-commerce,
@@ -83,25 +85,7 @@ const CAPABILITY_TEXT: Record<string, string> = {
   EXECUTION_REQUIRES_APPROVAL: "Starlane can act through it, only after you approve each action",
 };
 
-// Catalog groups, in the order a business owner thinks about their systems.
-const CATEGORY_ORDER: { key: string; label: string }[] = [
-  { key: "accounting", label: "Accounting" },
-  { key: "erp", label: "ERP" },
-  { key: "banking", label: "Banks" },
-  { key: "payments", label: "Payments" },
-  { key: "crm", label: "CRM" },
-  { key: "ecommerce", label: "E-commerce" },
-  { key: "spreadsheets", label: "Spreadsheets and files" },
-  { key: "email", label: "Email" },
-  { key: "messaging", label: "Messaging" },
-  { key: "productivity", label: "Docs and storage" },
-  { key: "hr_payroll", label: "Payroll" },
-  { key: "support", label: "Support" },
-  { key: "logistics", label: "Logistics" },
-  { key: "inventory", label: "Inventory" },
-  { key: "communication", label: "Communication" },
-  { key: "custom", label: "Any other software" },
-];
+const CATEGORY_ORDER = CONNECTOR_CATEGORIES;
 
 const isConnected = (c: Connector) => ["healthy", "syncing", "connected", "delayed", "stale", "error"].includes(c.state.health);
 
@@ -125,8 +109,8 @@ function Row({ c, action }: { c: Connector; action?: React.ReactNode }) {
         {c.authType === "file_import" ? <FiUploadCloud size={14} /> : <IconSources size={15} />}
       </span>
       <div className="min-w-0">
-        <div style={{ fontSize: 14, fontWeight: 600, color: INK }}>{c.name}</div>
-        <div style={{ fontSize: 12, color: FAINT }}>{c.category.replace(/_/g, " ").replace(/^./, (x) => x.toUpperCase())}</div>
+        <div className="flex items-center flex-wrap" style={{ gap: 8, fontSize: 14, fontWeight: 600, color: INK }}>{c.name}<AccessBadge c={c} /></div>
+        <div style={{ fontSize: 12, color: FAINT }}>{categoryLabel(c.category)}</div>
         <div className="md:hidden" style={{ marginTop: 4 }}><StatusDot label={st.label} color={st.color} /></div>
       </div>
       <div className="hidden md:block"><StatusDot label={st.label} color={st.color} /></div>
@@ -161,6 +145,7 @@ export default function SourcesPage() {
   const [revoking, setRevoking] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("all");
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   const load = useCallback(async () => {
     setLoadError(null);
@@ -267,7 +252,8 @@ export default function SourcesPage() {
         </ReviewLine>
         <StatTiles loading={connectors === null} items={[
           { value: connected.length, label: "Connected" },
-          { value: available.length, label: "Ready to connect" },
+          // Only what works on this server; coming-soon apps are not "ready".
+          { value: available.filter((c) => c.availability === "available").length, label: "Ready to connect" },
           { value: world.filter(isConnected).length, label: "External signals on" },
         ]} />
         <Subnav items={TABS} active={tab} onChange={(k) => setTab(k as TabKey)} />
@@ -342,12 +328,12 @@ export default function SourcesPage() {
                   </>
                 ) : <p style={{ fontSize: 12.5, color: SOFT, margin: "4px 12px 12px" }}>Nothing that works today matches. A CSV or Excel export from any system can always be uploaded.</p>}
 
-                <p style={{ fontSize: 11, letterSpacing: 0, color: FAINT, margin: "28px 12px 4px" }}>Coming soon · until then, an export from any of these works through Upload</p>
+                <p style={{ fontSize: 11, letterSpacing: 0, color: FAINT, margin: "28px 12px 4px" }}>Coming soon · {soon.length} apps · not connectable yet; until then, most can send data through an incoming webhook or an exported file</p>
                 {groups.map((g) => (
                   <div key={g.key} style={{ marginTop: 14 }}>
                     <p style={{ fontSize: 12, fontWeight: 600, color: INK, margin: "0 12px 6px" }}>{g.label}</p>
                     <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 8, padding: "0 12px" }}>
-                      {g.items.map((c) => (
+                      {(expanded[g.key] || q || category !== "all" ? g.items : g.items.slice(0, 10)).map((c) => (
                         <div key={c.id} title={c.unavailableReason || c.summary} style={{ border: `1px solid ${LINE}`, borderRadius: 8, padding: "12px 12px 10px", minWidth: 0 }}>
                           <div className="flex items-center justify-between" style={{ gap: 8 }}>
                             <span style={{ fontSize: 13.5, fontWeight: 600, color: INK, minWidth: 0 }} className="truncate">{c.name}</span>
@@ -357,6 +343,12 @@ export default function SourcesPage() {
                         </div>
                       ))}
                     </div>
+                    {!expanded[g.key] && !q && category === "all" && g.items.length > 10 && (
+                      <button type="button" onClick={() => setExpanded({ ...expanded, [g.key]: true })} className="hover-dim"
+                        style={{ fontSize: 12, color: SOFT, background: "none", border: "none", cursor: "pointer", margin: "6px 12px 0", padding: 0 }}>
+                        Show all {g.items.length} in {g.label}
+                      </button>
+                    )}
                   </div>
                 ))}
                 {!groups.length && <p style={{ fontSize: 12.5, color: SOFT, margin: "4px 12px" }}>Nothing coming soon matches your search.</p>}
