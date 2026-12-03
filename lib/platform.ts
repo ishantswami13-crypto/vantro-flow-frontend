@@ -278,7 +278,7 @@ export const platformApi = {
   revokeInvitation: (id: string) => call('DELETE', `/invitations/${id}`),
   // Delegated permissions (finance.view): admins grant and revoke; the server enforces them.
   permissionGrants: () => call<{ grants: PermissionGrant[]; delegable: string[] }>('GET', '/permission-grants'),
-  grantPermission: (userId: string, permission: string, note?: string) => call('POST', '/permission-grants', { userId, permission, ...(note ? { note } : {}) }),
+  grantPermission: (userId: string, permission: string, note?: string) => call('POST', '/permission-grants', { memberUserId: userId, permission, ...(note ? { note } : {}) }),
   revokePermission: (userId: string, permission: string) => call('DELETE', `/permission-grants/${userId}/${encodeURIComponent(permission)}`),
   invitationByToken: (token: string) => call<{ invitation: InvitationPreview }>('GET', `/invitations/by-token/${encodeURIComponent(token)}`),
   acceptInvitation: (token: string) => call<{ organizationId: string; role: Role; alreadyMember: boolean }>('POST', `/invitations/by-token/${encodeURIComponent(token)}/accept`, {}),
