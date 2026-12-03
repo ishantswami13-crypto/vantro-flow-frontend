@@ -75,6 +75,9 @@ export function RunBody({ ex }: { ex: ExecutionDetail }) {
       {ex.status === "awaiting_approval" && (
         <div className="pf-note is-warn">This run is paused until someone decides on {ex.approvals.filter((a) => a.status === "pending").length || "an"} approval request. <Link href="/approvals" style={{ textDecoration: "underline" }}>Open approvals</Link></div>
       )}
+      {ex.restricted?.finance && (
+        <div className="pf-note is-warn" role="note">This run read finance data. Its result and the steps after that are hidden because you do not have finance access. {ex.restricted.reason}</div>
+      )}
       {ex.output?.text && (
         <section>
           <h3 className="hv-block-title">Result</h3>
