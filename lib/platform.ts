@@ -69,6 +69,8 @@ export interface NavGroup { key: string; label: string; items: NavItem[] }
 export interface Organization { id: string; ownerUserId: string; name: string | null; industry: string | null; operatingContext: string | null; preferences: Record<string, unknown>; onboarded: boolean; role: Role; timezone: string | null }
 export interface Workspace {
   organization: Organization; role: Role; permissions: string[]; apps: string[]; navigation: NavGroup[];
+  /** Permissions held by explicit delegation rather than by role (e.g. finance.view). */
+  delegated?: string[];
   organizations: { id: string; name: string | null; role: Role }[]; needsSetup: boolean; model: { configured: boolean };
   security?: { mfaRequiredFor: MfaRequiredFor; mfaSatisfied: boolean; mfaEnabled: boolean; signedInWith: 'password' | 'mfa' | 'sso'; sessionMaxHours?: number | null };
 }
@@ -140,7 +142,11 @@ export interface Execution {
   modelCalls: number; toolCalls: number; inputTokens: number; outputTokens: number; modelUsed: string | null;
   usageByModel?: Record<string, { calls: number; input: number; output: number }>;
   requestedByEmail: string | null; parentExecutionId: string | null; createdAt: string; startedAt: string | null; finishedAt: string | null; durationMs: number | null; pendingApprovals?: number;
+  /** Set when the run read finance data the viewer may not see; its figures are withheld by the server. */
+  restricted?: Restricted;
 }
+export interface Restricted { finance: boolean; reason: string }
+export interface PermissionGrant { id: string; userId: string; email: string; role: Role; permission: string; grantedAt: string; grantedBy: string | null; note: string | null }
 export interface Step { key: string; kind: 'model' | 'tool' | 'approval' | 'system'; name: string | null; status: string; input: unknown; output: unknown; error: string | null; durationMs: number | null; at: string }
 export interface ExecutionDetail extends Execution {
   cost: Cost;
@@ -149,7 +155,8 @@ export interface ExecutionDetail extends Execution {
   children: { id: string; agentId: string; status: ExecStatus; createdAt: string }[];
 }
 export interface Approval {
-  id: string; executionId: string; agentId: string; agentName: string; tool: string; summary: string; arguments: Record<string, unknown>; risk: Risk;
+  id: string; executionId: string; agentId: string; agentName: string; tool: string; summary: string; arguments: Record<string, unknown> | null; risk: Risk;
+  restricted?: Restricted;
   evidence: { type: string; [k: string]: unknown }[]; approverRole: Role; status: 'pending' | 'approved' | 'rejected' | 'cancelled';
   requestedByEmail: string | null; decidedByEmail: string | null; decidedAt: string | null; decisionNote: string | null; createdAt: string;
   executionStatus: ExecStatus; executionMode: string; executionInput: Record<string, unknown>; canDecide: boolean;
@@ -269,6 +276,10 @@ export const platformApi = {
   invitations: () => call<{ invitations: Invitation[] }>('GET', '/invitations'),
   invite: (email: string, memberRole: Role, sendEmail: boolean) => call<{ invitation: Invitation; url: string; emailSent: boolean; emailNote: string | null }>('POST', '/invitations', { email, memberRole, sendEmail }),
   revokeInvitation: (id: string) => call('DELETE', `/invitations/${id}`),
+  // Delegated permissions (finance.view): admins grant and revoke; the server enforces them.
+  permissionGrants: () => call<{ grants: PermissionGrant[]; delegable: string[] }>('GET', '/permission-grants'),
+  grantPermission: (userId: string, permission: string, note?: string) => call('POST', '/permission-grants', { userId, permission, ...(note ? { note } : {}) }),
+  revokePermission: (userId: string, permission: string) => call('DELETE', `/permission-grants/${userId}/${encodeURIComponent(permission)}`),
   invitationByToken: (token: string) => call<{ invitation: InvitationPreview }>('GET', `/invitations/by-token/${encodeURIComponent(token)}`),
   acceptInvitation: (token: string) => call<{ organizationId: string; role: Role; alreadyMember: boolean }>('POST', `/invitations/by-token/${encodeURIComponent(token)}/accept`, {}),
   changeRole: (userId: string, memberRole: Role) => call('PATCH', `/members/${userId}`, { memberRole }),

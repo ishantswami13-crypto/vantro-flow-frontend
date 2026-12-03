@@ -229,10 +229,43 @@ function Members() {
           </div>
         )}
       </Section>
+      {manage && <FinanceAccess members={q.data?.members || []} />}
       <Section title="Roles">
         <div className="pf-list">{(Object.keys(ROLE_HELP) as Role[]).map((r) => <div key={r} className="pf-row"><div className="pf-row-main"><div className="pf-row-title" style={{ textTransform: "capitalize" }}>{r}</div><div className="pf-row-sub" style={{ whiteSpace: "normal" }}>{ROLE_HELP[r]}</div></div></div>)}</div>
       </Section>
     </div>
+  );
+}
+
+// Finance access (finance.view): owners and admins have it by role. An admin
+// can delegate it to a named member or viewer; the server enforces it on every
+// agent tool call, run, approval and accounting or payment app.
+function FinanceAccess({ members }: { members: { userId: string; email: string; name?: string | null; role: Role }[] }) {
+  const ws = useWorkspace();
+  const grants = useQuery({ queryKey: ["platform", "permission-grants", ws.data?.organization.id], queryFn: () => platformApi.permissionGrants() });
+  const invalidate = useInvalidate();
+  const act = useAction();
+  const has = new Set((grants.data?.grants || []).filter((g) => g.permission === "finance.view").map((g) => g.userId));
+  const candidates = members.filter((m) => m.role === "member" || m.role === "viewer");
+  return (
+    <Section title="Finance access" aside={grants.data ? `${has.size} delegated` : undefined}>
+      <p style={{ fontSize: 12.5, color: "#6E6A63", margin: "0 0 8px" }}>Owners and admins can see receivables, supplier bills and connected accounting or payment apps. Give finance access to a member only when their work needs it. Agents they run use it too; runs by anyone without it are refused and their results hidden.</p>
+      <InlineError error={act.error} />
+      {grants.isLoading ? <Loading rows={2} /> : grants.error ? <PlatformErrorBanner error={grants.error} what="Finance access" /> : candidates.length === 0 ? (
+        <p style={{ fontSize: 12.5, color: "#8F8A81", margin: 0 }}>No members or viewers to give finance access to.</p>
+      ) : (
+        <div className="pf-list">
+          {candidates.map((m) => (
+            <div key={m.userId} className="pf-row">
+              <div className="pf-row-main"><div className="pf-row-title">{m.name || m.email}</div><div className="pf-row-sub">{m.role}{has.has(m.userId) ? " · has finance access" : ""}</div></div>
+              {has.has(m.userId)
+                ? <Button small disabled={act.busy} onClick={() => act.run(async () => { await platformApi.revokePermission(m.userId, "finance.view"); await invalidate(); })}>Remove finance access</Button>
+                : <Button small disabled={act.busy} onClick={() => act.run(async () => { await platformApi.grantPermission(m.userId, "finance.view"); await invalidate(); })}>Give finance access</Button>}
+            </div>
+          ))}
+        </div>
+      )}
+    </Section>
   );
 }
 

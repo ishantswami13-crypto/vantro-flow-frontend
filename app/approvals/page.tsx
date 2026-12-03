@@ -50,10 +50,13 @@ function Detail({ id, onDone }: { id: string; onDone: () => void }) {
           <Link href={`/agents/studio/${a.agentId}`} style={{ textDecoration: "underline" }}>{a.agentName}</Link> wants to use <strong style={{ fontWeight: 500 }}>{a.tool}</strong>. Requested {when(a.createdAt)}{a.requestedByEmail ? ` in a run started by ${a.requestedByEmail}` : ""}. Approver: {a.approverRole} or above.
         </p>
       </div>
-      <Section plain title="Exactly what will run">
+      {a.restricted?.finance && (
+        <div className="pf-note is-warn" role="note">This request was raised after the agent read finance data, so its details are hidden and only people with finance access can decide it. {a.restricted.reason}</div>
+      )}
+      {!a.restricted && <Section plain title="Exactly what will run">
         <pre className="pf-pre">{show(a.arguments)}</pre>
         <p style={{ fontSize: 12, color: "#8F8A81", margin: "6px 0 0" }}>If approved, the run continues with these arguments and nothing else.</p>
-      </Section>
+      </Section>}
       {(a.evidence || []).length > 0 && (
         <Section plain title="What the agent had seen">
           <pre className="pf-pre">{show(a.evidence)}</pre>
@@ -74,7 +77,7 @@ function Detail({ id, onDone }: { id: string; onDone: () => void }) {
             </div>
             <InlineError error={act.error} />
           </div>
-        ) : <div className="pf-note">Your role cannot decide this one. It needs a {a.approverRole} or above.</div>
+        ) : <div className="pf-note">{a.restricted?.finance ? "Deciding this needs finance access." : `Your role cannot decide this one. It needs a ${a.approverRole} or above.`}</div>
       ) : (
         <div className="pf-note">{a.status === "approved" ? "Approved" : a.status === "rejected" ? "Rejected" : "Cancelled"}{a.decidedByEmail ? ` by ${a.decidedByEmail}` : ""} {when(a.decidedAt)}{a.decisionNote ? `: "${a.decisionNote}"` : "."}</div>
       )}
