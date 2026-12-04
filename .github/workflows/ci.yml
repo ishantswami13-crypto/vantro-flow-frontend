@@ -58,3 +58,26 @@ jobs:
         run: npm run build
         env:
           NEXT_PUBLIC_API_URL: https://vantro-flow-backend-production.up.railway.app
+
+  # Project Aegis: the same-origin API proxy and a same-origin build, on the
+  # Node.js lines the app is moving to (Node 20 left support in April 2026).
+  same-origin:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - name: Proxy tests (fixed destination, headers, cookies, CSRF origin, limits, streaming)
+        run: npm run test:bff
+      - name: Build in same-origin mode
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SAME_ORIGIN_API: '1'
+          NEXT_PUBLIC_API_URL: https://vantro-flow-backend-production.up.railway.app

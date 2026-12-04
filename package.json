@@ -12,7 +12,8 @@
     "security:auth-usage": "node scripts/check-auth-usage.js",
     "typecheck": "tsc --noEmit",
     "security:audit-gate": "node scripts/check-dependency-audit.js",
-    "check:download": "node scripts/check-download.mjs"
+    "check:download": "node scripts/check-download.mjs",
+    "test:bff": "node tests/bffProxy.test.mjs"
   },
   "dependencies": {
     "@simplewebauthn/browser": "13.3.0",

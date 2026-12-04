@@ -1,5 +1,10 @@
-export const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://vantro-flow-backend-production.up.railway.app';
+// Same-origin mode (Project Aegis): the browser calls this app's own /api/*,
+// which app/api/[...path]/route.ts relays to the backend. The session is a
+// host-only HttpOnly cookie; no token is ever stored where JavaScript can read it.
+export const SAME_ORIGIN_API = process.env.NEXT_PUBLIC_SAME_ORIGIN_API === '1';
+export const API_BASE = SAME_ORIGIN_API ? '' : (process.env.NEXT_PUBLIC_API_URL || 'https://vantro-flow-backend-production.up.railway.app');
 const BASE = API_BASE;
+const HOST_CSRF_COOKIE = '__Host-vantro_csrf';
 const SESSION_COOKIE = 'vantro_session';
 const LEGACY_TOKEN_COOKIE = 'vantro_token';
 const CSRF_COOKIE = 'vantro_csrf';
@@ -31,8 +36,20 @@ function clearClientCookie(name: string) {
   document.cookie = `${name}=; path=/; max-age=0; SameSite=Lax`;
 }
 
+// Tokens left in browser storage by the cross-site setup are removed on the
+// first load in same-origin mode: they are never read again.
+if (SAME_ORIGIN_API && typeof window !== 'undefined') {
+  try {
+    localStorage.removeItem('vantro_token');
+    localStorage.removeItem('vantro_csrf_token');
+    localStorage.removeItem('vantro_auth_mode');
+    sessionStorage.removeItem('vantro_token');
+    document.cookie = 'vantro_token=; path=/; max-age=0; SameSite=Lax';
+  } catch { /* storage blocked: nothing stored either */ }
+}
+
 export function getToken(): string | null {
-  if (typeof window === 'undefined') return null;
+  if (typeof window === 'undefined' || SAME_ORIGIN_API) return null;
   return localStorage.getItem('vantro_token');
 }
 
@@ -54,6 +71,8 @@ export async function authenticatedFetch(path: string, options: RequestInit = {}
 
 function getCsrfToken(): string | null {
   if (typeof window === 'undefined') return null;
+  // Same origin: the CSRF cookie is first-party and readable (the session cookie is not).
+  if (SAME_ORIGIN_API) return getCookie(HOST_CSRF_COOKIE);
   // Primary: the value mirrored from the login/signup response body (works
   // cross-origin). Fallback: reading the cookie directly, which only ever
   // succeeds when frontend and backend share an origin (e.g. local dev
@@ -80,6 +99,7 @@ const AUTH_MODE_KEY = 'vantro_auth_mode';
 type AuthMode = 'cookie' | 'bearer';
 
 export function getAuthMode(): AuthMode {
+  if (SAME_ORIGIN_API) return 'cookie';
   if (typeof window === 'undefined') return 'bearer';
   return localStorage.getItem(AUTH_MODE_KEY) === 'cookie' ? 'cookie' : 'bearer';
 }
@@ -194,7 +214,7 @@ export async function request<T>(path: string, options: RequestInit = {}, timeou
     // cross-origin fetch() CAN read (it's an exposed response header, not a
     // cookie). So any already-logged-in user gets backfilled on the very
     // next authenticated API call this page makes, no re-login needed.
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && !SAME_ORIGIN_API) {
       const headerCsrf = res.headers.get('x-csrf-token');
       if (headerCsrf && localStorage.getItem(CSRF_TOKEN_KEY) !== headerCsrf) {
         localStorage.setItem(CSRF_TOKEN_KEY, headerCsrf);
@@ -260,11 +280,11 @@ function ensureDataUrl(value: string, mimeType: string): string {
 
 /** A sign-in answer: a session, or a request for the second step. */
 export type SignInResult =
-  | { token: string; csrf_token?: string | null; user: User; mfaRequired?: undefined }
+  | { token?: string; csrf_token?: string | null; user: User; mfaRequired?: undefined }
   | { mfaRequired: true; mfaToken: string; methods?: ('totp' | 'passkey')[]; token?: undefined; user?: undefined; csrf_token?: undefined };
 
 /** A session answer from a sign-in or a sign-in setting change. */
-export type SessionResult = { token: string; csrf_token?: string | null; user: User };
+export type SessionResult = { token?: string; csrf_token?: string | null; user: User };
 
 /** A place this account is signed in (web or the Starlane apps). */
 export interface AccountSession { id: string; kind: 'web' | 'app'; current: boolean; device: string; signedInWith: string; twoStep: boolean; network: string | null; createdAt: string; lastSeenAt: string; expiresAt: string }
@@ -291,16 +311,16 @@ async function signInCall<T>(path: string, body?: unknown): Promise<T> {
 export const api = {
   auth: {
     signup: (body: { email: string; phone: string; business_name: string; password: string }) =>
-      request<{ token: string; csrf_token?: string | null; user: User }>('/api/auth/signup', { method: 'POST', body: JSON.stringify(body) }),
+      request<{ token?: string; csrf_token?: string | null; user: User }>('/api/auth/signup', { method: 'POST', body: JSON.stringify(body) }),
     // With two-step sign-in on, the answer is { mfaRequired, mfaToken } instead of a session.
     login: (body: { email: string; password: string }) =>
       signInCall<SignInResult>('/api/auth/login', body),
     mfaVerify: (mfaToken: string, code: string) =>
-      signInCall<{ token: string; csrf_token?: string | null; user: User; method: 'totp' | 'recovery'; recoveryCodesLeft: number }>('/api/auth/mfa/verify', { mfaToken, code }),
+      signInCall<{ token?: string; csrf_token?: string | null; user: User; method: 'totp' | 'recovery'; recoveryCodesLeft: number }>('/api/auth/mfa/verify', { mfaToken, code }),
     // Organization single sign-on (OIDC).
     ssoStart: (email: string) => signInCall<{ authorizeUrl: string }>('/api/auth/sso/start', { email }),
     ssoExchange: (id: string, code: string) =>
-      signInCall<{ token: string; csrf_token?: string | null; user: User; organizationId: string }>('/api/auth/sso/exchange', { id, code }),
+      signInCall<{ token?: string; csrf_token?: string | null; user: User; organizationId: string }>('/api/auth/sso/exchange', { id, code }),
     // Passkeys (WebAuthn). The options/response objects are the WebAuthn JSON
     // forms handled by @simplewebauthn/browser.
     passkeySignInOptions: () => signInCall<{ options: any }>('/api/auth/passkey/options', {}),
@@ -341,7 +361,7 @@ export const api = {
     // The desktop app's own window signing in to the website: trades the
     // app's single-use code for a normal web session.
     webExchange: (id: string, code: string) =>
-      signInCall<{ token: string; csrf_token?: string | null; user: User }>('/api/auth/web/exchange', { id, code }),
+      signInCall<{ token?: string; csrf_token?: string | null; user: User }>('/api/auth/web/exchange', { id, code }),
   },
 
   // ─── Dashboard ──────────────────────────────────────────
@@ -1047,13 +1067,26 @@ export interface DataConnection {
 // Awaiting it is optional: the bearer fallback is written synchronously first,
 // so a caller that navigates immediately is still authenticated either way.
 export async function saveAuth(
-  token: string,
+  token: string | null | undefined,
   user: User,
   rememberMe = true,
   csrfToken?: string | null,
 ): Promise<AuthMode> {
   // Clear any leftover demo-mode flag so real accounts never see demo data
   localStorage.removeItem('vantro_demo');
+  if (SAME_ORIGIN_API) {
+    // The server set the session as a host-only HttpOnly cookie. Nothing secret
+    // is stored here, and there is no fallback: if the cookie did not stick,
+    // sign-in fails visibly instead of quietly keeping a readable token.
+    if (!getCookie(HOST_CSRF_COOKIE)) {
+      localStorage.removeItem('vantro_user');
+      throw new Error('Sign-in could not be completed in this browser. Allow cookies for this site and try again.');
+    }
+    localStorage.setItem('vantro_user', JSON.stringify(user));
+    setClientCookie(SESSION_COOKIE, '1', rememberMe ? 30 * 24 * 60 * 60 : 12 * 60 * 60);
+    return 'cookie';
+  }
+  if (!token) throw new Error('Sign-in did not return a session.');
   localStorage.setItem('vantro_user', JSON.stringify(user));
   const maxAge = rememberMe ? 30 * 24 * 60 * 60 : 12 * 60 * 60;
   setClientCookie(SESSION_COOKIE, '1', maxAge);
