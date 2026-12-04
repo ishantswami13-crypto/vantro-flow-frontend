@@ -20,9 +20,14 @@ function originOf(url) {
 const backendOrigin = originOf(API_URL);
 const isDev = process.env.NODE_ENV !== 'production';
 
+// Same-origin mode (Project Aegis): the browser only talks to this app's own
+// /api/* proxy, so the backend origin is left out of connect-src — a page
+// cannot call the API directly and bypass the proxy.
+const sameOriginApi = process.env.NEXT_PUBLIC_SAME_ORIGIN_API === '1';
+
 const connectSrc = [
   "'self'",
-  backendOrigin,
+  ...(sameOriginApi ? [] : [backendOrigin]),
   // Local backend during `next dev`, regardless of what NEXT_PUBLIC_API_URL points at
   ...(isDev ? ['http://localhost:3001', 'http://127.0.0.1:3001'] : []),
   'https://*.posthog.com',

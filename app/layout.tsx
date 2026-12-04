@@ -9,6 +9,8 @@ import { Analytics } from "@vercel/analytics/next";
 import CookieBanner from "@/components/CookieBanner";
 import AuthenticatedRequestBridge from "@/components/providers/AuthenticatedRequestBridge";
 import { SITE, SITE_URL } from "@/lib/site";
+import { headers } from "next/headers";
+import { strictCspMode } from "@/lib/security/csp";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -68,7 +70,12 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#FAFAF9" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // A nonce only reaches Next.js's own scripts when a page is rendered per
+  // request. With the strict CSP on, reading the request headers opts every
+  // page out of static prerendering, so the landing page and the app both get
+  // a fresh nonce instead of falling back to a weaker policy.
+  if (strictCspMode(process.env) !== "off") await headers();
   return (
     <html lang="en">
       <body>
