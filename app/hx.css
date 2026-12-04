@@ -878,3 +878,22 @@ html[data-hx-motion] .hx-r.in .hd-peer { stroke-dashoffset: 0; }
 .hx-contact details summary { font-weight: 500 !important; }
 .hx-contact .hx-c-card a.sl-btn-solid { color: var(--paper); }
 .hx-contact .sl-panel .sl-badge + .sl-reasons { margin-top: 16px; }
+
+/* ── Connectivity globe (names, not logos; status from integrationsData.ts) ── */
+.hx-globe-wrap { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: calc(48px * var(--s)); align-items: center; margin-top: calc(64px * var(--s)); }
+.hx-globe { display: block; width: 100%; aspect-ratio: 1 / 1; max-height: 720px; }
+.hx-globe-key { display: grid; gap: calc(28px * var(--s)); align-content: center; }
+.hx-globe-k { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: calc(12px * var(--s)); letter-spacing: .06em; text-transform: uppercase; color: var(--fg3); }
+.hx-globe-k i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--fg2); }
+.hx-globe-k i.is-live { background: var(--fg); border-color: var(--fg); }
+.hx-globe-key ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.hx-globe-key li { font-family: var(--serif); font-size: calc(18px * var(--s)); color: var(--fg); line-height: 1.25; }
+.hx-globe-key li span { display: block; font-family: var(--sans); font-size: calc(12.5px * var(--s)); color: var(--fg3); }
+.hx-globe-key ul.is-planned { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; }
+.hx-globe-key ul.is-planned li { font-family: var(--sans); font-size: calc(13.5px * var(--s)); color: var(--fg2); }
+@media (max-width: 860px) {
+  .hx-globe-wrap { grid-template-columns: 1fr; }
+}
+.hx-globe-key ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
+.hx-globe-key li { font-size: calc(17px * var(--s)); }
+.hx-globe-planned { margin: 0; font-size: calc(13.5px * var(--s)); line-height: 1.7; color: var(--fg3); }

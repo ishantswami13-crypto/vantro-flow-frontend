@@ -229,7 +229,7 @@ export function MemoryMock({ className = "" }: { className?: string }) {
 
 /** Sources with their real status. */
 export function SourcesMock({ className = "", items }: { className?: string; items?: Array<[string, string]> }) {
-  const rows = items ?? [["TallyPrime", "Live"], ["QuickBooks, Xero, Zoho exports", "Live"], ["Bank statements", "Live"], ["Excel, CSV, Google Sheets", "Live"], ["Live bank feeds", "Planned"], ["Xero direct", "Planned"], ["NetSuite", "Custom"]];
+  const rows = items ?? [["TallyPrime", "Live"], ["QuickBooks, Xero, Zoho exports", "Live"], ["Bank statements", "Live"], ["CSV and Google Sheets exports", "Live"], ["Live bank feeds", "Planned"], ["Xero direct", "Planned"], ["NetSuite", "Custom"]];
   return (
     <div className={`hx-mock float ${className}`} aria-hidden>
       <div className="m-q">

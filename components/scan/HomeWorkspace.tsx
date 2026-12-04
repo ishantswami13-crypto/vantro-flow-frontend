@@ -7,11 +7,13 @@ import { request } from "@/lib/api";
 import { osApi } from "@/lib/os";
 import { HistoryTable, StatusText } from "@/components/hv/Pieces";
 import { Lettermark } from "@/components/v32/ui";
-import { decisionsApi, money, daysUntil, shortDate, relTime } from "@/lib/decisions";
+import { relTime } from "@/lib/decisions";
+import { DailyBrief } from "@/components/scan/DailyBrief";
 import { startThread } from "@/lib/scanStore";
 
 // Under the Home box, the workspace the public site shows on its product
-// views: ready questions, what is waiting on the owner, the Vault folders
+// views: ready questions, the daily brief (what changed, what is at stake,
+// what needs a decision, what is prepared, what worked), the Vault folders
 // and the agents that can work on them. Each block is real data read after
 // the box is already usable, so the box never waits on it, and a block with
 // nothing real in it is left out rather than filled with samples.
@@ -35,13 +37,9 @@ function FolderIcon() {
 
 export function HomeWorkspace() {
   const router = useRouter();
-  const decisions = useQuery({ queryKey: ["decisions", "active"], queryFn: () => decisionsApi.list("active"), staleTime: 15_000 });
   const vault = useQuery({ queryKey: ["vault"], queryFn: () => request<{ folders: Folder[] }>("/api/vault"), staleTime: 60_000 });
   const agents = useQuery({ queryKey: ["os-agents"], queryFn: () => osApi.agents(), staleTime: 60_000 });
 
-  const waiting = (decisions.data?.decisions || [])
-    .filter((d) => ["OPEN", "NEEDS_INFORMATION", "SELECTED", "APPROVED"].includes(d.status))
-    .slice(0, 4);
   const folders = (vault.data?.folders || []).filter((f) => f.count > 0).slice(0, 3);
   const runnable = (agents.data?.agents || []).slice(0, 3);
   const tracked = (agents.data?.agents || []).filter((a) => a.runHistory);
@@ -69,35 +67,7 @@ export function HomeWorkspace() {
         <Link href="/library/all" className="hw-pill hw-pill-more">View all</Link>
       </div>
 
-      {waiting.length > 0 && (
-        <section className="hw-sec">
-          <div className="hw-head">
-            <div>
-              <h2 className="hw-h">Waiting on you</h2>
-              <p className="hw-sub">Decisions Starlane raised from your ledger</p>
-            </div>
-            <Link href="/prepared" className="hw-link">All approvals</Link>
-          </div>
-          <ul className="hw-list">
-            {waiting.map((d) => {
-              const stake = d.materiality?.expectedUncollected90 ?? d.materiality?.workingCapitalTiedUp ?? d.materiality?.revenueExposure ?? null;
-              const left = daysUntil(d.deadline || d.window?.latestSafeAt || null);
-              return (
-                <li key={d.id}>
-                  <Link href={`/decisions/${d.id}`} className="hw-row">
-                    <span className="hw-dot" aria-hidden="true" />
-                    <span className="hw-row-t">{d.title}</span>
-                    <span className="hw-row-m tabular-nums">{stake != null ? money(stake, d.currency) : ""}</span>
-                    <span className={`hw-row-d ${left != null && left <= 7 ? "is-soon" : ""}`}>
-                      {left == null ? "" : left < 0 ? "Window closed" : left === 0 ? "Decide today" : `By ${shortDate(d.deadline || d.window?.latestSafeAt || null)}`}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
+      <DailyBrief />
 
       {folders.length > 0 && (
         <section className="hw-sec">

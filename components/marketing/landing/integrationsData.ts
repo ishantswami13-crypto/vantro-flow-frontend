@@ -15,7 +15,7 @@ export const STATE_LABEL: Record<State, string> = { live: "Live", planned: "Plan
 export const CATEGORIES: Category[] = [
   { k: "Accounting", id: "accounting", about: "Invoices, receipts, payments, credit terms and ledgers.", items: [
     { n: "TallyPrime", s: "live", via: "Local read-only bridge" },
-    { n: "Accounting exports", s: "live", via: "CSV or XLSX file; QuickBooks, Xero and Zoho Books exports recognised" },
+    { n: "Accounting exports", s: "live", via: "CSV file; QuickBooks, Xero and Zoho Books exports recognised" },
     { n: "QuickBooks Online", s: "planned", via: "Direct connection" },
     { n: "Xero", s: "planned", via: "Direct connection" },
     { n: "Zoho Books", s: "planned", via: "Direct connection" },
@@ -30,14 +30,14 @@ export const CATEGORIES: Category[] = [
     { n: "Microsoft Dynamics 365 Business Central", s: "planned", via: "Direct connection" },
   ] },
   { k: "Banking", id: "banking", about: "Account movements and balances.", items: [
-    { n: "Bank statement import", s: "live", via: "CSV or XLSX file" },
+    { n: "Bank statement import", s: "live", via: "CSV file" },
     { n: "Plaid (US and Canada bank feeds)", s: "planned", via: "Direct connection" },
     { n: "Open Banking (UK and EU)", s: "planned", via: "Direct connection" },
   ] },
   { k: "Spreadsheets and files", id: "spreadsheets", about: "Anything kept outside a system of record.", items: [
     { n: "CSV", s: "live", via: "File import" },
-    { n: "Excel", s: "live", via: "File import" },
-    { n: "Google Sheets", s: "live", via: "Export to CSV or XLSX" },
+    { n: "Excel", s: "planned", via: "Off in this release; save as CSV" },
+    { n: "Google Sheets", s: "live", via: "Export to CSV" },
     { n: "Google Sheets, live sync", s: "planned", via: "Direct connection" },
     { n: "Excel on Microsoft 365", s: "planned", via: "Direct connection" },
     { n: "Airtable", s: "planned", via: "Direct connection" },
@@ -62,11 +62,11 @@ export const CATEGORIES: Category[] = [
   ] },
   { k: "Inventory and logistics", id: "inventory", about: "Stock, cover and shipments.", items: [
     { n: "Stock from TallyPrime", s: "live", via: "Local read-only bridge" },
-    { n: "Stock exports", s: "live", via: "CSV or XLSX file" },
+    { n: "Stock exports", s: "live", via: "CSV file" },
     { n: "ShipStation", s: "planned", via: "Direct connection" },
   ] },
   { k: "Communication", id: "communication", about: "Where promises, disputes and approvals are written down.", items: [
-    { n: "Gmail", s: "live", via: "Outbound email, once messaging is enabled" },
+    { n: "Gmail", s: "planned", via: "Built; switched off until messaging is enabled" },
     { n: "WhatsApp Business", s: "planned", via: "Built; switched off until enabled" },
     { n: "Outlook", s: "planned", via: "Direct connection" },
     { n: "Slack", s: "planned", via: "Direct connection" },
