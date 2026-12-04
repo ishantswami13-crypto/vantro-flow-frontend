@@ -1,0 +1,118 @@
+name: Browsers (Aegis)
+
+# Project Aegis: the integrated product (this app + the backend + Postgres)
+# in real browser engines, desktop and mobile, over HTTPS, with the strict
+# nonce CSP ENFORCED. Checks sign-in, cookie-only sessions, the same-origin
+# proxy, cross-site refusal, CSRF, logout, and lists anything the CSP blocks.
+# External messaging stays off; no production system is contacted.
+
+on:
+  push:
+    branches: ["main", "claude/project-thread-hi9fww"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      backend_ref:
+        description: Backend branch or commit to test against
+        required: false
+
+concurrency:
+  group: browsers-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    name: "${{ matrix.name }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "Chromium", browser: chromium }
+          - { name: "Firefox", browser: firefox }
+          - { name: "WebKit", browser: webkit }
+          - { name: "Pixel 7 (Chromium)", browser: chromium, device: "Pixel 7" }
+          - { name: "iPhone 15 (WebKit)", browser: webkit, device: "iPhone 15" }
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: starlane_e2e
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # The Aegis backend line; main does not have the same-origin session yet.
+      BACKEND_REF: ${{ inputs.backend_ref || 'claude/project-thread-hi9fww' }}
+      BFF_SHARED_SECRET: ci-only-bff-shared-secret-0123456789abcdef
+      APP: https://127.0.0.1:3443
+      BACKEND: http://127.0.0.1:8960
+      EMAIL: e2e-owner@test.starlane.invalid
+      PASSWORD: E2e-only-pass-2026!
+      CSP_ENFORCE: "1"
+      BROWSER: ${{ matrix.browser }}
+      DEVICE: ${{ matrix.device }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ishantswami13-crypto/vantro-flow-backend
+          ref: ${{ env.BACKEND_REF }}
+          path: backend
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+
+      - name: Backend (migrate, start)
+        working-directory: backend
+        env:
+          PGSSLMODE: disable
+          DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/starlane_e2e
+          JWT_SECRET: ci-only-jwt-secret-not-used-anywhere-else-0123456789
+          PORT: "8960"
+          FEATURE_EXTERNAL_MESSAGE_SENDING_ENABLED: "false"
+        run: |
+          npm ci
+          npm run db:migrate
+          nohup node server.js > ../backend.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf "$BACKEND/api/health" >/dev/null && break; sleep 1; done
+          curl -sf "$BACKEND/api/health" >/dev/null
+          curl -sf -X POST "$BACKEND/api/auth/signup" -H 'content-type: application/json' \
+            -d "{\"email\":\"$EMAIL\",\"phone\":\"9999900001\",\"business_name\":\"E2E Owner\",\"password\":\"$PASSWORD\"}" >/dev/null
+
+      - name: App (strict CSP enforced, same-origin API), behind HTTPS
+        env:
+          NEXT_PUBLIC_SAME_ORIGIN_API: "1"
+          NEXT_PUBLIC_API_URL: http://127.0.0.1:8960
+          BFF_BACKEND_ORIGIN: http://127.0.0.1:8960
+          BFF_ALLOW_LOCAL_HTTP: "1"
+        run: |
+          npm ci
+          npm run build
+          nohup npx next start -p 3100 > app.log 2>&1 &
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 1 \
+            -subj /CN=127.0.0.1 -addext "subjectAltName=IP:127.0.0.1,DNS:localhost" 2>/dev/null
+          nohup node scripts/e2e/tls-front.mjs cert.pem key.pem 3443 3100 > tls.log 2>&1 &
+          for i in $(seq 1 60); do curl -skf "$APP/login" >/dev/null && break; sleep 1; done
+
+      - name: Install the browser engine
+        run: |
+          npm i --no-save playwright@1.63.0
+          npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Sessions, proxy, cross-site, CSRF, logout
+        run: node scripts/e2e/same-origin-session.mjs
+
+      - name: Strict CSP violations, public and signed-in pages
+        run: node scripts/e2e/csp-violations.mjs --json csp-violations.json
+
+      - name: Logs on failure
+        if: failure()
+        run: tail -n 80 backend.log app.log tls.log || true

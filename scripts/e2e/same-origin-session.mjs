@@ -3,7 +3,13 @@
 // NEXT_PUBLIC_SAME_ORIGIN_API=1 and running on APP, a seeded account.
 //   APP=http://127.0.0.1:3100 BACKEND=http://127.0.0.1:8960 EMAIL=… PASSWORD=… node scripts/e2e/same-origin-session.mjs
 import { createRequire } from 'node:module';
-const { chromium } = createRequire(import.meta.url)('playwright');
+const { chromium, firefox, webkit, devices } = createRequire(import.meta.url)('playwright');
+// BROWSER=chromium|firefox|webkit, DEVICE=<Playwright device name, e.g. "iPhone 15">.
+const DEVICE = process.env.DEVICE ? devices[process.env.DEVICE] : {};
+if (process.env.DEVICE && !DEVICE) throw new Error(`unknown device ${process.env.DEVICE}`);
+const ENGINE_NAME = process.env.BROWSER || (DEVICE.defaultBrowserType ?? 'chromium');
+const ENGINE = { chromium, firefox, webkit }[ENGINE_NAME];
+const LABEL = process.env.DEVICE ? `${process.env.DEVICE} (${ENGINE_NAME})` : ENGINE_NAME;
 import http from 'node:http';
 
 const APP = process.env.APP; const BACKEND = process.env.BACKEND;
@@ -23,8 +29,8 @@ const evil = http.createServer((req, res) => {
 });
 await new Promise((r) => evil.listen(3199, 'localhost', r));
 
-const browser = await chromium.launch();
-const ctx = await browser.newContext();
+const browser = await ENGINE.launch();
+const ctx = await browser.newContext({ ...DEVICE, ignoreHTTPSErrors: true });
 const page = await ctx.newPage();
 const hosts = new Set();
 const cspReports = [];
@@ -32,8 +38,10 @@ page.on('request', (r) => hosts.add(new URL(r.url()).host));
 page.on('console', (m) => { if (/Content Security Policy|Content-Security-Policy/i.test(m.text())) cspReports.push(m.text().slice(0, 200)); });
 
 await page.goto(`${APP}/login`);
-const cspHeader = (await page.request.get(`${APP}/login`)).headers()['content-security-policy-report-only'] || '';
-check('strict nonce CSP is sent report-only', /'nonce-[^']+' 'strict-dynamic'/.test(cspHeader) && !/unsafe-eval/.test(cspHeader));
+const loginHeaders = (await page.request.get(`${APP}/login`)).headers();
+const enforced = process.env.CSP_ENFORCE === '1';
+const cspHeader = (enforced ? loginHeaders['content-security-policy'] : loginHeaders['content-security-policy-report-only']) || '';
+check(`strict nonce CSP is sent ${enforced ? 'enforced' : 'report-only'}`, /'nonce-[^']+' 'strict-dynamic'/.test(cspHeader) && !/unsafe-eval/.test(cspHeader));
 await page.fill('#email', process.env.EMAIL);
 await page.click('button[type=submit]');
 await page.fill('#password', process.env.PASSWORD);
@@ -83,5 +91,5 @@ console.log(`\nCSP report-only console messages: ${cspReports.length}`);
 for (const m of cspReports.slice(0, 8)) console.log('   ', m);
 await browser.close(); evil.close();
 const failed = results.filter((r) => !r.ok).length;
-console.log(`\n${results.length - failed} passed, ${failed} failed (Chromium)`);
+console.log(`\n${results.length - failed} passed, ${failed} failed (${LABEL})`);
 if (failed) process.exitCode = 1;

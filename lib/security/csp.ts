@@ -12,6 +12,15 @@ export interface StrictCspOptions {
   reportUri?: string;
 }
 
+export type StrictCspMode = 'off' | 'report-only' | 'enforce';
+
+/** CSP_ENFORCE=1 enforces the strict policy; CSP_REPORT_ONLY=1 only reports. */
+export function strictCspMode(env: Record<string, string | undefined>): StrictCspMode {
+  if (env.CSP_ENFORCE === '1') return 'enforce';
+  if (env.CSP_REPORT_ONLY === '1') return 'report-only';
+  return 'off';
+}
+
 export function makeNonce(): string {
   const bytes = new Uint8Array(16);
   crypto.getRandomValues(bytes);

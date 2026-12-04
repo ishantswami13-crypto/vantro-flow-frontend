@@ -1,11 +1,14 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { makeNonce, strictPolicy } from './lib/security/csp';
+import { makeNonce, strictCspMode, strictPolicy } from './lib/security/csp';
 
-// Report-only strict CSP (lib/security/csp.ts). Off unless CSP_REPORT_ONLY=1,
-// so production behaviour is unchanged until the rollout is approved.
-function withReportOnlyCsp(request: NextRequest): NextResponse {
-  if (process.env.CSP_REPORT_ONLY !== '1') return NextResponse.next();
+// Strict nonce CSP (lib/security/csp.ts). Off unless CSP_REPORT_ONLY=1
+// (report only) or CSP_ENFORCE=1, so production behaviour is unchanged until
+// the rollout is approved. Both modes need the build to have the same flag,
+// because app/layout.tsx renders pages per request only when it is set.
+function withStrictCsp(request: NextRequest): NextResponse {
+  const mode = strictCspMode(process.env);
+  if (mode === 'off') return NextResponse.next();
   const nonce = makeNonce();
   const apiOrigin = (() => { try { return new URL(process.env.NEXT_PUBLIC_API_URL || '').origin; } catch { return null; } })();
   const connect = ["'self'", ...(process.env.NEXT_PUBLIC_SAME_ORIGIN_API === '1' || !apiOrigin ? [] : [apiOrigin]),
@@ -16,11 +19,9 @@ function withReportOnlyCsp(request: NextRequest): NextResponse {
   headers.set('content-security-policy', policy);
   headers.set('x-nonce', nonce);
   const res = NextResponse.next({ request: { headers } });
-  res.headers.set('Content-Security-Policy-Report-Only', policy);
+  res.headers.set(mode === 'enforce' ? 'Content-Security-Policy' : 'Content-Security-Policy-Report-Only', policy);
   // The Reporting API needs an absolute URL; build it from the host the browser addressed.
-  const host = request.headers.get('x-forwarded-host') || request.headers.get('host');
-  const proto = request.headers.get('x-forwarded-proto') || request.nextUrl.protocol.replace(':', '');
-  if (host && /^[A-Za-z0-9.:-]+$/.test(host)) res.headers.set('Reporting-Endpoints', `csp="${proto === 'http' ? 'http' : 'https'}://${host}/csp-report"`);
+  res.headers.set('Reporting-Endpoints', `csp="${publicOrigin(request)}/csp-report"`);
   return res;
 }
 
@@ -55,6 +56,19 @@ const RETIRED = [
   '/ca-portal', '/referrals', '/supply-chain-actions',
 ];
 
+// Redirect on the origin the browser addressed. request.url can carry the
+// server's internal host (for example localhost behind a proxy), which would
+// send the browser to another origin; Next.js needs an absolute Location.
+function publicOrigin(request: NextRequest): string {
+  const host = request.headers.get('x-forwarded-host') || request.headers.get('host');
+  const proto = (request.headers.get('x-forwarded-proto') || request.nextUrl.protocol.replace(':', '')) === 'http' ? 'http' : 'https';
+  return host && /^[A-Za-z0-9.-]+(:\d{1,5})?$/.test(host) ? `${proto}://${host}` : new URL(request.url).origin;
+}
+
+function redirectTo(request: NextRequest, path: string): NextResponse {
+  return NextResponse.redirect(new URL(path, publicOrigin(request)), 307);
+}
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -76,19 +90,19 @@ export function middleware(request: NextRequest) {
 
   // Logged-in users visiting root, login or signup → the product home
   if ((pathname === '/' || pathname === '/login' || pathname === '/signup') && hasSession) {
-    return NextResponse.redirect(new URL(APP_HOME, request.url));
+    return redirectTo(request, APP_HOME);
   }
 
   if (RETIRED.some(p => pathname === p || pathname.startsWith(p + '/'))) {
-    return NextResponse.redirect(new URL(hasSession ? APP_HOME : '/login', request.url));
+    return redirectTo(request, hasSession ? APP_HOME : '/login');
   }
 
   // Protected routes without token → send to login
   if (!hasSession && PROTECTED.some(p => pathname === p || pathname.startsWith(p + '/'))) {
-    return NextResponse.redirect(new URL('/login', request.url));
+    return redirectTo(request, '/login');
   }
 
-  return withReportOnlyCsp(request);
+  return withStrictCsp(request);
 }
 
 export const config = {

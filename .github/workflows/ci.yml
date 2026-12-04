@@ -76,6 +76,8 @@ jobs:
       - run: npm ci
       - name: Proxy tests (fixed destination, headers, cookies, CSRF origin, limits, streaming)
         run: npm run test:bff
+      - name: Strict CSP policy tests
+        run: npm run test:csp
       - name: Build in same-origin mode
         run: npm run build
         env:
