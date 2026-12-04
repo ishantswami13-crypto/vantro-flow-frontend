@@ -604,7 +604,31 @@ export type SimilarDecision = {
 };
 export type SimilarResponse = { similar: SimilarDecision[]; note?: string; method?: string };
 
+// The daily executive brief (GET /api/decisions/brief): read-only and
+// deterministic. Amounts are per currency and never added across currencies.
+export type BriefChange = { decisionId: string; title: string | null; type: string; group: 'new' | 'revised' | 'retired' | 'acted' | 'outcome'; label: string; by: string; at: string };
+export type BriefAttention = { id: string; kind: string; title: string; status: string; currency: string; stake: number | null; deadline: string | null; whyNow: string | null; recommendation: { key: string; label: string } | null; evidenceCount: number; unknownCount: number };
+export type BriefResult = { decisionId: string; title: string; mode: string; status: string; reason: string | null; attribution: string | null; attributionNote: string | null; checkedAt: string | null };
+export type DailyBrief = {
+  asOf: string;
+  since: string;
+  sinceSource: 'reader' | 'default';
+  headline: string;
+  method: string;
+  changed: { counts: Record<'new' | 'revised' | 'retired' | 'acted' | 'outcome' | 'other', number>; items: BriefChange[] };
+  exposure: { atStakeByCurrency: Record<string, number>; receivablesByCurrency: Record<string, { open: number; overdue: number; openCount: number; overdueCount: number }> | null };
+  attention: BriefAttention[];
+  attentionTotal: number;
+  prepared: { pending: number; items: { id: string; title: string; actionType: string; decisionId: string | null; decisionTitle: string | null; createdAt: string }[] };
+  results: BriefResult[];
+  awaitingFirstCheck: number;
+  underWatch: number;
+  pilotMode: 'SHADOW' | 'LIVE';
+  externalSendEnabled: boolean;
+};
+
 export const decisionsApi = {
+  brief: (since?: string | null) => call<DailyBrief>('GET', `/brief${since ? `?since=${encodeURIComponent(since)}` : ''}`),
   today: () => call<TodayResponse>('GET', '/today'),
   list: (scope: 'active' | 'closed' | 'all' = 'active') => call<{ decisions: DecisionListItem[]; lastDiscovery: { at: string; status: string } | null }>('GET', `?scope=${scope}`),
   discover: () => call<DiscoverResponse>('POST', '/discover', {}, 120_000),

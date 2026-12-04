@@ -10,6 +10,8 @@ import { HeroDashboard } from "@/components/marketing/hx/HeroDashboard";
 import { CloseWindow, ReviewWindow, DuoPaint, AgentRunView, AccFrame } from "@/components/marketing/hx/DuoViews";
 import { IntroducingFilm } from "@/components/marketing/site/CommandCenterVideo";
 import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
+import { ConnectivityGlobe } from "@/components/marketing/hx/ConnectivityGlobe";
+import { CATEGORIES } from "@/components/marketing/landing/integrationsData";
 import "./ccv.css";
 
 // Starlane, public homepage. Product views are sample data on a fictional
@@ -17,11 +19,11 @@ import "./ccv.css";
 // does and the rules it keeps.
 
 const HOME_DESCRIPTION =
-  "Starlane is the agent platform for finance teams: agents read your ledgers, bank statements and stock read-only, work out what changed and what to do, and nothing reaches a customer or supplier until a person approves it.";
+  "Starlane is enterprise intelligence infrastructure for leadership and operating teams: it reads the systems a business already runs, works out what changed, what it puts at risk and what to decide, shows the evidence behind every figure, and nothing reaches a customer or supplier until a person approves it.";
 
 export const metadata: Metadata = pageMetadata({
   path: "/",
-  title: `${SITE.name} · Agents for finance teams that show their work`,
+  title: `${SITE.name} · Enterprise intelligence that shows its work`,
   absoluteTitle: true,
   description: HOME_DESCRIPTION,
 });
@@ -37,11 +39,20 @@ const STRUCTURED = {
   ],
 };
 
+// The connectivity globe: every connection from integrationsData.ts, with
+// its real status. Working today first, then planned. Names, not logos.
+const GLOBE_LIVE = CATEGORIES.flatMap((c) => c.items).filter((i) => i.s === "live");
+const GLOBE_PLANNED = CATEGORIES.flatMap((c) => c.items).filter((i) => i.s === "planned" && !/^More |, live sync$| on Microsoft 365$/.test(i.n));
+const GLOBE_NODES = [
+  ...GLOBE_LIVE.map((i) => ({ n: i.n, live: true })),
+  ...GLOBE_PLANNED.map((i) => ({ n: i.n.replace(/ \(.*\)$/, ""), live: false })),
+];
+
 // The systems Starlane reads, cycling in place: only connections that are
 // live today (integrationsData.ts), then the currencies it reads as booked.
 const SOURCES = [
-  ["TallyPrime", "Bank statements", "Excel", "Google Sheets", "CSV", "Stock exports"],
-  ["QuickBooks exports", "Xero exports", "Zoho Books exports", "Promise log", "Credit notes", "Supplier bills"],
+  ["TallyPrime", "Bank statements", "Sales orders", "Google Sheets", "CSV", "Stock exports"],
+  ["QuickBooks exports", "Xero exports", "Zoho Books exports", "Purchase orders", "Goods receipts", "Supplier bills"],
   ["USD", "EUR", "GBP", "INR", "AED", "SGD"],
 ];
 
@@ -93,8 +104,8 @@ export default function HomePage() {
     <HxShell>
       <JsonLd data={STRUCTURED} />
       <Hero
-        title={<>Run Finance on Agents That Show Their Work</>}
-        lead="Finance teams and owners use Starlane to see what changed overnight, what it puts at risk and what to do, with the evidence behind every figure."
+        title={<>Enterprise Intelligence That Shows Its Work</>}
+        lead="Executives, department leaders and operations teams use Starlane to see what changed, what it puts at risk and what to decide next, with the evidence behind every figure and a person approving every action."
       >
         <div className="hx-panel hero hd-host"><HeroDashboard /></div>
       </Hero>
@@ -106,12 +117,35 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="hx-s ink pt128 pb128" aria-labelledby="globe-h">
+        <div className="hx-w">
+          <CenterHead
+            title={<span id="globe-h">Connected to the Systems Enterprises Run On</span>}
+            body={"Starlane links ledgers, orders, stock and signals into one sourced record.\nSolid points work today. Hollow points are planned, not yet available."}
+          />
+          <div className="hx-globe-wrap hx-r fade">
+            <ConnectivityGlobe nodes={GLOBE_NODES} />
+            <div className="hx-globe-key">
+              <div>
+                <p className="hx-globe-k"><i className="is-live" aria-hidden="true" />Working today</p>
+                <ul>{GLOBE_LIVE.map((i) => <li key={i.n}>{i.n}<span>{i.via}</span></li>)}</ul>
+              </div>
+              <div>
+                <p className="hx-globe-k"><i aria-hidden="true" />Planned</p>
+                <p className="hx-globe-planned">{GLOBE_PLANNED.map((i) => i.n).join(" · ")}</p>
+              </div>
+              <Link href="/integrations" className="hx-arrow hx-b2">Every connection and its status <i>→</i></Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="hx-s pt64" aria-labelledby="one-h">
         <div className="hx-w">
-          <CenterHead title={<span id="one-h">One Platform for Finance Work</span>} body={"Owners and finance teams work from one sourced record. Agents run the\nrepetitive work, and every action waits for a person."} />
+          <CenterHead title={<span id="one-h">One Sourced Record for Leaders and Operating Teams</span>} body={"Executives, finance and operations work from the same evidence. Agents run\nthe repetitive work, and every action waits for a person."} />
           <DuoCards items={[
             { title: "For Finance Teams", body: "Close faster on one record across ledgers, bank and stock, with agents doing the matching and first pass.", href: "/solutions/finance-teams", cta: "Explore Starlane for Finance Teams", tone: "moss", view: <CloseWindow />, paint: <DuoPaint id="dp-a" base="#3A4746" light="#56625F" dark="#141716" /> },
-            { title: "For Owners", body: "Know who owes you, who broke a promise and what cash is at risk, and approve the next step from your phone.", href: "/solutions/owners", cta: "Explore Starlane for Owners", tone: "umber", view: <ReviewWindow />, paint: <DuoPaint id="dp-b" base="#4A4535" light="#625B47" dark="#15130F" /> },
+            { title: "For Executives and Owners", body: "Know what changed, which customer orders and cash are at risk, and approve the next step from your phone.", href: "/solutions/owners", cta: "Explore Starlane for Executives", tone: "umber", view: <ReviewWindow />, paint: <DuoPaint id="dp-b" base="#4A4535" light="#625B47" dark="#15130F" /> },
           ]} />
         </div>
       </section>
@@ -131,7 +165,7 @@ export default function HomePage() {
 
       <section className="hx-s pt160 pb128" aria-labelledby="inn-h">
         <div className="hx-w">
-          <h2 id="inn-h" className="hx-h2 hx-r">Product Built for the People Who Run the Numbers</h2>
+          <h2 id="inn-h" className="hx-h2 hx-r">Product Built for the People Who Run the Business</h2>
           <Accordion items={ACC} />
         </div>
       </section>

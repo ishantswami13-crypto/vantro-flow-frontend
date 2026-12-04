@@ -129,7 +129,7 @@ export const MODULES: Module[] = [
     feats: [
       { title: "Sources, Kept Honest", lead: "Every source carries its real status: live today, planned, or built for your pilot.", tone: "slate", view: <SourcesMock />, points: [
         ["TallyPrime", "Through the desktop bridge, read-only, with a credential you can revoke."],
-        ["Exports", "QuickBooks, Xero and Zoho Books exports, Excel, CSV and Google Sheets."],
+        ["Exports", "QuickBooks, Xero and Zoho Books exports, CSV and Google Sheets exports. Excel is off in this release."],
         ["Bank statements and stock", "Imported as files and joined to the ledger."],
       ] },
       { title: "Traceable to the Line", lead: "Open any figure and see the record it came from, down to the invoice or statement line.", tone: "moss", view: <LedgerMock />, points: [
@@ -175,7 +175,7 @@ export const MODULES: Module[] = [
     feats: [
       { title: "Connect in Minutes", lead: "TallyPrime through the desktop bridge; everything else as files you already export.", tone: "moss", view: <SourcesMock />, points: [
         ["Desktop bridge", "Runs on one Windows machine, reads TallyPrime and sends nothing back to it."],
-        ["Files and exports", "Excel, CSV, Google Sheets and accounting exports, recognised on import."],
+        ["Files and exports", "CSV, Google Sheets exports and accounting exports, recognised on import."],
         ["Custom connectors", "Built for a pilot on the connector framework: API, webhook, database or file."],
       ] },
       { title: "Scoped by Entity", lead: "Work across entities without mixing their records.", tone: "slate", view: <ScopeMock />, points: [
@@ -187,7 +187,7 @@ export const MODULES: Module[] = [
     usesTitle: "What Teams Connect", uses: [
       { k: "a", title: "Accounting", body: "TallyPrime live; QuickBooks, Xero and Zoho Books by export today, direct connections planned." },
       { k: "b", title: "Banking", body: "Bank statement import live; live bank feeds planned." },
-      { k: "c", title: "Spreadsheets", body: "Excel, CSV and Google Sheets, live." },
+      { k: "c", title: "Spreadsheets", body: "CSV and Google Sheets exports today; Excel planned." },
     ],
   },
 ];
