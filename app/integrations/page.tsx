@@ -1,104 +1,64 @@
 import type { Metadata, Viewport } from "next";
+import Link from "next/link";
 import { pageMetadata, breadcrumb } from "@/lib/site";
 import { JsonLd } from "@/components/marketing/JsonLd";
-import "../landing.css";
-import "../home.css";
-import "../start.css";
-import "../site.css";
-import Link from "next/link";
-import { SiteShell, PageHero, Index, CloseBand } from "@/components/marketing/site/Site";
-import { Stack3D, type Plate } from "@/components/marketing/site/Stack3D";
-import { IntegrationHub } from "@/components/marketing/landing/IntegrationHub";
-import { CATEGORIES } from "@/components/marketing/landing/integrationsData";
-
-const count = (state: string) => CATEGORIES.reduce((n, c) => n + c.items.filter((i) => i.s === state).length, 0);
+import { MonolithShell, StatusPill } from "@/components/monolith/Shell";
+import { Registry } from "@/components/monolith/Registry";
+import { CATEGORIES, STATUS_NOTE, countBy } from "@/lib/registry/apps";
 
 export const metadata: Metadata = pageMetadata({
   path: "/integrations",
   title: "Integrations",
   description:
-    "Every system Starlane connects to, by category, with how it connects and its real status: live today, planned, or built for your pilot.",
+    "Every app Starlane connects to, by category, with how it connects, what it can read and its real status: available today, in early access, or coming soon.",
 });
 
-export const viewport: Viewport = { themeColor: "#0F0E0D" };
+export const viewport: Viewport = { themeColor: "#F4F1EB" };
 
-// The full integrations catalogue, as reference documentation. The homepage
-// reads the same list; statuses mirror the backend connector registry.
-
-const STATES = [
-  { c: "ih-live", k: "Live", n: count("live"), b: "Works in the product today. Connections are read-only; TallyPrime is read through a local bridge, the rest through exports." },
-  { c: "ih-planned", k: "Planned", n: count("planned"), b: "On the roadmap, or built and not yet switched on. Not usable yet, and not shown as if it were." },
-  { c: "ih-custom", k: "Custom", n: count("custom"), b: "Not in the catalogue. Can be built for your pilot on the connector framework, through an API, webhook, database or file." },
-];
-
-const HERO_PLATES: Plate[] = [
-  { k: "Live", title: "TallyPrime", kind: "top" },
-  { k: "Live", title: "Excel" },
-  { k: "Live", title: "CSV" },
-  { k: "Live", title: "Google Sheets" },
-  { k: "Live", title: "Bank statements" },
-  { k: "Live", title: "Stock exports" },
-  { k: "Planned or custom", title: "ERP", kind: "plan" },
-  { k: "Planned", title: "CRM", kind: "plan" },
-  { k: "Planned", title: "Commerce", kind: "plan" },
-];
+// The public app registry (lib/registry/apps.ts), checked against the backend
+// connector registry. Statuses are never rounded up.
 
 export default function IntegrationsPage() {
   return (
-    <SiteShell>
+    <MonolithShell cta="Start with the systems you already run.">
       <JsonLd data={breadcrumb("/integrations", "Integrations")} />
-      <PageHero
-        tone="ink"
-        kicker="Integrations"
-        visual={<Stack3D plates={HERO_PLATES} variant="grid" label="Nine tiles: TallyPrime, Excel, CSV, Google Sheets, bank statements and stock exports are live and raised; ERP, CRM and commerce are planned and flat." />}
-        title={<>Works with the systems <em>you already run.</em></>}
-        lead="Each entry shows how it connects and its real status. Nothing in your systems changes: Starlane reads, and every action it proposes waits for a person."
-      >
-        <div className="f-actions">
-          <Link href="/access" className="sl-btn sl-btn-solid">Request a pilot</Link>
-          <a href="#catalogue" className="f-link">Browse the catalogue<span aria-hidden>→</span></a>
-        </div>
-      </PageHero>
-
-      <section className="f f-slab ih-states" aria-labelledby="i1-h">
-        <div className="f-wrap">
-          <Index k="Three statuses" />
-          <h2 id="i1-h" className="sl-sr">What each status means</h2>
-          <ul className="ih-grid">
-            {STATES.map((s) => (
-              <li key={s.k} className={s.c}>
-                <p className="ih-n num">{s.n}</p>
-                <h3><i aria-hidden />{s.k}</h3>
-                <p>{s.b}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section id="catalogue" className="f f-light ih-cat" aria-label="All integrations">
-        <div className="f-wrap">
-          <div className="sl sl-home ih-wrap">
-            <IntegrationHub />
+      <section className="mf-page-hero" aria-labelledby="int-h">
+        <div className="mf-w">
+          <p className="mf-mono mf-k mf-eyebrow">Integrations</p>
+          <h1 id="int-h" className="mf-d1">Every app, with its real status.</h1>
+          <p className="mf-lead">Each entry says how Starlane connects, what it can read and whether it works today. Connections are read-only: Starlane reads your systems and does not change them.</p>
+          <div className="mf-actions">
+            <Link href="/access" className="mf-btn">Request a demo</Link>
+            <a href="#catalogue" className="mf-btn ghost">Browse the registry</a>
           </div>
         </div>
       </section>
 
-      <section className="f f-slab" aria-labelledby="i3-h">
-        <div className="f-wrap f-grid">
-          <div className="f-side">
-            <Index k="Not listed?" />
-            <h2 id="i3-h" className="f-h2">If it has an export, it can connect.</h2>
-          </div>
-          <div className="f-main">
-            <p className="f-lede" style={{ marginTop: 0 }}>A system with an API, a database or an export can be connected for your pilot on the connector framework.</p>
-            <p className="f-body">Tell us what you run when you apply. We confirm what connects today and what a pilot would need, before anything is connected.</p>
-            <div className="f-actions"><Link href="/access" className="sl-btn sl-btn-solid">Request a pilot</Link></div>
+      <section className="mf-s tight" aria-label="What each status means">
+        <div className="mf-w">
+          <div className="mf-status-key">
+            <div><strong>{countBy("live")}</strong><StatusPill status="live">Available</StatusPill><p>{STATUS_NOTE.live}</p></div>
+            <div><strong>{countBy("early")}</strong><StatusPill status="early">Early access</StatusPill><p>{STATUS_NOTE.early}</p></div>
+            <div><strong>{countBy("soon")}</strong><StatusPill status="soon">Coming soon</StatusPill><p>{STATUS_NOTE.soon}</p></div>
           </div>
         </div>
       </section>
 
-      <CloseBand title="Start with the systems you have." secondary={["/security", "How connections are secured"]} />
-    </SiteShell>
+      <section id="catalogue" className="mf-s tight" aria-label="All apps" style={{ scrollMarginTop: 80 }}>
+        <div className="mf-w"><Registry categories={CATEGORIES} /></div>
+      </section>
+
+      <section className="mf-s porcelain2" aria-labelledby="nl-h">
+        <div className="mf-w mf-split">
+          <p className="mf-mono mf-k">Not listed?</p>
+          <div>
+            <h2 id="nl-h" className="mf-d2">If it has an API, a database or an export, it can connect.</h2>
+            <p className="mf-body">Post to an incoming webhook, point Starlane at a REST endpoint, or import a file, today. For a pilot, a connector for your system can be built on the same framework. Tell us what you run and we confirm what works before anything is connected.</p>
+            <p className="mf-body">Product names and logos belong to their owners and are shown only to say which products Starlane reads from or plans to. They do not imply partnership or endorsement.</p>
+            <div className="mf-actions"><Link href="/access" className="mf-btn">Tell us what you run</Link><Link href="/security" className="mf-btn ghost">How connections are secured</Link></div>
+          </div>
+        </div>
+      </section>
+    </MonolithShell>
   );
 }

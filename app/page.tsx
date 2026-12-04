@@ -2,31 +2,31 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { SITE, SITE_URL, pageMetadata } from "@/lib/site";
 import { JsonLd } from "@/components/marketing/JsonLd";
-import { HxShell, Paint } from "@/components/marketing/hx/Shell";
-import { Hero, CenterHead, DuoCards, StatRows, Controls } from "@/components/marketing/hx/Blocks";
-import { SourceGrid, Accordion, Quotes, Stories, GrowOnScroll } from "@/components/marketing/hx/Interactive";
-import { LedgerMock, DecisionMock, MemoryMock, PlanMock } from "@/components/marketing/hx/Mocks";
-import { HeroDashboard } from "@/components/marketing/hx/HeroDashboard";
-import { CloseWindow, ReviewWindow, DuoPaint, AgentRunView, AccFrame } from "@/components/marketing/hx/DuoViews";
+import { MonolithShell, StatusPill } from "@/components/monolith/Shell";
+import { IntelligenceField } from "@/components/monolith/IntelligenceField";
+import { FieldStill } from "@/components/monolith/FieldStill";
+import { AppChip } from "@/components/monolith/AppMark";
 import { IntroducingFilm } from "@/components/marketing/site/CommandCenterVideo";
-import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
+import { CATEGORIES, FIELD_APPS, countBy, iconFor } from "@/lib/registry/apps";
 import "./ccv.css";
 
-// Starlane, public homepage. Product views are sample data on a fictional
-// business. No customer names, logos or results: the proof is what the product
-// does and the rules it keeps.
+// Starlane, public homepage (Project Monolith).
+// Every capability is labelled with its real state. "Available" means it is in
+// the deployed product today; "In development" means it is being built or is in
+// review and cannot be used yet. Product views show sample data on fictional
+// businesses; Starlane names no customers.
 
 const HOME_DESCRIPTION =
-  "Starlane is the agent platform for finance teams: agents read your ledgers, bank statements and stock read-only, work out what changed and what to do, and nothing reaches a customer or supplier until a person approves it.";
+  "Starlane is an intelligence platform for the enterprise. Connect your systems through governed, read-only connections, understand your organization from one sourced record, and put agents and workflows to work, with a person approving every action.";
 
 export const metadata: Metadata = pageMetadata({
   path: "/",
-  title: `${SITE.name} · Agents for finance teams that show their work`,
+  title: `${SITE.name} · Intelligence, built into the enterprise`,
   absoluteTitle: true,
   description: HOME_DESCRIPTION,
 });
 
-export const viewport: Viewport = { themeColor: "#0F0E0D" };
+export const viewport: Viewport = { themeColor: "#F4F1EB" };
 
 const STRUCTURED = {
   "@context": "https://schema.org",
@@ -37,136 +37,204 @@ const STRUCTURED = {
   ],
 };
 
-// The systems Starlane reads, cycling in place: only connections that are
-// live today (integrationsData.ts), then the currencies it reads as booked.
-const SOURCES = [
-  ["TallyPrime", "Bank statements", "Excel", "Google Sheets", "CSV", "Stock exports"],
-  ["QuickBooks exports", "Xero exports", "Zoho Books exports", "Promise log", "Credit notes", "Supplier bills"],
-  ["USD", "EUR", "GBP", "INR", "AED", "SGD"],
+type Layer = { n: string; name: string; line: string; now: string[]; next?: string[]; href: string };
+
+const LAYERS: Layer[] = [
+  {
+    n: "01", name: "Connect", href: "/integrations",
+    line: "Governed connections to the systems you already run. Starlane reads; it does not write to your systems of record.",
+    now: [`${countBy("live")} connections available, including Gmail, TallyPrime, Google Sheets and Slack`, `${countBy("early")} more built and in early access: Salesforce, HubSpot, Stripe and others`, "Webhooks and REST polling for anything else"],
+    next: [`${countBy("soon")} further apps across ten categories`],
+  },
+  {
+    n: "02", name: "Understand", href: "/platform/memory",
+    line: "One sourced record of customers, invoices, orders, payments and messages, across companies and currencies.",
+    now: ["Several companies under one account", "Invoices kept in their own currency, with the rate shown", "Memory of how each customer behaves, visible and editable"],
+    next: ["Search and answers across documents, with sources"],
+  },
+  {
+    n: "03", name: "Reason", href: "/platform/agents",
+    line: "Agents take a piece of work, plan it, read the records and return a result you can check line by line.",
+    now: ["Give an agent work and watch each step", "Every figure marked fact, calculation, assumption or estimate", "Decisions arrive with the records behind them"],
+    next: ["Agent Studio, to design your own agents"],
+  },
+  {
+    n: "04", name: "Act", href: "/platform/decisions",
+    line: "Workflows prepare the action. A person approves it. It runs once, exactly as approved.",
+    now: ["Approval queue for every outbound message", "Runs at most once, with hard limits on actions", "Workflows started by an incoming webhook"],
+  },
+  {
+    n: "05", name: "Govern", href: "/security",
+    line: "Controls that are in the product today, and a plain list of what is not.",
+    now: ["Read-only connections and tenant-scoped requests", "Append-only audit trail of every decision", "Hashed passwords, rate-limited sign-in, revocable device keys"],
+    next: ["Single sign-on (SAML and OIDC), MFA and passkeys", "Organization roles and finance permissions"],
+  },
 ];
 
-const ACC = [
-  { k: "agents", title: "Agents", body: "Describe the work and Starlane plans it, reads the records, and returns a review-ready result with every figure sourced.", href: "/platform/agents", view: <AgentRunView /> },
-  { k: "cc", title: "Command Center", body: "Cash at risk, collections against plan and what the agents did overnight, across every entity and currency.", href: "/platform/command-center", view: <AccFrame id="acc-cc" className="acc-cc"><div className="hx-panel hero hd-host"><HeroDashboard /></div></AccFrame> },
-  { k: "dec", title: "Decisions", body: "Every recommendation arrives with its evidence, each figure marked fact, calculation, assumption or estimate.", href: "/platform/decisions", view: <AccFrame id="acc-dc" className="acc-mk"><div className="acc-win"><p className="acc-t">Decisions waiting for you</p><DecisionMock className="fit" /></div></AccFrame> },
-  { k: "vault", title: "Vault", body: "Ledgers, bank statements, contracts and policies in one place, read-only, for agents and people to work from.", href: "/platform/vault", view: <AccFrame id="acc-vt" className="acc-vt"><CloseWindow /></AccFrame> },
-  { k: "mem", title: "Memory", body: "Starlane learns how each customer pays and how your team works, and shows you what it learned so you can change it.", href: "/platform/memory", view: <AccFrame id="acc-mm" className="acc-mk"><div className="acc-win"><p className="acc-t">What Starlane has learned</p><MemoryMock className="fit" /></div></AccFrame> },
+const TEAMS: Array<{ t: string; s: "live" | "early" | "dev"; label: string; b: string; href: string; cta: string }> = [
+  { t: "Finance", s: "live", label: "Available", b: "Collections with evidence, bank matching, supplier payment runs and multi-currency receivables. Where Starlane is proven first.", href: "/solutions/finance-teams", cta: "Starlane for finance" },
+  { t: "Operations and supply chain", s: "dev", label: "In pilot development", b: "When a supplier slips, see which customer orders are at risk and prepare the updates for approval.", href: "/solutions/distribution", cta: "Starlane for operations" },
+  { t: "Revenue and customers", s: "early", label: "Early access", b: "Accounts and contacts from Salesforce, HubSpot, Pipedrive and Zoho CRM, joined to what each customer owes and has promised.", href: "/integrations#enterprise", cta: "See CRM connections" },
+  { t: "Technology and engineering", s: "dev", label: "In development", b: "Engineering and infrastructure systems join the same governed record. GitHub, Jira, AWS and others are on the roadmap.", href: "/integrations#engineering", cta: "See the roadmap" },
 ];
 
-// Principles rather than testimonials: Starlane is in private pilots and names
-// no customers.
-const QUOTES = [
-  { text: "If Starlane cannot show where a number came from, it does not show the number.", by: "Evidence before assertion", role: "Starlane operating principle 01", href: "/company", cta: "Our principles", view: <AccFrame id="q-a" className="q-art"><div className="acc-win"><p className="acc-t">Evidence, record by record</p><DecisionMock className="fit" /></div></AccFrame> },
-  { text: "Agents prepare the work. A person approves it, and the approval is recorded.", by: "People decide", role: "Starlane operating principle 02", href: "/security", cta: "How approvals work", view: <AccFrame id="q-b" className="q-art"><div className="acc-win"><p className="acc-t">Waiting for your approval</p><PlanMock className="fit" /></div></AccFrame> },
-  { text: "Nothing in your books is created, changed or deleted. Connections are read-only.", by: "Read before write", role: "Starlane operating principle 03", href: "/security#controls", cta: "See every control", view: <AccFrame id="q-c" className="q-art"><div className="acc-win"><p className="acc-t">Read-only, as booked</p><LedgerMock className="fit" /></div></AccFrame> },
+const AUDIENCE: Array<[string, string, string, string]> = [
+  ["CIOs and CTOs", "One governed layer over the systems you run, instead of another silo.", "/platform", "The platform"],
+  ["CISOs", "Read-only by design, every action approved and logged, and a security page that lists what is absent.", "/security", "Security"],
+  ["Enterprise architects", "How each connection authenticates, what it reads and how to revoke it, app by app.", "/integrations", "Integrations"],
+  ["AI transformation leaders", "Agents that show their sources and wait for a person, so adoption does not outrun trust.", "/platform/agents", "Agents"],
+  ["Developers", "Webhooks and REST polling today. A developer platform is in development.", "/integrations#open", "Open connections"],
+  ["Business operations", "What changed, what it puts at risk and what to do, every morning.", "/platform/command-center", "Command Center"],
+  ["Implementation partners", "Work with us on pilots and connectors for your clients.", "/access", "Talk to us"],
 ];
 
-const RAIL = [
-  { href: "/product/bridge", tab: "The Bridge", t: "The Bridge: what you are owed, what is overdue and what needs you today.", tone: "night" as const },
-  { href: "/product/watch", tab: "Watch", t: "Watch: promises missed and invoices slipping, raised once with evidence.", tone: "umber" as const },
-  { href: "/product/missions", tab: "Missions", t: "Missions: one objective with a deadline, planned step by step.", tone: "ink" as const },
-  { href: "/product/simulate", tab: "Simulate", t: "Simulate: likely collections, every assumption visible and yours.", tone: "slate" as const },
-  { href: "/product/memory", tab: "Memory", t: "Memory: what Starlane learned about how you get paid.", tone: "plum" as const },
-];
-
-const FACTS: Array<[string, string, string]> = [
-  ["Writes to your books", "0", "Connections are read-only. Nothing in your ledgers is created, changed or deleted."],
-  ["Kinds of figure, each labelled", "4", "Fact, calculation, assumption or estimate, with the record it came from."],
-  ["Approval for every outbound message", "1", "Each reminder waits for a person and is sent once, exactly as approved."],
-  ["Currencies read as booked", "Any", "Foreign invoices keep their currency. The rate behind each converted figure is shown as an assumption."],
-  ["Morning brief, before the day starts", "07:42", "What changed overnight, on your phone. Sample time."],
-];
-
-const CONTROLS: Array<[string, string, string]> = [
-  ["eye", "Read-only connections", "/security#controls"],
-  ["check", "Approval queue", "/security#controls"],
-  ["once", "Runs at most once", "/security#controls"],
-  ["stop", "Hard limits on actions", "/security#controls"],
-  ["log", "Append-only audit trail", "/security#controls"],
-  ["lock", "Hashed passwords, rate-limited sign-in", "/security#controls"],
-  ["key", "Revocable device credentials", "/security#controls"],
-  ["shield", "What we do not claim", "/security#claims"],
-];
+const PREVIEW_IDS = ["communication", "knowledge", "enterprise", "finance", "engineering", "data"];
 
 export default function HomePage() {
+  const tiles = FIELD_APPS.map((a) => {
+    const icon = iconFor(a);
+    return { id: a.id, name: a.name, hex: icon?.hex, path: icon?.path };
+  });
   return (
-    <HxShell>
+    <MonolithShell>
       <JsonLd data={STRUCTURED} />
-      <Hero
-        title={<>Run Finance on Agents That Show Their Work</>}
-        lead="Finance teams and owners use Starlane to see what changed overnight, what it puts at risk and what to do, with the evidence behind every figure."
-      >
-        <div className="hx-panel hero hd-host"><HeroDashboard /></div>
-      </Hero>
 
-      <section className="hx-s pt128 pb128" aria-labelledby="src-h">
-        <div className="hx-w">
-          <h2 id="src-h" className="hx-d3 hx-r" style={{ textAlign: "center" }}>Reads the Systems Your Business Already Runs</h2>
-          <SourceGrid sets={SOURCES} className="hx-r fade" />
-        </div>
-      </section>
-
-      <section className="hx-s pt64" aria-labelledby="one-h">
-        <div className="hx-w">
-          <CenterHead title={<span id="one-h">One Platform for Finance Work</span>} body={"Owners and finance teams work from one sourced record. Agents run the\nrepetitive work, and every action waits for a person."} />
-          <DuoCards items={[
-            { title: "For Finance Teams", body: "Close faster on one record across ledgers, bank and stock, with agents doing the matching and first pass.", href: "/solutions/finance-teams", cta: "Explore Starlane for Finance Teams", tone: "moss", view: <CloseWindow />, paint: <DuoPaint id="dp-a" base="#3A4746" light="#56625F" dark="#141716" /> },
-            { title: "For Owners", body: "Know who owes you, who broke a promise and what cash is at risk, and approve the next step from your phone.", href: "/solutions/owners", cta: "Explore Starlane for Owners", tone: "umber", view: <ReviewWindow />, paint: <DuoPaint id="dp-b" base="#4A4535" light="#625B47" dark="#15130F" /> },
-          ]} />
-        </div>
-      </section>
-
-      <section className="hx-s pt160" aria-labelledby="film-h">
-        <div className="hx-w">
-          <CenterHead
-            pill="New"
-            title={<span id="film-h" className="hx-film-h">Introducing <StarlaneWordmark className="hx-film-wm" title="Starlane" /> Agents</span>}
-            body="The most capable Starlane yet. Give an agent a piece of finance work and get back a result you can check, figure by figure."
-          >
-            <Link href="/access" className="hx-btn">Request a Demo</Link>
-          </CenterHead>
-          <GrowOnScroll className="hx-film" id="film"><IntroducingFilm /></GrowOnScroll>
-        </div>
-      </section>
-
-      <section className="hx-s pt160 pb128" aria-labelledby="inn-h">
-        <div className="hx-w">
-          <h2 id="inn-h" className="hx-h2 hx-r">Product Built for the People Who Run the Numbers</h2>
-          <Accordion items={ACC} />
-        </div>
-      </section>
-
-      <section className="hx-s alt pt128 pb64" aria-label="Principles">
-        <div className="hx-w">
-          <Quotes items={QUOTES} />
-        </div>
-      </section>
-
-      <section className="hx-s ink pt160" aria-labelledby="see-h">
-        <div className="hx-w">
-          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 24 }}>
-            <h2 id="see-h" className="hx-h2 hx-r">See the Work, Step by Step</h2>
-            <Link href="/product" className="hx-btn sm line hx-r">See the Product Guide</Link>
+      <IntelligenceField tiles={tiles} still={<FieldStill apps={FIELD_APPS} className="mf-still-svg" />}>
+        <p className="mf-eyebrow mf-mono">The intelligence platform for the enterprise</p>
+        <h1 id="mf-hero-h" className="mf-d1">Intelligence, built into the enterprise.</h1>
+        <div className="mf-hero-side">
+          <p className="mf-lead">Connect your systems. Understand your organization. Put agents and workflows to work on one governed platform, with a person approving every action.</p>
+          <div className="mf-actions">
+            <Link href="/access" className="mf-btn">Request a demo</Link>
+            <Link href="/platform" className="mf-btn ghost">Explore the platform</Link>
           </div>
-          <Stories label="Product walkthroughs" items={RAIL.map((r, i) => ({ href: r.href, tab: r.tab, title: r.t, art: <Paint id={`rail-${i}`} tone={r.tone} seed={i * 6 + 3} /> }))} />
+        </div>
+      </IntelligenceField>
+
+      <section className="mf-s" aria-labelledby="pos-h">
+        <div className="mf-w mf-split">
+          <p className="mf-mono mf-k">Why Starlane</p>
+          <div>
+            <h2 id="pos-h" className="mf-d2">Enterprises do not lack data. They lack a record they can trust and act on.</h2>
+            <p className="mf-body">Facts sit in mail, ledgers, CRMs and spreadsheets, each correct on its own and disconnected from the rest. Starlane reads them in place, joins them into one model of the organization, and lets agents do the preparation, while people keep the decisions. It started with finance, where every figure has to be checkable, and that discipline now runs through the whole platform.</p>
+          </div>
         </div>
       </section>
 
-      <section className="hx-s ink pt128 pb128" aria-label="Starlane by design">
-        <div className="hx-w">
-          <StatRows title="Built to Keep Finance Teams Focused, and Every Figure Checkable" items={FACTS} />
+      <section className="mf-s tight" aria-labelledby="layers-h">
+        <div className="mf-w">
+          <div className="mf-head">
+            <p className="mf-mono mf-k">The platform</p>
+            <h2 id="layers-h" className="mf-d2">Five layers, one governed system.</h2>
+            <p className="mf-legend"><StatusPill status="live">Available</StatusPill> in the product today <StatusPill status="dev">In development</StatusPill> being built, not usable yet</p>
+          </div>
+          <ol className="mf-layers">
+            {LAYERS.map((l) => (
+              <li key={l.n} className="mf-layer">
+                <div className="mf-layer-h">
+                  <span className="mf-mono">{l.n}</span>
+                  <h3>{l.name}</h3>
+                </div>
+                <p className="mf-layer-l">{l.line}</p>
+                <ul className="mf-ticks">
+                  {l.now.map((x) => <li key={x}><StatusPill status="live">Available</StatusPill>{x}</li>)}
+                  {l.next?.map((x) => <li key={x} className="next"><StatusPill status="dev">In development</StatusPill>{x}</li>)}
+                </ul>
+                <Link href={l.href} className="mf-more">Learn more<span aria-hidden="true"> →</span></Link>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      <section className="hx-s ink2 grain pt128 pb128" aria-label="Security">
-        <div className="hx-w">
-          <Controls
-            title="Controls Built In, Not Bolted On"
-            body="Starlane is built so that agents can prepare work without being able to change your books. Every request is scoped to your account, every decision is logged, and the security page says plainly what Starlane does not claim."
-            items={CONTROLS}
-          />
+      <section className="mf-s graphite" aria-labelledby="film-h">
+        <div className="mf-w">
+          <div className="mf-head light">
+            <p className="mf-mono mf-k">Proven first in finance</p>
+            <h2 id="film-h" className="mf-d2">Give an agent the month-end close. Check every figure.</h2>
+            <p className="mf-body">A 62 second film of Starlane agents at work on a fictional fourteen-entity group: the records read, the evidence found, and one letter approved and sent once.</p>
+          </div>
+          <div className="mf-film"><IntroducingFilm /></div>
         </div>
       </section>
-    </HxShell>
+
+      <section className="mf-s" aria-labelledby="teams-h">
+        <div className="mf-w">
+          <div className="mf-head">
+            <p className="mf-mono mf-k">Across the organization</p>
+            <h2 id="teams-h" className="mf-d2">Where it works today, and where it goes next.</h2>
+          </div>
+          <div className="mf-teams">
+            {TEAMS.map((t) => (
+              <article key={t.t} className="mf-team">
+                <StatusPill status={t.s}>{t.label}</StatusPill>
+                <h3>{t.t}</h3>
+                <p>{t.b}</p>
+                <Link href={t.href} className="mf-more">{t.cta}<span aria-hidden="true"> →</span></Link>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="mf-s porcelain2" aria-labelledby="eco-h">
+        <div className="mf-w">
+          <div className="mf-head row">
+            <div>
+              <p className="mf-mono mf-k">Ecosystem</p>
+              <h2 id="eco-h" className="mf-d2">Every app, with its real status.</h2>
+            </div>
+            <div className="mf-counts">
+              <p><strong>{countBy("live")}</strong><StatusPill status="live">Available</StatusPill></p>
+              <p><strong>{countBy("early")}</strong><StatusPill status="early">Early access</StatusPill></p>
+              <p><strong>{countBy("soon")}</strong><StatusPill status="soon">Coming soon</StatusPill></p>
+            </div>
+          </div>
+          <div className="mf-eco">
+            {CATEGORIES.filter((c) => PREVIEW_IDS.includes(c.id)).map((c) => (
+              <div key={c.id} className="mf-eco-c">
+                <h3 className="mf-mono">{c.name}</h3>
+                <ul>{c.apps.slice(0, 5).map((a) => <AppChip key={a.id} app={a} />)}</ul>
+              </div>
+            ))}
+          </div>
+          <Link href="/integrations" className="mf-btn ghost">See all {CATEGORIES.reduce((n, c) => n + c.apps.length, 0)} apps</Link>
+        </div>
+      </section>
+
+      <section className="mf-s graphite" aria-labelledby="gov-h">
+        <div className="mf-w mf-split">
+          <p className="mf-mono mf-k">Governance</p>
+          <div>
+            <h2 id="gov-h" className="mf-d2">Agents prepare. People decide. Everything is recorded.</h2>
+            <dl className="mf-facts">
+              <div><dt>0</dt><dd>Writes to your systems of record. Connections are read-only.</dd></div>
+              <div><dt>1</dt><dd>Approval for every outbound action, which then runs once, exactly as approved.</dd></div>
+              <div><dt>4</dt><dd>Kinds of figure, each labelled: fact, calculation, assumption or estimate.</dd></div>
+            </dl>
+            <p className="mf-body">Starlane holds no security certifications yet, and single sign-on is in development. The security page says so plainly.</p>
+            <Link href="/security#claims" className="mf-btn ghost-light">Read what we do not claim</Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="mf-s" aria-labelledby="who-h">
+        <div className="mf-w">
+          <div className="mf-head">
+            <p className="mf-mono mf-k">For every role</p>
+            <h2 id="who-h" className="mf-d2">Built for the people who answer for the system.</h2>
+          </div>
+          <ul className="mf-who">
+            {AUDIENCE.map(([t, b, href, cta]) => (
+              <li key={t}>
+                <h3>{t}</h3>
+                <p>{b}</p>
+                <Link href={href} className="mf-more">{cta}<span aria-hidden="true"> →</span></Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </MonolithShell>
   );
 }
