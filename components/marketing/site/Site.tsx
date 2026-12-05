@@ -1,3 +1,4 @@
+import "@/app/glass.css";
 import Link from "next/link";
 import { preload } from "react-dom";
 import { TopBar } from "@/components/marketing/site/TopBar";

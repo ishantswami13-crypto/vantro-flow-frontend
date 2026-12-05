@@ -3,13 +3,14 @@ import Link from "next/link";
 import { SITE, SITE_URL, pageMetadata } from "@/lib/site";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { HxShell, Paint } from "@/components/marketing/hx/Shell";
-import { Hero, CenterHead, DuoCards, StatRows, Controls } from "@/components/marketing/hx/Blocks";
+import { CenterHead, DuoCards, StatRows, Controls } from "@/components/marketing/hx/Blocks";
 import { SourceGrid, Accordion, Quotes, Stories, GrowOnScroll } from "@/components/marketing/hx/Interactive";
 import { LedgerMock, DecisionMock, MemoryMock, PlanMock } from "@/components/marketing/hx/Mocks";
 import { HeroDashboard } from "@/components/marketing/hx/HeroDashboard";
 import { CloseWindow, ReviewWindow, DuoPaint, AgentRunView, AccFrame } from "@/components/marketing/hx/DuoViews";
 import { IntroducingFilm } from "@/components/marketing/site/CommandCenterVideo";
 import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
+import { HomeHero } from "@/components/marketing/motion/HomeHero";
 import { HowItWorks } from "@/components/marketing/motion/HowItWorks";
 import { ConnectorField } from "@/components/marketing/motion/ConnectorField";
 import { ActionPath } from "@/components/marketing/motion/ActionPath";
@@ -107,12 +108,7 @@ export default function HomePage() {
   return (
     <HxShell>
       <JsonLd data={STRUCTURED} />
-      <Hero
-        title={<>Run Finance on Agents That Show Their Work</>}
-        lead="Finance teams and owners use Starlane to see what changed overnight, what it puts at risk and what to do, with the evidence behind every figure."
-      >
-        <div className="hx-panel hero hd-host"><HeroDashboard /></div>
-      </Hero>
+      <HomeHero />
 
       <section className="hx-s pt128 pb64" aria-labelledby="how-h">
         <div className="hx-w">
