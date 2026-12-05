@@ -51,7 +51,7 @@ export function ConnectorField() {
     }));
     const rays = Array.from({ length: 90 }, (_, i) => ({ a: rand(i + 300) * Math.PI * 2, l: 0.35 + rand(i + 500) * 0.65, w: rand(i + 700) }));
 
-    let w = 0, h = 0, dpr = 1;
+    let w = 0, h = 0, dpr = 1, clock = 0;
     const size = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       w = host.clientWidth; h = host.clientHeight;
@@ -82,9 +82,17 @@ export function ConnectorField() {
         const x = cx + Math.cos(p.a) * p.r * s * fit;
         const y = cy + Math.sin(p.a) * p.r * 0.62 * s * fit;
         const t = (p.z - FAR) / (NEAR - 220 - FAR);
-        const alpha = Math.min(1, t * 4) * Math.min(1, (1 - t) * 14);
+        const fadeIn = Math.min(1, Math.max(0, (t - 0.08) / 0.3));
+        const alpha = fadeIn * fadeIn * (3 - 2 * fadeIn) * Math.min(1, (1 - t) * 14);
         ctx.strokeStyle = `rgba(120,98,70,${0.28 * alpha})`;
         ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke();
+        // A pulse of light travelling along the line toward Starlane.
+        if (alpha > 0.4) {
+          const k = (clock * 0.35 + p.a) % 1;
+          const qx = x + (cx - x) * k, qy = y + (cy - y) * k;
+          ctx.fillStyle = `rgba(255,250,240,${0.9 * alpha * (1 - k)})`;
+          ctx.beginPath(); ctx.arc(qx, qy, 2.2, 0, Math.PI * 2); ctx.fill();
+        }
         const d = 64 * s * fit;
         if (p.img.complete && d > 2) {
           ctx.globalAlpha = alpha;
@@ -98,6 +106,7 @@ export function ConnectorField() {
     let raf = 0, last = 0, on = false;
     const loop = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      clock += dt;
       for (const p of pts) {
         p.z += SPEED * dt;
         if (p.z > NEAR - 220) { p.z = FAR; p.a = (p.a + 2.4) % (Math.PI * 2); }
