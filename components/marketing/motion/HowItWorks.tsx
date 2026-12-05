@@ -2,15 +2,15 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import StarlaneMark from "@/components/brand/StarlaneMark";
 import { AppTile } from "./AppTile";
 import { iconForName } from "@/lib/registry/appIcons";
 
 // How Starlane works, as a stack of glass layers driven by scroll. The apps
 // stand on the bottom pane; as you scroll, each layer of Starlane drops onto
-// the stack (one record, agents preparing the work, the owner's approval),
-// light rises from the apps into the record, and at the end the stack turns
-// to face you with the approval on top. The step text on the left changes
+// the stack (one record, then agents preparing the work), light rises from
+// the apps into the record, and at the end the owner approves the reminder
+// on the agents layer and the stack opens out. Motion eases toward the
+// scroll position and leans gently with the pointer. The step text on the left changes
 // with the active layer. Below 1100px the stack plays by itself once it is in
 // view; under reduced motion it shows the finished state.
 
@@ -30,7 +30,7 @@ const ROWS: Array<[string, string, string]> = [
 
 const TASKS: Array<[string, string, string]> = [
   ["Call first", "Meridian GmbH", "€48,200 · 34 days late"],
-  ["Reminder ready", "Arlo Freight", "second reminder · 21 days"],
+  ["Reminder", "Arlo Freight", "2nd reminder · 21 days late"],
   ["Hold", "Kestrel Ltd", "invoice disputed · no chasing"],
 ];
 
@@ -59,30 +59,30 @@ export function HowItWorks() {
     const wide = window.matchMedia("(min-width: 1100px)");
     const set = (k: string, v: number) => el.style.setProperty(k, v.toFixed(4));
 
-    let p = 0, t = 0, last = performance.now(), raf = 0, visible = false, auto0 = -1;
+    let p = 0, sp = 0, t = 0, last = performance.now(), raf = 0, visible = false, auto0 = -1;
+    let mx = 0, my = 0, smx = 0, smy = 0;
+    const inOut = (k: number) => k * k * (3 - 2 * k);
+    const soft = (k: number) => 1 - Math.pow(1 - k, 5);
 
     const render = () => {
-      const untilt = ease(seg(p, 0.8, 0.93));
-      const sway = still ? 0 : Math.sin(t * 0.5) * 2 * (1 - untilt);
-      set("--rx", 57 - 39 * untilt);
-      set("--rz", -38 + 30 * untilt + sway);
-      set("--gap", 104 - 36 * untilt);
-      set("--fin", untilt);
-      el.classList.toggle("is-fin", untilt > 0.01);
-      set("--d1", ease(seg(p, 0.24, 0.34)));
-      set("--d2", ease(seg(p, 0.49, 0.59)));
-      set("--d3", ease(seg(p, 0.74, 0.82)));
-      set("--beam", seg(p, 0.2, 0.3));
-      set("--flow", (t * 0.6) % 1);
-      set("--approve", ease(seg(p, 0.9, 0.97)));
-      set("--p", p);
+      const explode = inOut(seg(sp, 0.72, 1));
+      const float = still ? 0 : Math.sin(t * 0.6) * 5;
+      set("--rx", 56 - 6 * sp + smy * 3);
+      set("--rz", -36 + 9 * sp + smx * 4);
+      set("--gap", 100 + 22 * explode);
+      set("--float", float);
+      set("--d1", soft(seg(sp, 0.22, 0.38)));
+      set("--d2", soft(seg(sp, 0.47, 0.63)));
+      set("--beam", inOut(seg(sp, 0.16, 0.3)));
+      set("--approve", inOut(seg(sp, 0.82, 0.93)));
+      set("--p", sp);
       tiles.forEach((tile, i) => {
-        const k = seg(p, 0.02 + i * 0.012, 0.1 + i * 0.012);
+        const k = seg(sp, 0.02 + i * 0.012, 0.12 + i * 0.012);
         tile.style.setProperty("--pop", (k <= 0 ? 0 : back(k)).toFixed(3));
       });
-      rows.forEach((row, i) => row.style.setProperty("--in", ease(seg(p, 0.32 + i * 0.03, 0.38 + i * 0.03)).toFixed(3)));
-      tasks.forEach((task, i) => task.style.setProperty("--in", ease(seg(p, 0.58 + i * 0.04, 0.65 + i * 0.04)).toFixed(3)));
-      el.dataset.act = String(Math.min(3, Math.floor(p * 4)));
+      rows.forEach((row, i) => row.style.setProperty("--in", soft(seg(sp, 0.32 + i * 0.03, 0.4 + i * 0.03)).toFixed(3)));
+      tasks.forEach((task, i) => task.style.setProperty("--in", soft(seg(sp, 0.57 + i * 0.04, 0.66 + i * 0.04)).toFixed(3)));
+      el.dataset.act = String(Math.min(3, Math.floor(sp * 4)));
     };
 
     const fromScroll = () => {
@@ -95,6 +95,9 @@ export function HowItWorks() {
       t += dt;
       if (wide.matches) p = fromScroll();
       else { if (auto0 < 0) auto0 = now; p = clamp((now - auto0) / 11000); }
+      const k = 1 - Math.exp(-dt * 6);                       // ease toward the scroll position
+      sp += (p - sp) * k; smx += (mx - smx) * k * 0.5; smy += (my - smy) * k * 0.5;
+      if (Math.abs(p - sp) < 0.0005) sp = p;
       render();
       if (visible) raf = requestAnimationFrame(loop);
     };
@@ -104,7 +107,9 @@ export function HowItWorks() {
     setMode();
     wide.addEventListener("change", setMode);
 
-    if (still) { p = 1; render(); return () => wide.removeEventListener("change", setMode); }
+    if (still) { p = sp = 1; render(); return () => wide.removeEventListener("change", setMode); }
+    const onMove = (e: PointerEvent) => { mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5; };
+    window.addEventListener("pointermove", onMove, { passive: true });
 
     render();
     const io = new IntersectionObserver(([e]) => {
@@ -113,7 +118,7 @@ export function HowItWorks() {
       if (visible) { last = performance.now(); raf = requestAnimationFrame(loop); }
     }, { rootMargin: "0px 0px -10% 0px" });
     io.observe(el.querySelector(".mo-gs-stage") ?? el);
-    return () => { io.disconnect(); cancelAnimationFrame(raf); wide.removeEventListener("change", setMode); };
+    return () => { io.disconnect(); cancelAnimationFrame(raf); wide.removeEventListener("change", setMode); window.removeEventListener("pointermove", onMove); };
   }, []);
 
   return (
@@ -167,20 +172,13 @@ export function HowItWorks() {
                 <span className="mo-gs-tag"><em>03</em>Agents</span>
                 <div className="mo-gs-tasks">
                   {TASKS.map(([a, b, c]) => (
-                    <div key={a} className="mo-gs-task"><small>{a}</small><b>{b}</b><span>{c}</span></div>
+                    <div key={a} className="mo-gs-task"><small>{a}</small><b>{b}</b><span>{c}</span>
+                      {a === "Reminder" && <span className="mo-gs-appr"><i className="a">Approve</i><i className="s">Approved · sent once</i></span>}
+                    </div>
                   ))}
                 </div>
               </div>
 
-              <div className="mo-gs-pane l3">
-                <span className="mo-gs-tag"><em>04</em>Approval</span>
-                <div className="mo-gs-ok">
-                  <header><StarlaneMark variant="glyph" size={18} /><span>Waiting for you</span><small>09:41</small></header>
-                  <p>Send the second reminder to <b>Arlo Freight</b>, 21 days overdue, by WhatsApp?</p>
-                  <div className="mo-gs-btns"><i className="on">Approve</i><i>Review</i></div>
-                  <div className="mo-gs-stamp"><b>Approved</b> by the owner · sent once · recorded</div>
-                </div>
-              </div>
             </div>
           </div>
         </div>

@@ -14,7 +14,6 @@ import { Intro } from "@/components/marketing/motion/Intro";
 import { HomeHero } from "@/components/marketing/motion/HomeHero";
 import { HowItWorks } from "@/components/marketing/motion/HowItWorks";
 import { ConnectorField } from "@/components/marketing/motion/ConnectorField";
-import { ActionPath } from "@/components/marketing/motion/ActionPath";
 import { AppTile } from "@/components/marketing/motion/AppTile";
 import { iconForName } from "@/lib/registry/appIcons";
 import { GROUPS, groupItems } from "@/components/marketing/landing/integrationsData";
@@ -205,10 +204,6 @@ export default function HomePage() {
         <div className="hx-w">
           <StatRows title="Built to Keep Finance Teams Focused, and Every Figure Checkable" items={FACTS} />
         </div>
-      </section>
-
-      <section className="mo-gal-sec" data-nav-theme="dark" aria-labelledby="path-h">
-        <ActionPath />
       </section>
 
       <section className="hx-s ink2 grain pt128 pb128" aria-label="Security">
