@@ -3,16 +3,17 @@ import Link from "next/link";
 import { SITE, SITE_URL, pageMetadata } from "@/lib/site";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { HxShell, Paint } from "@/components/marketing/hx/Shell";
-import { Hero, CenterHead, DuoCards, StatRows, Controls } from "@/components/marketing/hx/Blocks";
+import { CenterHead, DuoCards, StatRows, Controls } from "@/components/marketing/hx/Blocks";
 import { SourceGrid, Accordion, Quotes, Stories, GrowOnScroll } from "@/components/marketing/hx/Interactive";
 import { LedgerMock, DecisionMock, MemoryMock, PlanMock } from "@/components/marketing/hx/Mocks";
 import { HeroDashboard } from "@/components/marketing/hx/HeroDashboard";
 import { CloseWindow, ReviewWindow, DuoPaint, AgentRunView, AccFrame } from "@/components/marketing/hx/DuoViews";
 import { IntroducingFilm } from "@/components/marketing/site/CommandCenterVideo";
 import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
-import { HeroIcons } from "@/components/marketing/motion/HeroIcons";
+import { Intro } from "@/components/marketing/motion/Intro";
+import { HomeHero } from "@/components/marketing/motion/HomeHero";
+import { HowItWorks } from "@/components/marketing/motion/HowItWorks";
 import { ConnectorField } from "@/components/marketing/motion/ConnectorField";
-import { ActionPath } from "@/components/marketing/motion/ActionPath";
 import { AppTile } from "@/components/marketing/motion/AppTile";
 import { iconForName } from "@/lib/registry/appIcons";
 import { GROUPS, groupItems } from "@/components/marketing/landing/integrationsData";
@@ -107,15 +108,12 @@ export default function HomePage() {
   return (
     <HxShell>
       <JsonLd data={STRUCTURED} />
-      <Hero
-        title={<>Run Finance on Agents That Show Their Work</>}
-        lead="Finance teams and owners use Starlane to see what changed overnight, what it puts at risk and what to do, with the evidence behind every figure."
-      >
-        <div className="mo-hero">
-          <div className="hx-panel hero hd-host"><HeroDashboard /></div>
-          <HeroIcons />
-        </div>
-      </Hero>
+      <Intro />
+      <HomeHero />
+
+      <section className="mo-lw-sec" data-nav-theme="light" aria-labelledby="how-h">
+        <HowItWorks />
+      </section>
 
       <section className="hx-s pt128 pb128" aria-labelledby="src-h">
         <div className="hx-w">
@@ -205,13 +203,6 @@ export default function HomePage() {
       <section className="hx-s ink pt128 pb128" aria-label="Starlane by design">
         <div className="hx-w">
           <StatRows title="Built to Keep Finance Teams Focused, and Every Figure Checkable" items={FACTS} />
-        </div>
-      </section>
-
-      <section className="hx-s ink pt64 pb128" aria-labelledby="path-h">
-        <div className="hx-w">
-          <CenterHead title={<span id="path-h">The Path Every Action Takes</span>} body={"Agents prepare the work.\nEvery action passes six fixed stages and leaves a record."} />
-          <ActionPath />
         </div>
       </section>
 

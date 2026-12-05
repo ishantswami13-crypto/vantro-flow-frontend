@@ -6,6 +6,7 @@ import { Texture, type TextureTone } from "@/components/marketing/home2/Texture"
 import { HxMotion } from "./Interactive";
 import "@/app/topbar.css";
 import "@/app/hx.css";
+import "@/app/glass.css";
 
 // The public site's frame: the top bar, the page, then the closing call and
 // footer every page ends on.
