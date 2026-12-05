@@ -5,6 +5,7 @@ import "../landing.css";
 import "../home.css";
 import "../start.css";
 import "../site.css";
+import "../motion.css";
 import Link from "next/link";
 import { SiteShell, PageHero, Index, CloseBand } from "@/components/marketing/site/Site";
 import { Stack3D, type Plate } from "@/components/marketing/site/Stack3D";

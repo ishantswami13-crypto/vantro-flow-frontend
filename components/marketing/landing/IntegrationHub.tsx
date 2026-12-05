@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { CATEGORIES, STATE_LABEL, TOTAL, type State } from "./integrationsData";
+import { iconForName } from "@/lib/registry/appIcons";
 
 // The integrations catalogue, laid out like reference documentation: a
 // category index on the left, one table per category on the right. Filtering
@@ -67,7 +68,12 @@ export function IntegrationHub() {
               <tbody>
                 {c.items.map((i) => (
                   <tr key={i.n}>
-                    <th scope="row">{i.n}</th>
+                    <th scope="row">
+                      <span className="st-sys">
+                        {(() => { const ic = iconForName(i.n); return ic ? <span className="st-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d={ic.path} fill={ic.hex} /></svg></span> : <span className="st-mark empty" aria-hidden="true" />; })()}
+                        {i.n}
+                      </span>
+                    </th>
                     <td>{i.via}</td>
                     <td><span className={`st-state ${i.s}`}>{STATE_LABEL[i.s]}</span></td>
                   </tr>

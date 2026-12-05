@@ -10,7 +10,15 @@ import { HeroDashboard } from "@/components/marketing/hx/HeroDashboard";
 import { CloseWindow, ReviewWindow, DuoPaint, AgentRunView, AccFrame } from "@/components/marketing/hx/DuoViews";
 import { IntroducingFilm } from "@/components/marketing/site/CommandCenterVideo";
 import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
+import { HeroIcons } from "@/components/marketing/motion/HeroIcons";
+import { ConnectorField } from "@/components/marketing/motion/ConnectorField";
+import { ActionPath } from "@/components/marketing/motion/ActionPath";
+import { AppTile } from "@/components/marketing/motion/AppTile";
+import { iconForName } from "@/lib/registry/appIcons";
+import { GROUPS, groupItems } from "@/components/marketing/landing/integrationsData";
+import { CardWall } from "@/components/marketing/motion/CardWall";
 import "./ccv.css";
+import "./motion.css";
 
 // Starlane, public homepage. Product views are sample data on a fictional
 // business. No customer names, logos or results: the proof is what the product
@@ -88,6 +96,13 @@ const CONTROLS: Array<[string, string, string]> = [
   ["shield", "What we do not claim", "/security#claims"],
 ];
 
+const ROLLOUT: Array<[string, string, string[]]> = [
+  ["See it on sample data", "Walk through a fictional business end to end: collections, bank matching, promises and the close. Nothing to connect.", []],
+  ["Connect read-only", "TallyPrime through a local read-only bridge, or exports from QuickBooks, Xero, Zoho Books and Google Sheets, plus bank statements.", ["QuickBooks Online", "Xero", "Zoho Books", "Google Sheets"]],
+  ["Run with approvals on", "Agents prepare reminders, matches and plans. Every outbound step waits in the approval queue for a person.", []],
+  ["Widen the work", "Add entities, currencies and agents as the record shows what works. Each bridge credential stays revocable.", []],
+];
+
 export default function HomePage() {
   return (
     <HxShell>
@@ -96,13 +111,40 @@ export default function HomePage() {
         title={<>Run Finance on Agents That Show Their Work</>}
         lead="Finance teams and owners use Starlane to see what changed overnight, what it puts at risk and what to do, with the evidence behind every figure."
       >
-        <div className="hx-panel hero hd-host"><HeroDashboard /></div>
+        <div className="mo-hero">
+          <div className="hx-panel hero hd-host"><HeroDashboard /></div>
+          <HeroIcons />
+        </div>
       </Hero>
 
       <section className="hx-s pt128 pb128" aria-labelledby="src-h">
         <div className="hx-w">
           <h2 id="src-h" className="hx-d3 hx-r" style={{ textAlign: "center" }}>Reads the Systems Your Business Already Runs</h2>
           <SourceGrid sets={SOURCES} className="hx-r fade" />
+        </div>
+      </section>
+
+      <section className="hx-s mo-conn pt128 pb64" aria-labelledby="conn-h">
+        <div className="hx-w">
+          <h2 id="conn-h" className="hx-d3 hx-r" style={{ textAlign: "center" }}>Connected to the Software You Already Run</h2>
+          <p className="mo-conn-note">Each system keeps working as it does today. Starlane reads from it and does not change it.</p>
+        </div>
+        <ConnectorField />
+        <div className="hx-w">
+          <ul className="mo-groups" aria-label="Integration categories">
+            {GROUPS.map((g) => {
+              const items = groupItems(g.ids);
+              const live = items.filter((i) => i.s === "live").length;
+              return (
+                <li key={g.k} className="hx-r">
+                  <Link href={`/integrations#int-${g.ids[0]}`}><b>{g.k}</b><span>{live > 0 ? `${live} live · ${items.length - live} planned or custom` : `${items.length} planned or custom`}</span></Link>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="mo-conn-note" style={{ paddingBottom: 8 }}>
+            Some of these connect today and others are planned. <Link href="/integrations">See each one&rsquo;s real status</Link>.
+          </p>
         </div>
       </section>
 
@@ -114,6 +156,14 @@ export default function HomePage() {
             { title: "For Owners", body: "Know who owes you, who broke a promise and what cash is at risk, and approve the next step from your phone.", href: "/solutions/owners", cta: "Explore Starlane for Owners", tone: "umber", view: <ReviewWindow />, paint: <DuoPaint id="dp-b" base="#4A4535" light="#625B47" dark="#15130F" /> },
           ]} />
         </div>
+      </section>
+
+      <section className="hx-s pt160" aria-labelledby="wall-h">
+        <div className="hx-w">
+          <CenterHead title={<span id="wall-h">Every Piece of Finance Work, in One Place</span>} body={"Collections, bank matching, supplier runs, promises and the close.\nAgents prepare each one, and a person approves what goes out."} />
+        </div>
+        <CardWall />
+        <p className="mo-wall-note">Sample data on a fictional business.</p>
       </section>
 
       <section className="hx-s pt160" aria-labelledby="film-h">
@@ -158,6 +208,13 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="hx-s ink pt64 pb128" aria-labelledby="path-h">
+        <div className="hx-w">
+          <CenterHead title={<span id="path-h">The Path Every Action Takes</span>} body={"Agents prepare the work.\nEvery action passes six fixed stages and leaves a record."} />
+          <ActionPath />
+        </div>
+      </section>
+
       <section className="hx-s ink2 grain pt128 pb128" aria-label="Security">
         <div className="hx-w">
           <Controls
@@ -165,6 +222,23 @@ export default function HomePage() {
             body="Starlane is built so that agents can prepare work without being able to change your books. Every request is scoped to your account, every decision is logged, and the security page says plainly what Starlane does not claim."
             items={CONTROLS}
           />
+        </div>
+      </section>
+
+      <section className="hx-s pt160 pb160" aria-labelledby="roll-h">
+        <div className="hx-w">
+          <CenterHead title={<span id="roll-h">How Teams Roll Starlane Out</span>} body={"Start without connecting anything, then widen what agents prepare\nonly as the evidence earns it."} />
+          <ol className="mo-roll">
+            {ROLLOUT.map(([t, d, apps], i) => (
+              <li key={t} className="hx-r">
+                <em>Step {String(i + 1).padStart(2, "0")}</em>
+                <b>{t}</b>
+                <p>{d}</p>
+                {apps.length > 0 && <span className="mo-roll-apps" aria-hidden="true">{apps.map((a) => <AppTile key={a} name={a} icon={iconForName(a)} size={30} />)}</span>}
+              </li>
+            ))}
+          </ol>
+          <p className="mo-roll-note hx-r">Evaluating for a larger organisation? Starlane does not yet hold SOC 2 or ISO 27001 and does not support SSO. <Link href="/security#claims">Read what we do not claim</Link>.</p>
         </div>
       </section>
     </HxShell>
