@@ -10,6 +10,7 @@ import { HeroDashboard } from "@/components/marketing/hx/HeroDashboard";
 import { CloseWindow, ReviewWindow, DuoPaint, AgentRunView, AccFrame } from "@/components/marketing/hx/DuoViews";
 import { IntroducingFilm } from "@/components/marketing/site/CommandCenterVideo";
 import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
+import { Intro } from "@/components/marketing/motion/Intro";
 import { HomeHero } from "@/components/marketing/motion/HomeHero";
 import { HowItWorks } from "@/components/marketing/motion/HowItWorks";
 import { ConnectorField } from "@/components/marketing/motion/ConnectorField";
@@ -108,6 +109,7 @@ export default function HomePage() {
   return (
     <HxShell>
       <JsonLd data={STRUCTURED} />
+      <Intro />
       <HomeHero />
 
       <section className="hx-s ink pt128 pb128" aria-labelledby="how-h">

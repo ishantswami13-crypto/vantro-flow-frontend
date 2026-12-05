@@ -37,21 +37,19 @@ void main(){
   float diff = clamp(dot(n, L), 0.0, 1.0);
   float spec = pow(clamp(dot(reflect(-L, n), vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 7.0);
 
-  vec3 ink = vec3(0.059, 0.055, 0.051);
-  vec3 slate = vec3(0.165, 0.208, 0.196);
-  vec3 dusk = vec3(0.290, 0.300, 0.330);
-  vec3 champ = vec3(0.788, 0.627, 0.392);
-  vec3 pearl = vec3(0.960, 0.930, 0.880);
-
+  // White satin: pearl base, silver and cool blue-grey in the folds, a
+  // breath of champagne in the mid-tones, bright white sheen on the crests.
+  vec3 pearl = vec3(0.972, 0.965, 0.952);
+  vec3 silver = vec3(0.835, 0.845, 0.865);
+  vec3 cool = vec3(0.760, 0.800, 0.850);
+  vec3 champ = vec3(0.925, 0.860, 0.760);
   float h = smoothstep(-1.0, 1.0, f);
-  vec3 col = mix(ink, slate, smoothstep(0.05, 0.55, h));
-  col = mix(col, dusk, smoothstep(0.55, 0.95, h) * 0.6);
-  col += champ * diff * 0.30 * smoothstep(0.2, 0.9, h);
-  col += mix(champ, pearl, 0.55) * spec * 0.32;
-  // A soft glow behind the headline and a vignette at the edges.
-  col += champ * 0.10 * exp(-dot(uv - vec2(0.5, 0.62), uv - vec2(0.5, 0.62)) * 6.0);
-  col *= 1.0 - 0.45 * pow(length(uv - 0.5) * 1.15, 2.2);
-  col *= smoothstep(0.0, 1.0, intro);
+  vec3 col = mix(silver, pearl, diff);
+  col = mix(col, cool, (1.0 - diff) * 0.45 * smoothstep(0.1, 0.6, 1.0 - h));
+  col = mix(col, champ, 0.18 * smoothstep(0.35, 0.7, h) * (1.0 - smoothstep(0.7, 0.95, h)));
+  col += vec3(1.0) * spec * 0.35;
+  col = mix(col, vec3(1.0), 0.35 * exp(-dot(uv - vec2(0.5, 0.6), uv - vec2(0.5, 0.6)) * 5.0));
+  col = mix(vec3(1.0), col, smoothstep(0.0, 1.0, intro));
   gl_FragColor = vec4(col, 1.0);
 }`;
 

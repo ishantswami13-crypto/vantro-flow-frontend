@@ -20,11 +20,12 @@ const WORDS = ["Run", "Finance", "on", "Agents", "That", "Show", "Their", "Work"
 
 export function HomeHero() {
   return (
-    <section className="hx-s mo-hh" data-nav-theme="dark" aria-labelledby="hh-h">
+    <section className="hx-s mo-hh" data-nav-theme="light" aria-labelledby="hh-h">
       <div className="mo-hh-bg" aria-hidden="true"><Silk /><span className="mo-hh-grain" /></div>
       <div className="hx-w mo-hh-in">
+       <div className="mo-hh-slab">
         <div className="mo-hh-logo">
-          <span className="mo-hh-glass"><StarlaneMark variant="glyph" size={46} /><i /></span>
+          <span className="mo-hh-glass"><StarlaneMark variant="glyph" size={44} /><i /></span>
           <StarlaneWordmark height={34} title="Starlane" className="mo-hh-wm" />
         </div>
         <h1 id="hh-h" className="mo-hh-h">
@@ -35,6 +36,7 @@ export function HomeHero() {
           <Link href="/access" className="mo-hh-btn solid">Request a Demo</Link>
           <a href="#how-h" className="mo-hh-btn glass">See how it works</a>
         </div>
+       </div>
         <div className="mo-hh-ent">
           <p className="mo-hh-ent-h">Built for enterprise finance</p>
           <ul>
