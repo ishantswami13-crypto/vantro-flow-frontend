@@ -112,7 +112,7 @@ export default function HomePage() {
       <Intro />
       <HomeHero />
 
-      <section className="mo-gs-sec" data-nav-theme="light" aria-labelledby="how-h">
+      <section className="mo-gs-sec" data-nav-theme="dark" aria-labelledby="how-h">
         <HowItWorks />
       </section>
 
@@ -207,11 +207,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="hx-s ink pt64 pb128" aria-labelledby="path-h">
-        <div className="hx-w">
-          <CenterHead title={<span id="path-h">The Path Every Action Takes</span>} body={"Agents prepare the work.\nEvery action passes six fixed stages and leaves a record."} />
-          <ActionPath />
-        </div>
+      <section className="mo-gal-sec" data-nav-theme="dark" aria-labelledby="path-h">
+        <ActionPath />
       </section>
 
       <section className="hx-s ink2 grain pt128 pb128" aria-label="Security">

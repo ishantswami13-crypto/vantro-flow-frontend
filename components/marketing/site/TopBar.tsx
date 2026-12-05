@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
+import StarlaneMark from "@/components/brand/StarlaneMark";
 import { MENUS, PLAIN, LOGIN, type Menu } from "./topbar-data";
 
 // The public top bar: a sticky header with the wordmark, six destinations,
@@ -146,7 +147,7 @@ export function TopBar() {
     <div ref={wrapRef} className={`tb tb-${theme}${open ? " tb-has-open" : ""}`}>
       <header ref={headerRef} className={`tb-head${scrolled ? " is-scrolled" : ""}`} onMouseLeave={hoverLeave} onMouseEnter={hoverStay}>
         <nav className="tb-bar" aria-label="Main navigation">
-          <Link href="/" aria-label="Starlane home" className="tb-mark"><StarlaneWordmark height={26} title={null} /></Link>
+          <Link href="/" aria-label="Starlane home" className="tb-mark"><StarlaneMark variant="mark" size={24} className="tb-sym" /><StarlaneWordmark height={26} title={null} /></Link>
           <ul className="tb-items">
             {[...MENUS.slice(0, 2), PLAIN[0], PLAIN[1], ...MENUS.slice(2)].map((item) => {
               if ("href" in item) {

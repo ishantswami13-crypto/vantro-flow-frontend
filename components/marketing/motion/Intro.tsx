@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { STARLANE_S_PATH } from "@/components/brand/StarlaneMark";
+import { STARLANE_MARK_TOP, STARLANE_MARK_BOTTOM } from "@/components/brand/StarlaneMark";
 import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
 
-// The opening of the site: on a field of white silk, a glass tile appears,
-// the Starlane S draws itself and fills, the wordmark slides out of the tile,
-// then the whole curtain lifts to reveal the page. It plays once per visit
+// The opening of the site: on a field of white silk, the two halves of the
+// Starlane symbol glide in along their lane and lock together, light runs down
+// the lane between them, the wordmark slides out, then the curtain lifts to
+// reveal the page. It plays once per visit
 // (sessionStorage), can be skipped with a click or any key, and never plays
 // under reduced motion. A tiny inline script hides it before first paint on
 // repeat visits so it never flashes.
@@ -40,9 +41,12 @@ export function Intro() {
       <div className="mo-intro" aria-hidden="true">
         <div className="mo-intro-bg"><i /><i /><i /></div>
         <div className="mo-intro-lock">
-          <span className="mo-intro-tile">
-            <svg viewBox="0 0 1000 1000" width="64" height="64"><path d={STARLANE_S_PATH} pathLength={1} /></svg>
-            <i />
+          <span className="mo-intro-sym">
+            <svg viewBox="0 0 100 100" width="92" height="92">
+              <path className="t" d={STARLANE_MARK_TOP} />
+              <path className="b" d={STARLANE_MARK_BOTTOM} />
+              <line className="lane" x1="96" y1="8" x2="4" y2="92" />
+            </svg>
           </span>
           <span className="mo-intro-wm"><StarlaneWordmark height={46} title={null} /></span>
         </div>

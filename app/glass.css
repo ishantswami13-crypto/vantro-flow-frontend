@@ -76,7 +76,6 @@
 }
 .hx .hx-s.ink .hx-ic .hx-badge, .hx .hx-s.ink2 .hx-ic .hx-badge { background: rgba(255, 255, 255, 0.08); border-color: var(--glass-d-line); }
 .hx .hx-s.ink .hx-stats, .hx .hx-s.ink2 .hx-stats { padding: 0 calc(28px * var(--s)); border-radius: 22px; background: var(--glass-d); border: 1px solid var(--glass-d-line); box-shadow: var(--glass-d-shadow); }
-.hx .mo-node { background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.025)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 
 /* Media frames get a thin glass bezel */
 .hx .hx-film-frame, .hx .hx-duo-c, .hx .hx-card-m { border-radius: 18px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 40px 80px -40px rgba(30, 24, 16, 0.45); }
