@@ -10,7 +10,7 @@ import { HeroDashboard } from "@/components/marketing/hx/HeroDashboard";
 import { CloseWindow, ReviewWindow, DuoPaint, AgentRunView, AccFrame } from "@/components/marketing/hx/DuoViews";
 import { IntroducingFilm } from "@/components/marketing/site/CommandCenterVideo";
 import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
-import { HeroIcons } from "@/components/marketing/motion/HeroIcons";
+import { HowItWorks } from "@/components/marketing/motion/HowItWorks";
 import { ConnectorField } from "@/components/marketing/motion/ConnectorField";
 import { ActionPath } from "@/components/marketing/motion/ActionPath";
 import { AppTile } from "@/components/marketing/motion/AppTile";
@@ -111,11 +111,15 @@ export default function HomePage() {
         title={<>Run Finance on Agents That Show Their Work</>}
         lead="Finance teams and owners use Starlane to see what changed overnight, what it puts at risk and what to do, with the evidence behind every figure."
       >
-        <div className="mo-hero">
-          <div className="hx-panel hero hd-host"><HeroDashboard /></div>
-          <HeroIcons />
-        </div>
+        <div className="hx-panel hero hd-host"><HeroDashboard /></div>
       </Hero>
+
+      <section className="hx-s pt128 pb64" aria-labelledby="how-h">
+        <div className="hx-w">
+          <CenterHead title={<span id="how-h">How Starlane Works With Your Apps</span>} body={"Keep the software you run today. Starlane reads from it, prepares the work,\nand waits for you to approve."} />
+          <HowItWorks />
+        </div>
+      </section>
 
       <section className="hx-s pt128 pb128" aria-labelledby="src-h">
         <div className="hx-w">

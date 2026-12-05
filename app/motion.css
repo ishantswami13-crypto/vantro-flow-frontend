@@ -3,28 +3,6 @@
 .mo-tile { display: inline-grid; place-items: center; flex: none; border-radius: 24%; background: linear-gradient(180deg, #FFFFFF, #EFEBE4); border: 1px solid rgba(26, 27, 30, 0.1); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 14px 28px -14px rgba(30, 26, 20, 0.45), 0 2px 6px -2px rgba(30, 26, 20, 0.18); }
 .mo-tile-t { font-size: 10px; font-family: inherit; font-weight: 500; color: #1A1B1E; text-align: center; line-height: 1.1; padding: 0 4px; }
 
-/* Hero: marks floating in depth around the dashboard */
-.mo-hero { position: relative; }
-.mo-hero-icons { position: absolute; inset: 0; pointer-events: none; perspective: 2400px; z-index: 2; }
-.mo-float { position: absolute; transform-style: preserve-3d; transform: translate(-50%, -50%) translateZ(calc(var(--z) * 1px)); }
-.mo-float > .mo-tile { animation: mo-bob 7s ease-in-out infinite; animation-delay: calc(var(--d) * -1); }
-.mo-hero-icons.is-live .mo-float {
-  transform:
-    translate(-50%, -50%)
-    translate3d(calc(var(--dx) * var(--out, 0) * 120px + var(--px, 0) * var(--z) * 0.08px), calc(var(--dy) * var(--out, 0) * 80px + var(--py, 0) * var(--z) * 0.06px), calc(var(--z) * 1px))
-    rotateY(calc(var(--px, 0) * 10deg)) rotateX(calc(var(--py, 0) * -8deg));
-}
-@keyframes mo-bob {
-  0%, 100% { transform: translateY(0) rotate(-2deg); }
-  50% { transform: translateY(-12px) rotate(2deg); }
-}
-@media (max-width: 900px) {
-  .mo-float:nth-child(n + 7) { display: none; }
-  .mo-float { scale: 0.62; }
-  .mo-float:nth-child(-n + 3) { left: 7% !important; }
-  .mo-float:nth-child(n + 4):nth-child(-n + 6) { left: 93% !important; }
-}
-
 /* Connector field */
 .mo-conn { position: relative; overflow: hidden; background: radial-gradient(ellipse 70% 60% at 50% 55%, #F7F1E8 0%, #E9DCCB 45%, #D7C3AA 100%); }
 .mo-conn .hx-w { position: relative; z-index: 2; }
@@ -62,15 +40,11 @@
 .mo-btns span.on { background: #1A1B1E; color: #fff; border-color: #1A1B1E; }
 .mo-wall-note { text-align: center; font-size: 13px; color: #6E6B66; margin-top: 8px; }
 
-@media (prefers-reduced-motion: reduce) {
-  .mo-float > .mo-tile { animation: none; }
-}
 
 /* Integrations catalogue: the owner's mark beside each system */
 .st-sys { display: inline-flex; align-items: center; gap: 10px; }
 .st-mark { display: inline-grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 7px; background: linear-gradient(180deg, #FFFFFF, #EFEBE4); border: 1px solid rgba(26, 27, 30, 0.1); box-shadow: 0 4px 10px -6px rgba(30, 26, 20, 0.4); }
 .st-mark.empty { background: transparent; border-style: dashed; box-shadow: none; }
-.hx-hero:has(.mo-hero) { overflow-x: clip; }
 
 /* The path of every action: a tilted rail of six stages with a travelling sample */
 .mo-path { margin-top: 56px; }
@@ -164,4 +138,61 @@
   .mo-groups a { padding: 10px 12px; height: 100%; }
   .mo-groups b { font-size: 13px; }
   .mo-groups span { font-size: 11px; }
+}
+
+/* How it works: your apps -> Starlane -> what you see */
+.mo-how { margin-top: 56px; }
+.mo-how-stage { display: grid; grid-template-columns: 1.25fr 0.5fr 0.8fr 0.5fr 1fr; align-items: center; perspective: 1800px; }
+.hx .mo-how-cap { margin: 0 0 18px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg3); }
+.mo-how-apps { padding: 22px; border-radius: 22px; background: linear-gradient(180deg, #FFFFFF, #F3EFE8); border: 1px solid var(--line); box-shadow: 0 40px 60px -40px rgba(30,26,20,0.45); transform: rotateY(14deg); transform-origin: 100% 50%; }
+.hx .mo-how-apps ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 8px; }
+.mo-how-apps li { display: grid; justify-items: center; gap: 6px; }
+.mo-how-apps li > span:last-child { font-size: 11.5px; color: var(--fg2); text-align: center; line-height: 1.2; }
+.mo-how-apps .mo-tile { animation: mo-how-in 6s ease-in-out infinite; animation-delay: calc(var(--i) * 0.5s); }
+@keyframes mo-how-in { 0%, 80%, 100% { transform: translateZ(0); } 88% { transform: translateY(-4px); box-shadow: 0 0 0 2px rgba(201, 160, 100, 0.45), 0 14px 28px -14px rgba(30,26,20,0.45); } }
+.mo-how-wire { width: 100%; height: 300px; overflow: visible; }
+.mo-how-wire .w { fill: none; stroke: rgba(120, 98, 70, 0.22); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.mo-how-wire .f { fill: none; stroke: #C9A064; stroke-width: 2.4; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 10 150; animation: mo-how-flow 2.8s linear infinite; }
+@keyframes mo-how-flow { from { stroke-dashoffset: 160; } to { stroke-dashoffset: 0; } }
+.mo-how-core { display: grid; justify-items: center; text-align: center; }
+.mo-how-disc { width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #FFFFFF, #EEE8DF 70%); box-shadow: 0 0 0 1px rgba(26,27,30,0.08), 0 30px 60px -20px rgba(60,40,20,0.45), 0 0 0 10px rgba(201,160,100,0.08); animation: mo-how-pulse 2.8s ease-in-out infinite; }
+@keyframes mo-how-pulse { 50% { box-shadow: 0 0 0 1px rgba(26,27,30,0.08), 0 30px 60px -20px rgba(60,40,20,0.45), 0 0 0 18px rgba(201,160,100,0.12); } }
+.mo-how-name { margin: 14px 0 10px; font-size: 18px; font-weight: 500; }
+.hx .mo-how-core ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.mo-how-core li { font-size: 12.5px; color: var(--fg2); padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: #FFFFFF; }
+.mo-how-core li b { font-weight: 500; color: var(--fg); }
+.mo-how-out { display: grid; gap: 12px; transform: rotateY(-14deg); transform-origin: 0% 50%; }
+.hx .mo-how-out .mo-how-cap { margin-bottom: 2px; }
+.mo-how-card { padding: 14px 16px; border-radius: 14px; background: #FFFFFF; border: 1px solid var(--line); box-shadow: 0 30px 50px -36px rgba(30,26,20,0.5); }
+.mo-how-card small { display: block; font-size: 12px; color: var(--fg3); margin-bottom: 6px; }
+.mo-how-card p { margin: 0; font-size: 13.5px; line-height: 1.4; }
+.hx .mo-how-card ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.mo-how-card ol li { display: flex; justify-content: space-between; font-size: 13.5px; }
+.mo-how-card ol b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.mo-how-btns { display: flex; gap: 6px; margin-top: 10px; }
+.mo-how-btns i { font-style: normal; font-size: 11.5px; padding: 4px 10px; border-radius: 999px; border: 1px solid #D9D3C9; }
+.mo-how-btns i.on { background: #1A1B1E; color: #fff; border-color: #1A1B1E; }
+.mo-how-card .mo-how-v { font-size: 24px; letter-spacing: -0.02em; font-weight: 500; }
+.mo-how-bar { display: block; height: 6px; border-radius: 3px; background: #ECE7DF; margin-top: 8px; overflow: hidden; }
+.mo-how-bar i { display: block; height: 100%; width: 38%; background: linear-gradient(90deg, #8C6A3E, #C9A064); }
+.hx .mo-how-steps { list-style: none; margin: 64px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+.mo-how-steps li { display: grid; gap: 8px; align-content: start; padding-top: 18px; border-top: 1px solid var(--line); }
+.mo-how-steps em { font-style: normal; font-size: 12px; color: var(--fg3); font-variant-numeric: tabular-nums; }
+.mo-how-steps b { font-size: 17px; font-weight: 500; letter-spacing: -0.01em; }
+.mo-how-steps p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--fg2); }
+.hx .mo-how-note { margin: 32px 0 0; text-align: center; font-size: 13px; color: var(--fg3); }
+.mo-how-note a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 1100px) {
+  .mo-how-stage { grid-template-columns: 1fr; gap: 0; perspective: none; justify-items: center; }
+  .mo-how-apps, .mo-how-out { transform: none; width: 100%; max-width: 520px; }
+  .mo-how-wire { width: 60px; height: 64px; transform: rotate(90deg); }
+  .hx .mo-how-steps { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  .hx .mo-how-apps ul { grid-template-columns: repeat(3, 1fr); }
+  .hx .mo-how-steps { grid-template-columns: 1fr; gap: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mo-how-apps .mo-tile, .mo-how-wire .f, .mo-how-disc { animation: none; }
+  .mo-how-wire .f { display: none; }
 }
