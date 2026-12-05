@@ -110,7 +110,7 @@ export default function HomePage() {
       <JsonLd data={STRUCTURED} />
       <HomeHero />
 
-      <section className="hx-s pt128 pb64" aria-labelledby="how-h">
+      <section className="hx-s ink pt128 pb128" aria-labelledby="how-h">
         <div className="hx-w">
           <CenterHead title={<span id="how-h">How Starlane Works With Your Apps</span>} body={"Keep the software you run today. Starlane reads from it, prepares the work,\nand waits for you to approve."} />
           <HowItWorks />

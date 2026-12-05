@@ -28,14 +28,6 @@
 .hx .hx-s.ink { background: radial-gradient(70% 60% at 15% 0%, rgba(201, 160, 100, 0.12), transparent 60%), radial-gradient(60% 50% at 95% 100%, rgba(86, 98, 95, 0.22), transparent 60%), var(--ink); }
 .hx .hx-s.ink2 { background: radial-gradient(70% 60% at 85% 0%, rgba(201, 160, 100, 0.10), transparent 60%), #161514; }
 
-/* Header: a floating frosted bar */
-:is(.hx, .sl) .tb-head { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 10px 14px 0; }
-:is(.hx, .sl) .tb-bar { border-radius: 16px; background: var(--tb-tint); border: 1px solid rgba(255, 255, 255, 0.55); box-shadow: 0 12px 40px -20px rgba(20, 16, 10, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.6); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); --tb-tint: rgb(250 250 249 / .55); height: calc(var(--tb-h) - 10px); }
-:is(.hx, .sl) .tb-dark .tb-bar, :is(.hx, .sl) .tb-head.tb-dark .tb-bar { --tb-tint: rgb(15 14 13 / .38); border-color: rgba(255, 255, 255, 0.12); box-shadow: 0 12px 40px -20px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
-:is(.hx, .sl) .tb-has-open .tb-head { background: transparent; }
-:is(.hx, .sl) .tb-has-open .tb-bar { background: var(--tb-bg); }
-:is(.hx, .sl) .tb-btn { border-radius: 999px; }
-
 /* Buttons: pills, with a glass outline variant */
 .hx .hx-btn { border-radius: 999px; }
 .hx .hx-btn.line { background: var(--glass); border-color: var(--glass-edge); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
@@ -51,8 +43,6 @@
 .hx .hx-filter label,
 .hx .hx-sw,
 .hx .mo-roll li,
-.hx .mo-how-card,
-.hx .mo-how-core li,
 :is(.hx, .sl) .st-cat-aside nav,
 :is(.hx, .sl) .st-cat table {
   background: var(--glass);
@@ -61,7 +51,6 @@
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
-.hx .mo-how-apps::before { background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.48)); border-color: var(--glass-line); box-shadow: var(--glass-shadow); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
 
 /* Shapes and spacing for surfaces that used to be bare rows */
 .hx .hx-ic li { padding: calc(24px * var(--s)); border-radius: 18px; transition: transform .5s cubic-bezier(.2,.7,.2,1), background-color .4s; }
@@ -101,8 +90,6 @@
 }
 @media (max-width: 760px) {
   .hx { background-attachment: scroll; }
-  :is(.hx, .sl) .tb-head { padding: 8px 8px 0; }
-  :is(.hx, .sl) .tb-bar { border-radius: 14px; }
 }
 
 /* The shell used by /integrations, /pricing, /terms and /privacy */
