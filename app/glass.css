@@ -1,0 +1,102 @@
+/* Glass across the public site: ambient light behind the page, frosted
+   surfaces for the cards, rows and panels that sit on it, and a floating
+   glass header. Loaded by HxShell, so it reaches every marketing page.
+   Colours stay Starlane's: paper, ink, slate and champagne. */
+
+.hx {
+  --glass: rgba(255, 255, 255, 0.58);
+  --glass-hi: rgba(255, 255, 255, 0.78);
+  --glass-line: rgba(255, 255, 255, 0.85);
+  --glass-edge: rgba(26, 24, 20, 0.08);
+  --glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 24px 60px -36px rgba(40, 32, 20, 0.38), 0 2px 8px -4px rgba(40, 32, 20, 0.08);
+  --glass-blur: blur(22px) saturate(165%);
+  --glass-d: rgba(255, 255, 255, 0.045);
+  --glass-d-line: rgba(255, 255, 255, 0.11);
+  --glass-d-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 30px 70px -40px rgba(0, 0, 0, 0.85);
+  --champ: #C9A064;
+  background:
+    radial-gradient(60vw 50vw at 88% 6%, rgba(201, 160, 100, 0.16), transparent 60%),
+    radial-gradient(55vw 45vw at 4% 38%, rgba(86, 98, 95, 0.14), transparent 60%),
+    radial-gradient(50vw 40vw at 70% 78%, rgba(160, 170, 190, 0.14), transparent 60%),
+    var(--paper);
+  background-attachment: fixed;
+}
+
+/* Light sections let the ambient light through; dark ones get a champagne glow */
+.hx .hx-s:not(.ink):not(.ink2):not(.alt):not(.mo-hh):not(.mo-conn) { background: transparent; }
+.hx .hx-s.alt { background: rgba(242, 241, 240, 0.55); }
+.hx .hx-s.ink { background: radial-gradient(70% 60% at 15% 0%, rgba(201, 160, 100, 0.12), transparent 60%), radial-gradient(60% 50% at 95% 100%, rgba(86, 98, 95, 0.22), transparent 60%), var(--ink); }
+.hx .hx-s.ink2 { background: radial-gradient(70% 60% at 85% 0%, rgba(201, 160, 100, 0.10), transparent 60%), #161514; }
+
+/* Buttons: pills, with a glass outline variant */
+.hx .hx-btn { border-radius: 999px; }
+.hx .hx-btn.line { background: var(--glass); border-color: var(--glass-edge); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur); }
+.hx .hx-s.ink .hx-btn.line, .hx .hx-s.ink2 .hx-btn.line { background: var(--glass-d); border-color: var(--glass-d-line); color: var(--fg); }
+
+/* The glass recipe, applied to the surfaces the site already has */
+.hx .hx-ic li,
+.hx .hx-ctl ul li a, .hx .hx-ctl ul li > div,
+.hx .hx-faq details,
+.hx .hx-acc-i,
+.hx .hx-spot,
+.hx .hx-c-card,
+.hx .hx-filter label,
+.hx .hx-sw,
+.hx .mo-roll li,
+:is(.hx, .sl) .st-cat-aside nav,
+:is(.hx, .sl) .st-cat table {
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* Shapes and spacing for surfaces that used to be bare rows */
+.hx .hx-ic li { padding: calc(24px * var(--s)); border-radius: 18px; transition: transform .5s cubic-bezier(.2,.7,.2,1), background-color .4s; }
+.hx .hx-ic li:hover { transform: translateY(-4px); background: var(--glass-hi); }
+.hx .hx-ic .hx-badge { background: rgba(255, 255, 255, 0.8); border: 1px solid var(--glass-edge); border-radius: 10px; }
+.hx .hx-ctl ul { display: grid; gap: 10px; }
+.hx .hx-ctl ul li a, .hx .hx-ctl ul li > div, .hx .hx-ctl ul li:first-child a, .hx .hx-ctl ul li:first-child > div { padding: calc(16px * var(--s)) calc(20px * var(--s)); border-radius: 14px; border-bottom: 1px solid var(--glass-line); transition: transform .4s cubic-bezier(.2,.7,.2,1), background-color .3s; }
+.hx .hx-ctl ul li a:hover { transform: translateX(4px); background: var(--glass-hi); }
+.hx .hx-faq-r, .hx .hx-faq > div:last-child { display: grid; gap: 10px; align-content: start; }
+.hx .hx-faq details { border-radius: 14px; padding: 0 calc(20px * var(--s)); border-bottom: 1px solid var(--glass-line); }
+.hx .hx-acc { gap: 10px; }
+.hx .hx-acc-i { border-top: 0; border-radius: 16px; padding: 0 calc(22px * var(--s)); overflow: hidden; }
+.hx .hx-acc-i:not(:last-child) { padding-bottom: 0; }
+.hx .hx-acc-i.on { background: var(--glass-hi); }
+.hx .hx-acc-bar { top: 0; left: 18px; right: 18px; }
+.hx .hx-spot, .hx .hx-c-card { border-radius: 20px; }
+.hx .hx-filter label, .hx .hx-sw { border-radius: 12px; }
+
+/* On dark sections the same surfaces turn to smoked glass */
+.hx .hx-s.ink :is(.hx-ic li, .hx-ctl ul li a, .hx-ctl ul li > div, .hx-faq details, .hx-acc-i, .mo-roll li),
+.hx .hx-s.ink2 :is(.hx-ic li, .hx-ctl ul li a, .hx-ctl ul li > div, .hx-faq details, .hx-acc-i, .mo-roll li) {
+  background: var(--glass-d); border-color: var(--glass-d-line); box-shadow: var(--glass-d-shadow);
+}
+.hx .hx-s.ink .hx-ic .hx-badge, .hx .hx-s.ink2 .hx-ic .hx-badge { background: rgba(255, 255, 255, 0.08); border-color: var(--glass-d-line); }
+.hx .hx-s.ink .hx-stats, .hx .hx-s.ink2 .hx-stats { padding: 0 calc(28px * var(--s)); border-radius: 22px; background: var(--glass-d); border: 1px solid var(--glass-d-line); box-shadow: var(--glass-d-shadow); }
+
+/* Media frames get a thin glass bezel */
+.hx .hx-film-frame, .hx .hx-duo-c, .hx .hx-card-m { border-radius: 18px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 40px 80px -40px rgba(30, 24, 16, 0.45); }
+
+/* Footer: smoked glass over ink */
+.hx .hx-foot { background: radial-gradient(70% 60% at 80% 0%, rgba(201, 160, 100, 0.10), transparent 60%), var(--ink); }
+
+/* Where backdrop-filter is missing, keep surfaces readable */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hx { --glass: rgba(255, 255, 255, 0.9); --glass-d: rgba(255, 255, 255, 0.07); }
+}
+@media (max-width: 760px) {
+  .hx { background-attachment: scroll; }
+}
+
+/* The shell used by /integrations, /pricing, /terms and /privacy */
+.sl.sl-start {
+  background:
+    radial-gradient(60vw 50vw at 88% 6%, rgba(201, 160, 100, 0.14), transparent 60%),
+    radial-gradient(55vw 45vw at 4% 38%, rgba(86, 98, 95, 0.12), transparent 60%),
+    var(--sl-paper, #FAFAF9);
+  background-attachment: fixed;
+}
+.sl :is(.st-cat-aside nav, .st-cat table) { --glass: rgba(255, 255, 255, 0.6); --glass-line: rgba(255, 255, 255, 0.85); border-radius: 16px; overflow: hidden; background: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.85); box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 24px 60px -36px rgba(40,32,20,.38); -webkit-backdrop-filter: blur(22px) saturate(165%); backdrop-filter: blur(22px) saturate(165%); }
