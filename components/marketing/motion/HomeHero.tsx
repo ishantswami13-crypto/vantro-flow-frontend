@@ -25,7 +25,7 @@ export function HomeHero() {
       <div className="hx-w mo-hh-in">
        <div className="mo-hh-slab">
         <div className="mo-hh-logo">
-          <span className="mo-hh-glass"><StarlaneMark variant="chrome" size={44} /><i /></span>
+          <span className="mo-hh-glass"><StarlaneMark variant="mark" size={38} /><i /></span>
           <StarlaneWordmark height={34} title="Starlane" className="mo-hh-wm" />
         </div>
         <h1 id="hh-h" className="mo-hh-h">

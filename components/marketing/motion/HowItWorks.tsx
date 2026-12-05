@@ -6,25 +6,14 @@ import { AppTile } from "./AppTile";
 import { iconForName } from "@/lib/registry/appIcons";
 import StarlaneMark from "@/components/brand/StarlaneMark";
 
-// How Starlane works, as one flow of light. Your apps sit on the left; as you
-// scroll they light up one by one and their data runs along fine wires into
-// the Starlane core, which matches it into one record (the counter climbs and
-// the four labels appear on its ring). Wires then carry the prepared work out
-// to the agents' cards on the right, and at the end the owner approves the
-// reminder, which runs once. The four steps under the stage follow along.
-// Desktop (1100px and up) is pinned and driven by scroll, eased toward the
-// scroll position. Narrower screens stack it vertically and play it once in
-// view. Under reduced motion it shows the finished state.
-
-const APPS = ["TallyPrime", "Zoho Books", "QuickBooks Online", "Google Sheets", "Razorpay", "WhatsApp Business"];
-
-const TASKS: Array<[string, string, string]> = [
-  ["Call first", "Meridian GmbH", "€48,200 · 34 days late"],
-  ["Reminder", "Arlo Freight", "2nd reminder · 21 days late"],
-  ["Hold", "Kestrel Ltd", "Invoice disputed · no chasing"],
-];
-
-const LABELS = ["fact", "calculation", "assumption", "estimate"];
+// How Starlane works, in white glass. One frosted Starlane window sits on a
+// soft pastel aura and changes scene with each step: your apps connect, they
+// become one record, agents prepare the day's work, and you approve the
+// reminder, which runs once. Tinted glass notes float in beside the window
+// for each step. Desktop (1100px and up) is pinned and driven by scroll, and
+// the step tabs jump to their scene. Narrower screens cycle the scenes on
+// their own while in view, and the tabs switch them. Under reduced motion the
+// tabs switch scenes and nothing plays by itself.
 
 const STEPS: Array<[string, string, string]> = [
   ["Your apps", "Connect what you already run", "Starlane reads from the software your business uses today. Connections are read-only, so nothing in your books is created, changed or deleted."],
@@ -33,19 +22,43 @@ const STEPS: Array<[string, string, string]> = [
   ["Approval", "You approve. It runs once.", "Nothing goes out until a person approves it. Each approved step runs at most once and is recorded with who, when and what changed."],
 ];
 
-// Stage geometry (desktop), in the SVG's own units.
-const W = 1120, H = 440, CX = 560, CY = 220;
-const APP_Y = APPS.map((_, i) => 34 + i * 74);
-const TASK_Y = [76, 220, 364];
-const inWire = (y: number) => `M244 ${y}C352 ${y} 372 ${CY} ${CX - 104} ${CY}`;
-const outWire = (y: number) => `M${CX + 104} ${CY}C748 ${CY} 760 ${y} 856 ${y}`;
+const APPS: Array<[string, string]> = [
+  ["TallyPrime", "Ledgers and vouchers"],
+  ["Zoho Books", "Invoices and payments"],
+  ["Google Sheets", "Collections tracker"],
+  ["Razorpay", "Payment links"],
+  ["WhatsApp Business", "Customer replies"],
+];
 
-const MATCHED = 2418;
+const ROWS: Array<[string, string, string]> = [
+  ["Invoice INV-2041 · Meridian GmbH", "€48,200", "fact"],
+  ["Bank line matched to INV-1988", "$12,450", "fact"],
+  ["Days late, Meridian GmbH", "34 days", "calculation"],
+  ["Promise to pay · Arlo Freight", "due Fri", "assumption"],
+  ["Cash in next 14 days", "$61,300", "estimate"],
+];
+
+const TASKS: Array<[string, string, string, string]> = [
+  ["Call first", "Meridian GmbH", "€48,200 · 34 days late · promise broken twice", "blue"],
+  ["Reminder", "Arlo Freight", "2nd reminder · 21 days late · replies on WhatsApp", "peach"],
+  ["Hold", "Kestrel Ltd", "Invoice disputed · no chasing until resolved", "rose"],
+];
+
+// Notes that float beside the window: [step, side, tint, title, detail]
+const NOTES: Array<[number, "l" | "r", string, string, string]> = [
+  [0, "l", "blue", "TallyPrime connected", "Read-only · synced 2 min ago"],
+  [0, "r", "mint", "5 apps, one view", "Nothing in your books changes"],
+  [1, "l", "peach", "INV-1988 matched", "Bank line · $12,450"],
+  [1, "r", "lilac", "Every figure labelled", "Fact · calculation · assumption · estimate"],
+  [2, "l", "blue", "Meridian GmbH", "Call first · evidence attached"],
+  [2, "r", "rose", "Kestrel Ltd on hold", "Disputed, so no chasing"],
+  [3, "l", "gold", "Approved · runs once", "Second press does nothing"],
+  [3, "r", "mint", "Recorded", "Who, when and what changed"],
+];
+
+const TITLES = ["Connections", "Record", "Today", "Approval"];
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
-const seg = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
-const inOut = (k: number) => k * k * (3 - 2 * k);
-const soft = (k: number) => 1 - Math.pow(1 - k, 4);
 
 export function HowItWorks() {
   const root = useRef<HTMLDivElement>(null);
@@ -53,33 +66,19 @@ export function HowItWorks() {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const q = <T extends Element>(s: string) => Array.from(el.querySelectorAll<T>(s));
-    const apps = q<HTMLElement>(".mo-cv-app");
-    const inW = q<SVGGElement>(".mo-cv-wire.in");
-    const outW = q<SVGGElement>(".mo-cv-wire.out");
-    const cards = q<HTMLElement>(".mo-cv-card");
-    const steps = q<HTMLElement>(".mo-cv-steps li");
-    const count = el.querySelector<HTMLElement>(".mo-cv-count b");
+    const tabs = Array.from(el.querySelectorAll<HTMLButtonElement>(".mo-lw-tab"));
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const wide = window.matchMedia("(min-width: 1100px)");
-    const set = (n: Element, k: string, v: number) => (n as HTMLElement).style.setProperty(k, v.toFixed(4));
+    const N = STEPS.length;
 
-    let p = 0, sp = 0, last = performance.now(), raf = 0, visible = false, auto0 = -1, shown = -1, act = -1;
-
-    const render = () => {
-      apps.forEach((a, i) => set(a, "--on", soft(seg(sp, 0.02 + i * 0.025, 0.08 + i * 0.025))));
-      inW.forEach((w, i) => set(w, "--draw", inOut(seg(sp, 0.05 + i * 0.025, 0.17 + i * 0.025))));
-      set(el, "--core", inOut(seg(sp, 0.24, 0.36)));
-      set(el, "--labels", soft(seg(sp, 0.34, 0.46)));
-      const n = Math.round(MATCHED * soft(seg(sp, 0.27, 0.48)));
-      if (count && n !== shown) { shown = n; count.textContent = n.toLocaleString("en-US"); }
-      outW.forEach((w, i) => set(w, "--draw", inOut(seg(sp, 0.5 + i * 0.03, 0.6 + i * 0.03))));
-      cards.forEach((c, i) => set(c, "--in", soft(seg(sp, 0.55 + i * 0.04, 0.66 + i * 0.04))));
-      set(el, "--approve", inOut(seg(sp, 0.8, 0.9)));
-      set(el, "--p", sp);
-      const a = Math.min(3, Math.floor(sp * 4 + 0.02));
-      if (a !== act) { act = a; el.dataset.act = String(a); steps.forEach((li, i) => { li.classList.toggle("is-done", i < a); li.classList.toggle("is-now", i === a); }); }
+    let step = -1, raf = 0, visible = false, last = performance.now(), sp = 0, auto = 0, manual = false;
+    const show = (s: number) => {
+      if (s === step) return;
+      step = s;
+      el.dataset.step = String(s);
+      tabs.forEach((t, i) => t.setAttribute("aria-selected", String(i === s)));
     };
+    const fill = (i: number, v: number) => tabs[i]?.style.setProperty("--fill", v.toFixed(4));
 
     const fromScroll = () => {
       const b = el.getBoundingClientRect();
@@ -87,113 +86,149 @@ export function HowItWorks() {
     };
 
     const loop = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now;
-      if (wide.matches) p = fromScroll();
-      else { if (auto0 < 0) auto0 = now; p = clamp((now - auto0) / 9000); }
-      sp += (p - sp) * (1 - Math.exp(-dt * 7));
-      if (Math.abs(p - sp) < 0.0005) sp = p;
-      render();
+      const real = Math.min(0.25, (now - last) / 1000); last = now;
+      const dt = Math.min(0.05, real);
+      if (wide.matches && !still) {
+        const p = fromScroll();
+        sp += (p - sp) * (1 - Math.exp(-dt * 8));
+        if (Math.abs(p - sp) < 0.0005) sp = p;
+        const x = Math.min(N - 0.0001, sp * N);
+        const s = Math.floor(x);
+        show(s);
+        for (let i = 0; i < N; i++) fill(i, i < s ? 1 : i === s ? x - s : 0);
+        el.style.setProperty("--approve", clamp((x - 3.25) / 0.3).toFixed(4));
+      } else if (!still && !manual) {
+        auto += real / 4.2;                                   // 4.2 s per scene
+        const s = Math.floor(auto) % N;
+        show(s);
+        for (let i = 0; i < N; i++) fill(i, i === s ? auto % 1 : 0);
+        el.style.setProperty("--approve", s === 3 ? clamp(((auto % 1) - 0.35) / 0.2).toFixed(4) : "0");
+      }
       if (visible) raf = requestAnimationFrame(loop);
     };
 
-    const fit = () => set(el, "--fit", Math.min(1, (window.innerHeight - 400) / H, (window.innerWidth - 96) / W));
-    const setMode = () => { el.classList.toggle("is-pinned", wide.matches && !still); auto0 = -1; fit(); };
+    const onTab = (i: number) => () => {
+      if (wide.matches && !still) {
+        const b = el.getBoundingClientRect();
+        const top = window.scrollY + b.top + (b.height - window.innerHeight) * ((i + 0.55) / N);
+        window.scrollTo({ top, behavior: "smooth" });
+      } else {
+        manual = true;
+        show(i);
+        tabs.forEach((_, j) => fill(j, j === i ? 1 : 0));
+        el.style.setProperty("--approve", i === 3 ? "1" : "0");
+      }
+    };
+    const handlers = tabs.map((t, i) => { const h = onTab(i); t.addEventListener("click", h); return h; });
+
+    const setMode = () => { el.classList.toggle("is-pinned", wide.matches && !still); };
     setMode();
     wide.addEventListener("change", setMode);
-    window.addEventListener("resize", fit, { passive: true });
     el.classList.toggle("is-live", !still);
+    show(0); fill(0, still ? 1 : 0);
+    el.style.setProperty("--approve", "0");
 
-    if (still) { p = sp = 1; render(); return () => { wide.removeEventListener("change", setMode); window.removeEventListener("resize", fit); }; }
-
-    render();
     const io = new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       cancelAnimationFrame(raf);
       if (visible) { last = performance.now(); raf = requestAnimationFrame(loop); }
     }, { rootMargin: "0px 0px -15% 0px" });
-    io.observe(el.querySelector(".mo-cv-stage") ?? el);
-    return () => { io.disconnect(); cancelAnimationFrame(raf); wide.removeEventListener("change", setMode); window.removeEventListener("resize", fit); };
+    io.observe(el.querySelector(".mo-lw-win") ?? el);
+    return () => {
+      io.disconnect(); cancelAnimationFrame(raf); wide.removeEventListener("change", setMode);
+      tabs.forEach((t, i) => t.removeEventListener("click", handlers[i]));
+    };
   }, []);
 
   return (
-    <div ref={root} className="mo-cv" data-act="3">
-      <div className="mo-cv-pin">
-        <div className="mo-cv-bg" aria-hidden="true" />
+    <div ref={root} className="mo-lw" data-step="3">
+      <div className="mo-lw-pin">
+        <div className="mo-lw-aura" aria-hidden="true"><i /><i /><i /><i /></div>
 
-        <div className="hx-w mo-cv-inner">
-          <header className="mo-cv-head">
-            <span className="mo-cv-eyebrow">How it works</span>
-            <h2 id="how-h" className="mo-cv-h">How Starlane works with your apps</h2>
+        <div className="hx-w mo-lw-inner">
+          <header className="mo-lw-head">
+            <span className="mo-lw-eyebrow">How it works</span>
+            <h2 id="how-h" className="mo-lw-h">How Starlane works with your apps</h2>
           </header>
 
-          <div className="mo-cv-fit"><div className="mo-cv-stage" aria-hidden="true">
-            <svg className="mo-cv-wires" viewBox={`0 0 ${W} ${H}`} fill="none">
-              <defs>
-                <linearGradient id="mo-cv-in" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" stopColor="#fff" stopOpacity=".15" /><stop offset="1" stopColor="#fff" stopOpacity=".85" />
-                </linearGradient>
-                <linearGradient id="mo-cv-out" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" stopColor="#fff" stopOpacity=".85" /><stop offset="1" stopColor="#fff" stopOpacity=".2" />
-                </linearGradient>
-              </defs>
-              {APP_Y.map((y) => (
-                <g key={y} className="mo-cv-wire in">
-                  <path className="base" d={inWire(y + 26)} />
-                  <path className="draw" d={inWire(y + 26)} pathLength={1} stroke="url(#mo-cv-in)" />
-                  <path className="pulse" d={inWire(y + 26)} pathLength={1} />
-                </g>
-              ))}
-              {TASK_Y.map((y) => (
-                <g key={y} className="mo-cv-wire out">
-                  <path className="base" d={outWire(y)} />
-                  <path className="draw" d={outWire(y)} pathLength={1} stroke="url(#mo-cv-out)" />
-                  <path className="pulse" d={outWire(y)} pathLength={1} />
-                </g>
-              ))}
-            </svg>
-
-            <ul className="mo-cv-apps">
-              {APPS.map((n) => (
-                <li key={n} className="mo-cv-app">
-                  <AppTile name={n} icon={iconForName(n)} size={30} />
-                  <span>{n}</span>
-                  <i>read-only</i>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mo-cv-core">
-              <span className="mo-cv-ring r1" /><span className="mo-cv-ring r2" /><span className="mo-cv-ring r3" />
-              <span className="mo-cv-disc">
-                <StarlaneMark variant="chrome" size={58} />
-              </span>
-              {LABELS.map((l, i) => <span key={l} className={`mo-cv-lbl l${i}`}>{l}</span>)}
-              <span className="mo-cv-count"><b>{MATCHED.toLocaleString("en-US")}</b> lines matched into one record</span>
-            </div>
-
-            <div className="mo-cv-cards">
-              {TASKS.map(([k, who, why]) => (
-                <div key={k} className={`mo-cv-card${k === "Reminder" ? " is-appr" : ""}`}>
-                  <small>{k}</small>
-                  <b>{who}</b>
-                  <span>{why}</span>
-                  {k === "Reminder" && <em className="mo-cv-btn"><i className="a">Approve</i><i className="s">Approved · sent once</i></em>}
-                </div>
-              ))}
-            </div>
-          </div></div>
-
-          <span className="mo-cv-rail" aria-hidden="true"><i /></span>
-          <ol className="mo-cv-steps">
-            {STEPS.map(([k, h, d], i) => (
-              <li key={k} className={i < 3 ? "is-done" : "is-now"}>
-                <span className="mo-cv-k"><em>{String(i + 1).padStart(2, "0")}</em>{k}</span>
-                <b>{h}</b>
-                <p>{d}</p>
-              </li>
+          <div className="mo-lw-tabs" role="tablist" aria-label="How it works, step by step">
+            {STEPS.map(([k], i) => (
+              <button key={k} type="button" role="tab" className="mo-lw-tab" aria-selected={i === 3} aria-controls="mo-lw-desc">
+                <span><em>{String(i + 1).padStart(2, "0")}</em>{k}</span>
+                <i aria-hidden="true"><b /></i>
+              </button>
             ))}
-          </ol>
-          <p className="mo-cv-note">
+          </div>
+
+          <div className="mo-lw-stage">
+            {NOTES.map(([s, side, tint, t, d], i) => (
+              <div key={i} className={`mo-lw-note ${side} t-${tint}`} data-s={s} aria-hidden="true">
+                <b>{t}</b><span>{d}</span>
+              </div>
+            ))}
+
+            <div className="mo-lw-win" aria-hidden="true">
+              <div className="mo-lw-bar">
+                <span className="dots"><i /><i /><i /></span>
+                <span className="ttl"><StarlaneMark variant="mark" size={14} />Starlane <em>·</em> <span className="mo-lw-ttl">{TITLES.map((t, i) => <i key={t} data-s={i}>{t}</i>)}</span></span>
+                <span className="live">Sample data</span>
+              </div>
+
+              <div className="mo-lw-scenes">
+                <div className="mo-lw-scene apps" data-s="0">
+                  {APPS.map(([n, d], i) => (
+                    <div key={n} className="mo-lw-app" style={{ "--i": i } as React.CSSProperties}>
+                      <AppTile name={n} icon={iconForName(n)} size={31} />
+                      <span><b>{n}</b><small>{d}</small></span>
+                      <em>Read-only</em>
+                      <i className="ok">Connected</i>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mo-lw-scene rec" data-s="1">
+                  <div className="mo-lw-th"><span>Item</span><span>Value</span><span>Label</span></div>
+                  {ROWS.map(([a, b, c], i) => (
+                    <div key={a} className="mo-lw-row" style={{ "--i": i } as React.CSSProperties}>
+                      <span>{a}</span><b>{b}</b><i data-k={c}>{c}</i>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mo-lw-scene tasks" data-s="2">
+                  {TASKS.map(([k, who, why, tint], i) => (
+                    <div key={k} className={`mo-lw-task t-${tint}`} style={{ "--i": i } as React.CSSProperties}>
+                      <small>{k}</small><b>{who}</b><span>{why}</span>
+                      <em>Evidence</em>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mo-lw-scene appr" data-s="3">
+                  <div className="mo-lw-msg">
+                    <small>Reminder to Arlo Freight · WhatsApp</small>
+                    <p>Hello, a gentle reminder that invoice INV-2017 for $9,800 is now 21 days past due. Could you share a payment date? Thank you.</p>
+                    <ul>
+                      <li>Invoice INV-2017 <b>fact</b></li>
+                      <li>21 days late <b>calculation</b></li>
+                      <li>Usually pays after a 2nd reminder <b>estimate</b></li>
+                    </ul>
+                  </div>
+                  <div className="mo-lw-act">
+                    <span className="mo-lw-approve"><i className="a">Approve and send</i><i className="s">Approved · sent once</i></span>
+                    <span className="mo-lw-log">Logged at 10:42 · approved by the owner · runs at most once</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mo-lw-desc" id="mo-lw-desc" aria-live="polite">
+            {STEPS.map(([k, h, d], i) => (
+              <div key={k} data-s={i}><b>{h}</b><p>{d}</p></div>
+            ))}
+          </div>
+          <p className="mo-lw-foot">
             Sample data on a fictional business. Some apps connect today and others are planned: <Link href="/integrations">see each one&rsquo;s status</Link>.
           </p>
         </div>

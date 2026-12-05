@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { STARLANE_MARK_TOP, STARLANE_MARK_FOLD, STARLANE_MARK_BOTTOM } from "@/components/brand/StarlaneMark";
+import { STARLANE_DISC, STARLANE_LANE, STARLANE_LANE_WIDTH } from "@/components/brand/StarlaneMark";
 import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
 
-// The opening of the site: on a field of white silk, the Starlane ribbon
-// folds into place (top band from the right, bottom band from the left, the
-// fold drawn down between them), a glint runs down the fold, the wordmark slides out, then the curtain lifts to
+// The opening of the site: on a field of white silk, the Starlane disc rises
+// into a pearl orb, the S lane is cut through it from end to end, a glint runs
+// along the lane, the wordmark slides out, then the curtain lifts to
 // reveal the page. It plays once per visit
 // (sessionStorage), can be skipped with a click or any key, and never plays
 // under reduced motion. A tiny inline script hides it before first paint on
@@ -43,10 +43,12 @@ export function Intro() {
         <div className="mo-intro-lock">
           <span className="mo-intro-sym">
             <svg viewBox="0 0 100 100" width="92" height="92">
-              <path className="f" d={STARLANE_MARK_FOLD} />
-              <path className="t" d={STARLANE_MARK_TOP} />
-              <path className="b" d={STARLANE_MARK_BOTTOM} />
-              <line className="lane" x1="38" y1="29" x2="62" y2="71" />
+              <mask id="sl-intro-lane">
+                <rect width="100" height="100" fill="#fff" />
+                <path className="cut" d={STARLANE_LANE} pathLength={1} fill="none" stroke="#000" strokeWidth={STARLANE_LANE_WIDTH} strokeLinecap="round" />
+              </mask>
+              <circle className="disc" {...STARLANE_DISC} mask="url(#sl-intro-lane)" />
+              <path className="lane" d={STARLANE_LANE} pathLength={1} fill="none" />
             </svg>
           </span>
           <span className="mo-intro-wm"><StarlaneWordmark height={46} title={null} /></span>
