@@ -6,11 +6,9 @@ import * as si from "simple-icons";
 import { writeFileSync } from "node:fs";
 
 const SLUGS = [
-  "gmail", "zoom", "webex", "whatsapp", "googledrive", "googledocs", "googlesheets", "notion", "confluence",
-  "dropbox", "box", "sap", "hubspot", "github", "gitlab", "jira", "linear", "figma", "sentry", "datadog",
-  "googlecloud", "kubernetes", "vercel", "cloudflare", "postgresql", "snowflake", "databricks", "googlebigquery",
-  "mongodb", "mysql", "stripe", "quickbooks", "xero", "zoho", "sage", "razorpay", "shopify", "woocommerce",
-  "paypal", "googlecalendar", "airtable", "zapier", "square",
+  "gmail", "googlesheets", "googledrive", "whatsapp", "quickbooks", "xero", "zoho", "sage", "sap", "odoo",
+  "hubspot", "airtable", "shopify", "woocommerce", "stripe", "paypal", "square", "razorpay", "zendesk",
+  "gusto", "adp", "notion", "postgresql",
 ];
 const bySlug = Object.fromEntries(Object.values(si).filter((i) => i && i.slug).map((i) => [i.slug, i]));
 const out = {};
