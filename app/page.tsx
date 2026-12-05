@@ -111,7 +111,7 @@ export default function HomePage() {
       <Intro />
       <HomeHero />
 
-      <section className="mo-gs-sec" data-nav-theme="dark" aria-labelledby="how-h">
+      <section className="mo-cv-sec" data-nav-theme="dark" aria-labelledby="how-h">
         <HowItWorks />
       </section>
 
