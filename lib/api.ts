@@ -154,6 +154,10 @@ export async function fetchWithRetry(url: string, init: RequestInit): Promise<Re
   }
 }
 
+// A record an Ask Starlane answer cited (same shape as RetrievedSource in
+// lib/retrieval.ts; kept here so lib/api.ts compiles on its own).
+export interface ChatSource { citation?: string; sourceType: 'customer' | 'invoice' | 'supplier' | 'purchase' | 'product' | 'decision' | 'knowledge' | 'agent_output' | 'document'; sourceLabel: string; sourceId?: string; title: string; link: string | null; snippet: string }
+
 // Which model answered an Ask Starlane question (server: modelRouter session).
 export interface AnsweredBy { provider: string; model: string; picked: string | null }
 
@@ -390,7 +394,7 @@ export const api = {
 
   // ─── AI Chat ─────────────────────────────────────────────
   aiChat: (userId: string, messages: ChatMessage[], businessName: string, model?: string) =>
-    request<{ message: string; actions: string[]; navigate: string | null; waLinks: WaLink[]; model?: AnsweredBy | null; requested_model?: string }>('/api/ai-chat', {
+    request<{ message: string; actions: string[]; navigate: string | null; waLinks: WaLink[]; sources?: ChatSource[]; model?: AnsweredBy | null; requested_model?: string }>('/api/ai-chat', {
       method: 'POST',
       body: JSON.stringify({ user_id: userId, messages, business_name: businessName, ...(model && model !== 'auto' ? { model } : {}) }),
     }),

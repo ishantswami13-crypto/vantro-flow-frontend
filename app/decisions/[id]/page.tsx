@@ -15,6 +15,8 @@ import {
   decisionsApi, money, pct, shortDate, relTime, daysUntil, STATUS_LABEL, EVIDENCE_LABEL,
   DecisionApiError, type Decision, type DecisionDetail, type DecisionOption, type Interval, type SimulateResponse,
 } from "@/lib/decisions";
+import { retrievalApi, MODE_LABEL } from "@/lib/retrieval";
+import SourceList from "@/components/retrieval/SourceList";
 
 // ── helpers ───────────────────────────────────────────────────────────────
 
@@ -235,6 +237,27 @@ function SimilarDecisions({ id }: { id: string }) {
             </li>
           ))}
         </ul>
+      )}
+    </section>
+  );
+}
+
+// Related records (RAG): passages from this business's records, documents and
+// earlier decisions that match this question, each linked to its source.
+// Evidence to read next to the recommendation; it never changes it.
+function RelatedRecords({ id }: { id: string }) {
+  const q = useQuery({ queryKey: ["decision-related", id], queryFn: () => retrievalApi.related(id) });
+  if (q.isLoading) return null;
+  return (
+    <section className="mt-10">
+      <SectionLabel>Related records</SectionLabel>
+      {q.error ? (
+        <p className="text-[13px]" style={{ color: C.muted }}>Could not search your records just now.</p>
+      ) : (
+        <>
+          <SourceList sources={(q.data?.results || []).slice(0, 6)} empty={<p className="text-[13px]" style={{ color: C.muted }}>{q.data?.note || "Nothing else in your records mentions this."}</p>} />
+          {!!q.data?.results.length && <p className="text-[11.5px] mt-2" style={{ color: C.faint }}>{MODE_LABEL[q.data.mode]}. <Link href={`/knowledge?q=${encodeURIComponent(q.data.query)}`} className="hover-dim" style={{ color: C.body }}>Search all records</Link></p>}
+        </>
       )}
     </section>
   );
@@ -651,6 +674,8 @@ export default function DecisionDetailPage() {
         </section>
 
         <SimilarDecisions id={d.id} />
+
+        <RelatedRecords id={d.id} />
 
         {/* Unknowns */}
         {d.unknowns.length > 0 && (
