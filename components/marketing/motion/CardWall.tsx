@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 import { AppTile } from "./AppTile";
 import { iconForName } from "@/lib/registry/appIcons";
 
-// A curved wall of Starlane work, seen from inside the curve: three rows of
-// cards on a cylinder that drift slowly in alternate directions and move with
+// A curved wall of what Starlane does, seen from inside the curve: three rows
+// of cards, each labelled with the part of Starlane it shows, on a cylinder that drift slowly in alternate directions and move with
 // scroll. Every card is something the product does today, on sample data.
 // The stage is laid out at 1280 x 620 and scaled to fit; under reduced motion
 // it holds still.
@@ -16,25 +16,52 @@ type Body =
   | { k: "apps"; apps: Array<[string, string]> }
   | { k: "approve"; line: string };
 
-type Card = { t: string; tone: [string, string]; b: Body };
+type Card = { c: string; t: string; tone: [string, string]; b: Body };
+
+// Each card is one part of Starlane (the small label) doing one job. Thirty
+// different cards, ten per row, so nothing repeats on the wall.
+const T: Record<string, [string, string]> = {
+  Agents: ["#3E5C76", "#7C98B3"], Workflows: ["#4B6B3F", "#97B07A"], Vault: ["#384A63", "#8296B5"],
+  Security: ["#2F5D5A", "#76A8A0"], Intelligence: ["#5A3F6E", "#A486BD"], Spaces: ["#6B5B2E", "#BFA764"],
+  Decisions: ["#5F4B32", "#B39A73"], Approvals: ["#6E3B3B", "#B97C70"], "Command Center": ["#355B6B", "#7EAFC2"],
+  Connectors: ["#5B4A73", "#9F8BC0"], Memory: ["#743F55", "#C08399"], Collections: ["#41613A", "#8CB57E"],
+};
+const card = (c: string, t: string, b: Body): Card => ({ c, t, tone: T[c], b });
 
 const CARDS: Card[] = [
-  { t: "Who to call first", tone: ["#3E5C76", "#7C98B3"], b: { k: "list", rows: [["Meridian GmbH", "€48,200"], ["Arlo Freight", "$31,900"], ["Rivera Retail", "$12,450"]] } },
-  { t: "Bank matching", tone: ["#4B6B3F", "#97B07A"], b: { k: "stat", v: "212 of 230", l: "bank lines matched to invoices", bar: 92 } },
-  { t: "Promises to watch", tone: ["#7A4E2D", "#C9956A"], b: { k: "list", rows: [["Dura Imports", "Due Fri"], ["Kestrel Ltd", "Missed"], ["Noor Traders", "Kept"]] } },
-  { t: "Connections", tone: ["#5B4A73", "#9F8BC0"], b: { k: "apps", apps: [["Google Sheets", "Live"], ["TallyPrime", "Live"], ["Gmail", "Live"]] } },
-  { t: "Supplier run", tone: ["#2F5D5A", "#76A8A0"], b: { k: "stat", v: "$84,300", l: "bills to pay in the next 7 days", bar: 64 } },
-  { t: "Reminder ready", tone: ["#6E3B3B", "#B97C70"], b: { k: "approve", line: "Second reminder to Arlo Freight, 21 days overdue" } },
-  { t: "Morning brief", tone: ["#384A63", "#8296B5"], b: { k: "list", rows: [["Collected overnight", "$18,240"], ["New overdue", "3"], ["Needs you", "2"]] } },
-  { t: "Cash at risk", tone: ["#6B5B2E", "#BFA764"], b: { k: "stat", v: "$212,400", l: "overdue more than 30 days", bar: 38 } },
-  { t: "Month-end close", tone: ["#3F5E4B", "#88AE93"], b: { k: "stat", v: "72%", l: "reconciled across 14 entities", bar: 72 } },
-  { t: "Currencies, as booked", tone: ["#4E4A6B", "#9893C1"], b: { k: "list", rows: [["EUR", "€1.12M"], ["GBP", "£402K"], ["INR", "₹3.8Cr"]] } },
-  { t: "Credit watch", tone: ["#743F55", "#C08399"], b: { k: "list", rows: [["Kestrel Ltd", "Over limit"], ["Sato & Co", "Near limit"], ["Bloom Agro", "Clear"]] } },
-  { t: "Agent run", tone: ["#2E4F63", "#6F9DB8"], b: { k: "list", rows: [["Read 6 ledgers", "Done"], ["Matched 4 bank feeds", "Done"], ["Drafted 1 letter", "Waiting"]] } },
-  { t: "Decision with evidence", tone: ["#5F4B32", "#B39A73"], b: { k: "approve", line: "Hold new orders for Kestrel Ltd until €22,000 clears" } },
-  { t: "Collections plan", tone: ["#41613A", "#8CB57E"], b: { k: "stat", v: "$1.28M", l: "collected this quarter, 92% of plan", bar: 92 } },
-  { t: "What Starlane learned", tone: ["#5A3F6E", "#A486BD"], b: { k: "list", rows: [["Meridian GmbH", "Pays on the 28th"], ["Arlo Freight", "Replies to email"], ["Dura Imports", "Partial payer"]] } },
-  { t: "Stock and cash", tone: ["#355B6B", "#7EAFC2"], b: { k: "stat", v: "41 days", l: "of stock cover tying up $96,000", bar: 55 } },
+  // Row 1
+  card("Agents", "Agent run", { k: "list", rows: [["Read 6 ledgers", "Done"], ["Matched 4 bank feeds", "Done"], ["Drafted 1 letter", "Waiting"]] }),
+  card("Security", "Read-only by design", { k: "list", rows: [["Ledgers", "Read-only"], ["Bank statements", "Read-only"], ["Changes to your books", "None"]] }),
+  card("Workflows", "Build your own", { k: "list", rows: [["When an invoice is 21 days late", "Trigger"], ["Draft a polite reminder", "Agent"], ["Wait for my approval", "Step"]] }),
+  card("Vault", "Every record, one place", { k: "list", rows: [["Ledgers", "14 entities"], ["Bank statements", "230 lines"], ["Contracts and policies", "38 files"]] }),
+  card("Intelligence", "Signal spotted", { k: "stat", v: "3 customers", l: "paying slower than their usual pattern", bar: 46 }),
+  card("Spaces", "One account, every company", { k: "list", rows: [["Halden UK", "GBP"], ["Halden GmbH", "EUR"], ["Halden India", "INR"]] }),
+  card("Decisions", "Decision with evidence", { k: "approve", line: "Hold new orders for Kestrel Ltd until €22,000 clears" }),
+  card("Command Center", "Cash at risk", { k: "stat", v: "$212,400", l: "overdue more than 30 days", bar: 38 }),
+  card("Connectors", "Connections", { k: "apps", apps: [["Google Sheets", "Live"], ["TallyPrime", "Live"], ["Gmail", "Live"]] }),
+  card("Memory", "What Starlane learned", { k: "list", rows: [["Meridian GmbH", "Pays on the 28th"], ["Arlo Freight", "Replies to email"], ["Dura Imports", "Partial payer"]] }),
+  // Row 2
+  card("Collections", "Who to call first", { k: "list", rows: [["Meridian GmbH", "€48,200"], ["Arlo Freight", "$31,900"], ["Rivera Retail", "$12,450"]] }),
+  card("Approvals", "Reminder ready", { k: "approve", line: "Second reminder to Arlo Freight, 21 days overdue" }),
+  card("Agents", "Bank matching", { k: "stat", v: "212 of 230", l: "bank lines matched to invoices", bar: 92 }),
+  card("Security", "Audit trail", { k: "list", rows: [["Approved by", "Owner"], ["When", "10:42"], ["Ran", "Once"]] }),
+  card("Workflows", "Running for you", { k: "list", rows: [["Weekly overdue review", "On"], ["Promise follow-up", "On"], ["Supplier run check", "Paused"]] }),
+  card("Vault", "Ask your files", { k: "list", rows: [["Which invoices are disputed?", "4 found"], ["Show Kestrel's contract", "Opened"], ["Last bank import", "Today"]] }),
+  card("Intelligence", "Credit watch", { k: "list", rows: [["Kestrel Ltd", "Over limit"], ["Sato & Co", "Near limit"], ["Bloom Agro", "Clear"]] }),
+  card("Command Center", "Morning brief", { k: "list", rows: [["Collected overnight", "$18,240"], ["New overdue", "3"], ["Needs you", "2"]] }),
+  card("Spaces", "Currencies, as booked", { k: "list", rows: [["EUR", "€1.12M"], ["GBP", "£402K"], ["INR", "₹3.8Cr"]] }),
+  card("Decisions", "Options compared", { k: "list", rows: [["Call today", "Recommended"], ["Email reminder", "Slower"], ["Wait a week", "Risky"]] }),
+  // Row 3
+  card("Agents", "Month-end close", { k: "stat", v: "72%", l: "reconciled across 14 entities", bar: 72 }),
+  card("Collections", "Promises to watch", { k: "list", rows: [["Dura Imports", "Due Fri"], ["Kestrel Ltd", "Missed"], ["Noor Traders", "Kept"]] }),
+  card("Security", "You stay in control", { k: "list", rows: [["Messages sent without you", "Never"], ["Each approved step runs", "Once"], ["Every figure", "Sourced"]] }),
+  card("Workflows", "Supplier run", { k: "stat", v: "$84,300", l: "bills to pay in the next 7 days", bar: 64 }),
+  card("Approvals", "Payment plan ready", { k: "approve", line: "Offer Dura Imports three monthly payments of $6,400" }),
+  card("Intelligence", "Stock and cash", { k: "stat", v: "41 days", l: "of stock cover tying up $96,000", bar: 55 }),
+  card("Memory", "How your team works", { k: "list", rows: [["Calls before 11am", "Preferred"], ["Reminders", "Polite first"], ["Disputes", "Never chased"]] }),
+  card("Collections", "Collections plan", { k: "stat", v: "$1.28M", l: "collected this quarter, 92% of plan", bar: 92 }),
+  card("Connectors", "Bring your data", { k: "apps", apps: [["Excel", "Live"], ["Bank statement import", "Live"], ["Razorpay", "Planned"]] }),
+  card("Command Center", "Every entity", { k: "list", rows: [["Halden UK", "On plan"], ["Halden GmbH", "2 overdue"], ["Halden India", "On plan"]] }),
 ];
 
 const ROWS = 3;
@@ -42,7 +69,7 @@ const PER_ROW = 10;
 const R = 1500;
 const STEP = 312 / R;              // card 288 px + 24 px gap, in radians
 const SPAN = (STEP * PER_ROW) / 2; // half of the arc the row wraps around
-const ROW_Y = [-206, 0, 206];
+const ROW_Y = [-214, 0, 214];
 const DRIFT = [0.012, -0.009, 0.014];
 
 function Mini({ b }: { b: Body }) {
@@ -57,7 +84,7 @@ function Mini({ b }: { b: Body }) {
     <ul className="mo-mini mo-rows">{b.rows.map(([a, v]) => <li key={a}><span>{a}</span><b>{v}</b></li>)}</ul>
   );
   if (b.k === "apps") return (
-    <ul className="mo-mini mo-rows">{b.apps.map(([n, s]) => <li key={n}><span className="mo-app"><AppTile name={n} icon={iconForName(n)} size={22} />{n}</span><b className="mo-on">{s}</b></li>)}</ul>
+    <ul className="mo-mini mo-rows">{b.apps.map(([n, s]) => <li key={n}><span className="mo-app"><AppTile name={n} icon={iconForName(n)} size={22} />{n}</span><b className={s === "Live" ? "mo-on" : "mo-plan"}>{s}</b></li>)}</ul>
   );
   return (
     <div className="mo-mini">
@@ -80,7 +107,7 @@ export function CardWall() {
       // Narrow screens keep the cards legible and let the curve run past the edges.
       const k = Math.max(0.52, Math.min(1, h.clientWidth / 1280));
       s.style.transform = `scale(${k})`;
-      h.style.height = `${Math.round(640 * k)}px`;
+      h.style.height = `${Math.round(690 * k)}px`;
     };
     const place = (scroll: number) => {
       cards.forEach((c, n) => {
@@ -116,12 +143,13 @@ export function CardWall() {
     return () => { on = false; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); };
   }, []);
 
-  const all = Array.from({ length: ROWS * PER_ROW }, (_, n) => CARDS[(n * 7 + Math.floor(n / PER_ROW) * 3) % CARDS.length]);
+  const all = CARDS.slice(0, ROWS * PER_ROW);
   return (
-    <div ref={host} className="mo-wall" role="img" aria-label="A curved wall of Starlane work on sample data: who to call first, bank matching, promises to watch, supplier runs, reminders waiting for approval, the morning brief, cash at risk and more.">
+    <div ref={host} className="mo-wall" role="img" aria-label="A curved wall of what Starlane does, on sample data: agents, workflows you build, the Vault, security and approvals, intelligence, spaces for each company, decisions with evidence, the Command Center, connectors, memory and collections.">
       <div ref={stage} className="mo-stage" aria-hidden="true">
         {all.map((c, n) => (
           <article key={n} className="mo-card" style={{ "--a": c.tone[0], "--b": c.tone[1] } as React.CSSProperties}>
+            <span className="mo-cat">{c.c}</span>
             <h3>{c.t}</h3>
             <Mini b={c.b} />
           </article>

@@ -35,16 +35,17 @@
 .mo-conn-note a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Curved wall of work */
-.mo-wall { position: relative; overflow: hidden; height: 640px; margin-top: 40px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-.mo-stage { position: absolute; left: 50%; top: 0; width: 1280px; height: 640px; margin-left: -640px; transform-origin: 50% 0; perspective: 1500px; perspective-origin: 50% 50%; transform-style: preserve-3d; }
+.mo-wall { position: relative; overflow: hidden; height: 690px; margin-top: 40px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.mo-stage { position: absolute; left: 50%; top: 0; width: 1280px; height: 690px; margin-left: -640px; transform-origin: 50% 0; perspective: 1500px; perspective-origin: 50% 50%; transform-style: preserve-3d; }
 .mo-card {
-  position: absolute; left: 50%; top: 50%; width: 288px; height: 188px; padding: 14px 16px 16px; border-radius: 16px; overflow: hidden;
+  position: absolute; left: 50%; top: 50%; width: 288px; height: 198px; padding: 14px 16px 16px; border-radius: 16px; overflow: hidden;
   background: linear-gradient(135deg, var(--a), var(--b)); color: #fff; backface-visibility: hidden; will-change: transform, opacity;
   box-shadow: 0 24px 40px -24px rgba(20, 20, 30, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 .mo-card::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px); background-size: 4px 4px; pointer-events: none; mix-blend-mode: soft-light; }
-.mo-card h3 { margin: 0 0 10px; font-size: 15px; font-weight: 500; letter-spacing: -0.01em; color: #fff; font-family: inherit; }
-.mo-wall .mo-mini { position: relative; z-index: 1; background: rgba(255, 255, 255, 0.94); border-radius: 10px; padding: 10px 12px; color: #1A1B1E; height: calc(100% - 34px); box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.4); }
+.mo-cat { position: relative; z-index: 1; display: inline-block; margin-bottom: 6px; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.28); }
+.mo-card h3 { margin: 0 0 8px; font-size: 15px; font-weight: 500; letter-spacing: -0.01em; color: #fff; font-family: inherit; }
+.mo-wall .mo-mini { position: relative; z-index: 1; background: rgba(255, 255, 255, 0.94); border-radius: 10px; padding: 10px 12px; color: #1A1B1E; height: calc(100% - 58px); box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.4); }
 .mo-v { margin: 2px 0 0; font-size: 26px; letter-spacing: -0.03em; font-weight: 500; }
 .mo-l { margin: 4px 0 0; font-size: 12px; color: #5C5953; line-height: 1.35; }
 .mo-bar { display: block; height: 6px; border-radius: 3px; background: #ECE7DF; margin-top: 12px; overflow: hidden; }
@@ -57,6 +58,7 @@
 .mo-app .mo-tile { box-shadow: none; border-radius: 6px; }
 .mo-app .mo-tile-t { font-size: 6px; }
 .mo-on { color: #2F6B4F; font-size: 11px; }
+.mo-plan { color: #8A8680; font-size: 11px; }
 .mo-btns { display: flex; gap: 6px; margin: 14px 0 0; }
 .mo-btns span { font-size: 11.5px; padding: 5px 10px; border-radius: 999px; border: 1px solid #D9D3C9; }
 .mo-btns span.on { background: #1A1B1E; color: #fff; border-color: #1A1B1E; }

@@ -163,7 +163,7 @@ export default function HomePage() {
 
       <section className="hx-s pt160" aria-labelledby="wall-h">
         <div className="hx-w">
-          <CenterHead title={<span id="wall-h">Every Piece of Finance Work, in One Place</span>} body={"Collections, bank matching, supplier runs, promises and the close.\nAgents prepare each one, and a person approves what goes out."} />
+          <CenterHead title={<span id="wall-h">Every Piece of Finance Work, in One Place</span>} body={"Agents, workflows you build, the Vault, intelligence, spaces for every company and security.\nAgents prepare the work, and a person approves what goes out."} />
         </div>
         <CardWall />
         <p className="mo-wall-note">Sample data on a fictional business.</p>
