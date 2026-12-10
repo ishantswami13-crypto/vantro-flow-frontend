@@ -10,17 +10,14 @@ import { HeroDashboard } from "@/components/marketing/hx/HeroDashboard";
 import { CloseWindow, ReviewWindow, DuoPaint, AgentRunView, AccFrame } from "@/components/marketing/hx/DuoViews";
 import { IntroducingFilm } from "@/components/marketing/site/CommandCenterVideo";
 import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
-import { HeroIcons } from "@/components/marketing/motion/HeroIcons";
 import { ConnectorField } from "@/components/marketing/motion/ConnectorField";
 import { ActionPath } from "@/components/marketing/motion/ActionPath";
 import { AppTile } from "@/components/marketing/motion/AppTile";
 import { iconForName } from "@/lib/registry/appIcons";
 import { GROUPS, groupItems } from "@/components/marketing/landing/integrationsData";
 import { CardWall } from "@/components/marketing/motion/CardWall";
-import { Intro } from "@/components/marketing/motion/Intro";
 import "./ccv.css";
 import "./motion.css";
-import "./intro.css";
 
 // Starlane, public homepage. Product views are sample data on a fictional
 // business. No customer names, logos or results: the proof is what the product
@@ -108,7 +105,6 @@ const ROLLOUT: Array<[string, string, string[]]> = [
 export default function HomePage() {
   return (
     <HxShell>
-      <Intro />
       <JsonLd data={STRUCTURED} />
       <Hero
         title={<>Run Finance on Agents That Show Their Work</>}
@@ -116,7 +112,6 @@ export default function HomePage() {
       >
         <div className="mo-hero">
           <div className="hx-panel hero hd-host"><HeroDashboard /></div>
-          <HeroIcons />
         </div>
       </Hero>
 
