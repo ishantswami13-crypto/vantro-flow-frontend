@@ -23,6 +23,8 @@ import { savePrompt } from "@/lib/promptStore";
 import { queueAgentWork } from "@/lib/agentWork";
 import { downloadCsv } from "@/components/command/Charts";
 import { formatMoney, formatDate } from "@/lib/locale";
+import SourceList from "@/components/retrieval/SourceList";
+import type { RunRetrieval } from "@/lib/retrieval";
 
 const WORKING_CAPITAL = "starlane.working_capital";
 
@@ -132,13 +134,24 @@ function describe(run: AgentRun, agent: AgentInfo | null) {
   if (run.status === "completed") paragraphs.push(files.length > 1 ? `Done in ${dur(run.durationMs)}. The results are ready for you to review in the panel.` : `Done in ${dur(run.durationMs)}.`);
   if (run.status === "running") paragraphs.push("Still running. This page shows the result once it is recorded.");
 
+  // Records related to the instruction, retrieved from the workspace index
+  // when the run started (backend: POST /api/os/agents/:key/run).
+  const retrieval = (out.retrieval && typeof out.retrieval === "object" ? out.retrieval : null) as RunRetrieval | null;
+  const related = retrieval?.sources || [];
+  if (related.length) {
+    paragraphs.push(`I also looked up your records for what you asked and found ${count(related.length, "related record")}: ${related.slice(0, 3).map((x) => x.title).join("; ")}${related.length > 3 ? "; and more" : ""}. They are under Sources, each linked to the record. I show them to you; they do not change my numbers.`);
+    knowledge.push("Your records");
+  } else if (retrieval) {
+    paragraphs.push(retrieval.note || "I looked up your records for what you asked and found nothing that matched.");
+  }
+
   const given = typeof input.instruction === "string" && input.instruction.trim() ? input.instruction.trim() : null;
   const understood = typeof input.understood === "string" ? input.understood : null;
   const request = given ? given : run.agentKey === WORKING_CAPITAL
     ? `Run the ${name.toLowerCase()} for the next ${String(input.horizonDays ?? out.horizonDays ?? 30)} days: what comes in, what goes out, and which week runs short.`
     : `Run the ${name.toLowerCase()}${asOf ? ` on my data as of ${day(asOf)}` : ""}.`;
 
-  return { request, understood, paragraphs, files, sources, knowledge, name };
+  return { request, understood, paragraphs, files, sources, related, knowledge, name };
 }
 
 function Section({ title, aside, open, onToggle, children }: { title: string; aside?: React.ReactNode; open: boolean; onToggle: () => void; children: React.ReactNode }) {
@@ -289,11 +302,19 @@ export default function AgentRunDetail() {
                   )}
                 </>
               ) : (
-                <ul className="ar-files">
-                  {d.sources.map((s) => (
-                    <li key={s.name}><div className="ar-src"><span className="ar-file-ic ar-src-ic">{I.db}</span><span className="truncate">{s.name}</span><span className="ar-src-n">{s.detail}</span></div></li>
-                  ))}
-                </ul>
+                <>
+                  <ul className="ar-files">
+                    {d.sources.map((s) => (
+                      <li key={s.name}><div className="ar-src"><span className="ar-file-ic ar-src-ic">{I.db}</span><span className="truncate">{s.name}</span><span className="ar-src-n">{s.detail}</span></div></li>
+                    ))}
+                  </ul>
+                  {d.related.length > 0 && (
+                    <div style={{ marginTop: 12 }}>
+                      <p className="ar-note" style={{ marginBottom: 4 }}>Related to your request</p>
+                      <SourceList sources={d.related} compact />
+                    </div>
+                  )}
+                </>
               )}
             </Section>
 

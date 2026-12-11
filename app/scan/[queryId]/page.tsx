@@ -5,6 +5,7 @@ import { downloadCsv } from "@/components/command/Charts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import SourceList from "@/components/retrieval/SourceList";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { EmptyLine, ThinkingDots } from "@/components/v32/ui";
 import { IconBookmark, IconBookmarkFilled, IconCheck, IconCopy, IconHistory, IconPlus, IconWhatsApp } from "@/components/v32/icons";
@@ -163,6 +164,7 @@ function Turn({ turn }: { turn: ScanTurn }) {
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
   const { message, actions, waLinks } = turn.response;
+  const sources = turn.response.sources || [];
   const answeredBy = turn.response.model || null;
   const tables = useMemo(() => markdownTables(message), [message]);
   const fellBack = !!answeredBy && !!turn.response.requested_model && turn.response.requested_model !== "auto" && !answeredBy.picked;
@@ -196,6 +198,13 @@ function Turn({ turn }: { turn: ScanTurn }) {
                 title="Download this table" onClick={() => downloadCsv(fileSlug(turn.question, i), t.header, t.rows)} />
             ))}
           </div>
+        )}
+
+        {sources.length > 0 && (
+          <details className="scan-sources" style={{ marginTop: 12 }} open={sources.length <= 3}>
+            <summary style={{ fontSize: 12, color: "#6E6E69", cursor: "pointer" }}>{sources.length} source{sources.length === 1 ? "" : "s"} from your records</summary>
+            <div style={{ marginTop: 6 }}><SourceList sources={sources} /></div>
+          </details>
         )}
 
         {waLinks.length > 0 && (
