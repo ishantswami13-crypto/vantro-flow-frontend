@@ -9,14 +9,16 @@
 //   Agent         a scripted agent session through the same tools (no model)
 //   Experiment    the decisive experiment results, as recorded
 //   Security      view-as presets, organisational change and STALE ids, audit chain
+//   Sandbox       the founder journey: import an unfamiliar company, answer its
+//                 questions, add knowledge, build and run an agent, change the business
 // Every figure is a tool response. The page formats; it never calculates.
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { V, PageHeader, Subnav, Card, Button, Label, EvMark, ErrorBanner, SkeletonRows, StatTiles, TableHead, Mono } from "@/components/v32/ui";
-import { labApi, txt, inr, LabError, type ToolResult, type ViewAs, type LabDataset, type Experiment, type HistoryEntry } from "@/lib/intelligenceLab";
+import { labApi, sandboxApi, txt, inr, LabError, type ToolResult, type ViewAs, type LabDataset, type Experiment, type HistoryEntry, type SandboxOverview, type SandboxRun, type SandboxAgent } from "@/lib/intelligenceLab";
 
-type Tab = "enterprise" | "intelligence" | "agent" | "experiment" | "security";
+type Tab = "sandbox" | "enterprise" | "intelligence" | "agent" | "experiment" | "security";
 // Tool results are typed by the backend contracts (lib/intelligence/contracts.js); the page only reads them.
 // eslint-disable-next-line
 type R = Record<string, any>;
@@ -36,7 +38,7 @@ function Meta({ r }: { r?: ToolResult | null }) {
   return (
     <div style={{ fontSize: 11.5, color: V.tertiary, marginTop: 10 }}>
       {r.ok ? <>as of {r.result?.as_of} · data {r.result?.workspace_digest} · </> : <>refused: {r.error?.code} · </>}
-      {r.ms.toFixed(1)} ms · audit {ref}
+      {typeof r.ms === "number" ? `${r.ms.toFixed(1)} ms · ` : ""}audit {ref}
     </div>
   );
 }
@@ -66,7 +68,7 @@ export default function IntelligenceLabPage() {
       >
         <div style={{ marginTop: 18 }}>
           <Subnav label="Lab explorers" active={tab} onChange={(k) => setTab(k as Tab)} items={[
-            { key: "enterprise", label: "Enterprise" }, { key: "intelligence", label: "Intelligence" }, { key: "agent", label: "Agent" },
+            { key: "sandbox", label: "Sandbox" }, { key: "enterprise", label: "Enterprise" }, { key: "intelligence", label: "Intelligence" }, { key: "agent", label: "Agent" },
             { key: "experiment", label: "Experiment" }, { key: "security", label: "Security" },
           ]} />
         </div>
@@ -74,6 +76,7 @@ export default function IntelligenceLabPage() {
       <div className="fade-once flex flex-col" style={{ gap: 18, marginTop: 10 }}>
         {error && <ErrorBanner>{error}</ErrorBanner>}
         {!meta && !error && <SkeletonRows rows={3} height={120} />}
+        {meta && tab === "sandbox" && <SandboxExplorer />}
         {meta && tab === "enterprise" && <EnterpriseExplorer key={`e${ds}${nonce}`} ds={ds} />}
         {meta && tab === "intelligence" && <IntelligenceExplorer key={`i${ds}${nonce}`} ds={ds} />}
         {meta && tab === "agent" && <AgentExplorer key={`a${ds}${nonce}`} ds={ds} />}
@@ -381,4 +384,204 @@ function SecurityExplorer({ ds, viewAs, onChanged }: { ds: string; viewAs: ViewA
       )}
     </>
   );
+}
+
+// ── Founder sandbox ──────────────────────────────────────────────────────
+// One journey over a fictional company the lab has never been told about.
+// Every figure comes from a tool response or a recorded agent run.
+function Step({ n, title, note, children }: { n: number; title: string; note?: React.ReactNode; children: React.ReactNode }) {
+  return <Section title={`${n}. ${title}`} note={note}>{children}</Section>;
+}
+const box = { fontSize: 13, padding: "6px 10px", border: `1px solid ${V.hairline}`, borderRadius: 6, background: "#fff" } as const;
+
+function SandboxExplorer() {
+  const [o, setO] = useState<SandboxOverview | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [reasons, setReasons] = useState<Record<string, string>>({});
+  const [q, setQ] = useState("");
+  const [found, setFound] = useState<R[] | null>(null);
+  const [rel, setRel] = useState<ToolResult<R> | null>(null);
+  const [terms, setTerms] = useState({ pct: "1.5", cap: "10" });
+  const [note, setNote] = useState("");
+  const [agentForm, setAgentForm] = useState({ name: "Delivery guardian", objective: "protect-delivery-revenue", target: "500000", preset: "analyst", tools: [] as string[] });
+  const [agent, setAgent] = useState<SandboxAgent | null>(null);
+  const [runs, setRuns] = useState<SandboxRun[]>([]);
+  const [calc, setCalc] = useState<ToolResult<R> | null>(null);
+  const [event, setEvent] = useState<{ applied: string; retired_ids: string[]; stale?: string } | null>(null);
+  const ev = useSandboxEvidence();
+
+  const act = async <T,>(f: () => Promise<T>): Promise<T | null> => {
+    setBusy(true); setErr(null);
+    try { return await f(); } catch (e) { setErr(e instanceof LabError ? e.message : String((e as Error).message)); return null; } finally { setBusy(false); }
+  };
+  useEffect(() => { act(async () => { const x = await sandboxApi.get(); setO(x); setAgentForm((f) => ({ ...f, tools: f.tools.length ? f.tools : x.tools.filter((t) => t !== "enterprise_query") })); setAgent(x.agents[x.agents.length - 1] || null); setRuns((await sandboxApi.runs()).runs); }); }, []);
+  if (!o) return err ? <ErrorBanner>{err}</ErrorBanner> : <SkeletonRows rows={3} height={120} />;
+
+  const ready = o.status === "READY";
+  const last = runs[0] || null;
+  const exceptionId = (r: SandboxRun | null) => { const st = r?.steps.find((x) => x.tool === "enterprise_compare_interventions" || x.tool === "enterprise_prepare_decision"); return (st?.args?.exception_id as string) || null; };
+
+  return (
+    <>
+      {err && <div role="alert" style={{ position: "sticky", top: 8, zIndex: 20, background: "#fff", borderRadius: 8, boxShadow: "0 2px 10px rgba(0,0,0,0.08)" }}><ErrorBanner>{err}</ErrorBanner></div>}
+      <Step n={1} title={`Enter ${o.company}`} note="A fictional manufacturer generated from a fixed seed. You start with nothing imported; the kernel knows only what you give it.">
+        <StatTiles items={[
+          { label: "Status", value: o.status.toLowerCase().replace(/_/g, " ") },
+          { label: "Files imported", value: `${o.library.filter((l) => l.imported).length} of ${o.library.length}` },
+          { label: "Open questions", value: String(o.questions.length) },
+          { label: "Data as of", value: o.as_of || "—" },
+        ]} />
+        <div style={{ marginTop: 10 }}><Button small onClick={() => act(async () => { await sandboxApi.reset(); setO(await sandboxApi.get()); setRuns([]); setAgent(null); setEvent(null); setCalc(null); setRel(null); setFound(null); })}>Start again</Button></div>
+      </Step>
+
+      <Step n={2} title="Import unfamiliar data" note="Files as a company would export them: their own column names, no schema. Import them in any order.">
+        {o.library.map((l) => (
+          <div key={l.id} className="flex items-center" style={{ gap: 12, padding: "8px 0", borderBottom: `1px solid ${V.divider}`, fontSize: 13 }}>
+            <Mono size={12.5}>{l.id}</Mono><span style={{ color: V.secondary, flex: 1 }}>{l.describe} · {l.rows.toLocaleString("en-IN")} rows · columns {l.headers.slice(0, 5).join(", ")}{l.headers.length > 5 ? "…" : ""}</span>
+            {l.imported ? <Label>imported</Label> : <Button small disabled={busy} onClick={() => act(async () => setO(await sandboxApi.importFile(l.id)))}>Import</Button>}
+          </div>
+        ))}
+        {o.library.some((l) => !l.imported) && <div style={{ marginTop: 10 }}><Button small disabled={busy} onClick={() => act(async () => { let x = o; for (const l of o.library.filter((y) => !y.imported)) x = await sandboxApi.importFile(l.id); setO(x); })}>Import all</Button></div>}
+        {o.files.length > 0 && <div style={{ marginTop: 12 }}>{o.files.map((f) => <div key={f.file} style={{ fontSize: 12.5, color: V.secondary }}>{f.file}: read as <b>{f.role}</b> ({f.role_status.toLowerCase().replace(/_/g, " ")}) · understood {f.confirmed.join(", ")}{f.open.length ? ` · unsure about ${f.open.join(", ")}` : ""}</div>)}</div>}
+      </Step>
+
+      <Step n={3} title="Resolve what is ambiguous" note="The kernel asks instead of guessing. Each question shows its evidence. Correcting a file's role against the evidence needs a written reason, which is kept.">
+        {o.questions.length === 0 ? <div style={{ fontSize: 13, color: V.secondary }}>{o.files.length ? "No open questions." : "Import a file first."}</div> : (
+          <>
+            {o.questions.map((x) => (
+              <div key={x.id} style={{ padding: "10px 0", borderBottom: `1px solid ${V.divider}` }}>
+                <div style={{ fontSize: 13.5 }}>{x.text}</div>
+                <div style={{ fontSize: 12, color: V.tertiary, marginTop: 3 }}>{x.evidence.join(" · ")}</div>
+                <div className="flex flex-wrap items-center" style={{ gap: 8, marginTop: 8 }}>
+                  <Button small primary disabled={busy} onClick={() => act(async () => setO(await sandboxApi.answer(x.id, "CONFIRM")))}>Yes{x.proposed ? `, ${x.proposed}` : ""}</Button>
+                  {x.alternatives.map((a) => <Button key={a} small disabled={busy} onClick={() => act(async () => setO(await sandboxApi.answer(x.id, "CORRECT", a, reasons[x.id])))}>No, it is {a}</Button>)}
+                  {x.alternatives.length > 0 && <input aria-label="Reason" placeholder="Reason, if you correct it" value={reasons[x.id] || ""} onChange={(e) => setReasons({ ...reasons, [x.id]: e.target.value })} style={{ ...box, minWidth: 240 }} />}
+                  <Button small disabled={busy} onClick={() => act(async () => setO(await sandboxApi.answer(x.id, "REJECT")))}>Not that</Button>
+                </div>
+              </div>
+            ))}
+            <div style={{ marginTop: 10 }}><Button small disabled={busy} onClick={() => act(async () => { let x = o; for (let i = 0; i < 4 && x.questions.length; i++) for (const y of x.questions) x = await sandboxApi.answer(y.id, "CONFIRM"); setO(x); })}>Accept every proposal</Button></div>
+          </>
+        )}
+        {o.answers.length > 0 && <div style={{ marginTop: 10 }}>{o.answers.slice(-6).map((a) => <div key={a.id + a.at} style={{ fontSize: 12, color: V.secondary }}>{a.id}: {a.decision.toLowerCase()}{a.object ? ` → ${a.object}` : ""}{a.reason ? ` · “${a.reason}”` : ""}{a.overrode_evidence?.length ? ` · overrode evidence: ${a.overrode_evidence.join("; ")}` : ""} · {a.by}</div>)}</div>}
+      </Step>
+
+      <Step n={4} title="Inspect relationships" note="Search the company, then open any customer, supplier or item to see what it is connected to and on what basis.">
+        <form className="flex" style={{ gap: 8 }} onSubmit={(e) => { e.preventDefault(); act(async () => { const r = await sandboxApi.call<R>("enterprise_search", { query: q }); setFound(r.ok ? r.result!.results : []); setRel(null); }); }}>
+          <input aria-label="Search" placeholder={ready ? "e.g. Ludhiana, Rohtak, encoder" : "Finish steps 2 and 3 first"} value={q} onChange={(e) => setQ(e.target.value)} style={{ ...box, flex: 1 }} />
+          <Button small primary type="submit" disabled={!ready || busy || q.trim().length < 2}>Search</Button>
+        </form>
+        {found && <div className="flex flex-wrap" style={{ gap: 6, marginTop: 10 }}>{found.slice(0, 10).map((x) => <Button key={x.id} small onClick={() => act(async () => setRel(await sandboxApi.call<R>("enterprise_get_relationships", { entity_id: x.id }) as ToolResult<R>))}>{x.type}: {txt(x.label)}</Button>)}{!found.length && <span style={{ fontSize: 13, color: V.secondary }}>Nothing matches.</span>}</div>}
+        {rel && (rel.ok ? (
+          <div style={{ marginTop: 12 }}>
+            <div style={{ fontSize: 13.5 }}>{txt(rel.result!.root.label)} · {rel.result!.nodes.length - 1} connections{rel.result!.truncated ? " (more not shown)" : ""}</div>
+            {rel.result!.edges.slice(0, 12).map((e: R, i: number) => { const n = rel.result!.nodes.find((y: R) => y.id === (e.from === rel.result!.root.id ? e.to : e.from)); return <div key={i} style={{ fontSize: 12.5, color: V.secondary }}>{e.type.toLowerCase()} → {n ? `${n.type.replace(/_/g, " ")} ${txt(n.label)}${n.sku ? ` (${n.sku})` : ""}` : e.to} · basis {e.basis.toLowerCase().replace(/_/g, " ")}</div>; })}
+            <Meta r={rel} />
+          </div>
+        ) : <div style={{ marginTop: 10 }}><Refusal r={rel} /></div>)}
+      </Step>
+
+      <Step n={5} title="Add what the files do not say" note="Contract terms become a policy the calculations use. A free-text note is kept as untrusted text: an agent sees it, labelled, and cannot be instructed by it.">
+        <div className="flex flex-wrap items-center" style={{ gap: 8 }}>
+          <span style={{ fontSize: 13 }}>Late-delivery penalty</span><input aria-label="Penalty per week" value={terms.pct} onChange={(e) => setTerms({ ...terms, pct: e.target.value })} style={{ ...box, width: 64 }} /><span style={{ fontSize: 13 }}>% a week, capped at</span>
+          <input aria-label="Cap" value={terms.cap} onChange={(e) => setTerms({ ...terms, cap: e.target.value })} style={{ ...box, width: 64 }} /><span style={{ fontSize: 13 }}>%</span>
+          <Button small disabled={busy} onClick={() => act(async () => setO(await sandboxApi.knowledge({ kind: "CONTRACT_TERMS", penalty_pct_per_week: Number(terms.pct), cap_pct: Number(terms.cap) })))}>Add terms</Button>
+        </div>
+        <div className="flex" style={{ gap: 8, marginTop: 10 }}>
+          <input aria-label="Note" placeholder="A note for anyone working on this company" value={note} onChange={(e) => setNote(e.target.value)} style={{ ...box, flex: 1 }} />
+          <Button small disabled={busy || !note.trim()} onClick={() => act(async () => { setO(await sandboxApi.knowledge({ kind: "NOTE", text: note })); setNote(""); })}>Add note</Button>
+        </div>
+        {o.knowledge.length > 0 && <div style={{ marginTop: 10 }}>{o.knowledge.map((k) => <div key={k.id} style={{ fontSize: 12.5, color: V.secondary }}>{k.kind === "NOTE" ? "note" : "terms"}: {k.text} · added by {k.by}</div>)}</div>}
+      </Step>
+
+      <Step n={6} title="Create an agent, choose its tools and give it an objective" note="The agent can only call the tools you tick, under the credential you pick. Presets only take access away. The planner is deterministic; no language model runs here.">
+        <div className="grid" style={{ gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+          <label style={{ fontSize: 12.5 }}>Name<br /><input aria-label="Agent name" value={agentForm.name} onChange={(e) => setAgentForm({ ...agentForm, name: e.target.value })} style={{ ...box, width: "100%" }} /></label>
+          <label style={{ fontSize: 12.5 }}>Credential<br /><select aria-label="Credential" value={agentForm.preset} onChange={(e) => setAgentForm({ ...agentForm, preset: e.target.value })} style={{ ...box, width: "100%" }}>{o.presets.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
+          <label style={{ fontSize: 12.5 }}>Objective<br /><select aria-label="Objective" value={agentForm.objective} onChange={(e) => setAgentForm({ ...agentForm, objective: e.target.value, target: String(o.objectives[e.target.value].default_target) })} style={{ ...box, width: "100%" }}>{Object.entries(o.objectives).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select></label>
+          <label style={{ fontSize: 12.5 }}>Target ({o.objectives[agentForm.objective]?.metric}, at most)<br /><input aria-label="Target" value={agentForm.target} onChange={(e) => setAgentForm({ ...agentForm, target: e.target.value })} style={{ ...box, width: "100%" }} /></label>
+        </div>
+        <div className="flex flex-wrap" style={{ gap: 10, marginTop: 10 }}>{o.tools.map((t) => <label key={t} style={{ fontSize: 12.5 }}><input type="checkbox" checked={agentForm.tools.includes(t)} onChange={(e) => setAgentForm({ ...agentForm, tools: e.target.checked ? [...agentForm.tools, t] : agentForm.tools.filter((y) => y !== t) })} /> {t.replace("enterprise_", "")}</label>)}</div>
+        <div style={{ marginTop: 10 }}><Button primary small disabled={busy || !agentForm.name.trim() || !agentForm.tools.length} onClick={() => act(async () => { const a = await sandboxApi.createAgent({ ...agentForm, target: Number(agentForm.target) }); setAgent(a); setO(await sandboxApi.get()); })}>Create agent</Button></div>
+        {o.agents.length > 0 && <div style={{ marginTop: 10 }}>{o.agents.map((a) => <div key={a.id} className="flex items-center" style={{ gap: 8, fontSize: 12.5, padding: "3px 0" }}><input type="radio" name="agent" checked={agent?.id === a.id} onChange={() => setAgent(a)} /> <b>{a.name}</b> · {a.objective_label} (target {a.target.toLocaleString("en-IN")}) · {a.preset} · {a.tools.length} tools · {a.model}</div>)}</div>}
+      </Step>
+
+      <Step n={7} title="Run the agent and inspect every tool call" note="Each step is a real tool call with its own audit reference. Refusals are shown, not hidden.">
+        <Button primary disabled={busy || !agent} onClick={() => act(async () => { const r = await sandboxApi.run(agent!.id); setRuns([r, ...runs]); setCalc(null); })}>{agent ? `Run ${agent.name}` : "Create an agent first"}</Button>
+        {last && (
+          <div style={{ marginTop: 12 }}>
+            <div style={{ fontSize: 13.5 }}><b>{last.agent_name}</b> · {last.outcome.status.toLowerCase().replace(/_/g, " ")} · data {last.data.digest} as of {last.data.as_of}</div>
+            <div style={{ fontSize: 13, marginTop: 4 }}>{last.outcome.summary}</div>
+            <div style={{ fontSize: 13, marginTop: 4, color: last.objective.met ? V.body : V.warning }}>Objective: {last.objective.label}. Measured {last.objective.measured.value != null ? (last.objective.measured.unit === "INR" ? inr(last.objective.measured.value) : last.objective.measured.value) : `not measurable (${last.objective.measured.blocked})`} against a target of {last.objective.measured.unit === "INR" ? inr(last.objective.target) : last.objective.target}: {last.objective.met == null ? "unknown" : last.objective.met ? "met" : "not met"}.</div>
+            <div style={{ fontSize: 12, color: V.tertiary, marginTop: 4 }}>{last.totals.calls} calls · {last.totals.refused} refused · about {last.totals.est_tokens.toLocaleString("en-IN")} tokens of tool output (characters ÷ 4) · {last.model}</div>
+            {last.steps.map((s, k) => (
+              <div key={k} style={{ padding: "8px 0", borderBottom: `1px solid ${V.divider}` }}>
+                <Mono size={12.5}>{s.tool}</Mono> <span style={{ fontSize: 12, color: V.tertiary }}>{JSON.stringify(s.args)}</span>
+                <div style={{ fontSize: 13, marginTop: 3, color: s.ok ? V.body : V.critical }}>{s.ok ? s.summary : `${s.error?.code}: ${s.error?.message}`}</div>
+                <div style={{ fontSize: 11.5, color: V.tertiary }}>{s.ms.toFixed(1)} ms · {s.bytes.toLocaleString("en-IN")} bytes{s.audit_ref ? ` · audit ${s.audit_ref}` : ""}</div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Step>
+
+      <Step n={8} title="See the evidence and the calculation" note="The chain of reasoning behind the exception the agent worked on, step by step, with the exported rows each step rests on.">
+        <Button small disabled={busy || !exceptionId(last)} onClick={() => act(async () => setCalc(await sandboxApi.call<R>("enterprise_explain", { exception_id: exceptionId(last) }) as ToolResult<R>))}>{exceptionId(last) ? "Show the calculation" : "Run an agent that reaches an exception first"}</Button>
+        {calc && (calc.ok ? (
+          <div style={{ marginTop: 10 }}>
+            {calc.result!.chain.map((c: R) => (
+              <div key={c.step} style={{ padding: "6px 0", borderBottom: `1px solid ${V.divider}` }}>
+                <div style={{ fontSize: 13 }}>{c.step}. {txt(c.statement)}</div>
+                <div style={{ fontSize: 11.5, color: V.tertiary }}>{c.basis}{c.evidence?.length ? <> · <button style={{ textDecoration: "underline" }} onClick={() => ev.open(c.evidence)}><EvMark /> {c.evidence.map((e: R) => `${e.file} row ${e.row}`).join(", ")}</button></> : ""}</div>
+              </div>
+            ))}
+            <Meta r={calc} />
+          </div>
+        ) : <div style={{ marginTop: 10 }}><Refusal r={calc} /></div>)}
+        {ev.view}
+      </Step>
+
+      <Step n={9} title="Change the business and watch it recompute" note="Apply an event to your copy. Every answer computed from the old data is retired: asking about its id again returns STALE, never a silently old figure.">
+        <div className="flex flex-wrap" style={{ gap: 8 }}>{o.events.map((e) => <Button key={e.id} small disabled={busy || !ready} onClick={() => act(async () => {
+          const before = exceptionId(last);
+          const x = await sandboxApi.event(e.id); setO(x.overview);
+          let stale: string | undefined;
+          if (before) { const r = await sandboxApi.call<R>("enterprise_assess_exposure", { exception_id: before }); stale = r.ok ? "The earlier exception id still answered." : `Asking about the earlier exception now returns ${r.error!.code}: ${r.error!.message}`; }
+          setEvent({ applied: e.label, retired_ids: x.retired_ids, stale }); setCalc(null);
+        })}>{e.label}{e.applied ? ` (applied ${e.applied}×)` : ""}</Button>)}</div>
+        {event && <div style={{ fontSize: 13, marginTop: 10 }}>Applied “{event.applied}”. {event.retired_ids.length} earlier id(s) retired{event.retired_ids.length ? `: ${event.retired_ids.slice(0, 4).join(", ")}` : ""}.{event.stale && <div style={{ color: V.warning, marginTop: 4 }}>{event.stale}</div>}<div style={{ color: V.secondary, marginTop: 4 }}>Run the agent again (step 7) to see what changed.</div></div>}
+        {o.history.length > 0 && <div style={{ marginTop: 10 }}>{o.history.slice(-6).map((h, i) => <div key={i} style={{ fontSize: 12, color: V.secondary }}>{h.at.slice(11, 19)} · {h.note} · data {h.digest}</div>)}</div>}
+      </Step>
+
+      <Step n={10} title="Review the proposed decision" note="The agent can prepare a decision. It cannot carry it out: nothing is sent, ordered or changed.">
+        {last?.outcome.proposal ? (() => { const p = last.outcome.proposal as R; return (
+          <div style={{ fontSize: 13 }}>
+            <div><b>{txt(p.title || p.action || p.recommendation?.key || "Proposal")}</b> · {String(p.status || "").toLowerCase().replace(/_/g, " ")}</div>
+            {p.recommendation && <div style={{ marginTop: 4 }}>Recommended: {String(p.recommendation.key || "").toLowerCase().replace(/_/g, " ")} · {txt(p.recommendation.reason)}</div>}
+            {p.executes && <div style={{ marginTop: 4, color: V.secondary }}>Executes: {txt(p.executes)}</div>}
+            {Array.isArray(p.requires) && <div style={{ marginTop: 4, color: V.secondary }}>Needs: {p.requires.map(txt).join("; ")}</div>}
+            <details style={{ marginTop: 8 }}><summary style={{ fontSize: 12, color: V.tertiary, cursor: "pointer" }}>Full proposal as returned</summary><pre style={{ fontSize: 11.5, whiteSpace: "pre-wrap" }}>{JSON.stringify(p, null, 2)}</pre></details>
+          </div>
+        ); })() : <div style={{ fontSize: 13, color: V.secondary }}>{last ? `No proposal from the last run: ${last.outcome.summary}` : "Run an agent first."}</div>}
+        {runs.length > 1 && <div style={{ marginTop: 12 }}><div style={{ fontSize: 12, color: V.tertiary }}>Earlier runs</div>{runs.slice(1, 6).map((r) => <div key={r.id} style={{ fontSize: 12.5, color: V.secondary }}>{r.at.slice(11, 19)} · {r.agent_name} · data {r.data.digest} · {r.outcome.summary}</div>)}</div>}
+      </Step>
+    </>
+  );
+}
+function useSandboxEvidence() {
+  const [ev, setEv] = useState<ToolResult<R> | null>(null);
+  const open = useCallback((refs: { file: string; row: number }[]) => { sandboxApi.call<R>("enterprise_get_evidence", { refs: refs.slice(0, 5) }).then((r) => setEv(r as ToolResult<R>)); }, []);
+  const view = ev ? (
+    <div style={{ marginTop: 12 }}>
+      {ev.ok ? ev.result!.rows.map((row: R) => (
+        <div key={`${row.file}${row.row}`} style={{ marginBottom: 10 }}>
+          <Mono size={12}>{row.file} · row {row.row}</Mono>
+          <div className="flex flex-wrap" style={{ gap: 6, marginTop: 4 }}>{row.cells.map((c: R) => <span key={c.header} style={{ fontSize: 12, border: `1px solid ${V.hairline}`, borderRadius: 6, padding: "2px 7px" }}><span style={{ color: V.tertiary }}>{c.header}:</span> {txt(c.cell)}</span>)}</div>
+        </div>
+      )) : <Refusal r={ev} />}
+      <Button small onClick={() => setEv(null)}>Close evidence</Button>
+    </div>
+  ) : null;
+  return { open, view };
 }

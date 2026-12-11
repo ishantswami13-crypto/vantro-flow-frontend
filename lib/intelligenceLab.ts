@@ -36,6 +36,34 @@ export interface ExperimentRun {
 }
 export interface Experiment { file: string; label: string; mode: string; dataset: string; records: number; summary: Record<string, { runs: number; correct: number; tokens: number; calls: number }>; runs: ExperimentRun[] }
 
+export interface SandboxQuestion { id: string; text: string; proposed: string | null; alternatives: string[]; evidence: string[] }
+export interface SandboxAgent { id: string; name: string; objective: string; objective_label: string; target: number; tools: string[]; preset: string; model: string; created_at: string }
+export interface SandboxStep { tool: string; args: Record<string, unknown>; ok: boolean; audit_ref?: string; as_of?: string; digest?: string; error?: ToolError | { code: string; message: string }; ms: number; bytes: number; summary: string | null }
+export interface SandboxRun { id: string; agent: string; agent_name: string; at: string; model: string; data: { digest: string; as_of: string }; objective: { label: string; target: number; measured: { value: number | null; unit?: string; blocked?: string; evidence?: string }; met: boolean | null }; steps: SandboxStep[]; outcome: { status: string; summary: string; proposal?: Record<string, unknown> | null; open_questions?: string[] }; totals: { calls: number; refused: number; bytes: number; est_tokens: number } }
+export interface SandboxOverview {
+  company: string; status: string; digest: string | null; as_of: string | null;
+  library: { id: string; describe: string; rows: number; imported: boolean; headers: string[] }[];
+  files: { file: string; role: string; role_status: string; confirmed: string[]; open: string[] }[];
+  questions: SandboxQuestion[]; answers: { id: string; decision: string; object?: string; reason?: string; by: string; at: string; overrode_evidence?: string[] }[];
+  knowledge: { id: string; kind: string; text: string; by: string; at: string }[];
+  agents: SandboxAgent[]; objectives: Record<string, { label: string; metric: string; default_target: number }>;
+  presets: { id: string; label: string }[]; tools: string[];
+  events: { id: string; label: string; applied: number }[]; history: { at: string; note: string; digest: string; status: string }[];
+}
+
+export const sandboxApi = {
+  get: () => call<SandboxOverview>('GET', '/sandbox'),
+  importFile: (file: string) => call<SandboxOverview>('POST', '/sandbox/import', { file }),
+  answer: (id: string, decision: string, object?: string, reason?: string) => call<SandboxOverview>('POST', '/sandbox/answer', { id, decision, ...(object ? { object } : {}), ...(reason ? { reason } : {}) }),
+  knowledge: (body: Record<string, unknown>) => call<SandboxOverview>('POST', '/sandbox/knowledge', body),
+  createAgent: (body: Record<string, unknown>) => call<SandboxAgent>('POST', '/sandbox/agents', body),
+  run: (id: string) => call<SandboxRun>('POST', `/sandbox/agents/${id}/run`, {}),
+  runs: () => call<{ runs: SandboxRun[] }>('GET', '/sandbox/runs'),
+  event: (event: string) => call<{ applied: string; retired_ids: string[]; overview: SandboxOverview }>('POST', '/sandbox/events', { event }),
+  call: <T = Record<string, unknown>>(tool: string, args: Record<string, unknown> = {}) => call<{ ok: boolean; result?: T & { audit_ref: string; as_of: string; workspace_digest: string }; error?: ToolError }>('POST', '/sandbox/call', { tool, args }),
+  reset: () => call<{ reset: boolean }>('POST', '/sandbox/reset', {}),
+};
+
 export const labApi = {
   datasets: () => call<{ synthetic_only: boolean; datasets: LabDataset[]; view_as: ViewAs[] }>('GET', '/datasets'),
   contracts: (ds: string) => call<{ common: Record<string, string>; tools: { name: string; title: string; description: string; scopes: string[]; output: string; limits: string }[] }>('GET', `/${ds}/contracts`),
