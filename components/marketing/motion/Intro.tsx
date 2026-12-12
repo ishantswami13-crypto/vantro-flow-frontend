@@ -14,7 +14,7 @@ import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
 const KEY = "sl_intro_v1";
 const GATE = `try{if(sessionStorage.getItem('${KEY}')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('sl-intro-seen')}catch(e){}`;
 
-export function Intro() {
+export function Intro({ nonce }: { nonce?: string }) {
   const [gone, setGone] = useState(false);
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export function Intro() {
   if (gone) return null;
   return (
     <>
-      <script dangerouslySetInnerHTML={{ __html: GATE }} />
+      <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: GATE }} />
       <div className="sl-intro" aria-hidden="true">
         <div className="sl-intro-bg"><i /><i /><i /></div>
         <div className="sl-intro-lock">

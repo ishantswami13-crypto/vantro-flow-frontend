@@ -18,6 +18,8 @@ import { iconForName } from "@/lib/registry/appIcons";
 import { GROUPS, groupItems } from "@/components/marketing/landing/integrationsData";
 import { CardWall } from "@/components/marketing/motion/CardWall";
 import { Intro } from "@/components/marketing/motion/Intro";
+import { headers } from "next/headers";
+import { strictCspMode } from "@/lib/security/csp";
 import "./ccv.css";
 import "./motion.css";
 import "./intro.css";
@@ -105,10 +107,13 @@ const ROLLOUT: Array<[string, string, string[]]> = [
   ["Widen the work", "Add entities, currencies and agents as the record shows what works. Each bridge credential stays revocable.", []],
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  // The intro's pre-paint gate is an inline script: under the strict CSP it
+  // needs this request's nonce (the layout already renders per request then).
+  const nonce = strictCspMode(process.env) !== "off" ? (await headers()).get("x-nonce") ?? undefined : undefined;
   return (
     <HxShell>
-      <Intro />
+      <Intro nonce={nonce} />
       <JsonLd data={STRUCTURED} />
       <Hero
         title={<>Run Finance on Agents That Show Their Work</>}
