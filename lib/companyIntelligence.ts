@@ -11,7 +11,7 @@ export class CiError extends Error {
   constructor(status: number, code: string, message: string) { super(message); this.status = status; this.code = code; }
 }
 
-async function call<T>(method: 'GET' | 'POST' | 'PUT', path: string, body?: unknown): Promise<T> {
+async function call<T>(method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<T> {
   const res = await fetchWithRetry(`${API_BASE}/api/platform${path}`, {
     method,
     headers: { 'Content-Type': 'application/json', ...authHeaders() },
@@ -26,6 +26,19 @@ async function call<T>(method: 'GET' | 'POST' | 'PUT', path: string, body?: unkn
 
 // eslint-disable-next-line
 export type R = Record<string, any>;
+
+/** Freshness of a result the page is showing (GET /intelligence/freshness). */
+export interface FreshnessResult { digest: string; status: 'CURRENT' | 'STALE' | 'UNKNOWN'; version: number | null; changes_since: { version: number; change_kind: string; note: string; at: string }[]; note?: string }
+export interface Freshness { current: { version: number; digest: string }; checked_at: string; results: FreshnessResult[] }
+/** One tool call as the page shows it: the route's envelope plus the tool result. */
+export interface CallOut { ok: boolean; result?: R; error?: { code: string; message: string; detail?: R; audit_ref?: string }; scopes: string[]; version: number; computed_at?: string; space?: R | null; ms?: number }
+export interface SpacesInfo { spaces: { team_id: string; team: string; attribute: string; values: string[]; created_at: string }[]; mine: { attribute: string; values: string[]; teams: string[] } | null; options: { attribute: string; table: string; key: string; applies: string; values: string[] }[]; enforcement: string }
+
+async function callText(path: string): Promise<string> {
+  const res = await fetchWithRetry(`${API_BASE}/api/platform${path}`, { method: 'GET', headers: { ...authHeaders() }, credentials: 'include' });
+  if (!res.ok) { let d: R = {}; try { d = await res.json(); } catch { d = {}; } throw new CiError(res.status, String(d.code || ''), String(d.error || `Request failed (${res.status})`)); }
+  return res.text();
+}
 export interface Question { id: string; text: string; proposed: string | null; alternatives: string[]; evidence: string[] }
 export interface Workspace {
   exists: boolean; version?: number; digest?: string | null; status?: string; as_of?: string | null; company?: string;
@@ -41,14 +54,14 @@ export interface Mission {
 }
 export interface AppRender {
   app: { key: string; name: string; purpose: string; filters: { key: string; label: string; options: string[] }[]; forms: { key: string; label: string; action: string; options: string[] | null }[] };
-  version: number; digest: string; scopes: string[]; space: R | null; ms: number; filters: Record<string, string>;
+  version: number; digest: string; as_of?: string | null; computed_at?: string; scopes: string[]; space: R | null; ms: number; filters: Record<string, string>;
   metrics: { key: string; label: string; unit: string | null; value?: unknown; unavailable?: string }[];
   views: { key: string; label: string; columns?: string[]; rows: unknown[][]; unavailable?: string }[];
   trace: { binding: string; tool: string; ok: boolean; audit_ref?: string; error?: string }[];
 }
 export interface Execution {
   id: string; status: string; mode: string; modelUsed: string | null; inputTokens: number; outputTokens: number; toolCalls: number; modelCalls: number;
-  output: { text: string } | null; errorMessage?: string | null; cost?: R;
+  output: { text: string } | null; errorMessage?: string | null; cost?: R; finishedAt?: string | null;
   steps: { step_key: string; kind: string; name: string; status: string; output: R | null; error: string | null; duration_ms: number | null }[];
 }
 
@@ -59,7 +72,13 @@ export const ciApi = {
   importFile: (file: string) => call<{ workspace: Workspace }>('POST', '/intelligence/import', { file }),
   answer: (id: string, decision: 'CONFIRM' | 'REJECT') => call<{ workspace: Workspace }>('POST', '/intelligence/answers', { id, decision }),
   event: (event: string) => call<{ version: number; retired_ids?: string[]; workspace: Workspace }>('POST', '/intelligence/events', { event }),
-  call: (tool: string, args: R) => call<{ ok: boolean; result?: R; error?: { code: string; message: string; detail?: R }; scopes: string[]; version: number }>('POST', '/intelligence/call', { tool, args }),
+  call: (tool: string, args: R) => call<CallOut>('POST', '/intelligence/call', { tool, args }),
+  freshness: (digests: string[]) => call<Freshness>('GET', `/intelligence/freshness?digests=${encodeURIComponent(digests.join(','))}`),
+  reportMarkdown: () => callText('/intelligence/report'),
+  spaces: () => call<SpacesInfo>('GET', '/intelligence/spaces'),
+  bindSpace: (teamId: string, attribute: string, values: string[]) => call<{ space: R }>('PUT', `/intelligence/spaces/${teamId}`, { attribute, values }),
+  unbindSpace: (teamId: string) => call<{ removed: boolean }>('DELETE', `/intelligence/spaces/${teamId}`),
+  teams: () => call<{ teams: { id: string; name: string; description?: string | null; members?: R[]; memberCount?: number }[] }>('GET', '/teams'),
   missions: () => call<{ missions: Mission[] }>('GET', '/intelligence/missions'),
   createMission: (reduce_pct: number, days: number) => call<{ missions: Mission[] }>('POST', '/intelligence/missions', { reduce_pct, days }),
   apps: () => call<{ apps: { key: string; name: string }[] }>('GET', '/intelligence/apps'),

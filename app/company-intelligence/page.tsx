@@ -12,13 +12,15 @@
 // Every figure is an API response. The page formats; it never calculates.
 
 import { useCallback, useEffect, useState } from "react";
-import DashboardLayout from "@/components/layout/DashboardLayout";
-import { V, PageHeader, Card, Button, ErrorBanner, SkeletonRows, StatTiles, TableHead, Mono } from "@/components/v32/ui";
+import { V, Card, Button, SkeletonRows, StatTiles, TableHead, Mono } from "@/components/v32/ui";
+import { IntelShell } from "@/components/intelligence/IntelShell";
+import { FreshnessStrip, useFreshness } from "@/components/intelligence/Freshness";
 import { ciApi, CiError, PLANNER_ID, txt, inr, type Workspace, type AppRender, type Mission, type Execution, type Version, type R } from "@/lib/companyIntelligence";
 
-function Step({ n, title, note, children }: { n: number; title: string; note?: React.ReactNode; children: React.ReactNode }) {
+function Step({ n, title, note, children, id }: { n: number; title: string; note?: React.ReactNode; children: React.ReactNode; id?: string }) {
   return (
     <Card style={{ padding: 20, marginBottom: 14 }}>
+      {id && <span id={id} style={{ position: "relative", top: -80 }} />}
       <div style={{ display: "flex", gap: 10, alignItems: "baseline" }}>
         <Mono color={V.tertiary}>{n}</Mono>
         <div style={{ fontFamily: V.serif, fontSize: 20, color: V.ink }}>{title}</div>
@@ -29,13 +31,6 @@ function Step({ n, title, note, children }: { n: number; title: string; note?: R
   );
 }
 
-function Boundary() {
-  return (
-    <div data-testid="boundaries" style={{ fontSize: 12.5, color: V.secondary, background: "#F6F4EF", border: "1px solid #E6E1D6", borderRadius: 8, padding: "10px 12px", marginBottom: 14, lineHeight: 1.6 }}>
-      <b>Boundaries.</b> Synthetic company (Veyra Motion Controls, fixed seed); no customer data. Agent runs use a <b>deterministic planner, not a language model</b> (no model key is set). Switched on by a server flag that is off by default. Nothing is sent to anyone; proposals execute nothing.
-    </div>
-  );
-}
 
 const cell = (v: unknown, col: string) => (/INR/.test(col) ? inr(v) : typeof v === "boolean" ? (v ? "yes" : "no") : txt(v));
 
@@ -69,16 +64,18 @@ export default function CompanyIntelligencePage() {
     }
   }, [kind]);
   useEffect(() => { act("load", refresh); }, [refresh]);
+  // Ascension: an agent result is bound to the workspace version its tools ran
+  // on. When the data changes, it is labelled STALE here, prominently.
+  const execTool = exec?.steps.find((s) => s.kind === "tool" && s.output && s.output.workspace_digest);
+  const execDigest = (execTool?.output?.workspace_digest as string) || null;
+  const appFresh = useFreshness([execDigest, app?.digest]);
 
-  if (!ws) return <DashboardLayout><PageHeader title="Company intelligence" subtitle="Loading" />{err ? <ErrorBanner>{err}</ErrorBanner> : <SkeletonRows rows={3} height={120} />}</DashboardLayout>;
+  if (!ws) return <IntelShell title="Bridge: set up and review" subtitle="Loading" err={err}><SkeletonRows rows={3} height={120} /></IntelShell>;
   const ready = ws.status === "READY";
   const imported = (ws.library || []).filter((l) => l.imported).length;
 
   return (
-    <DashboardLayout>
-      <PageHeader title="Company intelligence" subtitle={ws.exists ? `${ws.company} · version ${ws.version} · ${String(ws.status).toLowerCase().replace(/_/g, " ")}` : "Not set up yet"} />
-      <Boundary />
-      {err && <div role="alert" style={{ position: "sticky", top: 8, zIndex: 20, background: "#fff", borderRadius: 8 }}><ErrorBanner>{err}</ErrorBanner></div>}
+    <IntelShell title="Bridge: set up and review" subtitle={ws.exists ? `${ws.company} · version ${ws.version} · ${String(ws.status).toLowerCase().replace(/_/g, " ")}` : "Not set up yet"} err={err}>
 
       <Step n={1} title="Set up from your exports" note="Starlane reads the exports, then asks only what it is unsure of. Until a person answers, every figure is withheld instead of guessed. Each change is saved as a new version.">
         {!ws.exists ? (
@@ -113,7 +110,7 @@ export default function CompanyIntelligencePage() {
       </Step>
 
       {ready && (
-        <Step n={2} title="Supplier Commitment Intelligence" note="A declarative app: its views and metrics are tool calls made with your own access. It cannot show more than you may see.">
+        <Step id="app" n={2} title="Supplier Commitment Intelligence" note="A declarative app: its views and metrics are tool calls made with your own access. It cannot show more than you may see.">
           {!app ? (
             <Button primary disabled={!!busy} onClick={() => act("app", async () => { await ciApi.installApp(); setApp(await ciApi.render("supplier_commitments", { kind })); })}>Add the app</Button>
           ) : (
@@ -144,13 +141,14 @@ export default function CompanyIntelligencePage() {
                 </div>
               ))}
               <div style={{ fontSize: 11.5, color: V.tertiary, marginTop: 10 }}>Evidence: {app.trace.map((t) => `${t.tool.replace("enterprise_", "")} ${t.ok ? t.audit_ref : t.error}`).join(" · ")}</div>
+              <FreshnessStrip stamp={{ version: app.version, digest: app.digest, as_of: app.as_of || null, computed_at: app.computed_at || null, scopes: app.scopes, space: (app.space as { attribute: string; values: string[] } | null) || null }} status={appFresh.map[app.digest]} checkedAt={appFresh.checkedAt} testId="freshness-app" onRecalculate={() => act("render", async () => setApp(await ciApi.render("supplier_commitments", { kind })))} busy={!!busy} />
             </div>
           )}
         </Step>
       )}
 
       {ready && (
-        <Step n={3} title="An agent in Agent Studio" note={<>Built in the existing Agent Studio: same lifecycle, permissions, step records and audit. It runs on <b>{PLANNER_ID}</b>, a fixed plan that is not a language model and uses no tokens.</>}>
+        <Step id="agent" n={3} title="An agent in Agent Studio" note={<>Built in the existing Agent Studio: same lifecycle, permissions, step records and audit. It runs on <b>{PLANNER_ID}</b>, a fixed plan that is not a language model and uses no tokens.</>}>
           {!agentId ? (
             <Button primary disabled={!!busy} onClick={() => act("agent", async () => {
               const a = await ciApi.createAgent({ name: "Supplier delay watch", objective: "Find customer commitments at risk from supplier delays, size the exposure and prepare (not execute) the cheapest response.", instructions: "Use only the intelligence tools. Never guess a figure.", tools: ["describe", "detect_exceptions", "context_packet", "compare_interventions", "prepare_decision"].map((k) => ({ key: `intelligence.${k}` })), model: PLANNER_ID, limits: { max_steps: 10, max_tool_calls: 10 } });
@@ -171,14 +169,17 @@ export default function CompanyIntelligencePage() {
                   <span style={{ color: V.tertiary }}>{s.output?.audit_ref ? `audit ${s.output.audit_ref} · v${s.output.workspace_version}` : s.error || ""}</span>
                 </div>
               ))}
-              {exec.output?.text && <pre style={{ whiteSpace: "pre-wrap", fontSize: 12.5, background: "#F6F4EF", padding: 12, borderRadius: 8, marginTop: 10 }}>{exec.output.text}</pre>}
+              {exec.output?.text && <pre style={{ whiteSpace: "pre-wrap", fontSize: 12.5, background: "#F6F4EF", padding: 12, borderRadius: 8, marginTop: 10, opacity: execDigest && appFresh.map[execDigest]?.status === "STALE" ? 0.55 : 1 }}>{exec.output.text}</pre>}
+              <div style={{ fontSize: 12, color: V.secondary, marginTop: 6 }}>Engine: <b>{exec.modelUsed === `starlane/${PLANNER_ID}` || exec.modelUsed === PLANNER_ID ? "deterministic planner (not a language model)" : exec.modelUsed || "—"}</b> · model calls {exec.modelCalls} · tool calls {exec.toolCalls} · cost {exec.cost ? (exec.cost.available ? `${exec.cost.currency} ${exec.cost.value}` : exec.cost.reason) : "—"}</div>
+              <FreshnessStrip stamp={execTool ? { version: (execTool.output?.workspace_version as number) ?? null, digest: execDigest, as_of: (execTool.output?.as_of as string) || null, computed_at: exec?.finishedAt || null, audit_ref: (execTool.output?.audit_ref as string) || null } : null} status={execDigest ? appFresh.map[execDigest] : undefined} checkedAt={appFresh.checkedAt} testId="freshness-agent"
+                onRecalculate={agentId ? () => act("test", async () => { const t = await ciApi.testAgent(agentId); for (let i = 0; i < 30; i += 1) { const x = (await ciApi.execution(t.executionId)).execution; setExec(x); if (["completed", "failed", "cancelled"].includes(x.status)) break; await new Promise((r) => setTimeout(r, 700)); } }) : undefined} busy={!!busy} />
             </div>
           )}
         </Step>
       )}
 
       {ready && (
-        <Step n={4} title="Mission" note="A target with a baseline measured by Starlane when it is set. Progress moves only when the data changes, never because time passed.">
+        <Step id="mission" n={4} title="Mission" note="A target with a baseline measured by Starlane when it is set. Progress moves only when the data changes, never because time passed.">
           {missions.length === 0 ? (
             <Button primary disabled={!!busy} onClick={() => act("mission", async () => setMissions((await ciApi.createMission(20, 30)).missions))}>Set: reduce overdue receivables 20% in 30 days</Button>
           ) : missions.map((m) => (
@@ -227,6 +228,6 @@ export default function CompanyIntelligencePage() {
           </div>
         </Step>
       )}
-    </DashboardLayout>
+    </IntelShell>
   );
 }
