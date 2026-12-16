@@ -12,7 +12,7 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error('[Starlane Error]', error);
+    console.error('[Northmore Error]', error);
   }, [error]);
 
   const errorId = error.requestId || 'UNKNOWN';

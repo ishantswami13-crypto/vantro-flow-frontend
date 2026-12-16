@@ -30,7 +30,7 @@ export function SourcesScreen() {
   const { go } = useRouter();
   return (
     <Page title="Sources" aside={<Stale r={r} />}>
-      <p className="muted" style={{ marginTop: -8, maxWidth: '64ch' }}>Where Starlane gets your company's data. Only sources that actually work are offered; the rest say what they are waiting on.</p>
+      <p className="muted" style={{ marginTop: -8, maxWidth: '64ch' }}>Where Northmore gets your company's data. Only sources that actually work are offered; the rest say what they are waiting on.</p>
       <Loaded r={r}>
         {(list) => {
           const groups = new Map<string, Connector[]>();
@@ -93,7 +93,7 @@ function GenericSource({ c }: { c: Connector }) {
         <dt>Access</dt><dd>{c.access.join(', ') || '—'}</dd>
         <dt>Last successful sync</dt><dd>{c.state.lastSuccessAt ? ago(c.state.lastSuccessAt) : 'never'}</dd>
       </dl>
-      {c.authType === 'file_import' ? <p className="small muted">File imports are done from the Starlane website for now.</p> : null}
+      {c.authType === 'file_import' ? <p className="small muted">File imports are done from the Northmore website for now.</p> : null}
     </div>
   );
 }
@@ -119,14 +119,14 @@ function TallyPanel({ connector: c, onChange }: { connector: Connector; onChange
           <div className="setting">
             <div className="d">
               <div className="t">This computer</div>
-              <div className="small muted">{app().device_name}{thisDevice?.version ? ` · Starlane ${thisDevice.version}` : ''}</div>
+              <div className="small muted">{app().device_name}{thisDevice?.version ? ` · Northmore ${thisDevice.version}` : ''}</div>
             </div>
             <span className={`chip ${phase.tone}`}>{host.phase === 'syncing' ? <span className="spin" /> : <span className={`dot ${phase.tone}`} />}{phase.label}</span>
           </div>
           {host.message ? <div className="setting"><div className="d small" style={{ color: host.phase === 'error' || host.phase === 'revoked' ? 'var(--bad)' : 'var(--warn)' }}>{host.message}</div></div> : null}
           {host.phase === 'unpaired' || host.phase === 'revoked' ? (
             <div className="setting">
-              <div className="d small muted">Starlane reads your Day Book from TallyPrime on this computer and keeps it in sync while the app runs, even when the window is closed.</div>
+              <div className="d small muted">Northmore reads your Day Book from TallyPrime on this computer and keeps it in sync while the app runs, even when the window is closed.</div>
               <button className="btn primary" disabled={!!busy} onClick={() => void run('pair', async () => { await tallyHost.pair(app().device_name); await tallyHost.start(); await tallyHost.syncNow(); })}>
                 {busy === 'pair' ? <span className="spin" /> : null}Use this computer
               </button>
@@ -140,7 +140,7 @@ function TallyPanel({ connector: c, onChange }: { connector: Connector; onChange
                     {host.last ? <><dt>Last run</dt><dd className="fig">{host.last.imported} imported · {host.last.rejected} rejected · {host.last.skipped} skipped</dd></> : null}
                     <dt>Company</dt><dd>{getCompanyLabel()}</dd>
                     <dt>Next run</dt><dd>{host.nextRunAt ? new Date(host.nextRunAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : host.phase === 'syncing' ? 'now' : '—'}</dd>
-                    {host.env ? <><dt>Starlane</dt><dd>{host.env}</dd></> : null}
+                    {host.env ? <><dt>Northmore</dt><dd>{host.env}</dd></> : null}
                   </dl>
                 </div>
               </div>
@@ -178,9 +178,9 @@ function TallyPanel({ connector: c, onChange }: { connector: Connector; onChange
       </section>
       <section className="stack">
         <div>
-          <h2 className="section">What Starlane reads</h2>
+          <h2 className="section">What Northmore reads</h2>
           <div className="panel panel-pad small">
-            <p style={{ marginTop: 0 }}>{c.objects.map((o) => o.replace(/_/g, ' ')).join(', ')}. Read-only: Starlane never writes to Tally.</p>
+            <p style={{ marginTop: 0 }}>{c.objects.map((o) => o.replace(/_/g, ' ')).join(', ')}. Read-only: Northmore never writes to Tally.</p>
             <p className="muted" style={{ marginBottom: 0 }}>Needs TallyPrime open with “Act as Server” on (F1 › Settings › Connectivity, port 9000).</p>
           </div>
         </div>

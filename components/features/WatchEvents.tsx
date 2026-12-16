@@ -2,7 +2,7 @@
 
 // What Watch raised, on the web — the same events as the desktop and phone
 // apps (GET /api/client/watch): each raised once with its evidence, closed by
-// Starlane when it stops being true, or dismissed by the owner here.
+// Northmore when it stops being true, or dismissed by the owner here.
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { request } from "@/lib/api";

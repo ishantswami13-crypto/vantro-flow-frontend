@@ -1,6 +1,6 @@
 "use client";
 
-// MISSIONS: the workflows Starlane is running. Each shows its automation
+// MISSIONS: the workflows Northmore is running. Each shows its automation
 // level, agent permissions, budget, stop conditions and recent runs. A new
 // workflow can be described in a sentence; the backend parses it
 // deterministically and refuses anything it cannot build safely.
@@ -17,7 +17,7 @@ export function WorkflowsPanel() {
   const list = data?.workflows || [];
   return (
     <div className="space-y-4">
-      <Panel title="Workflows Starlane is running" subtitle="Level 3 records in shadow; level 4 prepares and waits for your approval. Full autonomy is not offered.">
+      <Panel title="Workflows Northmore is running" subtitle="Level 3 records in shadow; level 4 prepares and waits for your approval. Full autonomy is not offered.">
         {loading && <Skeleton rows={2} />}
         <ErrorLine error={error ? errorText(error) : null} />
         {!loading && !error && list.length === 0 && <Muted>No workflow is deployed. Proposals wait in Approvals.</Muted>}
@@ -119,7 +119,7 @@ function FromSentence({ onCreated }: { onCreated: () => void }) {
     } finally { setBusy(false); }
   };
   return (
-    <Panel title="Describe a workflow" subtitle="Starlane reads the sentence with fixed rules, not a language model. Today it can build overdue invoice follow-ups; anything else is refused rather than guessed.">
+    <Panel title="Describe a workflow" subtitle="Northmore reads the sentence with fixed rules, not a language model. Today it can build overdue invoice follow-ups; anything else is refused rather than guessed.">
       <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) submit(); }} className="flex gap-2 flex-col md:flex-row">
         <input
           value={text}

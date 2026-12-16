@@ -132,7 +132,7 @@ export default function MissionPage() {
                   <div className="ag-runs-head"><h2 className="hv-block-title" style={{ margin: 0 }}>Actions</h2><span style={{ fontSize: 12, color: GRAPHITE }}>{m.actions?.length || 0}</span></div>
                   <div style={panel}>
                     {m.actions?.length ? m.actions.map((a, n) => <FeatureActionRow key={a.id} a={a} first={n === 0} onDecided={load} />) : (
-                      <p style={{ margin: 0, padding: "14px 16px", color: GRAPHITE }}>{m.status === "draft" ? "Start the task and Starlane proposes the first steps." : "No actions."}</p>
+                      <p style={{ margin: 0, padding: "14px 16px", color: GRAPHITE }}>{m.status === "draft" ? "Start the task and Northmore proposes the first steps." : "No actions."}</p>
                     )}
                   </div>
                   <p style={{ fontSize: 12.5, color: GRAPHITE, margin: "8px 0 0" }}>Approving records your decision. Sending messages to customers is switched off, so nothing is sent from here: send the drafted message yourself.</p>

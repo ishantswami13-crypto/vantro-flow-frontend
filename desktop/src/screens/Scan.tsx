@@ -40,7 +40,7 @@ export function ScanScreen({ businessName }: { businessName: string | null }) {
       const reply = await api().ask(next.map(({ role, content }) => ({ role, content })), businessName);
       setTurns([...next, { role: 'assistant', content: reply.message || '(no answer)' }]);
     } catch (e) {
-      setErr(e instanceof OfflineError ? 'Starlane cannot be reached. Your question was not sent.' : (e as Error).message);
+      setErr(e instanceof OfflineError ? 'Northmore cannot be reached. Your question was not sent.' : (e as Error).message);
       setTurns(turns); setQ(question);
     } finally {
       setBusy(false);
@@ -75,7 +75,7 @@ export function ScanScreen({ businessName }: { businessName: string | null }) {
         {turns.length === 0 ? (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{STARTERS.map((s) => <button key={s} className="btn sm" onClick={() => void ask(s)}>{s}</button>)}</div>
         ) : turns.map((t, i) => <div key={i} className={`bubble ${t.role} fade-in`}>{t.content}</div>)}
-        {busy ? <div className="bubble assistant fade-in"><TypingDots label="Starlane is looking this up" /></div> : null}
+        {busy ? <div className="bubble assistant fade-in"><TypingDots label="Northmore is looking this up" /></div> : null}
         <div ref={end} />
       </div>
       {err ? <div className="err" style={{ marginTop: 8 }}>{err}</div> : null}
@@ -107,7 +107,7 @@ function CustomerBody({ s }: { s: CustomerScan }) {
           {s.nextStep ? <div className="small"><span className="muted">Next step: </span>{s.nextStep.stage.replace(/_/g, ' ').toLowerCase()}. <span className="muted">{s.nextStep.text}</span></div> : null}
           {s.missions.length ? <button className="btn" onClick={() => go(`/missions/${s.missions[0].id}`)}>Open mission: {s.missions[0].title}</button>
             : <button className="btn primary" onClick={() => go(`/missions/new?customer=${encodeURIComponent(s.subject.name)}`)}>Start a mission to collect</button>}
-          <button className="btn ghost" onClick={() => go('/memory')}>What Starlane remembers</button>
+          <button className="btn ghost" onClick={() => go('/memory')}>What Northmore remembers</button>
         </div>
         <div>
           <h2 className="section">Actions</h2>

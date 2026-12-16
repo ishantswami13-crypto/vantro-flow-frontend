@@ -1,8 +1,8 @@
-// Browser end-to-end check of the Starlane golden path, against a running
+// Browser end-to-end check of the Northmore golden path, against a running
 // frontend + backend (e.g. local: backend on :8787 with a migrated Postgres,
 // `next start` on :3000 built with NEXT_PUBLIC_API_URL=http://localhost:8787).
 //
-//   Flow A  visitor: landing -> Get Starlane -> 3 steps -> deterministic result -> status page
+//   Flow A  visitor: landing -> Get Northmore -> 3 steps -> deterministic result -> status page
 //   Admin   review queue -> approve -> one-time download link
 //   Flow B  applicant: status shows approved -> setup page -> bridge download
 //   Flow C  owner: Sources -> Connect Tally -> download bridge -> pairing code ->
@@ -25,7 +25,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const env = (k) => { const v = process.env[k]; if (!v) { console.error(`missing ${k}`); process.exit(2); } return v; };
 const APP = process.env.E2E_APP || 'http://localhost:3000';
-const ADMIN = { token: env('E2E_ADMIN_TOKEN'), user: { id: env('E2E_ADMIN_ID'), email: env('E2E_ADMIN_EMAIL'), business_name: 'Starlane admin' } };
+const ADMIN = { token: env('E2E_ADMIN_TOKEN'), user: { id: env('E2E_ADMIN_ID'), email: env('E2E_ADMIN_EMAIL'), business_name: 'Northmore admin' } };
 const OWNER = { token: env('E2E_OWNER_TOKEN'), user: { id: env('E2E_OWNER_ID'), email: env('E2E_OWNER_EMAIL'), business_name: 'E2E owner' } };
 const results = [];
 const check = (n, c, d) => { results.push([c ? 'PASS' : 'FAIL', n, c ? '' : (d ?? '')]); console.log(c ? '  ✅' : '  ❌', n, c ? '' : (d ?? '')); };
@@ -46,7 +46,7 @@ console.log('— Flow A: visitor applies');
 const v = await (await ctxFor()).newPage();
 v.on('pageerror', (e) => errs.push('visitor: ' + e.message));
 await v.goto(APP + '/', { waitUntil: 'networkidle' });
-await v.getByRole('link', { name: 'Get Starlane' }).first().click();
+await v.getByRole('link', { name: 'Get Northmore' }).first().click();
 await v.waitForURL('**/access');
 await v.getByRole('button', { name: 'Continue' }).click();
 check('empty step shows field errors', await v.getByText('Name is required').isVisible());
@@ -64,7 +64,7 @@ await v.fill('#f-problem', 'We never know which customers will actually pay this
 await v.fill('#f-desiredOutcome', 'Receivables over 30 days halved without losing key customers.');
 await v.getByRole('button', { name: 'Submit application' }).click();
 await v.getByText('Here is where you stand').waitFor({ timeout: 15000 });
-check('result shows the deterministic assessment', await v.getByText('Ready for Starlane').isVisible());
+check('result shows the deterministic assessment', await v.getByText('Ready for Northmore').isVisible());
 check('result names the unsupported system', await v.getByText(/Not connectable yet: Xero/).isVisible());
 if (process.env.E2E_SHOTS) await v.screenshot({ path: 'e2e-apply-result.png', fullPage: true });
 await v.getByRole('link', { name: 'Open my status page' }).click();
@@ -90,11 +90,11 @@ console.log('— Flow B: approved applicant');
 await v.goto(statusUrl); await v.reload({ waitUntil: 'networkidle' });
 check('status page now approved with note', await v.getByText('Approved', { exact: true }).isVisible() && await v.getByText('Welcome — onboarding call').isVisible());
 await v.goto(dlUrl, { waitUntil: 'networkidle' });
-await v.getByText('Install the Starlane Tally bridge').waitFor();
-check('no app download offered while no build is published', (await v.getByRole('button', { name: 'Download for Windows' }).count()) === 0 && (await v.getByText('Starlane on your other devices').count()) === 0);
+await v.getByText('Install the Northmore Tally bridge').waitFor();
+check('no app download offered while no build is published', (await v.getByRole('button', { name: 'Download for Windows' }).count()) === 0 && (await v.getByText('Northmore on your other devices').count()) === 0);
 const [dl] = await Promise.all([v.waitForEvent('download'), v.getByRole('button', { name: /Download tally-sync.mjs/ }).click()]);
 const dlPath = await dl.path();
-check('bridge downloaded from setup page', rf(dlPath, 'utf8').includes('Starlane Tally Connector'));
+check('bridge downloaded from setup page', rf(dlPath, 'utf8').includes('Northmore Tally Connector'));
 if (process.env.E2E_SHOTS) await v.screenshot({ path: 'e2e-download.png', fullPage: true });
 
 console.log('— Flow C: owner connects Tally from Sources');

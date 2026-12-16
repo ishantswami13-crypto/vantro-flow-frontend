@@ -9,7 +9,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // ---- Starlane V32 design tokens (see STARLANE_FRONTEND_HANDOFF.md §3) ----
+        // ---- Northmore V32 design tokens (see STARLANE_FRONTEND_HANDOFF.md §3) ----
         bg:            "#F3F1EB",
         "sidebar-bg":  "#0B0D10",
         surface:       "#FFFFFF",
@@ -82,7 +82,7 @@ const config: Config = {
         serif: ["Newsreader", "Georgia", "serif"],
       },
       borderRadius: {
-        // Starlane V32 radius scale (handoff §3) — Tailwind's default `sm/DEFAULT/md/...`
+        // Northmore V32 radius scale (handoff §3) — Tailwind's default `sm/DEFAULT/md/...`
         // scale is left untouched; these are the exact named stops from the spec so new
         // components can reference them directly (e.g. rounded-v32-card).
         "v32-xs":  "3px",

@@ -50,7 +50,7 @@ function TrackRecordRow({ type, data }: { type: string; data: CortexHealthAction
   );
 }
 
-// "Track Record" — has STARLANE's past recommendations actually worked? Sourced
+// "Track Record" — has NORTHMORE's past recommendations actually worked? Sourced
 // entirely from ai_actions.outcome via GET /api/cortex/health's by_action_type
 // breakdown (evaluationAgent.js populates outcome; nothing here computes a new
 // verdict). Any type with fewer than 3 evaluated actions shows "Not enough
@@ -87,7 +87,7 @@ export function TrackRecordCard() {
     return (
       <EmptyState
         title="No recommendations evaluated yet"
-        message="Once STARLANE's alerts and reminders have had time to play out, their track record will show up here."
+        message="Once NORTHMORE's alerts and reminders have had time to play out, their track record will show up here."
       />
     );
   }

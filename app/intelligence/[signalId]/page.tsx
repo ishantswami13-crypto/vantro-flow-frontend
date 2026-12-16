@@ -55,7 +55,7 @@ function Breadcrumb({ router, title }: { router: ReturnType<typeof useRouter>; t
   );
 }
 
-// One "turn" of the answer thread — a small Starlane mark and label, then
+// One "turn" of the answer thread — a small Northmore mark and label, then
 // the content indented under it, the way an assistant reply reads.
 function Turn({ label, className = "", children }: { label: string; className?: string; children: React.ReactNode }) {
   return (
@@ -183,7 +183,7 @@ export default function SignalImpactPage() {
           </h1>
           <EmptyState
             title="Not enough data to quantify business impact"
-            message={impact.reason || "Starlane detected relevance but does not have enough recorded data to calculate a dollar impact — this is shown honestly rather than guessed."}
+            message={impact.reason || "Northmore detected relevance but does not have enough recorded data to calculate a dollar impact — this is shown honestly rather than guessed."}
           />
         </div>
       )}
@@ -191,7 +191,7 @@ export default function SignalImpactPage() {
       {!isLoading && !isError && impact && impact.sufficientDataForQuantification && primaryComponent && (
         <div className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:px-10 py-8 lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-14">
           {/* READING COLUMN — one centered column that reads top to bottom
-              like an answer: the question, Starlane's answer with inline
+              like an answer: the question, Northmore's answer with inline
               citations, the reasoning behind it, then the decision. */}
           <div className="min-w-0 max-w-[700px]">
             <Breadcrumb router={router} title={impact.signal.event_title || "Investigation"} />
@@ -202,7 +202,7 @@ export default function SignalImpactPage() {
               {impact.supplier?.name}{impact.supplier?.country ? ` · ${impact.supplier.country}` : ""} · Detected {formatDateTime(impact.signal.first_detected_at)} · {confidenceLabel(impact.signal.event_confidence)} confidence
             </p>
 
-            <Turn label="Starlane" className="mt-8">
+            <Turn label="Northmore" className="mt-8">
               <p className="text-[17px] leading-[1.55]" style={{ color: "#191917", fontWeight: 500 }}>
                 {formatINR(impact.totalRevenueExposure)} in open orders is at risk
                 <Cite n={components.length === 1 ? citations.byComponent[primaryComponent.component.id]?.revenue : undefined} onCite={onCite} />
@@ -256,7 +256,7 @@ export default function SignalImpactPage() {
             <details open className="group mt-10">
               <summary className="list-none cursor-pointer select-none inline-flex items-center gap-1.5 text-[13px] font-medium focus-ring rounded" style={{ color: "#63635F" }}>
                 <FiChevronRight size={14} className="transition-transform group-open:rotate-90" />
-                How Starlane got here
+                How Northmore got here
               </summary>
               <div className="mt-5">
                 {components.length > 1 && (
@@ -305,7 +305,7 @@ export default function SignalImpactPage() {
                       {analyzeMutation.isPending ? "Forecasting and ranking options…" : "Forecast this and recommend what to do"}
                     </span>
                     <span className="block text-[12.5px] mt-0.5" style={{ color: "#6E6E69" }}>
-                      Runs Starlane's deterministic forecast and ranks interventions for {components.length > 1 ? "each part" : primaryComponent.component.name}.
+                      Runs Northmore's deterministic forecast and ranks interventions for {components.length > 1 ? "each part" : primaryComponent.component.name}.
                     </span>
                   </span>
                   <span className="shrink-0 inline-flex items-center justify-center w-9 h-9 rounded-full id-gradient" style={{ color: "#FFFFFF", boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.25)" }}>
@@ -317,7 +317,7 @@ export default function SignalImpactPage() {
             )}
 
             {(componentPredictions || componentActions) && (
-              <Turn label={components.length > 1 ? `Starlane · ${primaryComponent.component.name}` : "Starlane"} className="mt-12">
+              <Turn label={components.length > 1 ? `Northmore · ${primaryComponent.component.name}` : "Northmore"} className="mt-12">
                 {componentPredictions && (
                   <section className="mb-10">
                     <p className="text-[14.5px] mb-4" style={{ color: "#191917", fontWeight: 500 }}>Here's what happens if nothing changes.</p>

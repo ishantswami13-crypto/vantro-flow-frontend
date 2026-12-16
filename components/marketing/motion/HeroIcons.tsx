@@ -7,7 +7,7 @@ import { MOTION_ICONS } from "@/lib/registry/appIcons";
 // Real app marks floating in depth around the hero dashboard. Each tile sits at
 // its own distance from the viewer, drifts slowly, tilts with the pointer and
 // spreads outward as the hero scrolls away. Under reduced motion they hold
-// still. Decorative: the hero text says what Starlane reads.
+// still. Decorative: the hero text says what Northmore reads.
 
 const PLACES: Array<{ x: number; y: number; z: number; s: number; d: number }> = [
   { x: 4, y: 20, z: 110, s: 76, d: 0 },

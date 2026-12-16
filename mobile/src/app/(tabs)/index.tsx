@@ -13,7 +13,7 @@ import { LifecycleChip, SEV_LEVEL, rupees } from '../../components/feature';
 const FRESH = { fresh: ['Up to date', 'ok'], delayed: ['Hours behind', 'warn'], stale: ['Over a day behind', 'bad'], none: ['No sync yet', 'muted'] } as const;
 
 function sentence(b: BridgeView) {
-  if (!b.hasData || !b.state) return 'Starlane has no books to read yet.';
+  if (!b.hasData || !b.state) return 'Northmore has no books to read yet.';
   const s = b.state;
   const first = `You are owed ${rupees(s.openReceivables)}${s.overdueReceivables > 0 ? `; ${rupees(s.overdueReceivables)} is overdue.` : ', none overdue.'}`;
   const n = b.attention.decisions, w = b.attention.watch.open;
@@ -38,7 +38,7 @@ export default function Bridge() {
             {!b.hasData ? (
               <Card style={{ padding: 16, gap: 8 }}>
                 <T v="medium">Connect your books to start.</T>
-                <T v="small">Install Starlane on the computer that runs Tally, or import a sheet from your bookkeeping software. Nothing here is sample data.</T>
+                <T v="small">Install Northmore on the computer that runs Tally, or import a sheet from your bookkeeping software. Nothing here is sample data.</T>
                 <Button label="Sources" kind="secondary" onPress={() => router.push('/sources')} />
               </Card>
             ) : (
@@ -70,7 +70,7 @@ export default function Bridge() {
                         );
                       })}
                     </View>
-                    <T v="small" style={{ color: c.faint }}>{b.dataAsOf ? `From your books, synced ${ago(b.dataAsOf)}.` : 'From invoices in Starlane; no sync recorded.'}</T>
+                    <T v="small" style={{ color: c.faint }}>{b.dataAsOf ? `From your books, synced ${ago(b.dataAsOf)}.` : 'From invoices in Northmore; no sync recorded.'}</T>
                   </Section>
                 ) : null}
 

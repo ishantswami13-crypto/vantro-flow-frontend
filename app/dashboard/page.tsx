@@ -227,7 +227,7 @@ export default function DashboardPage() {
               <input
                 value={query}
                 onChange={e => setQuery(e.target.value)}
-                placeholder="Ask Starlane about this organization…"
+                placeholder="Ask Northmore about this organization…"
                 className="flex-1 bg-transparent text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none"
               />
               <button type="submit" disabled={!query.trim()}
@@ -300,7 +300,7 @@ export default function DashboardPage() {
             ) : briefing ? (
               <p className="text-sm text-gray-600 leading-relaxed">{briefing}</p>
             ) : (
-              <p className="text-sm text-gray-400">Upload invoices — Starlane will start briefing you daily.</p>
+              <p className="text-sm text-gray-400">Upload invoices — Northmore will start briefing you daily.</p>
             )}
           </div>
 

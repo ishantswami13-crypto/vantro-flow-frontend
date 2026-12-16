@@ -1,4 +1,4 @@
-// The Operating Record: Starlane's diagram grammar. One entity is one row;
+// The Operating Record: Northmore's diagram grammar. One entity is one row;
 // time runs left to right in weeks, ending at "now". Marks:
 //   inv  open invoice or bill (hollow square)   pay  payment (filled square)
 //   ord  order (small square)                   pro  promise kept (tick)

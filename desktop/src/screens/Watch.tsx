@@ -1,5 +1,5 @@
 // WATCH — what changed that needs attention. Events have a state (open ->
-// acknowledged -> resolved by Starlane when the condition clears, or
+// acknowledged -> resolved by Northmore when the condition clears, or
 // dismissed by you) and every one carries its evidence and where to go next.
 // Notifications (the same records that reach the phone) live here too.
 import { useState } from 'react';
@@ -24,7 +24,7 @@ export function WatchScreen({ onRead }: { onRead: () => void }) {
   const [tab, setTab] = useState<(typeof TABS)[number]['key']>('active');
   return (
     <Page title="Watch">
-      <p className="muted" style={{ marginTop: -8, maxWidth: '68ch' }}>Starlane watches your books for invoices slipping into worse overdue bands, missed promises and sync problems. Each thing is raised once, and closes itself when it stops being true.</p>
+      <p className="muted" style={{ marginTop: -8, maxWidth: '68ch' }}>Northmore watches your books for invoices slipping into worse overdue bands, missed promises and sync problems. Each thing is raised once, and closes itself when it stops being true.</p>
       <div className="tabs" role="tablist" style={{ marginTop: 14 }}>
         {TABS.map((t) => <button key={t.key} className="tab" role="tab" aria-selected={tab === t.key} onClick={() => setTab(t.key)}>{t.label}</button>)}
       </div>

@@ -48,7 +48,7 @@ export default function DesktopSignInPage() {
             <p><Link href="/login" style={{ textDecoration: "underline" }}>Sign in</Link></p>
           </>
         ) : (
-          <p role="status" aria-live="polite">Opening Starlane…</p>
+          <p role="status" aria-live="polite">Opening Northmore…</p>
         )}
       </div>
     </main>

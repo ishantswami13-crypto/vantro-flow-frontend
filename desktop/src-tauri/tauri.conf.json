@@ -15,7 +15,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Starlane",
+        "title": "Northmore",
         "width": 1240,
         "height": 800,
         "minWidth": 960,
@@ -38,9 +38,9 @@
       "appimage",
       "deb"
     ],
-    "publisher": "Starlane",
+    "publisher": "Northmore",
     "category": "Business",
-    "shortDescription": "Starlane: decisions and action from your company’s real data",
+    "shortDescription": "Northmore: decisions and action from your company’s real data",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -58,8 +58,8 @@
         "type": "downloadBootstrapper"
       }
     },
-    "copyright": "© Starlane",
-    "longDescription": "Starlane connects to the systems your business already runs on (TallyPrime on this computer, or file exports), shows what needs a decision with the evidence for each, and carries out approved actions."
+    "copyright": "© Northmore",
+    "longDescription": "Northmore connects to the systems your business already runs on (TallyPrime on this computer, or file exports), shows what needs a decision with the evidence for each, and carries out approved actions."
   },
   "plugins": {
     "deep-link": {

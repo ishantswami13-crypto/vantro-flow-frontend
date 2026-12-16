@@ -6,5 +6,5 @@ interface LogoMarkProps {
 }
 
 export default function LogoMark({ size = 32, className = "" }: LogoMarkProps) {
-  return <StarlaneMark size={size} className={className} title="Starlane" />;
+  return <StarlaneMark size={size} className={className} title="Northmore" />;
 }

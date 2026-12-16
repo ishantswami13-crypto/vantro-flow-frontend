@@ -557,7 +557,7 @@
 .atlas-page .rv2.in > *:nth-child(3) { transition-delay: .12s }
 .atlas-page .rv2.in > *:nth-child(4) { transition-delay: .18s }
 
-/* Starlane mark animation */
+/* Northmore mark animation */
 .atlas-mark-spin { animation: atlasBreath 4s ease-in-out infinite }
 @keyframes atlasBreath { 0%,100%{opacity:.82}50%{opacity:1} }
 
@@ -746,7 +746,7 @@
 .atlas-page.auth-page .btn-login:active,
 .atlas-page.auth-page .btn-main:active { transform: scale(0.97) }
 
-/* Sign-in options: Google, Apple, phone, then the Starlane ID form */
+/* Sign-in options: Google, Apple, phone, then the Northmore ID form */
 .atlas-page.auth-page .signin-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 4px }
 .atlas-page.auth-page .so-btn {
   display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;

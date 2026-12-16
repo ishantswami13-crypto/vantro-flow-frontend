@@ -1,4 +1,4 @@
-// Starlane's seven features — shapes returned by the backend's
+// Northmore's seven features — shapes returned by the backend's
 // lib/routes/features.js. Change together with the backend.
 
 /** What kind of figure this is. Never present an estimate or a model output as a fact. */
@@ -141,7 +141,7 @@ export const MISSION_STATUS_LABEL: Record<MissionStatus, string> = {
   draft: 'Draft', active: 'Active', paused: 'Paused', completed: 'Completed', failed: 'Missed target', cancelled: 'Cancelled',
 };
 export const SIM_SOURCE_LABEL: Record<SimAssumption['source'], string> = {
-  you: 'Set by you', your_history: 'From your paid invoices', starting_assumption: 'Starlane’s starting assumption',
+  you: 'Set by you', your_history: 'From your paid invoices', starting_assumption: 'Northmore’s starting assumption',
 };
 export const MEMORY_STATUS_LABEL: Record<MemoryRecord['status'], string> = {
   inferred: 'Inferred', confirmed: 'Confirmed by you', corrected: 'Corrected by you', removed: 'Removed',

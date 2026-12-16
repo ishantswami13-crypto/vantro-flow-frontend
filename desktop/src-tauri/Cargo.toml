@@ -1,8 +1,8 @@
 [package]
 name = "starlane-desktop"
 version = "0.1.4"
-description = "Starlane for desktop"
-authors = ["Starlane"]
+description = "Northmore for desktop"
+authors = ["Northmore"]
 edition = "2021"
 rust-version = "1.77"
 

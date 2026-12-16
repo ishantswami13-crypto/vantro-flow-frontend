@@ -38,7 +38,7 @@ const RAIL: Array<[string, string, number]> = [
 function Rail({ active }: { active?: string }) {
   return (
     <aside className="dw-rail" aria-hidden>
-      <b className="dw-logo" style={at(17, 16)}>S</b>
+      <b className="dw-logo" style={at(17, 16)}>N</b>
       {RAIL.map(([l, d, y]) => (
         <span key={l} className={`dw-rl${active === l ? " on" : ""}`} style={at(17, y)}>
           <I d={d} />
@@ -62,7 +62,7 @@ export function CloseWindow() {
   const vaults = ["Bank Statements", "Supplier Bills", "Sales Ledger"];
   const plays = ["Reconcile Bank Lines", "Chase Overdue Invoices", "Review FX Revaluation"];
   return (
-    <Win label="A month-end close in Starlane: the files attached, an agent instruction, and the vaults and playbooks for the close. Sample data.">
+    <Win label="A month-end close in Northmore: the files attached, an agent instruction, and the vaults and playbooks for the close. Sample data.">
       <Rail />
       <div className="dw-band" />
       <p className="dw-t xs mute" style={at(89, 27)}>Close period #: 2026-10 · Halden UK</p>
@@ -103,7 +103,7 @@ export function CloseWindow() {
   );
 }
 
-/* For Owners: overdue invoices Starlane reviewed overnight. */
+/* For Owners: overdue invoices Northmore reviewed overnight. */
 const ROWS: Array<[string, string, "prog" | "ready", string]> = [
   ["INV-2291 · Arlo Freight", "Halden UK", "prog", "Drafting reminder..."],
   ["INV-2310 · Meridian GmbH", "Halden GmbH", "prog", "Drafting reminder..."],
@@ -114,11 +114,11 @@ const ROWS: Array<[string, string, "prog" | "ready", string]> = [
 
 export function ReviewWindow() {
   return (
-    <Win label="Receivables review in Starlane: invoices reviewed overnight, ready to approve, with status and a summary for each. Sample data.">
+    <Win label="Receivables review in Northmore: invoices reviewed overnight, ready to approve, with status and a summary for each. Sample data.">
       <Rail />
       <p className="dw-t serif xl" style={at(60, 34)}>Receivables Review</p>
-      <b className="dw-badge sm" style={at(63, 68)}>S</b>
-      <p className="dw-t sm" style={at(80, 68)}><b>Starlane reviewed 14 overdue invoices for you</b> <span className="mute">since yesterday.</span> <span className="mute">⌃</span></p>
+      <b className="dw-badge sm" style={at(63, 68)}>N</b>
+      <p className="dw-t sm" style={at(80, 68)}><b>Northmore reviewed 14 overdue invoices for you</b> <span className="mute">since yesterday.</span> <span className="mute">⌃</span></p>
       {[["31", "Ready to approve"], ["8", "Assigned to you"], ["4", "Disputed, on hold"]].map(([n, l], i) => (
         <div key={l} className="dw-stat" style={at(60 + i * 224, 83, 214, 52)}>
           <b>{n}</b>
@@ -128,7 +128,7 @@ export function ReviewWindow() {
       <span className="dw-tab on" style={at(60, 171, 66)}>My approvals (12)</span>
       <span className="dw-tab" style={at(139, 171)}>All (31)</span>
       <div className="dw-th" style={at(60, 191, 940, 22)} />
-      {[["Invoice", 68], ["Status", 274], ["Starlane summary", 387], ["Last updated", 534]].map(([t, x]) => (
+      {[["Invoice", 68], ["Status", 274], ["Northmore summary", 387], ["Last updated", 534]].map(([t, x]) => (
         <span key={t} className="dw-t xs mute" style={at(x as number, 202)}>{t}</span>
       ))}
       {ROWS.map(([n, s, st, sum], i) => {
@@ -140,7 +140,7 @@ export function ReviewWindow() {
             <p className="dw-t xs mute" style={at(80, y + 8)}>{s}</p>
             <span className={`dw-st ${st}`} style={at(274, y)}><i />{st === "prog" ? "In progress" : "Ready for review"}</span>
             {sum ? (
-              <span className="dw-t xs mute dw-sum" style={at(387, y)}><b className="dw-badge xs">S</b>{sum}</span>
+              <span className="dw-t xs mute dw-sum" style={at(387, y)}><b className="dw-badge xs">N</b>{sum}</span>
             ) : (
               <span className="dw-cnt" style={at(387, y)}><i className="g" />5<i className="o" />2<i className="r" />0</span>
             )}
@@ -209,7 +209,7 @@ const OUTS: Array<[string, string, "doc" | "xls"]> = [
 export function AgentRunView() {
   let y = 127;
   return (
-    <div className="aw-host" role="img" aria-label="A Starlane agent run in progress: a summary of findings, files it produced, and a checklist of steps. Sample data.">
+    <div className="aw-host" role="img" aria-label="A Northmore agent run in progress: a summary of findings, files it produced, and a checklist of steps. Sample data.">
       <DuoPaint id="aw-p" base="#2C2B28" light="#3B3A36" dark="#191816" />
       <div className="aw">
         <div className="aw-win">

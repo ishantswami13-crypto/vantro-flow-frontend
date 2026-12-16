@@ -1,9 +1,9 @@
 "use client";
 
 // Receivables Review: the owner's view, laid out like the "For Owners"
-// product view on the public site. One line on what Starlane reviewed, the
+// product view on the public site. One line on what Northmore reviewed, the
 // tiles an owner acts on, then every overdue invoice with its status and
-// what Starlane is doing about it. Invoices come from GET /api/invoices,
+// what Northmore is doing about it. Invoices come from GET /api/invoices,
 // what is waiting on the owner from GET /api/decisions and the tasks in
 // hand from GET /api/os/missions. Nothing here is a sample.
 
@@ -89,7 +89,7 @@ export default function ReceivablesReviewPage() {
             <EntityPicker />
             <CurrencyPicker totals={curView.totals} cur={curView.cur} setCur={curView.setCur} />
             <Link href="/command" className="sp-btn">Command Center</Link>
-            <button type="button" className="sp-go" onClick={() => ask("Who owes us the most right now, and who should I call first today?")}><StarlaneMark variant="glyph" size={10} /> Ask Starlane</button>
+            <button type="button" className="sp-go" onClick={() => ask("Who owes us the most right now, and who should I call first today?")}><StarlaneMark variant="glyph" size={10} /> Ask Northmore</button>
           </div>
         </div>
 
@@ -100,7 +100,7 @@ export default function ReceivablesReviewPage() {
           <span className="sp-summary-m"><StarlaneMark variant="glyph" size={9} /></span>
           {loading ? "Reviewing your overdue invoices…"
             : rows.length === 0 ? <>Nothing is overdue. <Link href="/decisions/import" className="underline" style={{ marginLeft: 4 }}>Import your latest bills</Link></>
-            : <span>Starlane reviewed {rows.length} overdue invoice{rows.length === 1 ? "" : "s"} for you <span style={{ color: "#8F8A81" }}>from your ledger</span></span>}
+            : <span>Northmore reviewed {rows.length} overdue invoice{rows.length === 1 ? "" : "s"} for you <span style={{ color: "#8F8A81" }}>from your ledger</span></span>}
         </div>
 
         <div className="rv-stats">
@@ -116,7 +116,7 @@ export default function ReceivablesReviewPage() {
         </nav>
 
         <div className="sp-table">
-          <div className="sp-tr sp-th sp-tr-rv"><span>Invoice</span><span>Status</span><span>Starlane summary</span><span className="sp-right">Owed</span></div>
+          <div className="sp-tr sp-th sp-tr-rv"><span>Invoice</span><span>Status</span><span>Northmore summary</span><span className="sp-right">Owed</span></div>
           {loading && <div className="sp-empty">Loading…</div>}
           {!loading && shown.length === 0 && <div className="sp-empty">{tab === "mine" ? "Nothing is waiting on you. Every overdue invoice is either being handled or under watch." : "Nothing is overdue."}</div>}
           {shown.map(({ i, late, owed, link, cur }) => {

@@ -84,7 +84,7 @@ export default function DiscoverDetailPage() {
             {/* Known / Unknown transparency block — real, from the backend's
                 own sufficientDataForQuantification + reason fields. */}
             <div className="mb-6">
-              <SectionLabel>What Starlane knows / does not know</SectionLabel>
+              <SectionLabel>What Northmore knows / does not know</SectionLabel>
               {impact.sufficientDataForQuantification ? (
                 <div className="space-y-3">
                   <KVLine label="Known" value={`Quantified downstream impact across ${impact.components?.length || 0} component${(impact.components?.length || 0) === 1 ? "" : "s"}.`} tone="known" />
@@ -123,7 +123,7 @@ export default function DiscoverDetailPage() {
           <div style={{ flex: 1, maxWidth: 300, minWidth: 0 }} className="space-y-5">
             <div>
               <RailLabel>Evidence</RailLabel>
-              <RailRow text={impact.evidence[0]?.source || "Starlane detection pipeline"} />
+              <RailRow text={impact.evidence[0]?.source || "Northmore detection pipeline"} />
               {impact.signal.event_observed_at && (
                 <RailRow text={`Observed ${formatDateTime(impact.signal.event_observed_at)}`} />
               )}
@@ -162,7 +162,7 @@ export default function DiscoverDetailPage() {
       {showEvidence && impact && (
         <EvidenceDrawer
           evidence={impact.evidence}
-          title={impact.signal.event_title || "Why Starlane flagged this"}
+          title={impact.signal.event_title || "Why Northmore flagged this"}
           onClose={() => setShowEvidence(false)}
         />
       )}

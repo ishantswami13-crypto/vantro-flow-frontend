@@ -122,11 +122,11 @@ export default function ScanThreadPage() {
                 onChange={setFollowUp}
                 onSubmit={send}
                 submitting={!!pending}
-                placeholder={thread ? "Ask a follow-up" : "Ask Starlane anything about your business"}
+                placeholder={thread ? "Ask a follow-up" : "Ask Northmore anything about your business"}
               />
               {error && <p role="alert" style={{ fontSize: 12.5, color: "#A64F4B", margin: "10px 4px 0" }}>{error}</p>}
               <p style={{ fontSize: 11.5, color: "#6E6E69", margin: "10px 0 0", textAlign: "center" }}>
-                Starlane answers only from your connected data. This conversation is kept on this device.
+                Northmore answers only from your connected data. This conversation is kept on this device.
               </p>
             </div>
           </>
@@ -224,7 +224,7 @@ function Turn({ turn }: { turn: ScanTurn }) {
           <button type="button" onClick={toggleSave} className="scan-tool" aria-pressed={saved} title={saved ? "Remove from your Library" : "Save this question to your Library"}>
             {saved ? <IconBookmarkFilled size={14} /> : <IconBookmark size={14} />} {saved ? "Saved to Library" : "Save prompt"}
           </button>
-          {answeredBy && <span className="scan-model" title={fellBack ? "The model you picked didn't answer, so Starlane used another one." : undefined}>{fellBack ? `Your pick was busy, answered by ${answeredBy.model}` : answeredBy.model}</span>}
+          {answeredBy && <span className="scan-model" title={fellBack ? "The model you picked didn't answer, so Northmore used another one." : undefined}>{fellBack ? `Your pick was busy, answered by ${answeredBy.model}` : answeredBy.model}</span>}
         </div>
       </div>
     </div>

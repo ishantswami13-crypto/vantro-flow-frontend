@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Texture, type TextureTone } from "./Texture";
 import { CHANGES } from "@/components/marketing/home/HeroStage";
 
-// Four things Starlane does, one tab at a time: a short claim on the left, the
+// Four things Northmore does, one tab at a time: a short claim on the left, the
 // product doing it on a painted panel on the right. Sample data, labelled.
 
 type Tab = { k: string; h: string; p: string; href: string; link: string; tone: TextureTone; seed: number; ui: React.ReactNode };
@@ -55,10 +55,10 @@ const Collect = () => (
 );
 
 const TABS: Tab[] = [
-  { k: "Brief", h: "The few changes worth your attention, every morning.", p: "Starlane reads your accounting system, bank statements and stock overnight and raises only what moved: a missed promise, a bill that got dearer, stock running short. Everything else stays quiet.", href: "/platform#watch", link: "How the brief works", tone: "moss", seed: 3, ui: <Brief /> },
+  { k: "Brief", h: "The few changes worth your attention, every morning.", p: "Northmore reads your accounting system, bank statements and stock overnight and raises only what moved: a missed promise, a bill that got dearer, stock running short. Everything else stays quiet.", href: "/platform#watch", link: "How the brief works", tone: "moss", seed: 3, ui: <Brief /> },
   { k: "Evidence", h: "Every figure shows where it came from.", p: "Each number is labelled fact, calculation, assumption or estimate, with the record behind it. No language model produces the figures.", href: "/platform#decide", link: "How figures are sourced", tone: "slate", seed: 11, ui: <Evidence /> },
-  { k: "Approvals", h: "Nothing reaches a customer until you approve it.", p: "Starlane drafts the reminder from your own template. You approve, edit or skip it from your phone, and it is sent once, exactly as written.", href: "/security", link: "Security and control", tone: "clay", seed: 21, ui: <Approve /> },
-  { k: "Collections", h: "Checked against the books, not assumed.", p: "When money arrives, Starlane confirms it in your books before it calls anything done, so the brief tomorrow starts from what really happened.", href: "/platform#verify", link: "How results are checked", tone: "ink", seed: 5, ui: <Collect /> },
+  { k: "Approvals", h: "Nothing reaches a customer until you approve it.", p: "Northmore drafts the reminder from your own template. You approve, edit or skip it from your phone, and it is sent once, exactly as written.", href: "/security", link: "Security and control", tone: "clay", seed: 21, ui: <Approve /> },
+  { k: "Collections", h: "Checked against the books, not assumed.", p: "When money arrives, Northmore confirms it in your books before it calls anything done, so the brief tomorrow starts from what really happened.", href: "/platform#verify", link: "How results are checked", tone: "ink", seed: 5, ui: <Collect /> },
 ];
 
 export function HomeTabs() {
@@ -75,7 +75,7 @@ export function HomeTabs() {
   const t = TABS[i];
   return (
     <div className="hp-tabs">
-      <div role="tablist" aria-label="What Starlane does" className="hp-tablist">
+      <div role="tablist" aria-label="What Northmore does" className="hp-tablist">
         {TABS.map((x, n) => (
           <button key={x.k} ref={(el) => { refs.current[n] = el; }} role="tab" id={`hp-tab-${n}`} aria-selected={n === i} aria-controls="hp-tabpanel"
             tabIndex={n === i ? 0 : -1} onClick={() => setI(n)} onKeyDown={(e) => key(e, n)} type="button">

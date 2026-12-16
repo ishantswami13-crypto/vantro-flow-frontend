@@ -1,6 +1,6 @@
 // SIMULATE — what is likely to come in, and what if. Facts from the books,
 // assumptions you can change, estimates that follow from them — each shown
-// as what it is. Starlane's starting assumptions are marked as such; where
+// as what it is. Northmore's starting assumptions are marked as such; where
 // your own paid invoices give enough history, that is used instead.
 import { useEffect, useState } from 'react';
 import { SIM_SOURCE_LABEL, type BandId, type Mission, type Simulation } from '@starlane/contracts';

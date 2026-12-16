@@ -10,7 +10,7 @@ function Side({ on = "Command Center" }: { on?: string }) {
   const items = ["New run", "Agents", "Vault", "Command Center", "Decisions", "Memory"];
   return (
     <div className="m-side">
-      <div className="m-brand">Starlane <StarlaneMark variant="glyph" size={12} /></div>
+      <div className="m-brand">Northmore <StarlaneMark variant="glyph" size={12} /></div>
       {items.map((i) => <span key={i} className={i === on ? "on" : ""}>{i}</span>)}
       <em>Sources</em>
       <span>TallyPrime</span><span>Bank statements</span><span>Stock</span>
@@ -31,9 +31,9 @@ export function CommandCenterMock({ className = "" }: { className?: string }) {
         <div className="m-main">
           <div className="m-top">
             <p className="m-title">{BIZ} Command Center</p>
-            <div style={{ display: "flex", gap: 6 }}><span className="m-chip">All entities</span><span className="m-chip solid">Ask Starlane</span></div>
+            <div style={{ display: "flex", gap: 6 }}><span className="m-chip">All entities</span><span className="m-chip solid">Ask Northmore</span></div>
           </div>
-          <p className="m-note"><b>S</b>Agents prepared 6 actions overnight. Each one waits for your approval.</p>
+          <p className="m-note"><b>N</b>Agents prepared 6 actions overnight. Each one waits for your approval.</p>
           <div className="m-grid">
             <div className="m-card">
               <div className="m-top"><small>Cash at risk, next 30 days</small><span className="m-chip">USD</span></div>
@@ -80,7 +80,7 @@ export function AgentRunMock({ className = "" }: { className?: string }) {
             <p className="m-msg ai">I found 42 invoices across 3 entities. 7 were paid but not yet matched; I have linked each to its bank statement line. 35 remain overdue, worth €286,400.</p>
             <p className="m-msg ai">Drafts are ready for 12 customers, ranked by what they put at risk. Nothing is sent until you approve it.</p>
           </div>
-          <div className="m-ask"><span>Ask Starlane anything…</span><i>↑</i></div>
+          <div className="m-ask"><span>Ask Northmore anything…</span><i>↑</i></div>
         </div>
         <div>
           <p className="m-h">Progress · 4 of 5</p>
@@ -206,7 +206,7 @@ export function DecisionMock({ className = "" }: { className?: string }) {
   );
 }
 
-/** What Starlane remembers about how a business gets paid. */
+/** What Northmore remembers about how a business gets paid. */
 export function MemoryMock({ className = "" }: { className?: string }) {
   const notes = [
     "Meridian GmbH pays on the last Friday of the month, after a reminder in German.",

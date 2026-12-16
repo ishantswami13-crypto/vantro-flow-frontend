@@ -1,4 +1,4 @@
-// Client for the Starlane decision loop (backend: lib/routes/decisions.js).
+// Client for the Northmore decision loop (backend: lib/routes/decisions.js).
 // Every number shown on the decision screens comes from these responses;
 // the frontend formats, it never calculates financial values.
 

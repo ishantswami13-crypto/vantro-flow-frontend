@@ -23,6 +23,8 @@ const FPS = 30;
 const brand = {
   m: readFileSync(path.join(root, "components/brand/StarlaneMark.tsx"), "utf8").match(/STARLANE_S_PATH =\s*"([^"]+)"/)[1],
   w: readFileSync(path.join(root, "components/brand/wordmark.ts"), "utf8").match(/WORDMARK_PATH =\s*"([^"]+)"/)[1],
+  ww: Number(readFileSync(path.join(root, "components/brand/wordmark.ts"), "utf8").match(/width: (\d+)/)[1]),
+  wh: Number(readFileSync(path.join(root, "components/brand/wordmark.ts"), "utf8").match(/height: (\d+)/)[1]),
 };
 
 const args = process.argv.slice(2);

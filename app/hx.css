@@ -704,7 +704,7 @@ html[data-hx-motion] .in .hx-mock .m-meter i, html[data-hx-motion] .hx-r.in .m-m
 /* Softer grain than the app's plates: the reference panels read as paint, not static */
 .hx .hx-panel .tx-drift, .hx .hx-duo-c .tx-drift, .hx .hx-rail .tx-drift, .hx .hx-card-m .tx-drift, .hx .hx-story .tx-drift, .hx .hx-gal .tx-drift { opacity: .32; }
 
-/* Two lists of where Starlane works and what it reads */
+/* Two lists of where Northmore works and what it reads */
 .hx-tools { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
 .hx-tools-r { display: grid; gap: calc(56px * var(--s)); }
 .hx-tools-r > div { border-top: 1px solid var(--fg); }

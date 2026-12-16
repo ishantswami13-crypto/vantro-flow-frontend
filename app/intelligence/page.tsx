@@ -24,7 +24,7 @@ function statusLabel(status: string): string {
   return status;
 }
 
-// The entry point for Starlane's continuous external-world watch. Mirrors
+// The entry point for Northmore's continuous external-world watch. Mirrors
 // the honesty pattern already established by ExternalConditionsSection: a
 // list of real signals when they exist, or an explicit, calm "nothing
 // material" state — never a fabricated all-clear and never a blank screen.
@@ -33,7 +33,7 @@ function humanReason(signal: IntelligenceSignal): string {
 }
 
 // A row, not a card — hairline separation, open canvas, no boxed gallery
-// tile. External events get a small restrained accent mark (Starlane's
+// tile. External events get a small restrained accent mark (Northmore's
 // world-context signature, used sparingly); internal-only signals stay
 // neutral graphite.
 function SignalRow({ signal, onOpen }: { signal: IntelligenceSignal; onOpen: () => void }) {
@@ -117,7 +117,7 @@ export default function IntelligencePage() {
       <div className="flex flex-col" style={{ gap: 22 }}>
         <PageHeader
           title="Intelligence"
-          subtitle="Changes, risks and opportunities Starlane has detected across your organization and the external environment."
+          subtitle="Changes, risks and opportunities Northmore has detected across your organization and the external environment."
         />
 
         {isLoading && (
@@ -143,7 +143,7 @@ export default function IntelligencePage() {
         {!isLoading && !isError && signals.length === 0 && (
           <EmptyLine
             title="No material changes detected"
-            body="Starlane hasn't identified a material change from the evidence currently available."
+            body="Northmore hasn't identified a material change from the evidence currently available."
           />
         )}
 

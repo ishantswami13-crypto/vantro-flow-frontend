@@ -1,4 +1,4 @@
-// Push: registers this phone's Expo push token with Starlane so approvals,
+// Push: registers this phone's Expo push token with Northmore so approvals,
 // results and connector problems arrive as notifications, and routes a tapped
 // notification to the exact screen. Needs an EAS project id in the build
 // (expo.extra.eas.projectId) and, on Android, a build with FCM credentials;
@@ -21,11 +21,11 @@ export async function registerForPush(): Promise<PushState> {
   const projectId = (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId || Constants.easConfig?.projectId;
   if (!projectId) return { status: 'unavailable', reason: 'This build is not linked to a push project yet (EAS project id missing).' };
   if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('default', { name: 'Starlane', importance: Notifications.AndroidImportance.HIGH });
+    await Notifications.setNotificationChannelAsync('default', { name: 'Northmore', importance: Notifications.AndroidImportance.HIGH });
   }
   let { status } = await Notifications.getPermissionsAsync();
   if (status !== 'granted') status = (await Notifications.requestPermissionsAsync()).status;
-  if (status !== 'granted') return { status: 'denied', reason: 'Notifications are turned off for Starlane in Settings.' };
+  if (status !== 'granted') return { status: 'denied', reason: 'Notifications are turned off for Northmore in Settings.' };
   try {
     const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data;
     await api.registerPush(token, Platform.OS, Device.modelName || undefined);

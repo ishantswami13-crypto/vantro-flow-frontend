@@ -1,4 +1,4 @@
-# Starlane homepage, third pass
+# Northmore homepage, third pass
 
 ## Direction: "Operating Record"
 

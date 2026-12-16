@@ -1,6 +1,6 @@
 // Bank matching: pair each money-in line on an imported bank statement with
 // the open invoice it most likely settles. These are suggestions worked out
-// in the browser from two things Starlane already holds, the statement lines
+// in the browser from two things Northmore already holds, the statement lines
 // (GET /api/bank/transactions) and the open invoices (GET /api/invoices). No
 // invoice is marked paid here: the payment is recorded in the books and
 // arrives with the next sync.

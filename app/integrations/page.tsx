@@ -18,7 +18,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/integrations",
   title: "Integrations",
   description:
-    "Every system Starlane connects to, by category, with how it connects and its real status: live today, planned, or built for your pilot.",
+    "Every system Northmore connects to, by category, with how it connects and its real status: live today, planned, or built for your pilot.",
 });
 
 export const viewport: Viewport = { themeColor: "#0F0E0D" };
@@ -53,7 +53,7 @@ export default function IntegrationsPage() {
         kicker="Integrations"
         visual={<Stack3D plates={HERO_PLATES} variant="grid" label="Nine tiles: TallyPrime, Excel, CSV, Google Sheets, bank statements and stock exports are live and raised; ERP, CRM and commerce are planned and flat." />}
         title={<>Works with the systems <em>you already run.</em></>}
-        lead="Each entry shows how it connects and its real status. Nothing in your systems changes: Starlane reads, and every action it proposes waits for a person."
+        lead="Each entry shows how it connects and its real status. Nothing in your systems changes: Northmore reads, and every action it proposes waits for a person."
       >
         <div className="f-actions">
           <Link href="/access" className="sl-btn sl-btn-solid">Request a pilot</Link>

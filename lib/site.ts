@@ -7,11 +7,11 @@ import type { Metadata } from "next";
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://vantro-flow-frontend.vercel.app").replace(/\/+$/, "");
 
 export const SITE = {
-  name: "Starlane",
-  legalName: "Starlane",
+  name: "Northmore",
+  legalName: "Northmore",
   tagline: "Know what changed before it costs you",
   description:
-    "Starlane reads the systems your business already runs, raises the few changes that matter each morning with the evidence behind every figure, and leaves every decision to a person.",
+    "Northmore reads the systems your business already runs, raises the few changes that matter each morning with the evidence behind every figure, and leaves every decision to a person.",
   twitter: "@ishantswami13",
   locale: "en_US",
   /** Where the company is based. */
@@ -24,7 +24,7 @@ export const SITE = {
 // the privacy policy does not state a server region nobody has confirmed;
 // set it (e.g. "the United States") once the hosting region is known.
 export const LEGAL = {
-  entityName: "Starlane, Inc.",
+  entityName: "Northmore, Inc.",
   address: "New York, NY, USA",
   governingLaw: "the State of New York, USA",
   venue: "the state and federal courts located in New York County, New York",
@@ -36,7 +36,7 @@ export const LEGAL = {
 export function pageMetadata({ path, title, description, absoluteTitle }: {
   /** Route path, e.g. "/pricing". */
   path: string;
-  /** Page title; the layout template appends " · Starlane". */
+  /** Page title; the layout template appends " · Northmore". */
   title: string;
   description: string;
   /** Use the title as written, without the template (the homepage). */

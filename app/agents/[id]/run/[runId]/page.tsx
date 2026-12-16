@@ -176,7 +176,7 @@ export default function AgentRunDetail() {
 
   const d = useMemo(() => (r ? describe(r, agent) : null), [r, agent]);
   const canGiveWork = !!agent?.runnable && agent.status !== "STOPPED";
-  const askLabel = canGiveWork ? `Give the ${agent!.name.toLowerCase()} more work…` : "Ask Starlane anything…";
+  const askLabel = canGiveWork ? `Give the ${agent!.name.toLowerCase()} more work…` : "Ask Northmore anything…";
   const steps = agent?.performs || [];
   const done = r?.status === "completed";
   const files = (d?.files || []).filter((f) => f.name.toLowerCase().includes(filter.toLowerCase()));
@@ -195,7 +195,7 @@ export default function AgentRunDetail() {
     e.preventDefault();
     const q = ask.trim();
     if (!q) return;
-    // A runnable agent takes the next task itself; otherwise ask Starlane.
+    // A runnable agent takes the next task itself; otherwise ask Northmore.
     if (canGiveWork) {
       router.push(`/agents/${encodeURIComponent(id)}/run/new?t=${encodeURIComponent(queueAgentWork(id, q))}`);
       return;

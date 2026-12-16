@@ -1,4 +1,4 @@
-# Starlane public website — media shot list
+# Northmore public website — media shot list
 
 None of the shots below exist yet. This is what to capture next, in priority order, to move the homepage from "typography + one real screenshot" to the fuller product-in-motion experience the site's design direction calls for.
 
@@ -41,7 +41,7 @@ None of the shots below exist yet. This is what to capture next, in priority ord
 - **Mobile alternative:** Static crop of the execution result card
 
 ### SHOT 05 — Operator/customer interview footage
-- **Not yet applicable.** Starlane has no design partners or pilot customers who have agreed to be photographed, filmed, or quoted. Do not schedule this shot until a real relationship and explicit consent exist. When one does: 30–60s, documentary style, natural light, real workplace (warehouse/office/operations floor), no stock-photo styling.
+- **Not yet applicable.** Northmore has no design partners or pilot customers who have agreed to be photographed, filmed, or quoted. Do not schedule this shot until a real relationship and explicit consent exist. When one does: 30–60s, documentary style, natural light, real workplace (warehouse/office/operations floor), no stock-photo styling.
 
 ---
 

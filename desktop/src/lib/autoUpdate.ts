@@ -3,7 +3,7 @@
 //     never when offline); a newer signed build is installed straight away,
 //     before any window has work in it.
 //   - Every 6 hours while running: if a newer build exists it is installed
-//     the next time Starlane's windows are closed to the tray, so nobody is
+//     the next time Northmore's windows are closed to the tray, so nobody is
 //     interrupted mid-task; a notification says so.
 // Every build is signature-checked by the shell against the key baked into
 // it. Builds without an updater key simply report "not configured".
@@ -59,7 +59,7 @@ export function startBackgroundUpdates(): () => void {
       if (!u.configured || !u.available) return;
       pending = u.version;
       track('client.update_available', { channel, reason: 'background' });
-      await notifyNative('Starlane update ready', `Version ${u.version} installs the next time you close Starlane.`);
+      await notifyNative('Northmore update ready', `Version ${u.version} installs the next time you close Northmore.`);
     } catch { /* offline: try again next time */ }
   };
   const timer = setInterval(() => void check(), PERIOD_MS);

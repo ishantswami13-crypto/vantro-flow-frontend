@@ -56,7 +56,7 @@ const PLANS = [
 
 const FAQS = [
   { q: "Can I cancel anytime?", a: "Yes. There is no contract. You keep access until the end of the period you paid for." },
-  { q: "Does Starlane message my customers on its own?", a: "No. Every reminder waits for your approval before it goes anywhere, on every plan." },
+  { q: "Does Northmore message my customers on its own?", a: "No. Every reminder waits for your approval before it goes anywhere, on every plan." },
   { q: "How do I pay?", a: "Through Razorpay, by card, UPI or net banking. Prices are in rupees." },
 ];
 
@@ -100,7 +100,7 @@ export default function BillingPage() {
       await new Promise<void>((resolve, reject) => {
         const rzp = new window.Razorpay({
           key, amount: order.amount, currency: order.currency, order_id: order.id,
-          name: "Starlane",
+          name: "Northmore",
           description: `${titleCase(planId)} plan, ${period}`,
           prefill: { email: user?.email || "", contact: user?.phone || "", name: user?.business_name || "" },
           theme: { color: "#191917" },
@@ -222,7 +222,7 @@ export default function BillingPage() {
                 </details>
               ))}
               <p style={{ fontSize: 12.5, color: V.secondary, marginTop: 14 }}>
-                Running Starlane for several companies? <a href="mailto:ishantswami13@gmail.com?subject=Starlane%20for%20several%20companies" className="underline">Write to us</a>.
+                Running Northmore for several companies? <a href="mailto:ishantswami13@gmail.com?subject=Northmore%20for%20several%20companies" className="underline">Write to us</a>.
               </p>
             </div>
           </Card>

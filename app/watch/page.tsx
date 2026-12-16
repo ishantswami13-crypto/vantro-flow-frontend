@@ -176,17 +176,17 @@ function WatchPageInner() {
       <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", gap: 20 }}>
         <PageHeader
           title="Monitors"
-          subtitle="Conditions Starlane re-checks against your own data every 15 minutes"
+          subtitle="Conditions Northmore re-checks against your own data every 15 minutes"
           right={<Button primary small onClick={() => setShowModal(true)}><IconPlus size={13} />New monitor</Button>}
         />
 
         <div className="sp-summary" style={{ marginBottom: 0 }}>
           <span className="sp-summary-m"><StarlaneMark variant="glyph" size={9} /></span>
           {loading
-            ? "Loading what Starlane is watching…"
+            ? "Loading what Northmore is watching…"
             : list.length === 0
-              ? "Starlane is not watching any of your own conditions yet. Add one below in a click."
-              : `Starlane is watching ${list.length} condition${list.length === 1 ? "" : "s"} for you. ${triggeredCount === 0 ? "None need a look." : `${triggeredCount} need${triggeredCount === 1 ? "s" : ""} a look.`}`}
+              ? "Northmore is not watching any of your own conditions yet. Add one below in a click."
+              : `Northmore is watching ${list.length} condition${list.length === 1 ? "" : "s"} for you. ${triggeredCount === 0 ? "None need a look." : `${triggeredCount} need${triggeredCount === 1 ? "s" : ""} a look.`}`}
         </div>
 
         <div className="sp-stats" style={{ marginBottom: 0 }}>
@@ -263,7 +263,7 @@ function WatchPageInner() {
                 {tab === "history" && "No watch history yet"}
               </p>
               <p className="v32-body max-w-md mx-auto" style={{ color: "#63635F" }}>
-                {tab === "active" && 'Create one with "New monitor" to have Starlane re-evaluate a condition against live data every 15 minutes, or check it on demand.'}
+                {tab === "active" && 'Create one with "New monitor" to have Northmore re-evaluate a condition against live data every 15 minutes, or check it on demand.'}
                 {tab === "changed" && "This lists watches whose status just moved into a triggered state."}
                 {tab === "paused" && "Paused watches stop being evaluated by the 15-minute cron until resumed."}
                 {tab === "history" && "Once watches exist and are evaluated, their trigger history will show here."}
@@ -547,7 +547,7 @@ function SuggestedMonitors({ existing, onCreated }: { existing: Watch[]; onCreat
   return (
     <section>
       <h2 className="sp-h">Suggested monitors</h2>
-      <p className="sp-sub">Worked out from your invoices today. Add one and Starlane checks it every 15 minutes.</p>
+      <p className="sp-sub">Worked out from your invoices today. Add one and Northmore checks it every 15 minutes.</p>
       {err && <p role="alert" style={{ color: "#A64F4B", fontSize: 12.5, margin: "0 0 8px" }}>{err}</p>}
       <div className="sp-table">
         <div className="sp-tr sp-th sp-tr-3 sp-tr-why"><span>Monitor</span><span>Why</span><span className="sp-right" /></div>

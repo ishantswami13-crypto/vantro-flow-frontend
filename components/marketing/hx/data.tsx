@@ -2,7 +2,7 @@ import type { TextureTone } from "@/components/marketing/home2/Texture";
 import type { Control, Feat, Stat } from "./Blocks";
 import { AgentRunMock, CommandCenterMock, DecisionMock, LedgerMock, MemoryMock, PlanMock, QueueMock, ScopeMock, SourcesMock, VaultMock, PhoneMock } from "./Mocks";
 
-// Shared copy for the public site. Claims stay inside what Starlane does today:
+// Shared copy for the public site. Claims stay inside what Northmore does today:
 // read-only connections, sourced figures, approvals, actions that run once, and
 // an audit trail. No customers, logos, certifications or results are named.
 
@@ -16,13 +16,13 @@ export const CONTROLS: Control[] = [
   ["key", "Revocable device credentials", "/security#controls"],
 ];
 
-export const CONTROLS_BODY = "Starlane is built so agents can prepare work without being able to change your books. Every request is scoped to your account, every decision is logged, and the security page says plainly what Starlane does not claim.";
+export const CONTROLS_BODY = "Northmore is built so agents can prepare work without being able to change your books. Every request is scoped to your account, every decision is logged, and the security page says plainly what Northmore does not claim.";
 
 export const PRINCIPLES = [
-  { text: "If Starlane cannot show where a number came from, it does not show the number.", by: "Evidence before assertion", role: "Starlane operating principle 01", href: "/company", cta: "Our principles" },
-  { text: "Agents prepare the work. A person approves it, and the approval is recorded.", by: "People decide", role: "Starlane operating principle 02", href: "/security", cta: "How approvals work" },
-  { text: "Nothing in your books is created, changed or deleted. Connections are read-only.", by: "Read before write", role: "Starlane operating principle 03", href: "/security#controls", cta: "See every control" },
-  { text: "Only material changes are raised. A good morning is measured by how little you had to read.", by: "Quiet by default", role: "Starlane operating principle 04", href: "/company", cta: "Why we built Starlane" },
+  { text: "If Northmore cannot show where a number came from, it does not show the number.", by: "Evidence before assertion", role: "Northmore operating principle 01", href: "/company", cta: "Our principles" },
+  { text: "Agents prepare the work. A person approves it, and the approval is recorded.", by: "People decide", role: "Northmore operating principle 02", href: "/security", cta: "How approvals work" },
+  { text: "Nothing in your books is created, changed or deleted. Connections are read-only.", by: "Read before write", role: "Northmore operating principle 03", href: "/security#controls", cta: "See every control" },
+  { text: "Only material changes are raised. A good morning is measured by how little you had to read.", by: "Quiet by default", role: "Northmore operating principle 04", href: "/company", cta: "Why we built Northmore" },
 ];
 
 export type Module = {
@@ -38,13 +38,13 @@ export const MODULES: Module[] = [
   {
     slug: "agents", name: "Agents", tone: "umber",
     title: <>Delegate the Work.<br />Own the Decision.</>,
-    lead: "Starlane agents read the records, do the first pass and return sourced, review-ready work. Nothing goes out until a person approves it.",
-    description: "Starlane agents plan finance work, read your ledgers and bank statements read-only, and return sourced, review-ready results that wait for your approval.",
+    lead: "Northmore agents read the records, do the first pass and return sourced, review-ready work. Nothing goes out until a person approves it.",
+    description: "Northmore agents plan finance work, read your ledgers and bank statements read-only, and return sourced, review-ready results that wait for your approval.",
     hero: <AgentRunMock />,
     strong: "Take on more at once.", soft: "Run a team of agents that split large reviews, work in parallel and return results you can check line by line.",
     feats: [
       { title: "Get More Done with Agents", lead: "Your team’s hours go to customers, suppliers and decisions while agents run the matching, ranking and drafting in the background.", tone: "umber", view: <QueueMock />, points: [
-        ["Parallel runs", "Hand off one review or ten. Starlane runs them side by side and returns each one ready to check."],
+        ["Parallel runs", "Hand off one review or ten. Northmore runs them side by side and returns each one ready to check."],
         ["Scheduled agents", "Overnight reviews of what changed, ready before the working day starts."],
         ["Any source, one result", "Ledgers, exports, statements and stock come back as one ranked list, a spreadsheet or a brief."],
       ] },
@@ -58,7 +58,7 @@ export const MODULES: Module[] = [
         ["Read-only connectors", "Agents read TallyPrime, accounting exports, bank statements and stock without being able to write back."],
       ] },
     ],
-    spot: { kicker: "Introducing", title: "Memory", body: "Starlane remembers how each customer pays and applies it to every run, and you can see and change what it learned.", tone: "plum", view: <MemoryMock className="fit" /> },
+    spot: { kicker: "Introducing", title: "Memory", body: "Northmore remembers how each customer pays and applies it to every run, and you can see and change what it learned.", tone: "plum", view: <MemoryMock className="fit" /> },
     statsTitle: "Agents, by Design", stats: [["0", "writes to your books, ever"], ["1", "approval for every outbound message"], ["100%", "of figures linked to their record"]],
     usesTitle: "How Teams Use Agents", uses: [
       { k: "a", title: "Overdue review", body: "Every invoice past terms, matched against bank statements, ranked by cash at risk, with a reminder drafted for each." },
@@ -71,7 +71,7 @@ export const MODULES: Module[] = [
     slug: "command-center", name: "Command Center", tone: "stone",
     title: <>See Every Entity<br />in One View</>,
     lead: "Cash at risk, collections against plan and what the agents did overnight, across every entity and currency, in one view.",
-    description: "The Starlane Command Center shows cash at risk, collections against plan and agent activity across entities and currencies, with every figure sourced.",
+    description: "The Northmore Command Center shows cash at risk, collections against plan and agent activity across entities and currencies, with every figure sourced.",
     hero: <CommandCenterMock />,
     strong: "One view, every entity.", soft: "Receivables, payables and stock in their own currencies, joined into one record of what changed.",
     feats: [
@@ -96,9 +96,9 @@ export const MODULES: Module[] = [
     slug: "decisions", name: "Decisions", tone: "clay",
     title: <>Every Answer<br />Shows Its Working</>,
     lead: "Each decision arrives with the records behind it, every figure marked fact, calculation, assumption or estimate, and options you can compare.",
-    description: "Starlane decisions come with their evidence: every figure labelled fact, calculation, assumption or estimate, with options to compare and an approval that is recorded.",
+    description: "Northmore decisions come with their evidence: every figure labelled fact, calculation, assumption or estimate, with options to compare and an approval that is recorded.",
     hero: <DecisionMock />,
-    strong: "Evidence before assertion.", soft: "If Starlane cannot show where a number came from, it does not show the number.",
+    strong: "Evidence before assertion.", soft: "If Northmore cannot show where a number came from, it does not show the number.",
     feats: [
       { title: "Four Kinds of Figure", lead: "You can always tell what was read, what was worked out, what was assumed and what was estimated.", tone: "clay", view: <DecisionMock />, points: [
         ["Fact", "Read from a system, with the record it came from."],
@@ -113,7 +113,7 @@ export const MODULES: Module[] = [
       ] },
     ],
     statsTitle: "Decisions, by Design", stats: [["4", "kinds of figure"], ["1", "approval per action"], ["0", "actions without a person"]],
-    usesTitle: "Decisions Teams Make in Starlane", uses: [
+    usesTitle: "Decisions Teams Make in Northmore", uses: [
       { k: "a", title: "Who to call first", body: "Ranked by what each customer puts at risk, with their payment history." },
       { k: "b", title: "Credit holds", body: "Whether to hold new orders for a customer over their limit, and what that costs." },
       { k: "c", title: "Supplier timing", body: "Which bills to pay this week and which can wait without penalty." },
@@ -123,9 +123,9 @@ export const MODULES: Module[] = [
     slug: "vault", name: "Vault", tone: "slate",
     title: <>Every Record,<br />in One Place</>,
     lead: "Ledgers, statements, stock and the documents behind them, held read-only for agents and people to work from.",
-    description: "The Starlane Vault holds ledgers, bank statements, stock and supporting documents read-only, so every figure an agent shows can be traced to its record.",
+    description: "The Northmore Vault holds ledgers, bank statements, stock and supporting documents read-only, so every figure an agent shows can be traced to its record.",
     hero: <VaultMock />,
-    strong: "Read before write.", soft: "Starlane reads what your systems already hold. Nothing in them is created, changed or deleted.",
+    strong: "Read before write.", soft: "Northmore reads what your systems already hold. Nothing in them is created, changed or deleted.",
     feats: [
       { title: "Sources, Kept Honest", lead: "Every source carries its real status: live today, planned, or built for your pilot.", tone: "slate", view: <SourcesMock />, points: [
         ["TallyPrime", "Through the desktop bridge, read-only, with a credential you can revoke."],
@@ -147,15 +147,15 @@ export const MODULES: Module[] = [
   {
     slug: "memory", name: "Memory", tone: "plum",
     title: <>Learns How You<br />Get Paid</>,
-    lead: "Starlane remembers how each customer pays and how your team works, and shows you what it learned so you can change it.",
-    description: "Starlane Memory learns how each customer pays and how your team works, applies it to every run, and lets you see and edit what it learned.",
+    lead: "Northmore remembers how each customer pays and how your team works, and shows you what it learned so you can change it.",
+    description: "Northmore Memory learns how each customer pays and how your team works, applies it to every run, and lets you see and edit what it learned.",
     hero: <MemoryMock className="fit" />,
     strong: "Patterns, not guesses.", soft: "Payment days, reply times and what works for each customer, learned from your own records.",
     feats: [
-      { title: "What Starlane Learned", lead: "Every learned pattern is shown in plain words, with the records it came from.", tone: "plum", view: <MemoryMock className="fit" />, points: [
+      { title: "What Northmore Learned", lead: "Every learned pattern is shown in plain words, with the records it came from.", tone: "plum", view: <MemoryMock className="fit" />, points: [
         ["Payment behaviour", "Average delay, best payment day and how reliable each customer’s promises are."],
         ["What works", "Which reminders and channels a customer responds to."],
-        ["Yours to change", "Correct or remove anything Starlane learned."],
+        ["Yours to change", "Correct or remove anything Northmore learned."],
       ] },
     ],
     statsTitle: "Memory, by Design", stats: [["1", "place to see everything learned"], ["0", "patterns hidden from you"], ["Every", "run uses what was learned"]],
@@ -169,7 +169,7 @@ export const MODULES: Module[] = [
     slug: "connectors", name: "Connectors", tone: "moss",
     title: <>Works With What<br />You Already Run</>,
     lead: "Read-only connections to accounting, banking, spreadsheets and stock, each with its real status shown.",
-    description: "Starlane connects read-only to TallyPrime, accounting exports, bank statements, spreadsheets and stock, with every connector's real status shown.",
+    description: "Northmore connects read-only to TallyPrime, accounting exports, bank statements, spreadsheets and stock, with every connector's real status shown.",
     hero: <SourcesMock />,
     strong: "Live, planned or custom.", soft: "Every connector shows where it stands today. Nothing is implied.",
     feats: [
@@ -200,13 +200,13 @@ export type Solution = {
 
 export const SOLUTIONS: Solution[] = [
   {
-    slug: "finance-teams", kicker: "Starlane for Finance Teams", tone: "moss",
+    slug: "finance-teams", kicker: "Northmore for Finance Teams", tone: "moss",
     title: <>Close Faster on<br />One Record</>,
-    lead: "Finance teams use Starlane to put ledgers, statements and stock on one sourced record, with agents doing the matching, ranking and first drafts.",
-    description: "Starlane for finance teams: one sourced record across ledgers, bank statements and stock, with agents doing the matching and every action approved by a person.",
+    lead: "Finance teams use Northmore to put ledgers, statements and stock on one sourced record, with agents doing the matching, ranking and first drafts.",
+    description: "Northmore for finance teams: one sourced record across ledgers, bank statements and stock, with agents doing the matching and every action approved by a person.",
     hero: <ScopeMock />,
     why: [["spark", "Reclaim time for judgement", "Hand the first pass to agents: matching receipts, ranking overdue and drafting reminders."], ["check", "Apply your policy every time", "Credit limits, tone and escalation follow the rules you set."], ["shield", "Deploy with confidence", "Read-only connections, an approval for every outbound step and a full audit trail."]],
-    usesTitle: "How Finance Teams Use Starlane",
+    usesTitle: "How Finance Teams Use Northmore",
     uses: [
       { k: "a", title: "Receivables review", body: "Overdue invoices ranked by cash at risk, each with its evidence.", view: <LedgerMock /> },
       { k: "b", title: "Reconciliation", body: "Receipts in bank statements matched to the invoices they settle.", view: <AgentRunMock /> },
@@ -217,13 +217,13 @@ export const SOLUTIONS: Solution[] = [
     modules: ["agents", "command-center", "decisions", "vault"],
   },
   {
-    slug: "owners", kicker: "Starlane for Owners", tone: "umber",
+    slug: "owners", kicker: "Northmore for Owners", tone: "umber",
     title: <>Know Who Owes You,<br />Every Morning</>,
-    lead: "Owners use Starlane to see who owes them, who broke a promise and what cash is at risk, and approve the next step from their phone.",
-    description: "Starlane for owners: a morning brief of who owes you, who broke a promise and what cash is at risk, with every step waiting for your approval.",
+    lead: "Owners use Northmore to see who owes them, who broke a promise and what cash is at risk, and approve the next step from their phone.",
+    description: "Northmore for owners: a morning brief of who owes you, who broke a promise and what cash is at risk, with every step waiting for your approval.",
     hero: <PhoneMock />,
     why: [["eye", "See what changed", "The few changes that matter overnight, and nothing else."], ["people", "Decide in minutes", "Each decision with its evidence and options, readable on a phone."], ["lock", "Stay in control", "Nothing reaches a customer until you approve the exact text."]],
-    usesTitle: "How Owners Use Starlane",
+    usesTitle: "How Owners Use Northmore",
     uses: [
       { k: "a", title: "Morning brief", body: "What needs you today, before the first call.", view: <PhoneMock /> },
       { k: "b", title: "Who to call", body: "Ranked by what each customer puts at risk.", view: <LedgerMock /> },
@@ -233,29 +233,29 @@ export const SOLUTIONS: Solution[] = [
     modules: ["command-center", "decisions", "agents"],
   },
   {
-    slug: "collections", kicker: "Starlane for Collections", tone: "clay",
+    slug: "collections", kicker: "Northmore for Collections", tone: "clay",
     title: <>Call the Right<br />Customer First</>,
-    lead: "Collections teams use Starlane to rank who to call, track every promise and prepare reminders for approval.",
-    description: "Starlane for collections teams: a ranked call list, every payment promise tracked, and reminders prepared for approval and sent once.",
+    lead: "Collections teams use Northmore to rank who to call, track every promise and prepare reminders for approval.",
+    description: "Northmore for collections teams: a ranked call list, every payment promise tracked, and reminders prepared for approval and sent once.",
     hero: <LedgerMock />,
     why: [["bolt", "Start with who matters", "A ranked list by cash at risk and payment behaviour."], ["log", "Never lose a promise", "Every promised date tracked and followed up the day after it is missed."], ["check", "Reminders that wait", "Drafted in the right tone, sent only after approval, and only once."]],
-    usesTitle: "How Collections Teams Use Starlane",
+    usesTitle: "How Collections Teams Use Northmore",
     uses: [
       { k: "a", title: "Call list", body: "Who to call today and why.", view: <LedgerMock /> },
       { k: "b", title: "Promise tracking", body: "Promised dates, kept and broken, per customer.", view: <MemoryMock className="fit" /> },
       { k: "c", title: "Reminder drafts", body: "Tone and timing chosen from what works for each customer.", view: <AgentRunMock /> },
     ],
-    strong: "Behaviour-aware, not rule-based.", soft: "Starlane learns how each customer pays and plans around it.",
+    strong: "Behaviour-aware, not rule-based.", soft: "Northmore learns how each customer pays and plans around it.",
     modules: ["agents", "decisions", "memory"],
   },
   {
-    slug: "global-trade", kicker: "Starlane for Exporters & Global Trade", tone: "slate",
+    slug: "global-trade", kicker: "Northmore for Exporters & Global Trade", tone: "slate",
     title: <>Every Currency,<br />One Record</>,
-    lead: "Exporters and trading businesses use Starlane to follow invoices and bills in the currencies they were booked in, with every converted figure showing its rate.",
-    description: "Starlane for exporters and global trade: invoices and bills read in their booked currencies, every conversion shown as an assumption, across entities.",
+    lead: "Exporters and trading businesses use Northmore to follow invoices and bills in the currencies they were booked in, with every converted figure showing its rate.",
+    description: "Northmore for exporters and global trade: invoices and bills read in their booked currencies, every conversion shown as an assumption, across entities.",
     hero: <ScopeMock />,
     why: [["globe", "Every currency as booked", "Foreign invoices keep their currency. Conversions show their rate as an assumption you can change."], ["people", "Across entities", "Work per entity or across all of them, without mixing records."], ["shield", "Read-only everywhere", "Nothing in any ledger is created, changed or deleted."]],
-    usesTitle: "How Global Teams Use Starlane",
+    usesTitle: "How Global Teams Use Northmore",
     uses: [
       { k: "a", title: "Multi-currency receivables", body: "What is owed in each currency and what it is worth today.", view: <LedgerMock /> },
       { k: "b", title: "Entity review", body: "One entity at a time, or all of them together.", view: <ScopeMock /> },
@@ -265,13 +265,13 @@ export const SOLUTIONS: Solution[] = [
     modules: ["command-center", "vault", "connectors"],
   },
   {
-    slug: "distribution", kicker: "Starlane for Distribution & Wholesale", tone: "night",
+    slug: "distribution", kicker: "Northmore for Distribution & Wholesale", tone: "night",
     title: <>Many Customers,<br />One Clear List</>,
-    lead: "Distributors and wholesalers use Starlane to follow each customer’s payment behaviour and catch the ones drifting late before the month closes.",
-    description: "Starlane for distribution and wholesale: payment behaviour per customer, credit exposure against stock, and the next step prepared for approval.",
+    lead: "Distributors and wholesalers use Northmore to follow each customer’s payment behaviour and catch the ones drifting late before the month closes.",
+    description: "Northmore for distribution and wholesale: payment behaviour per customer, credit exposure against stock, and the next step prepared for approval.",
     hero: <LedgerMock />,
     why: [["bolt", "Catch drift early", "Customers who are slipping later each month, raised before it costs you."], ["eye", "Exposure against stock", "Credit per customer joined with what sits in the warehouse."], ["check", "Next step ready", "A call, a reminder or a hold, prepared for you to approve."]],
-    usesTitle: "How Distributors Use Starlane",
+    usesTitle: "How Distributors Use Northmore",
     uses: [
       { k: "a", title: "Credit exposure", body: "Who is over their limit and what is still on order.", view: <DecisionMock /> },
       { k: "b", title: "Slow stock", body: "Stock that is not moving and the cash it holds.", view: <CommandCenterMock /> },
@@ -281,13 +281,13 @@ export const SOLUTIONS: Solution[] = [
     modules: ["decisions", "command-center", "memory"],
   },
   {
-    slug: "manufacturing", kicker: "Starlane for Manufacturing", tone: "umber",
+    slug: "manufacturing", kicker: "Northmore for Manufacturing", tone: "umber",
     title: <>Stock and Cash<br />in One View</>,
-    lead: "Manufacturers use Starlane to see where an order depends on stock that is running low, and what that does to cash.",
-    description: "Starlane for manufacturing: supplier bills, stock and receivables joined, so the cash effect of every order and shortage is clear.",
+    lead: "Manufacturers use Northmore to see where an order depends on stock that is running low, and what that does to cash.",
+    description: "Northmore for manufacturing: supplier bills, stock and receivables joined, so the cash effect of every order and shortage is clear.",
     hero: <CommandCenterMock />,
     why: [["eye", "See the dependency", "Orders that rely on stock that will run out."], ["once", "Plan supplier payments", "What falls due and what paying it leaves in the bank."], ["log", "Every figure sourced", "From the ledger, the stock export or the statement."]],
-    usesTitle: "How Manufacturers Use Starlane",
+    usesTitle: "How Manufacturers Use Northmore",
     uses: [
       { k: "a", title: "Stock and cash", body: "Stock running out against the orders that need it.", view: <CommandCenterMock /> },
       { k: "b", title: "Supplier run", body: "Bills due this week, ranked by what waiting would cost.", view: <QueueMock /> },
