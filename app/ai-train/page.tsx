@@ -80,7 +80,7 @@ export default function AITrainPage() {
   };
 
   const deleteVocab = async (id: string) => {
-    if (!window.confirm("Remove this word from Starlane's vocabulary?")) return;
+    if (!window.confirm("Remove this word from Northmore's vocabulary?")) return;
     const r = await fetch(`${API}/api/vocabulary/${id}`, { method: "DELETE", headers: hdr(), credentials: "include" as RequestCredentials }).catch(() => null);
     if (!r || !r.ok) { window.alert("The word was not removed. Try again."); return; }
     setVocab(v => v.filter(x => x.id !== id));
@@ -128,10 +128,10 @@ export default function AITrainPage() {
             {tab === "vocab" && (
               <div className="space-y-4">
                 <div className="p-4 bg-accent/5 border border-accent/20 rounded-xl">
-                  <p className="font-semibold text-accent text-sm mb-1 flex items-center gap-2"><FiZap size={14} /> Teach Starlane your words</p>
+                  <p className="font-semibold text-accent text-sm mb-1 flex items-center gap-2"><FiZap size={14} /> Teach Northmore your words</p>
                   <p className="text-xs text-secondary">
                     Add the names your trade uses: "Bajri" is sand, "Sariya" is TMT rods.
-                    When a customer calls, Starlane understands these words without being told.
+                    When a customer calls, Northmore understands these words without being told.
                   </p>
                 </div>
 

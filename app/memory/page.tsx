@@ -65,7 +65,7 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: "decisions", label: "Decisions" },
   { key: "replay", label: "Replay" },
   { key: "turning-points", label: "Turning Points" },
-  { key: "learning", label: "What Starlane learned" },
+  { key: "learning", label: "What Northmore learned" },
 ];
 
 const DECISION_HINTS = ["approve", "reject", "decline", "status", "confirm", "cancel"];
@@ -105,7 +105,7 @@ function reasonFor(e: AuditEvent): string {
 const EMPTY_COPY: Record<Exclude<TabKey, "learning">, { title: string; body: string }> = {
   timeline: {
     title: "No audit events yet",
-    body: "The timeline shows every change Starlane records for your account: approvals, status changes and edits. Nothing has been recorded yet. As soon as something changes, it appears here.",
+    body: "The timeline shows every change Northmore records for your account: approvals, status changes and edits. Nothing has been recorded yet. As soon as something changes, it appears here.",
   },
   decisions: {
     title: "No decisions recorded yet",
@@ -203,7 +203,7 @@ export default function MemoryPage() {
     <DashboardLayout pageTitle="Memory">
       <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
         <PageHeader title="Memory" subtitle="How each item reached its current state" />
-        <ReviewLine>{isLoading ? "Reading the record…" : events.length === 0 ? "Nothing is recorded yet. Every step Starlane takes, and every decision you make, is written here." : `Starlane has recorded ${events.length} step${events.length === 1 ? "" : "s"} across ${entities.length} item${entities.length === 1 ? "" : "s"}, each with who did it and when.`}</ReviewLine>
+        <ReviewLine>{isLoading ? "Reading the record…" : events.length === 0 ? "Nothing is recorded yet. Every step Northmore takes, and every decision you make, is written here." : `Northmore has recorded ${events.length} step${events.length === 1 ? "" : "s"} across ${entities.length} item${entities.length === 1 ? "" : "s"}, each with who did it and when.`}</ReviewLine>
         <StatTiles loading={isLoading} items={[
           { value: events.length, label: "Steps recorded" },
           { value: entities.length, label: "Items tracked" },

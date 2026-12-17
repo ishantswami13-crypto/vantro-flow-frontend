@@ -1,4 +1,4 @@
-// Starlane client contracts — the shapes the backend returns to desktop and
+// Northmore client contracts — the shapes the backend returns to desktop and
 // mobile (lib/routes/clientApi.js, lib/routes/connectors.js, lib/connectors/state.js).
 // Change these together with the backend; the API is versioned by
 // Bootstrap.apiVersion.

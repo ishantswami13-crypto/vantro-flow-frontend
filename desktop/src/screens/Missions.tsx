@@ -1,4 +1,4 @@
-// MISSIONS — one objective Starlane works towards, with progress you can
+// MISSIONS — one objective Northmore works towards, with progress you can
 // check against your books. Collections first: "collect ₹X from these
 // invoices within N days". A mission proposes actions; nothing is sent or
 // changed without your approval, and pausing a mission holds its approvals.
@@ -20,7 +20,7 @@ export function MissionsScreen() {
   const { go } = useRouter();
   return (
     <Page title="Missions" aside={<span style={{ display: 'flex', gap: 8 }}><Stale r={r} /><button className="btn primary sm" onClick={() => go('/missions/new')}>New mission</button></span>}>
-      <p className="muted" style={{ marginTop: -8, maxWidth: '68ch' }}>A mission gives Starlane one objective and a deadline. It proposes the steps, you approve them, and progress is measured from your books — not from what was sent.</p>
+      <p className="muted" style={{ marginTop: -8, maxWidth: '68ch' }}>A mission gives Northmore one objective and a deadline. It proposes the steps, you approve them, and progress is measured from your books — not from what was sent.</p>
 
       <h2 className="section" style={{ marginTop: 22 }}>Waiting for your decision <span className="n">{waiting.data?.length ?? ''}</span></h2>
       <div className="panel">
@@ -233,7 +233,7 @@ export function MissionScreen({ id }: { id: string }) {
 
                   <div>
                     <h2 className="section">Actions <span className="n">{m.actions?.length || 0}</span></h2>
-                    <div className="panel"><ActionList actions={m.actions || []} onOpen={(aid) => go(`/actions/${aid}`)} empty={<Empty title={m.status === 'draft' ? 'Start the mission and Starlane proposes the first steps.' : 'No actions.'} />} /></div>
+                    <div className="panel"><ActionList actions={m.actions || []} onOpen={(aid) => go(`/actions/${aid}`)} empty={<Empty title={m.status === 'draft' ? 'Start the mission and Northmore proposes the first steps.' : 'No actions.'} />} /></div>
                   </div>
                   {p?.evidence ? <EvidencePanel ev={p.evidence} title="How progress is measured" /> : null}
                 </section>

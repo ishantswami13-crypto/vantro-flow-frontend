@@ -20,7 +20,7 @@ export default function SignIn() {
     setBusy(true); setErr(null);
     try { await api.login(email.trim(), password); await refresh(); }
     catch (e) {
-      setErr(e instanceof OfflineError ? 'Starlane cannot be reached. Check your connection.'
+      setErr(e instanceof OfflineError ? 'Northmore cannot be reached. Check your connection.'
         : e instanceof ApiError && e.status === 401 ? 'That email and password do not match.'
           : e instanceof ApiError && e.status === 429 ? 'Too many attempts. Wait a minute and try again.' : (e as Error).message);
     } finally { setBusy(false); }
@@ -30,7 +30,7 @@ export default function SignIn() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: c.paper }}>
       <View style={{ backgroundColor: c.rail, paddingTop: insets.top + 28, paddingHorizontal: 22, paddingBottom: 30, gap: 22 }}>
-        <T v="heading" style={{ color: c.railInk, fontFamily: f.display, fontSize: 20 }}>✦ Starlane</T>
+        <T v="heading" style={{ color: c.railInk, fontFamily: f.display, fontSize: 20 }}>✦ Northmore</T>
         <T v="sentence" style={{ color: c.railInk }}>What needs you today, from your company’s own books.</T>
       </View>
       <View style={{ padding: 22, gap: 14 }}>
@@ -42,7 +42,7 @@ export default function SignIn() {
         <Button label="Sign in" busy={busy} disabled={!email || !password} onPress={() => void submit()} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Pressable onPress={() => void Linking.openURL(`${WEBSITE}/forgot-password`)}><T v="small">Forgot password</T></Pressable>
-          <Pressable onPress={() => void Linking.openURL(`${WEBSITE}/access`)}><T v="small">No account? Get Starlane</T></Pressable>
+          <Pressable onPress={() => void Linking.openURL(`${WEBSITE}/access`)}><T v="small">No account? Get Northmore</T></Pressable>
         </View>
         <T v="small" style={{ color: c.faint, marginTop: 8 }}>Your session is kept in this phone’s {Platform.OS === 'ios' ? 'Keychain' : 'secure keystore'} and never leaves it.</T>
       </View>

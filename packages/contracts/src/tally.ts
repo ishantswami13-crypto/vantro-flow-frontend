@@ -1,4 +1,4 @@
-// TallyPrime XML: request bodies and parsing, shared by the Starlane desktop
+// TallyPrime XML: request bodies and parsing, shared by the Northmore desktop
 // connector host. A faithful TypeScript port of the zero-dependency parser in
 // vantro-flow-backend/tally-connector/tally-sync.mjs (the CLI bridge) — the
 // parity test (scripts/tally-parity.mjs) checks both produce identical
@@ -16,7 +16,7 @@ export interface TallyVoucher {
   /** ISO due date from the bill's credit period (or the voucher's), when Tally has one. */
   dueDate: string | null;
   bills: TallyBill[];
-  /** Cancelled in Tally (ISCANCELLED): kept so Starlane can withdraw what it had imported. */
+  /** Cancelled in Tally (ISCANCELLED): kept so Northmore can withdraw what it had imported. */
   cancelled: boolean;
   /** Optional voucher (a memorandum, not in the books): never imported. */
   optional: boolean;
@@ -282,7 +282,7 @@ export function openingBillVouchers(bills: OpeningBill[]): ApiVoucher[] {
 }
 
 export interface LedgerContact { party: string; phone: string }
-/** Customers' phone numbers from the debtor ledgers (mobile first). Starlane keeps only valid mobiles. */
+/** Customers' phone numbers from the debtor ledgers (mobile first). Northmore keeps only valid mobiles. */
 export function parseLedgerContacts(xml: string): LedgerContact[] {
   const out: LedgerContact[] = [];
   for (const block of xml.match(/<LEDGER\b[^>]*>[\s\S]*?<\/LEDGER>/gi) || []) {
@@ -295,7 +295,7 @@ export function parseLedgerContacts(xml: string): LedgerContact[] {
 
 /**
  * Every voucher Tally exported for a synced range, by identity only (type,
- * number, date), whatever the voucher-type filter: Starlane treats what it
+ * number, date), whatever the voucher-type filter: Northmore treats what it
  * imported in the range and is absent here as deleted in Tally. Optional
  * vouchers are not in the books, so they are not listed.
  */
@@ -317,7 +317,7 @@ export function toApiVouchers(vouchers: TallyVoucher[], wantedTypes: string[] = 
     const iso = tallyDateToISO(v.date);
     if (v.optional || !typeMatch || !v.party || !iso) { skipped.push(v); continue; }
     // A cancelled voucher keeps its type, number, date and party but usually loses
-    // its amounts; it is sent so Starlane can withdraw what it imported before.
+    // its amounts; it is sent so Northmore can withdraw what it imported before.
     if (v.cancelled) {
       rows.push({ type: v.type, date: iso, party: v.party, voucherNo: v.voucherNo, amount: v.amount || 0, items: [], dueDate: null, bills: [], cancelled: true });
       continue;

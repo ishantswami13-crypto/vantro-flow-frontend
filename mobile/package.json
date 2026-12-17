@@ -41,5 +41,5 @@
     "icons": "node ../scripts/make-brand.mjs"
   },
   "private": true,
-  "description": "Starlane for iPhone and Android (Expo): Today, approvals with evidence, Discover, Ask Starlane, push."
+  "description": "Northmore for iPhone and Android (Expo): Today, approvals with evidence, Discover, Ask Northmore, push."
 }

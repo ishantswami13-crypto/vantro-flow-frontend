@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { TextureTone } from "@/components/marketing/home2/Texture";
 import { Paint } from "./Shell";
 
-// Section blocks shared by every public page. Each takes Starlane's own copy;
+// Section blocks shared by every public page. Each takes Northmore's own copy;
 // the layout, spacing and motion follow the reference.
 
 const st = (d: number) => ({ "--d": d }) as React.CSSProperties;
@@ -256,7 +256,7 @@ export function Card({ c, i, className = "" }: { c: CardItem; i: number; classNa
     <Link href={c.href} className={`hx-card hx-r ${className}`} style={st(i % 3)} data-res={c.type ? "" : undefined} data-type={c.type} data-topic={c.topic} data-aud={c.aud}>
       <div className="hx-card-m">
         <Paint id={`card-${c.href.replace(/\W/g, "")}-${i}`} tone={c.tone} seed={i * 9 + 2} />
-        <span>{c.tag ?? "Starlane"}</span>
+        <span>{c.tag ?? "Northmore"}</span>
         <b>{c.art}</b>
       </div>
       {c.type && <small>{c.type}</small>}

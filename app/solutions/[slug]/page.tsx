@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const s = SOLUTIONS.find((x) => x.slug === slug);
   if (!s) return {};
-  return pageMetadata({ path: `/solutions/${s.slug}`, title: s.kicker.replace("Starlane for ", ""), description: s.description });
+  return pageMetadata({ path: `/solutions/${s.slug}`, title: s.kicker.replace("Northmore for ", ""), description: s.description });
 }
 
 export const viewport: Viewport = { themeColor: "#0F0E0D" };

@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/security",
   title: "Security and control",
   description:
-    "The controls Starlane has today, stated plainly: read-only connections, an approval queue, actions that run at most once, an append-only audit trail, and what it does not claim.",
+    "The controls Northmore has today, stated plainly: read-only connections, an approval queue, actions that run at most once, an append-only audit trail, and what it does not claim.",
 });
 
 export const viewport: Viewport = { themeColor: "#0F0E0D" };
@@ -22,19 +22,19 @@ export const viewport: Viewport = { themeColor: "#0F0E0D" };
 const PROTECTION: Array<[string, string, string]> = [
   ["eye", "Read-only by design", "TallyPrime is read through export only. Each desktop bridge device has its own credential, which you can revoke. Nothing in your books is created, changed or deleted."],
   ["check", "A person decides", "Proposed actions wait in an approval queue. Opening an approval link changes nothing; you confirm with a button on the page, and higher-risk action types always need approval."],
-  ["stop", "Hard limits", "Starlane is blocked from marking payments received, changing amounts or deleting records, whatever it is asked."],
+  ["stop", "Hard limits", "Northmore is blocked from marking payments received, changing amounts or deleting records, whatever it is asked."],
   ["once", "Runs at most once", "Each approved action is claimed atomically and runs at most once. The message text you approve is the text that is sent."],
   ["log", "Append-only audit trail", "Who decided, when, and the values before and after, in a log that is only ever added to."],
   ["lock", "Scoped and hashed", "Every request is scoped to the signed-in account; one account is one business. Passwords are hashed with bcrypt and sign-in is rate-limited."],
 ];
 
 const FAQ: Array<[string, string]> = [
-  ["Does Starlane change anything in my accounting system?", "No. Connections are read-only. TallyPrime is read through export only, and each bridge device has its own credential, which you can revoke."],
-  ["Will Starlane message my customers or suppliers?", "Not unless outbound messaging is enabled for your account, and then only with text a person has approved, sent once."],
+  ["Does Northmore change anything in my accounting system?", "No. Connections are read-only. TallyPrime is read through export only, and each bridge device has its own credential, which you can revoke."],
+  ["Will Northmore message my customers or suppliers?", "Not unless outbound messaging is enabled for your account, and then only with text a person has approved, sent once."],
   ["Are the figures made up by AI?", "No language model produces the figures. They come from your records, simple calculations and simulations you can inspect, each labelled fact, calculation, assumption or estimate."],
   ["Who can see my data?", "Every request is scoped to your account, and one account is one business."],
   ["How is the site and app protected in transit?", "HTTPS with HTTP Strict Transport Security, standard security headers, and a content security policy on the web app."],
-  ["Does Starlane hold SOC 2 or ISO 27001?", "No. Starlane does not hold third-party certifications and does not claim compliance with frameworks it has not been assessed against."],
+  ["Does Northmore hold SOC 2 or ISO 27001?", "No. Northmore does not hold third-party certifications and does not claim compliance with frameworks it has not been assessed against."],
   ["Do you support SSO and multi-user organisations?", "Not yet. Multi-user organisations and single sign-on are not supported today."],
   ["Is there a bug bounty?", "There is no bug bounty programme. Please report vulnerabilities privately, as described below."],
 ];
@@ -43,7 +43,7 @@ export default function SecurityPage() {
   return (
     <HxShell>
       <JsonLd data={breadcrumb("/security", "Security and control")} />
-      <Hero variant="stack" kicker="Security" title="For the Numbers That Run Your Business" lead="Starlane keeps your records safe by reading them, never writing to them, and by leaving every decision to a person." cta={["#claims", "What We Do Not Claim"]} />
+      <Hero variant="stack" kicker="Security" title="For the Numbers That Run Your Business" lead="Northmore keeps your records safe by reading them, never writing to them, and by leaving every decision to a person." cta={["#claims", "What We Do Not Claim"]} />
 
       <section id="controls" className="hx-s pt128 pb128" aria-labelledby="prot-h">
         <div className="hx-w">
@@ -56,7 +56,7 @@ export default function SecurityPage() {
         <div className="hx-w">
           <Controls
             title="Controls built in, not bolted on"
-            body="Starlane recommends and a person decides. Each proposed action passes a policy check, waits for approval, runs once and is recorded, in that order."
+            body="Northmore recommends and a person decides. Each proposed action passes a policy check, waits for approval, runs once and is recorded, in that order."
             href="#disclosure" cta="Report a Vulnerability"
             items={CONTROLS}
           />
@@ -67,7 +67,7 @@ export default function SecurityPage() {
         <div className="hx-w">
           <Faq
             title="Security Is Stated Plainly, Including What Is Absent"
-            body="We would rather lose a deal than imply something exists. Starlane does not hold certifications, does not support SSO yet and has no bug bounty programme. Every control listed on this page is in the product today."
+            body="We would rather lose a deal than imply something exists. Northmore does not hold certifications, does not support SSO yet and has no bug bounty programme. Every control listed on this page is in the product today."
             href="/privacy" cta="Read the Privacy Policy"
             items={FAQ}
           />
@@ -81,7 +81,7 @@ export default function SecurityPage() {
             <p className="hx-b1 hx-r">Please report it privately before disclosing it. Write to <a href="mailto:ishantswami13@gmail.com?subject=Security%20disclosure" style={{ textDecoration: "underline" }}>ishantswami13@gmail.com</a> with the subject “Security disclosure”. <Link href="/privacy" className="hx-arrow">Privacy policy <i>→</i></Link></p>
           </div>
           <Cards items={[
-            { href: "/company", title: "Software that shows its work: the five rules Starlane is built on", meta: "Company", tone: "night", art: "Five rules the product is built on", tag: "Principles" },
+            { href: "/company", title: "Software that shows its work: the five rules Northmore is built on", meta: "Company", tone: "night", art: "Five rules the product is built on", tag: "Principles" },
             { href: "/platform/decisions", title: "Four kinds of figure: fact, calculation, assumption and estimate", meta: "Platform", tone: "moss", art: "Every figure shows its working", tag: "Decisions" },
           ]} />
         </div>

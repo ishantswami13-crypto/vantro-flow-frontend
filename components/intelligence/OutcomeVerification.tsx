@@ -63,7 +63,7 @@ export function OutcomeVerification({ signalId }: { signalId: string }) {
             {result.awaitingPredictions.length} prediction{result.awaitingPredictions.length === 1 ? "" : "s"} still
             awaiting {result.awaitingPredictions.length === 1 ? "its horizon" : "their horizons"} — next resolves{" "}
             {formatDate(result.awaitingPredictions.sort((a, b) => a.horizonDays - b.horizonDays)[0]?.horizonDate)}.
-            Starlane also checks this automatically once a day.
+            Northmore also checks this automatically once a day.
           </p>
         </div>
       )}

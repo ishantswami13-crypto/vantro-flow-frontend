@@ -1,4 +1,4 @@
-# ADR-002: Starlane mobile is an Expo (React Native) app on the shared contracts
+# ADR-002: Northmore mobile is an Expo (React Native) app on the shared contracts
 
 Status: accepted · 2026-09-27
 
@@ -23,7 +23,7 @@ It has to reach iPhone and Android quickly, from a small team, without a second 
   - `expo-local-authentication` requires biometrics or the device passcode before the app sends `confirmHighRisk: true`.
   - The server returns 428 without that flag. The phone's check therefore adds to the server rule and never replaces it.
 - **Push:** Expo push tokens (`POST /api/client/push-devices`). The backend fans canonical `notification_events` out to them, and each notification's `route` opens the exact screen.
-- **Ask Starlane:** uses the existing assistant endpoint. Native sessions only get read-only tools there, and the server enforces that.
+- **Ask Northmore:** uses the existing assistant endpoint. Native sessions only get read-only tools there, and the server enforces that.
 - **Distribution:**
   - CI builds an Android APK on every push. It uses the release key if one is configured in secrets, and the debug key otherwise, for internal testing only.
   - iPhone: Expo Go for immediate testing, and EAS Build → TestFlight once an Apple Developer account exists.

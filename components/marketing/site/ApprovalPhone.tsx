@@ -13,7 +13,7 @@ export function ApprovalPhone() {
     <figure className="ap">
       <div className="ap-phone" aria-hidden>
         <div className="ap-head">
-          <p className="ap-who"><b>Starlane</b><span>Approval needed · Harbor Supply Co.</span></p>
+          <p className="ap-who"><b>Northmore</b><span>Approval needed · Harbor Supply Co.</span></p>
         </div>
         <div className="ap-chat">
           <p className="ap-day">Today</p>

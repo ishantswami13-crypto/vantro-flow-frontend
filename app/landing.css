@@ -1,5 +1,5 @@
 /*
- * landing.css — Starlane public site (landing + access flow).
+ * landing.css — Northmore public site (landing + access flow).
  * Scoped under .sl so it never leaks into the product UI. Uses fonts already
  * loaded by globals.css. The display serif is Fraunces — the same face the
  * product's page titles use — so the site and the app read as one system.
@@ -398,7 +398,7 @@ html:has(.sl) .cookie-card button { min-height: 44px; border-radius: 5px; }
   .sl-fact { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }
 
-/* ── Ask Starlane demo (landing) ────────────────────────────── */
+/* ── Ask Northmore demo (landing) ────────────────────────────── */
 .sl-ask { background: var(--sl-bg-raised); border: 1px solid var(--sl-line); border-radius: 10px; box-shadow: 0 30px 60px -38px rgba(15, 14, 13, 0.35); overflow: hidden; }
 .sl-ask-badge { font-size: 11px; font-weight: 600; color: var(--sl-ok); border: 1px solid #CFE2D6; border-radius: 999px; padding: 2px 8px; }
 .sl-ask-log { padding: 18px 18px 8px; min-height: 368px; display: flex; flex-direction: column; gap: 12px; }

@@ -1,4 +1,4 @@
-// The path every action takes through Starlane, as a rail of six stages seen in
+// The path every action takes through Northmore, as a rail of six stages seen in
 // depth. A sample reminder travels the rail and each stage lights as it passes,
 // while the audit record beside it fills in line by line. Pure CSS motion; under
 // reduced motion every stage is lit and the record is shown whole.
@@ -8,7 +8,7 @@
 const STAGES: Array<[string, string, string]> = [
   ["Read", "Records come from your systems through read-only connections. Nothing is written back.", "Read-only"],
   ["Prepare", "An agent drafts the step, with every figure labelled fact, calculation, assumption or estimate.", "Sourced"],
-  ["Check", "A policy check blocks what Starlane may never do: mark payments received, change amounts or delete records.", "Hard limits"],
+  ["Check", "A policy check blocks what Northmore may never do: mark payments received, change amounts or delete records.", "Hard limits"],
   ["Approve", "A person confirms on the page. Opening an approval link changes nothing.", "Human decision"],
   ["Run once", "The approved action is claimed atomically and runs at most once, with the exact text approved.", "Idempotent"],
   ["Record", "Who decided, when, and the values before and after, in a log that is only ever added to.", "Append-only"],

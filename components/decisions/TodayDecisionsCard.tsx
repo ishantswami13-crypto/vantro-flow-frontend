@@ -47,7 +47,7 @@ export default function TodayDecisionsCard() {
         <p className="text-[13px] mt-1.5" style={{ color: C.muted }}>
           {t.command.underWatch
             ? `${t.command.underWatch} decision${t.command.underWatch === 1 ? " is" : "s are"} being checked against what actually happens.`
-            : t.receivables.invoices ? "No material decision currently requires attention." : "Upload your receivables file so Starlane can find decisions in your own data."}
+            : t.receivables.invoices ? "No material decision currently requires attention." : "Upload your receivables file so Northmore can find decisions in your own data."}
         </p>
       )}
     </Link>

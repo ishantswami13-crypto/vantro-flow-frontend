@@ -1,6 +1,6 @@
-# Starlane for desktop
+# Northmore for desktop
 
-This is the native Starlane app for Windows; macOS builds come later. It is a Tauri 2 shell (`src-tauri/`) around a purpose-built React interface (`src/`), and it runs the local Tally connector host. The design decisions are in `docs/client-platform/ADR-001-desktop-tauri.md`.
+This is the native Northmore app for Windows; macOS builds come later. It is a Tauri 2 shell (`src-tauri/`) around a purpose-built React interface (`src/`), and it runs the local Tally connector host. The design decisions are in `docs/client-platform/ADR-001-desktop-tauri.md`.
 
 ## What it does
 
@@ -13,7 +13,7 @@ This is the native Starlane app for Windows; macOS builds come later. It is a Ta
   - source health.
 - **Decisions.** Each action shows its evidence, with every fact labelled observed, calculated or assumption. High-risk approvals need a second, explicit confirmation, and the server enforces it too.
 - **Sources.** The live connector catalog, plus this computer's Tally host: last run, next run, company, sync now, disconnect, and revoke other bridges.
-- **Watch, Discover, Simulate, and Ask Starlane.** Ask Starlane is read-only in the apps.
+- **Watch, Discover, Simulate, and Ask Northmore.** Ask Northmore is read-only in the apps.
 - **Inbox, with native notifications** for new approvals, results and connector problems.
 - **Background.** Closing the window keeps it in the tray, and "Sync now" is also in the tray. It can start at login in the background, and `starlane://actions/<id>` deep links open the exact item.
 - **Updates.** Stable and beta channels, signature-verified.

@@ -1,4 +1,4 @@
-# Starlane homepage — Pass 3 audit
+# Northmore homepage — Pass 3 audit
 
 Date: 2026-09-14
 

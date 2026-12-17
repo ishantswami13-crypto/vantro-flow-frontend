@@ -61,7 +61,7 @@ export function ChatStart({ workspace = false }: { workspace?: boolean } = {}) {
             onSubmit={() => ask(question)}
             submitting={false}
             autoFocus
-            placeholder="Ask Starlane anything about your business"
+            placeholder="Ask Northmore anything about your business"
             leading={
               <div ref={menuRef} className="relative">
                 <button
@@ -85,7 +85,7 @@ export function ChatStart({ workspace = false }: { workspace?: boolean } = {}) {
             }
           />
           <p className="chat-foot">
-            Starlane answers only from your connected data.
+            Northmore answers only from your connected data.
             {hasHistory && <> <Link href="/scan/history" className="chat-foot-link">Past conversations</Link></>}
           </p>
         </div>

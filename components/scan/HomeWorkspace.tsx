@@ -82,7 +82,7 @@ export function HomeWorkspace() {
           <div className="hw-head">
             <div>
               <h2 className="hw-h">Waiting on you</h2>
-              <p className="hw-sub">Decisions Starlane raised from your ledger</p>
+              <p className="hw-sub">Decisions Northmore raised from your ledger</p>
             </div>
             <Link href="/prepared" className="hw-link">All approvals</Link>
           </div>

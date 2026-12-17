@@ -27,7 +27,7 @@ export function ScanThinking() {
   return (
     <div role="status" aria-live="polite" className="fade-once">
       <StepRail
-        label="What Starlane is doing"
+        label="What Northmore is doing"
         steps={STEPS.map((s, i) => ({ key: s, label: s, state: i < current ? "done" : i === current ? "active" : "waiting" }))}
       />
       <span className="sr-only">{STEPS[current]}</span>

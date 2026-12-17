@@ -30,8 +30,8 @@ export function HxFooter({ cta = "Put agents to work on your finance operations"
         </div>
         <div className="hx-foot-g">
           <div className="hx-foot-mark">
-            <Link href="/" aria-label="Starlane home"><StarlaneMark variant="glyph" size={38} /></Link>
-            <p>© {new Date().getFullYear()} Starlane. All rights reserved.</p>
+            <Link href="/" aria-label="Northmore home"><StarlaneMark variant="glyph" size={38} /></Link>
+            <p>© {new Date().getFullYear()} Northmore. All rights reserved.</p>
           </div>
           {FOOT.map((c) => (
             <nav key={c.h} className="hx-foot-col" aria-label={c.h}>

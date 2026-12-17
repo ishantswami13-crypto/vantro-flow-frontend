@@ -1,4 +1,4 @@
-# Starlane product film — capture specification
+# Northmore product film — capture specification
 
 No video exists yet. This is the exact spec for the first one, to close the "product in motion" gap on the homepage without any placeholder or synthesized footage.
 

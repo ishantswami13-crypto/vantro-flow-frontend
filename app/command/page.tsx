@@ -223,7 +223,7 @@ export default function CommandCenterPage() {
             </button>
             <Link href="/space?tab=reports" className="cc-btn">View all reports</Link>
             <Link href="/decisions" className="cc-btn">View all decisions</Link>
-            <Link href="/bridge" className="cc-btn cc-btn-ink"><StarlaneMark variant="glyph" size={12} /> Ask Starlane</Link>
+            <Link href="/bridge" className="cc-btn cc-btn-ink"><StarlaneMark variant="glyph" size={12} /> Ask Northmore</Link>
           </div>
         </header>
 

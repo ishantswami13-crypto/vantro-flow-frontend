@@ -103,7 +103,7 @@ export default function SupplierRunPage() {
             <CurrencyPicker totals={curView.totals} cur={cur} setCur={curView.setCur} />
             <PillSelect label="Window" value={horizon} options={HORIZONS} onChange={(v) => { setHorizon(v); setPick(new Map()); }} />
             {shownBills.length > 0 && <button type="button" className="sp-btn" onClick={exportCsv}>Download as CSV</button>}
-            <button type="button" className="sp-go" onClick={() => ask(`Plan my supplier payments for ${days}. I have ${run.length} bill${run.length === 1 ? "" : "s"} in the run totalling ${fmt(runTotal)}, and customers are due to pay ${fmt(incoming.due)} in the same days${cashOk ? `, with ${fmt(cashN as number)} in the bank` : ""}. Which bills should I pay first, and which can wait?`)}><StarlaneMark variant="glyph" size={10} /> Ask Starlane</button>
+            <button type="button" className="sp-go" onClick={() => ask(`Plan my supplier payments for ${days}. I have ${run.length} bill${run.length === 1 ? "" : "s"} in the run totalling ${fmt(runTotal)}, and customers are due to pay ${fmt(incoming.due)} in the same days${cashOk ? `, with ${fmt(cashN as number)} in the bank` : ""}. Which bills should I pay first, and which can wait?`)}><StarlaneMark variant="glyph" size={10} /> Ask Northmore</button>
           </div>
         </div>
 

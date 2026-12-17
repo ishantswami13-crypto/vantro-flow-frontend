@@ -1,4 +1,4 @@
-// Ready questions for Ask Starlane, shown in the Vault and on Prompts and workflows.
+// Ready questions for Ask Northmore, shown in the Vault and on Prompts and workflows.
 export type Prompt = { text: string; area: string };
 export const PROMPTS: Prompt[] = [
   { area: "Collections", text: "Who owes us the most right now?" },

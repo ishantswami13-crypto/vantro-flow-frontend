@@ -1,7 +1,7 @@
 "use client";
 
 // Bring your own data: upload the receivables file a business already has,
-// confirm what each column means, and get Starlane's first finding.
+// confirm what each column means, and get Northmore's first finding.
 // Nothing is written until "Import and analyse"; the backend commits only
 // the column choices shown here.
 
@@ -75,7 +75,7 @@ function ProfileSummary({ p }: { p: LedgerProfile }) {
 }
 
 function Limitations({ p }: { p: LedgerProfile }) {
-  if (!p.limitations.length) return <p className="text-[13px]" style={{ color: C.good }}>Nothing in this file limits what Starlane can work out.</p>;
+  if (!p.limitations.length) return <p className="text-[13px]" style={{ color: C.good }}>Nothing in this file limits what Northmore can work out.</p>;
   return (
     <ul className="space-y-2.5">
       {p.limitations.map((l) => (
@@ -186,7 +186,7 @@ export default function ImportPage() {
         <h1 className="text-[30px] lg:text-[34px] mt-3" style={{ color: C.ink }}>Bring your receivables</h1>
         <p className="text-[14px] max-w-[680px] mt-2 mb-8" style={{ color: C.muted }}>
           Upload the file you already have: a sales register, an outstanding report or an export from your accounting system, as CSV or Excel.
-          You check what each column means before anything is saved. Starlane then works out what needs a decision, from your data only.
+          You check what each column means before anything is saved. Northmore then works out what needs a decision, from your data only.
         </p>
 
         <StepRail
@@ -205,7 +205,7 @@ export default function ImportPage() {
         {/* RESULT: the first finding */}
         {result && (
           <section className="rounded-md p-6 mb-10" style={{ background: "#FFFFFF", border: `1px solid ${C.line}` }}>
-            <SectionLabel>{result.import.alreadyImported ? "This file was already imported" : "What Starlane found"}</SectionLabel>
+            <SectionLabel>{result.import.alreadyImported ? "This file was already imported" : "What Northmore found"}</SectionLabel>
             <div className="space-y-2">
               {result.firstLook.lines.map((l, i) => (
                 <p key={i} className={i === 0 ? "text-[15px]" : "text-[17px] leading-snug"} style={{ color: i === 0 ? C.body : C.ink, fontWeight: i === 0 ? 400 : 500 }}>{l}</p>
@@ -392,7 +392,7 @@ export default function ImportPage() {
 
             {preview.profile && (
               <section className="mb-10">
-                <SectionLabel>What this file gives Starlane</SectionLabel>
+                <SectionLabel>What this file gives Northmore</SectionLabel>
                 <div className="rounded-md px-5 py-5" style={{ background: "#FFFFFF", border: `1px solid ${C.line}` }}>
                   <ProfileSummary p={preview.profile} />
                 </div>

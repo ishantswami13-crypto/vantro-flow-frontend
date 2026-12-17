@@ -30,7 +30,7 @@ export default function AdminErrorsDashboard() {
   useEffect(() => {
     const fail = (err: unknown) => {
       const status = (err as { status?: number })?.status;
-      setLoadError(status === 403 ? 'This page is only for Starlane administrators.' : 'Error data could not be loaded, so these numbers are not current.');
+      setLoadError(status === 403 ? 'This page is only for Northmore administrators.' : 'Error data could not be loaded, so these numbers are not current.');
     };
     request<{ summary: ErrorSummary }>('/api/admin/error-summary')
       .then(res => setSummary(res.summary)).catch(fail);

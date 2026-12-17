@@ -10,7 +10,7 @@
 //
 // Always, for a release build:
 //   - the local development server (localhost:8787) is removed from the app's
-//     HTTP permission, so a shipped app can only reach Starlane over HTTPS and
+//     HTTP permission, so a shipped app can only reach Northmore over HTTPS and
 //     TallyPrime on this computer;
 //   - with RELEASE_TAG=desktop-vX.Y.Z, the tag must equal the version in
 //     tauri.conf.json, package.json and Cargo.toml, or the build stops.

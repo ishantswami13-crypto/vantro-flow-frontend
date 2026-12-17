@@ -66,7 +66,7 @@ export function SourceGrid({ sets, className = "" }: { sets: string[][]; classNa
   useAutoplay(ref, 3200, next, n);
   const cells = sets[0].length;
   return (
-    <ul ref={ref} className={`hx-src ${className}`} aria-label="Sources Starlane reads">
+    <ul ref={ref} className={`hx-src ${className}`} aria-label="Sources Northmore reads">
       {Array.from({ length: cells }, (_, i) => (
         <li key={i}>
           {sets.map((set, s) => (

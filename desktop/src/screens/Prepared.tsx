@@ -16,7 +16,7 @@ export function PreparedScreen() {
   const { go } = useRouter();
   return (
     <Page title="Prepared" aside={<Stale r={r} />}>
-      <p className="muted" style={{ marginTop: -8, maxWidth: '68ch' }}>Starlane looks ahead so nothing arrives as a surprise: what falls due, who is about to slip into a worse overdue band, promises coming due, missions ending.</p>
+      <p className="muted" style={{ marginTop: -8, maxWidth: '68ch' }}>Northmore looks ahead so nothing arrives as a surprise: what falls due, who is about to slip into a worse overdue band, promises coming due, missions ending.</p>
       <Loaded r={r}>
         {(d) => (
           <div style={{ display: 'grid', gap: 22, marginTop: 18 }}>

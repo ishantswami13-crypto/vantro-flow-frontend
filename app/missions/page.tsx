@@ -11,8 +11,8 @@ import { IconPlus } from "@/components/v32/icons";
 import { useLoad } from "@/components/os/shared";
 import { osApi } from "@/lib/os";
 
-// Missions answers one question: what is Starlane handling? The cards come
-// from GET /api/os/missions (decisions you told Starlane to handle and
+// Missions answers one question: what is Northmore handling? The cards come
+// from GET /api/os/missions (decisions you told Northmore to handle and
 // workflows you deployed, with state and verified outcome). The Workflows
 // tab is where deployed workflows are run, paused or described in a sentence.
 type Tab = MissionFilter | "workflows";
@@ -29,14 +29,14 @@ export default function MissionsPage() {
     <DashboardLayout pageTitle="Tasks">
       <PageHeader
         title="Tasks"
-        subtitle="What Starlane is handling, and whether it worked."
+        subtitle="What Northmore is handling, and whether it worked."
         right={<Button primary small href="/missions/new"><IconPlus size={13} />New task</Button>}
       />
       <div className="sp-summary" style={{ margin: "4px 0 0" }}>
         <span className="sp-summary-m"><StarlaneMark variant="glyph" size={9} /></span>
-        {loading ? "Loading what Starlane is handling…"
-          : all.length === 0 ? "Starlane is not handling anything yet. Choose Handle it on a decision and it shows here."
-          : `Starlane is handling ${n("active")} task${n("active") === 1 ? "" : "s"} for you${(n("at_risk") || 0) > 0 ? `; ${n("at_risk")} need${n("at_risk") === 1 ? "s" : ""} you` : ""}.`}
+        {loading ? "Loading what Northmore is handling…"
+          : all.length === 0 ? "Northmore is not handling anything yet. Choose Handle it on a decision and it shows here."
+          : `Northmore is handling ${n("active")} task${n("active") === 1 ? "" : "s"} for you${(n("at_risk") || 0) > 0 ? `; ${n("at_risk")} need${n("at_risk") === 1 ? "s" : ""} you` : ""}.`}
       </div>
       <div className="sp-stats" style={{ marginBottom: 0 }}>
         <div className="sp-stat"><div className="sp-stat-n">{n("active") ?? "—"}</div><div className="sp-stat-l">Active</div></div>

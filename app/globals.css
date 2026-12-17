@@ -40,7 +40,7 @@
 }
 
 /* ============================================================
-   STARLANE PRODUCT DESIGN SYSTEM — semantic map
+   NORTHMORE PRODUCT DESIGN SYSTEM — semantic map
    Canonical roles, mapped onto the existing tokens above and the
    Tailwind color scale in tailwind.config.ts. Nothing renamed here —
    this documents which existing token plays which semantic role so
@@ -123,7 +123,7 @@
 }
 
 /* ============================================================
-   STARLANE / NEW DESIGN SYSTEM
+   NORTHMORE / NEW DESIGN SYSTEM
    ============================================================ */
 .atlas-grain::before {
   content: '';
@@ -1233,7 +1233,7 @@ button:disabled { cursor: default; }
 .hv-app .recharts-cartesian-axis-tick-value { fill: #8F8A81; font-size: 11px; }
 .hv-app .recharts-default-tooltip { background: #FFFFFF !important; border: 1px solid var(--hv-line) !important; border-radius: 8px !important; }
 
-/* Command Center (Harvey's analytics page, in Starlane's data). */
+/* Command Center (Harvey's analytics page, in Northmore's data). */
 .cc { display: flex; flex-direction: column; gap: 18px; }
 .cc-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .cc-title { margin: 0; font-family: var(--serif) !important; font-weight: 400 !important; font-size: 34px !important; line-height: 1.1 !important; letter-spacing: -0.02em !important; color: #0F0E0D; }

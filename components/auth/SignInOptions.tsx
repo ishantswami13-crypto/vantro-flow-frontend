@@ -3,7 +3,7 @@
 // Google, Apple and phone sign-in for the website. Each option lights up only
 // once the server has its key (GET /api/auth/providers); until then it shows as
 // "Soon" instead of a button that fails. Email and password stay below as the
-// Starlane ID.
+// Northmore ID.
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import type { User } from "@/lib/api";
@@ -149,7 +149,7 @@ export function SignInOptions({ onSession, onError, disabled }: { onSession: (s:
         </form>
       )}
 
-      <div className="so-divider"><span>or use your Starlane ID</span></div>
+      <div className="so-divider"><span>or use your Northmore ID</span></div>
     </div>
   );
 }

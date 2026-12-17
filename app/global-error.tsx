@@ -10,7 +10,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error('[Starlane Global Error]', error);
+    console.error('[Northmore Global Error]', error);
   }, [error]);
 
   const errorId = error.requestId || 'UNKNOWN';

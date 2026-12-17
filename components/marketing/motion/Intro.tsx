@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import StarlaneMark from "@/components/brand/StarlaneMark";
 import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
 
-// The opening of the site: on a field of soft white light, the Starlane logo
+// The opening of the site: on a field of soft white light, the Northmore logo
 // tile rises into focus, a sheen of light crosses it, the wordmark slides out
 // beside it, then the curtain lifts to reveal the page. It plays once per
 // visit (sessionStorage), can be skipped with a click or any key, and never

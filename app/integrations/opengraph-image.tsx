@@ -1,6 +1,6 @@
 import { ogImage, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og";
 
-export const alt = "Starlane integrations: works with the systems you already run";
+export const alt = "Northmore integrations: works with the systems you already run";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

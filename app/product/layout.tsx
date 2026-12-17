@@ -3,8 +3,8 @@ import { PublicShell } from "@/components/marketing/PublicShell";
 import { GuideSidebar } from "@/components/marketing/product/Guide";
 
 export const metadata: Metadata = {
-  title: { default: "Product guide", template: "%s · Product guide · Starlane" },
-  description: "Everything in Starlane, page by page: the Bridge, the owner briefing, decisions with evidence, agents, Watch, Discover, Simulate, sources, control, and the desktop and mobile apps — each with its real status.",
+  title: { default: "Product guide", template: "%s · Product guide · Northmore" },
+  description: "Everything in Northmore, page by page: the Bridge, the owner briefing, decisions with evidence, agents, Watch, Discover, Simulate, sources, control, and the desktop and mobile apps — each with its real status.",
 };
 
 export default function ProductLayout({ children }: { children: React.ReactNode }) {

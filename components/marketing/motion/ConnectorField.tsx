@@ -5,7 +5,7 @@ import StarlaneMark from "@/components/brand/StarlaneMark";
 import { MOTION_ICONS } from "@/lib/registry/appIcons";
 
 // A field of real app marks travelling through depth toward the viewer, each
-// joined to Starlane at the centre by a line of light. Drawn on one canvas with
+// joined to Northmore at the centre by a line of light. Drawn on one canvas with
 // a hand-rolled perspective projection, so 24 marks cost one draw per frame.
 // Pauses off screen; under reduced motion it draws one still frame.
 
@@ -86,7 +86,7 @@ export function ConnectorField() {
         const alpha = fadeIn * fadeIn * (3 - 2 * fadeIn) * Math.min(1, (1 - t) * 14);
         ctx.strokeStyle = `rgba(120,98,70,${0.28 * alpha})`;
         ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke();
-        // A pulse of light travelling along the line toward Starlane.
+        // A pulse of light travelling along the line toward Northmore.
         if (alpha > 0.4) {
           const k = (clock * 0.35 + p.a) % 1;
           const qx = x + (cx - x) * k, qy = y + (cy - y) * k;

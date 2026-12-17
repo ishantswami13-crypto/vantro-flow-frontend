@@ -18,7 +18,7 @@ import { PageHeader } from "@/components/v32/ui";
 // The files are real rows from GET /api/vault (backend lib/domain/vault):
 // spreadsheets it uploaded, one ledger per customer built from its invoices,
 // and the outputs its agents produced. Asking sends the question to
-// Ask Starlane with the chosen folder as context.
+// Ask Northmore with the chosen folder as context.
 
 type Item = {
   id: string; name: string; category: string; type: string; status?: string; modified_at: string | null;
@@ -231,7 +231,7 @@ export default function VaultPage() {
             </h2>
             <div className="vt-tools">
               {vault?.last_synced_at && (
-                <Link href="/sources" className="vt-synced"><span className="vt-s">S</span> Last synced {relTime(vault.last_synced_at)} <ExtGlyph /></Link>
+                <Link href="/sources" className="vt-synced"><span className="vt-s">N</span> Last synced {relTime(vault.last_synced_at)} <ExtGlyph /></Link>
               )}
               <button type="button" className="vt-tool" onClick={() => void load()} disabled={refreshing}><IconSync size={13} /> {refreshing ? "Refreshing" : "Refresh"}</button>
               <span className="vt-sep" aria-hidden="true" />

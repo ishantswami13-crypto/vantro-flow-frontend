@@ -3,10 +3,10 @@ import { asOf, healthLabel, healthTone, LIFECYCLE_LABEL, LIFECYCLE_TONE, type Ac
 import type { Resource } from './lib/useResource';
 
 export function Mark({ size = 20, color = 'currentColor' }: { size?: number; color?: string }) {
-  // The Starlane S, same master as the app icon (brand/starlane-s.svg).
+  // The Northmore N, same master as the app icon (brand/northmore-n.svg).
   return (
     <svg width={size} height={size} viewBox="0 0 1000 1000" aria-hidden="true">
-      <path d="M479.6 0Q559.9 0 603.4 17Q646.9 34 678.2 53.1Q694.6 62.6 704.8 67.3Q715 72.1 724.5 72.1Q738.1 72.1 744.2 57.1Q750.3 42.2 754.4 12.2L785.7 12.2Q784.4 38.1 782.3 74.1Q780.3 110.2 779.6 168.7Q778.9 227.2 778.9 322.4L747.6 322.4Q742.2 251.7 715 185Q687.8 118.4 638.1 75.5Q588.4 32.7 516.3 32.7Q451 32.7 408.8 69.4Q366.7 106.1 366.7 171.4Q366.7 225.9 393.9 264.6Q421.1 303.4 473.5 340.1Q525.9 376.9 600.7 428.6Q666 470.7 717.7 512.9Q769.4 555.1 800.7 608.2Q832 661.2 832 734.7Q832 824.5 785 883Q738.1 941.5 661.9 970.7Q585.7 1000 494.6 1000Q410.2 1000 359.9 983.7Q309.5 967.3 275.5 949.7Q245.6 930.6 229.3 930.6Q215.6 930.6 209.5 945.6Q203.4 960.5 199.3 990.5L168 990.5Q170.7 957.8 171.4 914.3Q172.1 870.7 172.8 800.7Q173.5 730.6 173.5 623.1L204.8 623.1Q210.2 712.9 235.4 791.2Q260.5 869.4 312.9 917Q365.3 964.6 452.4 964.6Q500 964.6 537.4 947.6Q574.8 930.6 598 896.6Q621.1 862.6 621.1 812.2Q621.1 755.1 594.6 712.9Q568 670.7 522.4 634Q476.9 597.3 417 559.2Q353.1 517 297.3 474.8Q241.5 432.7 208.2 378.2Q174.8 323.8 174.8 249Q174.8 163.3 217.7 108.2Q260.5 53.1 330.6 26.5Q400.7 0 479.6 0" fill={color} />
+      <path transform="translate(90 90) scale(0.82)" d="M963.4 0L963.4 28.2Q918.3 33.8 895.8 51.4Q873.2 69 865.5 107Q857.7 145.1 857.7 214.1L857.7 1000Q840.8 998.6 823.2 998.6Q805.6 998.6 785.9 1000L174.6 225.4L174.6 766.2Q174.6 843.7 183.1 885.2Q191.5 926.8 220.4 944.4Q249.3 962 311.3 969L311.3 997.2Q284.5 994.4 240.8 993.7Q197.2 993 159.2 993Q126.8 993 93 993.7Q59.2 994.4 36.6 997.2L36.6 969Q81.7 962 104.2 945.1Q126.8 928.2 134.5 889.4Q142.3 850.7 142.3 783.1L142.3 149.3Q142.3 97.2 134.5 72.5Q126.8 47.9 103.5 38.7Q80.3 29.6 36.6 28.2L36.6 0Q59.2 1.4 93 2.8Q126.8 4.2 159.2 4.2Q193 4.2 223.9 2.8Q254.9 1.4 280.3 0L825.4 671.8L825.4 231Q825.4 153.5 816.9 112Q808.5 70.4 779.6 52.1Q750.7 33.8 688.7 28.2L688.7 0Q715.5 1.4 759.2 2.8Q802.8 4.2 840.8 4.2Q874.6 4.2 907.7 2.8Q940.8 1.4 963.4 0" fill={color} />
     </svg>
   );
 }
@@ -40,7 +40,7 @@ export function Loaded<T>({ r, children, empty }: { r: Resource<T>; children: (d
     if (r.error) {
       return (
         <div className="panel panel-pad">
-          <div className="err" style={{ marginBottom: 10 }}>{r.offline ? 'Starlane cannot be reached from this computer.' : r.error.message}</div>
+          <div className="err" style={{ marginBottom: 10 }}>{r.offline ? 'Northmore cannot be reached from this computer.' : r.error.message}</div>
           <button className="btn sm" onClick={() => void r.reload()}>Try again</button>
         </div>
       );
@@ -119,7 +119,7 @@ export function DoneCheck() {
 
 const KIND_TITLE: Record<string, string> = {
   fact: 'From your records', calculated: 'Worked out from your records', assumption: 'An assumption — change it if you know better',
-  estimate: 'A projection that depends on assumptions', model: 'Inferred by Starlane — may be wrong', observed: 'From your records', forecast: 'A projection',
+  estimate: 'A projection that depends on assumptions', model: 'Inferred by Northmore — may be wrong', observed: 'From your records', forecast: 'A projection',
 };
 
 export function showValue(v: unknown, unit?: string): string {

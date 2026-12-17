@@ -5,7 +5,7 @@ import { posthog } from "@/lib/posthog";
 // redirects straight to the installer binary — no intermediate page, no
 // client-side routing (so Next never intercepts it). The click is counted
 // without any personal data.
-export function DownloadButton({ className = "sl-btn sl-btn-solid", label = "Download Starlane for Windows", where = "hero" }: { className?: string; label?: string; where?: string }) {
+export function DownloadButton({ className = "sl-btn sl-btn-solid", label = "Download Northmore for Windows", where = "hero" }: { className?: string; label?: string; where?: string }) {
   return (
     <a
       href="/download/windows"
