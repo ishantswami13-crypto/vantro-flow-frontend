@@ -1,11 +1,11 @@
 // Builds every Northmore brand asset from the two outlined masters in brand/:
-//   brand/northmore-n.svg         the N monogram (Playfair Display Bold, SIL OFL)
+//   brand/northmore-n.svg         the North Point mark (an arrowhead pointing north)
 //   brand/northmore-wordmark.svg  "Northmore" in the same face
 //
 //   node scripts/make-brand.mjs            web + mobile + desktop icon source
 //   cd desktop && npm run icons            then regenerates the Tauri icon set
 //
-// One mark everywhere: an off-white N on the dark rail colour, or the reverse on
+// One mark everywhere: an off-white arrowhead on the dark rail colour, or the reverse on
 // light surfaces. Requires sharp (a root dependency).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
