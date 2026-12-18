@@ -34,6 +34,14 @@ def svgpath(text, tx, ty):
         # map font units -> output: X = (x+gx)*k + tx ; Y = ty - gy*k
         gs[g].draw(TransformPen(pen, (k,0,0,-k,x*k+tx,ty))); x += adv
     return pen.getCommands()
+def svgglyphs(text, tx, ty):
+    # One path per letter, same coordinates as svgpath (for letter-by-letter motion).
+    out = []; x = 0
+    for g, adv in shaped(text):
+        pen = SVGPathPen(gs, ntos=fmt)
+        gs[g].draw(TransformPen(pen, (k,0,0,-k,x*k+tx,ty))); x += adv
+        out.append(pen.getCommands())
+    return out
 # Monogram F: cap height 0..1000, centred horizontally
 xmin,ymin,xmax,ymax = path_for("F")
 w = (xmax-xmin)*k
@@ -44,4 +52,6 @@ xmin,ymin,xmax,ymax = path_for("Fortheon")
 W = (xmax-xmin)*k; H = (ymax-ymin)*k
 word = svgpath("Fortheon", -xmin*k, ymax*k)
 open(sys.argv[2]+"/fortheon-wordmark.svg","w").write('<!-- "Fortheon" outlined from Playfair Display Bold (SIL Open Font License 1.1). Master for scripts/make-brand.mjs. -->\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d"><path d="%s"/></svg>\n' % (round(W), round(H), word))
+import json
+open(sys.argv[2]+"/fortheon-wordmark-glyphs.json","w").write(json.dumps(svgglyphs("Fortheon", -xmin*k, ymax*k)) + "\n")
 print("word", W, H)
