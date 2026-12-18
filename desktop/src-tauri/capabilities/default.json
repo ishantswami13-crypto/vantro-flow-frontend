@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "What the Northmore web view may do. Network access is limited to the Northmore API and TallyPrime's local XML server on this computer (ports 9000-9005, where Tally's 'Act as Server' port is usually set).",
+  "description": "What the Fortheon web view may do. Network access is limited to the Fortheon API and TallyPrime's local XML server on this computer (ports 9000-9005, where Tally's 'Act as Server' port is usually set).",
   "windows": [
     "main"
   ],

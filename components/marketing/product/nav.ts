@@ -1,16 +1,16 @@
-// The public product guide covers Northmore's seven features, in the order of
+// The public product guide covers Fortheon's seven features, in the order of
 // the signed-in app's sidebar (lib/navigation.ts). Every page states the real
 // status of what it describes — see STATUS below.
 
 export type Status = "live" | "not_built";
 
 export const STATUS: Record<Status, { label: string; note: string }> = {
-  live: { label: "Live", note: "Built and working in Northmore, on your company’s own data." },
-  not_built: { label: "Not built yet", note: "Part of Northmore's design; there is nothing behind it yet, and Northmore does not pretend otherwise." },
+  live: { label: "Live", note: "Built and working in Fortheon, on your company’s own data." },
+  not_built: { label: "Not built yet", note: "Part of Fortheon's design; there is nothing behind it yet, and Fortheon does not pretend otherwise." },
 };
 
 export interface GuideLink { href: string; label: string; status?: Status }
-// Northmore's seven features — the same order as the signed-in app's sidebar.
+// Fortheon's seven features — the same order as the signed-in app's sidebar.
 export const GUIDE: { group: string; links: GuideLink[] }[] = [
   { group: "Start", links: [{ href: "/product", label: "Overview" }] },
   {

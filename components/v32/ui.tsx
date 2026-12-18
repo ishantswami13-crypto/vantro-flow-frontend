@@ -1,7 +1,7 @@
 "use client";
 
 // Version 32 building blocks (STARLANE_FRONTEND_HANDOFF.md §3–§6, the frozen
-// Northmore.html design). Display only: every value passed in comes from the
+// Fortheon.html design). Display only: every value passed in comes from the
 // backend. One shared set, so the duplicated generator helpers in the
 // handoff (entity_row, rail_section, status_dot, lettermark) become one.
 
@@ -343,8 +343,8 @@ export function SearchField({ value, onChange, placeholder, id }: { value: strin
   );
 }
 
-/** The one-line Northmore summary from the landing product views
- *  ("Northmore reviewed 14 overdue invoices for you since yesterday"). */
+/** The one-line Fortheon summary from the landing product views
+ *  ("Fortheon reviewed 14 overdue invoices for you since yesterday"). */
 export function ReviewLine({ children }: { children: React.ReactNode }) {
   return (
     <div className="sp-summary" style={{ marginBottom: 0 }}>

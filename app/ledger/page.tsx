@@ -376,7 +376,7 @@ function AIMonitor({ userId }: { userId: string }) {
           </div>
           <div>
             <p className="text-sm font-bold text-primary">AI Financial Monitor</p>
-            <p className="text-xs text-muted">Northmore reviews your cash flow and flags issues</p>
+            <p className="text-xs text-muted">Fortheon reviews your cash flow and flags issues</p>
           </div>
         </div>
         <button

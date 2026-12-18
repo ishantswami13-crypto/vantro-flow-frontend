@@ -6,7 +6,7 @@ import { C, ConfidencePill, Pill } from "@/components/decisions/ui";
 import { money, relTime, shortDate, daysUntil, STATUS_LABEL, type DecisionListItem } from "@/lib/decisions";
 
 // The decisions review table, laid out like the receivables review on the
-// public site: one row per decision with its status, what Northmore
+// public site: one row per decision with its status, what Fortheon
 // suggests, what is at stake and the deadline. Used by Decisions and
 // Approvals so both read the same.
 
@@ -69,7 +69,7 @@ export function DecisionTable({ decisions, onOpen }: { decisions: DecisionListIt
     <div className="dt-wrap">
       <table className="dt">
         <thead>
-          <tr><th scope="col">Decision</th><th scope="col" className="dt-col">Status</th><th scope="col" className="dt-col">Northmore suggests</th><th scope="col" className="dt-col">At stake</th><th scope="col" className="dt-col dt-right">Deadline</th></tr>
+          <tr><th scope="col">Decision</th><th scope="col" className="dt-col">Status</th><th scope="col" className="dt-col">Fortheon suggests</th><th scope="col" className="dt-col">At stake</th><th scope="col" className="dt-col dt-right">Deadline</th></tr>
         </thead>
         <tbody>
           {decisions.map((d) => <DecisionRow key={d.id} d={d} onOpen={() => onOpen(d)} />)}

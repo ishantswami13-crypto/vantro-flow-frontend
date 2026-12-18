@@ -1,11 +1,11 @@
-// Northmore desktop — native shell.
+// Fortheon desktop — native shell.
 //
 // What lives in Rust (and why):
 //   - Secret storage: sessions and connector device credentials go to the OS
 //     credential store (Windows Credential Manager, macOS Keychain, Linux
 //     Secret Service) through the `keyring` crate. The web view never sees a
 //     file or localStorage copy.
-//   - Background mode: closing the window hides it; Northmore keeps syncing
+//   - Background mode: closing the window hides it; Fortheon keeps syncing
 //     local connectors and delivering notifications from the tray until the
 //     user chooses Quit.
 //   - Single instance + deep links (starlane://actions/<id>) focus the running
@@ -19,10 +19,10 @@
 //     business records; Settings > Diagnostics opens the folder.
 //
 // Two windows:
-//   - "web": the live Northmore website (the same app as in a browser), so the
+//   - "web": the live Fortheon website (the same app as in a browser), so the
 //     desktop always shows the latest version without a reinstall. It is a
 //     remote page with NO access to any native command (capabilities only
-//     cover "main"), and it can only navigate within the Northmore site;
+//     cover "main"), and it can only navigate within the Fortheon site;
 //     anything else opens in the browser.
 //   - "main": the local window (desktop/src): sign-in, the Tally connector
 //     host and its settings. Once the live app is open it keeps running in the
@@ -39,7 +39,7 @@ use tauri_plugin_opener::OpenerExt;
 use tauri_plugin_updater::UpdaterExt;
 
 const KEYRING_SERVICE: &str = "app.starlane.desktop";
-/// The live Northmore app shown in the "web" window.
+/// The live Fortheon app shown in the "web" window.
 const SITE: &str = "https://vantro-flow-frontend.vercel.app";
 const STABLE_ENDPOINT: &str =
     "https://github.com/ishantswami13-crypto/vantro-flow-frontend/releases/latest/download/latest.json";
@@ -173,7 +173,7 @@ async fn install_update(app: AppHandle, channel: String) -> Result<String, Strin
     Ok(version)
 }
 
-/// Opens the folder that holds Northmore's support log.
+/// Opens the folder that holds Fortheon's support log.
 #[tauri::command]
 fn open_logs(app: AppHandle) -> Result<(), String> {
     let dir = app.path().app_log_dir().map_err(|e| e.to_string())?;
@@ -193,7 +193,7 @@ fn show_window(app: &AppHandle, label: &str) -> bool {
     false
 }
 
-/// "Open Northmore": the live app when it is open, else the local window.
+/// "Open Fortheon": the live app when it is open, else the local window.
 fn show_main(app: &AppHandle) {
     if !show_window(app, "web") {
         show_window(app, "main");
@@ -204,7 +204,7 @@ fn is_token(s: &str, min: usize, max: usize) -> bool {
     (min..=max).contains(&s.len()) && s.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
 }
 
-/// Only pages of the Northmore site may load in the live window.
+/// Only pages of the Fortheon site may load in the live window.
 fn on_site(url: &url::Url) -> bool {
     let site = url::Url::parse(SITE).expect("SITE is a valid URL");
     url.scheme() == site.scheme() && url.host_str() == site.host_str() && url.port_or_known_default() == site.port_or_known_default()
@@ -227,7 +227,7 @@ fn web_signin_url(id: &str, code: &str, next: Option<&str>) -> Result<url::Url, 
     Ok(u)
 }
 
-/// Opens (or re-signs) the live Northmore window with a code the local window
+/// Opens (or re-signs) the live Fortheon window with a code the local window
 /// just obtained from the API, then tucks the local window into the tray.
 #[tauri::command]
 async fn open_web(app: AppHandle, id: String, code: String, next: Option<String>) -> Result<(), String> {
@@ -243,7 +243,7 @@ async fn open_web(app: AppHandle, id: String, code: String, next: Option<String>
     } else {
         let handle = app.clone();
         WebviewWindowBuilder::new(&app, "web", WebviewUrl::External(url))
-            .title("Northmore")
+            .title("Fortheon")
             .inner_size(1280.0, 820.0)
             .min_inner_size(960.0, 640.0)
             .center()
@@ -261,7 +261,7 @@ async fn open_web(app: AppHandle, id: String, code: String, next: Option<String>
             .build()
             .map_err(|e| e.to_string())?;
     }
-    log::info!("live Northmore window opened");
+    log::info!("live Fortheon window opened");
     if !background {
         if let Some(m) = app.get_webview_window("main") {
             let _ = m.hide();
@@ -299,7 +299,7 @@ pub fn run() {
                 .build(),
         )
         .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
-            log::info!("second launch forwarded to the running Northmore");
+            log::info!("second launch forwarded to the running Fortheon");
             show_main(app);
             if let Some(route) = argv.iter().find_map(|a| route_from_url(a)) {
                 let _ = app.emit("starlane://route", route);
@@ -327,19 +327,19 @@ pub fn run() {
         ])
         .setup(|app| {
             log::info!(
-                "Northmore {} starting on {} {}",
+                "Fortheon {} starting on {} {}",
                 app.package_info().version,
                 std::env::consts::OS,
                 std::env::consts::ARCH
             );
-            // Tray: the way back into Northmore while it works in the background.
-            let open = MenuItem::with_id(app, "open", "Open Northmore", true, None::<&str>)?;
+            // Tray: the way back into Fortheon while it works in the background.
+            let open = MenuItem::with_id(app, "open", "Open Fortheon", true, None::<&str>)?;
             let connector = MenuItem::with_id(app, "connector", "Tally connector", true, None::<&str>)?;
             let sync = MenuItem::with_id(app, "sync", "Sync now", true, None::<&str>)?;
-            let quit = MenuItem::with_id(app, "quit", "Quit Northmore", true, None::<&str>)?;
+            let quit = MenuItem::with_id(app, "quit", "Quit Fortheon", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&open, &connector, &sync, &quit])?;
             let mut tray = TrayIconBuilder::with_id("starlane")
-                .tooltip("Northmore")
+                .tooltip("Fortheon")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id().as_ref() {
@@ -396,7 +396,7 @@ pub fn run() {
             }
         })
         .run(tauri::generate_context!())
-        .expect("error while running Northmore");
+        .expect("error while running Fortheon");
 }
 
 #[cfg(test)]

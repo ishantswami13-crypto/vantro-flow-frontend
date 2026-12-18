@@ -1,4 +1,4 @@
-// The AI model a person picked for Ask Northmore. The list and which models
+// The AI model a person picked for Ask Fortheon. The list and which models
 // can actually run come from GET /api/ai/health (a model is available only
 // when its provider is configured on the server). The pick is kept in this
 // browser; "auto" lets the server choose and fail over.

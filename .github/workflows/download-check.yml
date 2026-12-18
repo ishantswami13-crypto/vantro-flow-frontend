@@ -1,7 +1,7 @@
 name: Download health
 
 # Proves, on a schedule and on demand, that the public download hands out the
-# real Northmore installer: follows redirects, downloads the whole file and
+# real Fortheon installer: follows redirects, downloads the whole file and
 # checks status, content type, size, the Windows executable signature and the
 # SHA-256 against the published manifest. A 404, a page, JSON or an empty file
 # fails the run.

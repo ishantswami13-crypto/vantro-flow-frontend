@@ -11,7 +11,7 @@ export function ContactShell({ title, lead, children, wide }: { title: React.Rea
     <div className="hx hx-contact">
       <a className="hx-skip" href="#main">Skip to content</a>
       <header className="hx-c-top">
-        <Link href="/" className="hx-c-logo" aria-label="Northmore home"><StarlaneMark variant="glyph" size={26} /><span>Northmore</span></Link>
+        <Link href="/" className="hx-c-logo" aria-label="Fortheon home"><StarlaneMark variant="glyph" size={26} /><span>Fortheon</span></Link>
         <Link href="/" className="hx-c-back">Back to full website</Link>
       </header>
       <main id="main">
@@ -26,7 +26,7 @@ export function ContactShell({ title, lead, children, wide }: { title: React.Rea
       <footer className="hx-c-foot">
         <Link href="/security">Security</Link>
         <Link href="/legal">Legal</Link>
-        <span>© {new Date().getFullYear()} Northmore</span>
+        <span>© {new Date().getFullYear()} Fortheon</span>
       </footer>
     </div>
   );

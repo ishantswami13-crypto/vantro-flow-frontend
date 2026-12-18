@@ -33,7 +33,7 @@ export function auditRows(events: AuditEvent[]): HistoryRow[] {
       </span>,
       <span key="w" className="ag-who">{event.actor ? <><Lettermark letter={event.actor} size={20} />{event.actor}</> : "—"}</span>,
       <span key="o">{event.source === "decision" ? "Decision" : event.entity_type || "—"}</span>,
-      <span key="s">{event.source === "decision" ? (event.model || "Northmore") : "Ledger"}</span>,
+      <span key="s">{event.source === "decision" ? (event.model || "Fortheon") : "Ledger"}</span>,
       event.result ? <StatusText key="r" label={humanizeAction(event.result)} tone={/fail|reject|error/i.test(event.result) ? "critical" : /complet|approv|success|shadow/i.test(event.result) ? "positive" : "neutral"} /> : <span key="r" style={{ color: "#8F8A81" }}>—</span>,
       <span key="t" style={{ color: "#6E6E69" }}>{formatTime(event.created_at)}</span>,
     ],

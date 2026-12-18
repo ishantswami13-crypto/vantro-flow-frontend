@@ -71,7 +71,7 @@ function GmailCard({ data, onChanged }: { data: IntegrationsResponse; onChanged:
         <div style={{ minWidth: 0, flex: "1 1 260px" }}>
           <p style={heading}>Gmail</p>
           <p style={{ ...small, margin: "4px 0 0", lineHeight: 1.5 }}>
-            Northmore reads new messages so workflows can start from them (invoices, payment promises, disputes), and sends a reply from your address only after you approve each one.
+            Fortheon reads new messages so workflows can start from them (invoices, payment promises, disputes), and sends a reply from your address only after you approve each one.
           </p>
         </div>
         <div className="flex items-center flex-wrap" style={{ gap: 8 }}>

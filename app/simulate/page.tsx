@@ -274,7 +274,7 @@ function ScenarioSummary({ userId }: { userId: string | null }) {
   const loading = !userId || q.isLoading;
   return (
     <div className="flex flex-col" style={{ gap: 18, margin: "4px 0 10px" }}>
-      <ReviewLine>{loading ? "Reading your open invoices…" : open.length === 0 ? "No open invoices to test yet. Import your bills and try a what-if on any of them." : `Northmore can test ${open.length} open invoice${open.length === 1 ? "" : "s"}; ${overdue.length} ${overdue.length === 1 ? "is" : "are"} overdue. Pick one and see what changes if it is paid, or never is.`}</ReviewLine>
+      <ReviewLine>{loading ? "Reading your open invoices…" : open.length === 0 ? "No open invoices to test yet. Import your bills and try a what-if on any of them." : `Fortheon can test ${open.length} open invoice${open.length === 1 ? "" : "s"}; ${overdue.length} ${overdue.length === 1 ? "is" : "are"} overdue. Pick one and see what changes if it is paid, or never is.`}</ReviewLine>
       <StatTiles loading={loading} items={[
         { value: open.length, label: "Open invoices" },
         { value: overdue.length, label: "Overdue" },

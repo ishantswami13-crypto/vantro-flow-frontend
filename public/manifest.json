@@ -1,6 +1,6 @@
 {
-  "name": "Northmore — Business OS",
-  "short_name": "Northmore",
+  "name": "Fortheon — Business OS",
+  "short_name": "Fortheon",
   "description": "AI-powered Business Operating System for every Indian business",
   "start_url": "/dashboard",
   "scope": "/",
@@ -17,13 +17,13 @@
   "dir": "ltr",
   "icons": [
     {
-      "src": "/branding/northmore-icon-light-192.png",
+      "src": "/branding/fortheon-icon-light-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/branding/northmore-icon-light-512.png",
+      "src": "/branding/fortheon-icon-light-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
@@ -33,7 +33,7 @@
     { "name": "Collections", "short_name": "Collect", "url": "/collections", "description": "View outstanding receivables" },
     { "name": "AI Founder", "short_name": "AI", "url": "/ai-chat", "description": "Ask your AI co-founder" },
     { "name": "Network", "short_name": "Network", "url": "/network", "description": "Verify business partners" },
-    { "name": "My Northmore ID", "short_name": "ID", "url": "/my-id", "description": "Share your business identity" }
+    { "name": "My Fortheon ID", "short_name": "ID", "url": "/my-id", "description": "Share your business identity" }
   ],
   "screenshots": [
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "form_factor": "wide" }

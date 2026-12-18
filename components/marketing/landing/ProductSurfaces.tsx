@@ -1,4 +1,4 @@
-// Product surfaces for the public site, drawn as Northmore's own UI on a
+// Product surfaces for the public site, drawn as Fortheon's own UI on a
 // fictional company (Narmada Pipes & Fittings). Every figure is illustrative and each
 // surface is captioned as such where it is used. They are laid out as real
 // interface (tables, labels, states), not scaled screenshots, so they reflow
@@ -63,7 +63,7 @@ export function TodaySurface() {
         </div>
         <span className="sp-btn">Review</span>
       </div>
-      <figcaption id="sp-today-cap" className="sl-sr">Illustration of the Northmore Today view on a fictional company.</figcaption>
+      <figcaption id="sp-today-cap" className="sl-sr">Illustration of the Fortheon Today view on a fictional company.</figcaption>
     </figure>
   );
 }
@@ -158,7 +158,7 @@ export function DecisionSurface() {
           </div>
         </div>
       </div>
-      <figcaption id="sp-dec-cap" className="sl-sr">Illustration of a Northmore decision on a fictional company: evidence, simulated options, the proposed action, approval and verification.</figcaption>
+      <figcaption id="sp-dec-cap" className="sl-sr">Illustration of a Fortheon decision on a fictional company: evidence, simulated options, the proposed action, approval and verification.</figcaption>
     </figure>
   );
 }

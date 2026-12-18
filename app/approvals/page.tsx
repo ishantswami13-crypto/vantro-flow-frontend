@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-// Northmore V32 path fix: this page's real content lives at the correct
+// Fortheon V32 path fix: this page's real content lives at the correct
 // nested route /control/approvals (STARLANE_FRONTEND_HANDOFF.md §1:
 // ControlApprovals.dc.html → /control/approvals). Kept as a redirect so
 // any bookmark, external link, or stale client cache pointing at the old

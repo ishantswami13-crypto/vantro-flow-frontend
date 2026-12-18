@@ -13,7 +13,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/platform",
   title: "Platform",
   description:
-    "The Northmore platform: agents, the Command Center, decisions with their evidence, a read-only vault, memory and connectors, for finance teams and owners.",
+    "The Fortheon platform: agents, the Command Center, decisions with their evidence, a read-only vault, memory and connectors, for finance teams and owners.",
 });
 
 export const viewport: Viewport = { themeColor: "#0F0E0D" };
@@ -25,13 +25,13 @@ export default function PlatformPage() {
   return (
     <HxShell>
       <JsonLd data={breadcrumb("/platform", "Platform")} />
-      <Hero kicker="Platform Overview" title={<>Engineered for<br />Every Finance Task</>} lead="Finance teams and owners use Northmore to cut through scattered ledgers, statements and stock, and act on what changed.">
+      <Hero kicker="Platform Overview" title={<>Engineered for<br />Every Finance Task</>} lead="Finance teams and owners use Fortheon to cut through scattered ledgers, statements and stock, and act on what changed.">
         <div id="film"><CommandCenterVideo /></div>
       </Hero>
 
       <section className="hx-s pt160 pb128" aria-labelledby="why-h">
         <div className="hx-w">
-          <h2 id="why-h" className="hx-h2 hx-r" style={{ maxWidth: "calc(440px * var(--s))" }}>Why finance teams choose Northmore</h2>
+          <h2 id="why-h" className="hx-h2 hx-r" style={{ maxWidth: "calc(440px * var(--s))" }}>Why finance teams choose Fortheon</h2>
           <Tiles items={[
             { title: "Move fast, stay sharp", body: "Hand the first pass to agents: matching, ranking and drafting. Your team spends its time on the decisions.", tone: "umber", view: <QueueMock /> },
             { title: "Decide with confidence", body: "Every recommendation shows its working, and every outbound step waits for a person and runs once.", tone: "plum", view: <DecisionMock /> },
@@ -59,10 +59,10 @@ export default function PlatformPage() {
         </div>
       </section>
 
-      <section className="hx-s ink pt96 pb160" aria-label="Where Northmore works">
+      <section className="hx-s ink pt96 pb160" aria-label="Where Fortheon works">
         <div className="hx-w">
           <ToolLists title="Works with the tools your team already uses" lists={[
-            { h: "Use Northmore in:", items: [["Web app"], ["Morning brief on your phone"], ["Desktop bridge", "Windows"], ["Approval links"]] },
+            { h: "Use Fortheon in:", items: [["Web app"], ["Morning brief on your phone"], ["Desktop bridge", "Windows"], ["Approval links"]] },
             { h: "Read records from:", items: [["TallyPrime", "Live"], ["QuickBooks, Xero and Zoho Books exports", "Live"], ["Bank statements", "Live"], ["Excel, CSV and Google Sheets", "Live"], ["Stock exports", "Live"], ["Live bank feeds", "Planned"], ["NetSuite, Dynamics", "Custom"]] },
           ]} />
         </div>

@@ -8,13 +8,13 @@ import { Hero } from "@/components/marketing/hx/Blocks";
 export const metadata: Metadata = pageMetadata({
   path: "/legal",
   title: "Legal",
-  description: "Northmore's terms, privacy policy and security disclosure, in one place.",
+  description: "Fortheon's terms, privacy policy and security disclosure, in one place.",
 });
 
 export const viewport: Viewport = { themeColor: "#0F0E0D" };
 
 const DOCS: Array<[string, string, string]> = [
-  ["/terms", "Terms of Service", "The agreement for using Northmore"],
+  ["/terms", "Terms of Service", "The agreement for using Fortheon"],
   ["/privacy", "Privacy Policy", "What we collect, why, and your choices"],
   ["/security", "Security and Control", "Every control in place today, and what is absent"],
   ["/security#disclosure", "Vulnerability Disclosure", "How to report a security issue privately"],
@@ -24,7 +24,7 @@ export default function LegalPage() {
   return (
     <HxShell>
       <JsonLd data={breadcrumb("/legal", "Legal")} />
-      <Hero variant="stack" kicker="Legal" title="Legal" lead="These documents govern how you use Northmore and how we handle your data." cta={null} />
+      <Hero variant="stack" kicker="Legal" title="Legal" lead="These documents govern how you use Fortheon and how we handle your data." cta={null} />
       <section className="hx-s pt96 pb160" aria-label="Documents">
         <div className="hx-w hx-2">
           <h2 className="hx-h2 hx-r">Policies and Terms</h2>

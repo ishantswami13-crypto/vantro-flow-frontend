@@ -297,7 +297,7 @@ function Verification({ detail, onVerify, busy }: { detail: DecisionDetail; onVe
 // ledger, your choice, your approval, carried out (or recorded, in shadow
 // mode), and the outcome checked against the books.
 function decisionSteps(status: string, shadow: boolean): RailStep[] {
-  const labels = ["Found in your ledger", "You choose an option", "You approve it", shadow ? "Recorded in shadow mode" : "Northmore carries it out", "Outcome checked in your books"];
+  const labels = ["Found in your ledger", "You choose an option", "You approve it", shadow ? "Recorded in shadow mode" : "Fortheon carries it out", "Outcome checked in your books"];
   const stage: Record<string, number> = { OPEN: 1, NEEDS_INFORMATION: 1, SELECTED: 2, APPROVED: 3, EXECUTING: 3, SHADOWED: 4, EXECUTED: 4, VERIFIED: 5, RESOLVED: 5 };
   const stopped = ["REJECTED", "EXPIRED", "SUPERSEDED"].includes(status);
   const at = stopped ? 1 : stage[status] ?? 1;
@@ -334,7 +334,7 @@ export default function DecisionDetailPage() {
   const [choosing, setChoosing] = useState<string | null>(null);
   const select = useMutation(act((key: string) => decisionsApi.select(id, key, note || undefined), () => "Choice recorded with its expected outcomes. Approve it to run."));
   const approve = useMutation(act(() => decisionsApi.approve(id), () => "Approved."));
-  const execute = useMutation(act((live: boolean) => decisionsApi.execute(id, live), (r) => (r.mode === "SHADOW" ? "Recorded in shadow mode. Nothing was changed outside Northmore." : "Done. Each step was checked in the system it changed.")));
+  const execute = useMutation(act((live: boolean) => decisionsApi.execute(id, live), (r) => (r.mode === "SHADOW" ? "Recorded in shadow mode. Nothing was changed outside Fortheon." : "Done. Each step was checked in the system it changed.")));
   const reject = useMutation(act(() => decisionsApi.reject(id, note || undefined), () => "Rejected."));
   // "Handle it": the server selects the recommended option, records your
   // approval and runs it in your account's pilot mode, with every policy
@@ -342,7 +342,7 @@ export default function DecisionDetailPage() {
   const handle = useMutation(act(() => decisionsApi.handle(id, { approve: true, optionKey: detail?.decision.recommendation?.key, note: note || undefined }), (r) => {
     const ran = r.steps.find((s) => s.step === "EXECUTED");
     if (!ran) return r.next || "Task started.";
-    return ran.mode === "SHADOW" ? "Task started in shadow mode. Nothing was changed outside Northmore. Track it in Tasks." : "Task started. Track it in Tasks.";
+    return ran.mode === "SHADOW" ? "Task started in shadow mode. Nothing was changed outside Fortheon. Track it in Tasks." : "Task started. Track it in Tasks.";
   }));
   const requestInfo = useMutation(act((key: string | undefined) => decisionsApi.requestInformation(id, key), (r) => `Task created: ${r.request.label}`));
   const observe = useMutation(act(() => decisionsApi.observe(id, obs, "MEDIUM"), () => { setObs(""); return "Added to the evidence as your observation."; }));
@@ -484,7 +484,7 @@ export default function DecisionDetailPage() {
         {/* Recommendation */}
         {rec && (
           <section className="mt-10 rounded-md p-5" style={{ background: "#FFFFFF", border: "1px solid rgba(25,25,23,0.10)", boxShadow: "inset 2px 0 0 #191917, 0 1px 2px rgba(25,25,23,0.04)" }}>
-            <SectionLabel>{rec.informationFirst ? "Find out first" : "Northmore suggests"}</SectionLabel>
+            <SectionLabel>{rec.informationFirst ? "Find out first" : "Fortheon suggests"}</SectionLabel>
             <p className="text-[18px]" style={{ color: C.ink, fontWeight: 500 }}>{rec.label}</p>
             {rec.why && <p className="text-[14px] mt-2 leading-[1.55] max-w-[760px]" style={{ color: C.body }}>{rec.why}</p>}
             {flips.length > 0 ? (
@@ -518,9 +518,9 @@ export default function DecisionDetailPage() {
                 <p className="text-[13px] max-w-[760px]" style={{ color: C.body }}>
                   <span style={{ fontWeight: 500 }}>Handle it</span> approves &ldquo;{rec.label}&rdquo; and starts a task.{" "}
                   {recOption.isDoNothing
-                    ? "Nothing is changed; Northmore checks what happens."
+                    ? "Nothing is changed; Fortheon checks what happens."
                     : detail.pilotMode === "SHADOW"
-                      ? "Your account is in shadow mode, so Northmore records exactly what it would do and changes nothing outside Northmore."
+                      ? "Your account is in shadow mode, so Fortheon records exactly what it would do and changes nothing outside Fortheon."
                       : "Your account is live: approved internal steps are carried out and checked. Customer messages stay drafts for you to send."}
                   {" "}If you reject it, nothing happens and the decision stays open.
                 </p>
@@ -574,7 +574,7 @@ export default function DecisionDetailPage() {
               <>
                 <p className="text-[14px]" style={{ color: C.body }}>
                   You chose <span style={{ fontWeight: 500 }}>{chosen.label}</span>.{" "}
-                  {chosen.isDoNothing ? "Nothing will be changed; Northmore will still check what happens." : `Approving allows: ${steps.map((s) => INTENT_WORDS[s] || s).join(", then ")}.`}
+                  {chosen.isDoNothing ? "Nothing will be changed; Fortheon will still check what happens." : `Approving allows: ${steps.map((s) => INTENT_WORDS[s] || s).join(", then ")}.`}
                 </p>
                 <div className="flex flex-wrap gap-2 mt-4">
                   {chosen.isDoNothing ? (
@@ -611,7 +611,7 @@ export default function DecisionDetailPage() {
             {["SHADOWED", "EXECUTED", "VERIFIED", "EXECUTING"].includes(d.status) && detail.runs.length > 0 && (
               <div className="space-y-3">
                 <StepRail
-                  label="What Northmore carried out"
+                  label="What Fortheon carried out"
                   steps={detail.runs.map((r) => ({
                     key: r.id,
                     state: r.status === "SUCCEEDED" || r.status === "PREPARED" || r.status === "SHADOWED" ? "done" : r.status === "FAILED" || r.status === "BLOCKED" ? "failed" : r.status === "RUNNING" || r.status === "PENDING" ? "active" : "waiting",
@@ -655,7 +655,7 @@ export default function DecisionDetailPage() {
         {/* Unknowns */}
         {d.unknowns.length > 0 && (
           <section className="mt-10">
-            <SectionLabel>What Northmore doesn&apos;t know</SectionLabel>
+            <SectionLabel>What Fortheon doesn&apos;t know</SectionLabel>
             <ul>
               {d.unknowns.map((u) => (
                 <li key={u.key} className="py-3 flex flex-wrap items-start gap-3" style={{ borderTop: `1px solid ${C.line}` }}>
@@ -734,7 +734,7 @@ export default function DecisionDetailPage() {
             <input
               value={obs}
               onChange={(e) => setObs(e.target.value)}
-              placeholder="Something Northmore can't see, e.g. “They said payment is coming after the holidays”"
+              placeholder="Something Fortheon can't see, e.g. “They said payment is coming after the holidays”"
               className="flex-1 min-w-[240px] rounded-lg px-3 py-2 text-[13px]"
               style={{ border: `1px solid ${C.line}`, background: "#FFFFFF" }}
               maxLength={2000}
@@ -752,7 +752,7 @@ export default function DecisionDetailPage() {
               {detail.events.map((e) => (
                 <li key={e.id} className="text-[12px] flex gap-3" style={{ color: C.body }}>
                   <span className="tabular-nums shrink-0" style={{ color: C.faint }}>{new Date(e.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
-                  <span>{e.type.replace(/_/g, " ").toLowerCase()} · {e.actor.type === "agent" ? `Northmore (${e.actor.agentVersion || e.actor.id})` : "You"}</span>
+                  <span>{e.type.replace(/_/g, " ").toLowerCase()} · {e.actor.type === "agent" ? `Fortheon (${e.actor.agentVersion || e.actor.id})` : "You"}</span>
                 </li>
               ))}
             </ol>

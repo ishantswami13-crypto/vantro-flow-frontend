@@ -36,7 +36,7 @@ export default function DecisionsPage() {
 
   // Refresh automatically when the last analysis is missing or old. The
   // engine is deterministic and scoped to this business; it changes nothing
-  // outside Northmore's own decision records.
+  // outside Fortheon's own decision records.
   useEffect(() => {
     if (autoRan.current || !today.data) return;
     const at = today.data.lastDiscovery?.at;
@@ -69,7 +69,7 @@ export default function DecisionsPage() {
 
         {t && !t.stops.allowed && (
           <div className="mb-6">
-            <Notice tone="bad" title="Northmore is stopped">
+            <Notice tone="bad" title="Fortheon is stopped">
               {t.stops.blockedBy.map((b) => b.reason).join(" ")} Analysis and actions are paused until the stop is cleared in Control.
             </Notice>
           </div>
@@ -94,9 +94,9 @@ export default function DecisionsPage() {
           <section className="mb-9">
             <p className="ds-line">
               <span className="cc-banner-mark"><StarlaneMark variant="glyph" size={10} /></span>
-              <b>Northmore analysed your ledger</b>&nbsp;<span>{relTime(t.lastDiscovery?.at)}</span>
+              <b>Fortheon analysed your ledger</b>&nbsp;<span>{relTime(t.lastDiscovery?.at)}</span>
               <span className="ds-meta">
-                {t.pilotMode === "SHADOW" ? <Pill tone="accent" title="Nothing is executed; Northmore records what it would have done">Shadow mode</Pill> : <Pill tone="good">Live mode</Pill>}
+                {t.pilotMode === "SHADOW" ? <Pill tone="accent" title="Nothing is executed; Fortheon records what it would have done">Shadow mode</Pill> : <Pill tone="good">Live mode</Pill>}
                 {!t.externalSendEnabled && <Pill>Customer messages: drafts only</Pill>}
                 <Link href="/control/decisions" className="hover-dim" style={{ color: C.muted }}>Controls</Link>
               </span>
@@ -136,7 +136,7 @@ export default function DecisionsPage() {
               <>
                 <p className="text-[15px]" style={{ color: C.ink, fontWeight: 500 }}>No data to decide on yet</p>
                 <p className="text-[13px] mt-1.5 max-w-[460px] mx-auto" style={{ color: C.faint }}>
-                  Upload the receivables file you already have (CSV or Excel), or connect your accounting system. Northmore needs your own history to find decisions; it never invents one.
+                  Upload the receivables file you already have (CSV or Excel), or connect your accounting system. Fortheon needs your own history to find decisions; it never invents one.
                 </p>
                 <div className="mt-4 flex justify-center gap-3">
                   <Button size="sm" onClick={() => router.push("/decisions/import")}>Upload a file</Button>
@@ -148,7 +148,7 @@ export default function DecisionsPage() {
                 <p className="text-[15px]" style={{ color: C.ink, fontWeight: 500 }}>{scope === "active" ? "Nothing needs a decision right now" : "No closed decisions yet"}</p>
                 <p className="text-[13px] mt-1.5 max-w-[480px] mx-auto" style={{ color: C.faint }}>
                   {scope === "active"
-                    ? "Northmore found nothing material that changed. Smaller or disputed balances are being watched, not escalated."
+                    ? "Fortheon found nothing material that changed. Smaller or disputed balances are being watched, not escalated."
                     : "Decisions appear here once they are verified, rejected or resolved on their own."}
                 </p>
               </>

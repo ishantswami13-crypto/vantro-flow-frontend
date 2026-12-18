@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/company",
   title: "Company",
   description:
-    "Why Northmore exists, the principles it is built on, and where it is today.",
+    "Why Fortheon exists, the principles it is built on, and where it is today.",
 });
 
 export const viewport: Viewport = { themeColor: "#0F0E0D" };
@@ -22,17 +22,17 @@ export const viewport: Viewport = { themeColor: "#0F0E0D" };
 
 const PRINCIPLES: Array<[string, string, React.ReactNode, "moss" | "slate" | "clay" | "plum" | "umber" | "stone"]> = [
   ["Evidence before assertion", "Every figure carries the records it came from and says whether it is a fact, a calculation, an assumption or an estimate.", <DecisionMock key="a" />, "stone"],
-  ["People decide", "Northmore recommends. A person approves, and the approval is recorded. Actions that would mark a payment received, change an amount or delete a record are blocked.", <PlanMock key="b" />, "plum"],
+  ["People decide", "Fortheon recommends. A person approves, and the approval is recorded. Actions that would mark a payment received, change an amount or delete a record are blocked.", <PlanMock key="b" />, "plum"],
   ["Read before write", "Connections are read-only. Nothing reaches a customer or supplier until messaging is enabled and a person approves it.", <SourcesMock key="c" />, "moss"],
   ["Quiet by default", "Only material changes are raised. A good morning is measured by how little you had to read.", <CommandCenterMock key="d" />, "slate"],
-  ["Say what is absent", "Every integration carries its real status, and the security page lists what Northmore does not claim.", <LedgerMock key="e" />, "clay"],
-  ["Learn, and show it", "What Northmore learns about how a business gets paid is shown in plain words, and is yours to change.", <MemoryMock key="f" className="fit" />, "umber"],
+  ["Say what is absent", "Every integration carries its real status, and the security page lists what Fortheon does not claim.", <LedgerMock key="e" />, "clay"],
+  ["Learn, and show it", "What Fortheon learns about how a business gets paid is shown in plain words, and is yours to change.", <MemoryMock key="f" className="fit" />, "umber"],
 ];
 
 const SLIDES: Array<[string, "night" | "umber" | "slate" | "plum"]> = [
   ["The facts of a business are already there.", "night"],
   ["The trouble lives between the systems.", "umber"],
-  ["Northmore joins them up every morning.", "slate"],
+  ["Fortheon joins them up every morning.", "slate"],
   ["And leaves the decision to a person.", "plum"],
 ];
 
@@ -42,7 +42,7 @@ export default function CompanyPage() {
       <JsonLd data={breadcrumb("/company", "Company")} />
       <Hero variant="stack" kicker="Company" title={<>We’re helping finance teams know what changed, and act on it</>} cta={null} />
 
-      <section className="hx-s pt64" aria-label="Northmore at a glance">
+      <section className="hx-s pt64" aria-label="Fortheon at a glance">
         <div className="hx-w">
           <ul className="hx-tri">
             {[["Read-only", "Connections to your systems"], ["Sourced", "Every figure, with its record"], ["Approved", "Every outbound step, by a person"]].map(([n, l], i) => (
@@ -55,10 +55,10 @@ export default function CompanyPage() {
 
       <section className="hx-s pt128 pb128" aria-labelledby="why-h">
         <div className="hx-w hx-2">
-          <h2 id="why-h" className="hx-h2 hx-r">Why Northmore</h2>
+          <h2 id="why-h" className="hx-h2 hx-r">Why Fortheon</h2>
           <div className="hx-r" style={{ display: "grid", gap: 16 }}>
             <p className="hx-lead" style={{ color: "var(--fg)" }}>The facts of a business are spread across its accounts, its bank, its stock and what customers said on the phone.</p>
-            <p className="hx-b1" style={{ fontSize: "calc(18px * var(--s))" }}>Each system is right about its own part. The trouble lives between them: a promise that was missed while the invoice still looked current, a supplier bill that grew because a currency moved, an order that depends on stock that is running out. By the time someone joins them up, the money is late. Northmore joins them up every morning, from the systems a company already runs, and puts the few things that matter in front of the person who can act, with everything needed to check them.</p>
+            <p className="hx-b1" style={{ fontSize: "calc(18px * var(--s))" }}>Each system is right about its own part. The trouble lives between them: a promise that was missed while the invoice still looked current, a supplier bill that grew because a currency moved, an order that depends on stock that is running out. By the time someone joins them up, the money is late. Fortheon joins them up every morning, from the systems a company already runs, and puts the few things that matter in front of the person who can act, with everything needed to check them.</p>
           </div>
         </div>
         <div className="hx-w hx-tiles" style={{ marginTop: "calc(96px * var(--s))" }}>
@@ -74,8 +74,8 @@ export default function CompanyPage() {
 
       <section className="hx-s pt64 pb128" aria-label="A line we hold to">
         <div className="hx-w hx-pull hx-r">
-          <blockquote>“If Northmore cannot show its work, it does not show the number.”</blockquote>
-          <p>The rule every screen in Northmore is built to</p>
+          <blockquote>“If Fortheon cannot show its work, it does not show the number.”</blockquote>
+          <p>The rule every screen in Fortheon is built to</p>
         </div>
       </section>
 
@@ -85,7 +85,7 @@ export default function CompanyPage() {
           <ul>
             <li className="hx-r"><small>Status</small><b>Private pilots with selected organisations</b><p>You will not find customer logos or results on this site yet. We will show them when they are real and the businesses behind them agree.</p><Link href="/pilots" className="hx-arrow hx-b2">How a pilot runs <i>→</i></Link></li>
             <li className="hx-r"><small>Product</small><b>Every figure on this site is sample data</b><p>Product views show a fictional business, and are labelled so.</p><Link href="/platform" className="hx-arrow hx-b2">See the platform <i>→</i></Link></li>
-            <li className="hx-r"><small>Contact</small><b>One team behind Northmore</b><p>Questions about pilots, security or an existing account all start with the links below.</p><Link href="/security#disclosure" className="hx-arrow hx-b2">Report a vulnerability <i>→</i></Link></li>
+            <li className="hx-r"><small>Contact</small><b>One team behind Fortheon</b><p>Questions about pilots, security or an existing account all start with the links below.</p><Link href="/security#disclosure" className="hx-arrow hx-b2">Report a vulnerability <i>→</i></Link></li>
           </ul>
         </div>
       </section>

@@ -22,7 +22,7 @@ import { startBackgroundUpdates, updateAtStartup } from './lib/autoUpdate';
 
 type Phase = 'loading' | 'signed_out' | 'onboarding' | 'ready';
 
-/** Shows the live Northmore app in its own window. False (and this window stays) when it cannot. */
+/** Shows the live Fortheon app in its own window. False (and this window stays) when it cannot. */
 export async function openLiveApp(next?: string): Promise<boolean> {
   if (!isDesktop) return false;
   try {
@@ -103,21 +103,21 @@ export function App() {
     return (
       <div style={{ display: 'grid', placeItems: 'center', height: '100%' }}>
         <div style={{ display: 'grid', gap: 12, maxWidth: 380 }}>
-          <div className="wordmark" style={{ padding: 0 }}><Mark />Northmore</div>
-          <div className="err" role="alert">Northmore could not connect to the service.</div>
-          <div className="small muted">Your data is safe; nothing was changed. Check this computer’s internet connection and try again. If it keeps happening, send Northmore support this detail: {bootErr}</div>
+          <div className="wordmark" style={{ padding: 0 }}><Mark />Fortheon</div>
+          <div className="err" role="alert">Fortheon could not connect to the service.</div>
+          <div className="small muted">Your data is safe; nothing was changed. Check this computer’s internet connection and try again. If it keeps happening, send Fortheon support this detail: {bootErr}</div>
           <div><button className="btn primary" onClick={() => void load()}>Try again</button></div>
         </div>
       </div>
     );
   }
-  if (phase === 'loading') return <div style={{ display: 'grid', placeItems: 'center', height: '100%' }}><Spinner label="Opening Northmore…" /></div>;
+  if (phase === 'loading') return <div style={{ display: 'grid', placeItems: 'center', height: '100%' }}><Spinner label="Opening Fortheon…" /></div>;
   if (phase === 'signed_out') return <SignIn onSignedIn={() => void load()} />;
   if (phase === 'onboarding') return <Onboarding boot={boot} onDone={() => setPhase('ready')} />;
   return <RouterProvider initial="/bridge"><Shell boot={boot} onSignOut={() => void signOut()} /></RouterProvider>;
 }
 
-// Northmore is seven features; Sources and Settings are utilities.
+// Fortheon is seven features; Sources and Settings are utilities.
 const NAV = [
   { path: '/bridge', label: 'The Bridge' },
   { path: '/scan', label: 'Scan' },
@@ -175,15 +175,15 @@ function Shell({ boot, onSignOut }: { boot: Bootstrap | null; onSignOut: () => v
 
   return (
     <div className="shell">
-      <nav className="rail" aria-label="Northmore">
-        <div className="wordmark"><Mark size={18} />Northmore</div>
+      <nav className="rail" aria-label="Fortheon">
+        <div className="wordmark"><Mark size={18} />Fortheon</div>
         {NAV.map((n, i) => 'group' in n ? <div key={i} className="nav-group">{n.group}</div> : (
           <button key={n.path} className="nav-item" aria-current={active === n.path ? 'page' : undefined} onClick={() => go(n.path!)}>
             {n.label}
             {n.badge && counts[n.badge] > 0 ? <span className="count">{counts[n.badge]}</span> : null}
           </button>
         ))}
-        {isDesktop ? <button className="nav-item" onClick={() => void openLiveApp()}>Open the full Northmore app</button> : null}
+        {isDesktop ? <button className="nav-item" onClick={() => void openLiveApp()}>Open the full Fortheon app</button> : null}
         <div className="rail-foot">
           <button className="nav-item" style={{ padding: 0, fontSize: 12 }} onClick={() => go('/sources/tally')}>
             <span className={`dot ${tallyTone}${host.phase === 'syncing' ? ' pulse' : ''}`} />
@@ -194,7 +194,7 @@ function Shell({ boot, onSignOut }: { boot: Bootstrap | null; onSignOut: () => v
         </div>
       </nav>
       <main className="main">
-        {offline ? <div className="banner warn">Offline — Northmore cannot be reached. Showing what was last loaded; nothing you see is live until the connection returns.</div> : null}
+        {offline ? <div className="banner warn">Offline — Fortheon cannot be reached. Showing what was last loaded; nothing you see is live until the connection returns.</div> : null}
         <Screen boot={boot} onSignOut={onSignOut} onRead={() => void poll()} />
       </main>
     </div>

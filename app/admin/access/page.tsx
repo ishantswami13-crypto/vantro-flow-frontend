@@ -41,7 +41,7 @@ export default function AccessReviewPage() {
       setRows(res.applications); setCounts(res.counts);
     } catch (e) {
       setRows([]);
-      setError(e instanceof Error ? (/forbidden/i.test(e.message) ? "Access review is limited to Northmore admins." : e.message) : "Could not load applications");
+      setError(e instanceof Error ? (/forbidden/i.test(e.message) ? "Access review is limited to Fortheon admins." : e.message) : "Could not load applications");
     }
   }, [filter]);
   useEffect(() => { setRows(null); load(); }, [load]);

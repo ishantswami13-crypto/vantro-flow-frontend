@@ -1,6 +1,6 @@
 "use client";
 
-// BRIDGE: what Northmore is connected to, what each connector can really do,
+// BRIDGE: what Fortheon is connected to, what each connector can really do,
 // how fresh it is, and what people have taught it.
 
 import React, { useState } from "react";
@@ -55,7 +55,7 @@ export function BridgeHealthPanel() {
       ))}
 
       <Row>
-        <SectionLabel>What Northmore understood</SectionLabel>
+        <SectionLabel>What Fortheon understood</SectionLabel>
         <div className="flex flex-wrap gap-x-5 gap-y-1">
           {data.discovered.map((d) => (
             <span key={d.entity} className="text-[13px]" style={{ color: d.count ? C.ink : C.faint }}>
@@ -87,7 +87,7 @@ export function BridgeHealthPanel() {
       </Row>
 
       <Row>
-        <SectionLabel>How Northmore reads your data</SectionLabel>
+        <SectionLabel>How Fortheon reads your data</SectionLabel>
         <ul className="space-y-1">
           {Object.entries(data.semantics.definitions).filter(([k]) => k !== "baseCurrency").map(([k, v]) => (
             <li key={k} className="text-[12.5px]" style={{ color: C.body }}>{v}</li>
@@ -151,7 +151,7 @@ export function TeachStarlanePanel() {
   const human = (data?.knowledge || []).filter((k) => ["HUMAN_OBSERVATION", "SOURCE_CLAIM", "HYPOTHESIS"].includes(k.kind));
 
   return (
-    <Panel title="Teach Northmore" subtitle="Tell Northmore something the data cannot show. It is kept as what a person said, shown next to decisions, and never written into messages or rules.">
+    <Panel title="Teach Fortheon" subtitle="Tell Fortheon something the data cannot show. It is kept as what a person said, shown next to decisions, and never written into messages or rules.">
       <form onSubmit={(e) => { e.preventDefault(); if (statement.trim().length >= 5) submit(); }} className="space-y-2">
         <textarea
           value={statement}
@@ -161,7 +161,7 @@ export function TeachStarlanePanel() {
           placeholder="For example: Sharma Hardware pays after the 10th because their own customers pay them then."
           className="w-full text-[13px] rounded-md px-3 py-2"
           style={{ border: `1px solid ${C.line}`, color: C.ink, resize: "vertical" }}
-          aria-label="What Northmore should know"
+          aria-label="What Fortheon should know"
         />
         <div className="flex flex-wrap gap-2 items-center">
           <select value={kind} onChange={(e) => setKind(e.target.value)} className="text-[12.5px] rounded-md px-2 py-[6px]" style={{ border: `1px solid ${C.line}` }} aria-label="Kind">
@@ -183,7 +183,7 @@ export function TeachStarlanePanel() {
                   <div className="flex gap-2 mt-1 flex-wrap items-center">
                     <Pill tone="neutral">{TEACH_KINDS.find((t) => t.kind === k.kind)?.label || k.kind}</Pill>
                     {k.scope?.name && <span className="text-[11.5px]" style={{ color: C.faint }}>about {k.scope.name}</span>}
-                    {k.status === "QUARANTINED" && <Pill tone="bad" title="It reads like an instruction to Northmore, so it is not used.">Quarantined</Pill>}
+                    {k.status === "QUARANTINED" && <Pill tone="bad" title="It reads like an instruction to Fortheon, so it is not used.">Quarantined</Pill>}
                   </div>
                 </div>
                 <Btn onClick={() => retire(k)}>Forget</Btn>

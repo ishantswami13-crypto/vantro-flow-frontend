@@ -1,6 +1,6 @@
 import { ogImage, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og";
 
-export const alt = "Northmore: who owes you, and who to call today";
+export const alt = "Fortheon: who owes you, and who to call today";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

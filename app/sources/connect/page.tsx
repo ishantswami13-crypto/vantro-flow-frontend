@@ -20,7 +20,7 @@ export default function SourcesConnectPage() {
         </nav>
         <h1 style={{ margin: 0, fontFamily: "'Newsreader', Georgia, serif", fontWeight: 400, fontSize: 26, color: "#191917" }}>Connect TallyPrime</h1>
         <p style={{ fontSize: 13.5, color: "#63635F", lineHeight: 1.6, margin: 0 }}>
-          Northmore reads Tally through a small bridge on the computer where Tally runs. It is read-only — it never creates,
+          Fortheon reads Tally through a small bridge on the computer where Tally runs. It is read-only — it never creates,
           edits or deletes anything in Tally — and it uses its own device credential, which you can revoke from Sources at any time.
         </p>
 
@@ -30,7 +30,7 @@ export default function SourcesConnectPage() {
 
         {connected && (
           <div role="status" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", border: "1px solid rgba(71,112,84,0.35)", background: "#FFFFFF", borderRadius: 8, padding: "14px 16px" }}>
-            <p style={{ margin: 0, fontSize: 13.5, color: "#191917" }}>Tally is connected. Northmore is building your business state from the vouchers it received.</p>
+            <p style={{ margin: 0, fontSize: 13.5, color: "#191917" }}>Tally is connected. Fortheon is building your business state from the vouchers it received.</p>
             <Link href="/bridge" style={{ fontSize: 13, fontWeight: 600, color: "#191917" }}>Go to Home →</Link>
           </div>
         )}
