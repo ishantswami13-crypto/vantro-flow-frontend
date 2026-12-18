@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { accessApi, type Platforms } from "@/lib/access";
 
-// Names only the Northmore apps that have a real, published build — as reported
+// Names only the Fortheon apps that have a real, published build — as reported
 // by the backend, which knows only when a signed download is configured.
 // Renders nothing otherwise: the site never implies an app exists before it does.
 const LABEL: Record<keyof Platforms, string> = { windows: "Windows", macos: "macOS", linux: "Linux", android: "Android", ios: "iPhone" };

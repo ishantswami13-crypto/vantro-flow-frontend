@@ -4,7 +4,7 @@ import Link from "next/link";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { OutreachBody } from "@/components/outreach/OutreachPanels";
 
-// Outreach: review the campaign, press START, and Northmore handles sending,
+// Outreach: review the campaign, press START, and Fortheon handles sending,
 // pacing, bounces, opt-outs and follow-ups within policy. Everything here is
 // read from /api/outreach; the backend decides what may be sent and when.
 export default function OutreachPage() {
@@ -14,7 +14,7 @@ export default function OutreachPage() {
         <div>
           <h1 style={{ margin: 0, fontFamily: "'Newsreader', Georgia, serif", fontWeight: 400, fontSize: 26, color: "#191917" }}>Outreach</h1>
           <p style={{ margin: "6px 0 0", fontSize: 13.5, color: "#63635F" }}>
-            Review the campaign, press START. Northmore sends within your limits and stops the moment you say so. It is also listed in{" "}
+            Review the campaign, press START. Fortheon sends within your limits and stops the moment you say so. It is also listed in{" "}
             <Link href="/missions" className="underline">Tasks</Link>.
           </p>
         </div>

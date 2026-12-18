@@ -173,7 +173,7 @@ function SignupForm() {
 
       {step===2&&(
         <form onSubmit={handleSubmit}>
-          <AuthHead step="Step 2 of 2" title="Secure your workspace" lead="Northmore learns how your business works once you're inside." />
+          <AuthHead step="Step 2 of 2" title="Secure your workspace" lead="Fortheon learns how your business works once you're inside." />
           {error&&<AuthError>{error}</AuthError>}
           <div className="sl-auth-form">
             <div className="sl-field">

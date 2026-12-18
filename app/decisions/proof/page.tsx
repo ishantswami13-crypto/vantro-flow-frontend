@@ -9,7 +9,7 @@ import Button from "@/components/ui/Button";
 import { C, Notice, Pill, SectionLabel, Skeleton, Stat } from "@/components/decisions/ui";
 import { decisionsApi, money, pct, shortDate } from "@/lib/decisions";
 
-// The proof screen: is Northmore actually right? Everything here is measured
+// The proof screen: is Fortheon actually right? Everything here is measured
 // against what happened in this business's own data. Where there isn't
 // enough evidence yet, it says so instead of showing a number.
 export default function DecisionProofPage() {
@@ -26,7 +26,7 @@ export default function DecisionProofPage() {
         </Link>
         <h1 className="text-[30px] lg:text-[34px]" style={{ color: C.ink }}>Track record</h1>
         <p className="text-[14px] max-w-[720px] mt-2 mb-8" style={{ color: C.muted }}>
-          How Northmore&apos;s forecasts and recommendations compare with what really happened in your business. Nothing here is a benchmark from elsewhere.
+          How Fortheon&apos;s forecasts and recommendations compare with what really happened in your business. Nothing here is a benchmark from elsewhere.
         </p>
 
         {tr.isLoading && <Skeleton rows={2} />}
@@ -84,7 +84,7 @@ export default function DecisionProofPage() {
             <section className="mt-10">
               <SectionLabel>Earned autonomy</SectionLabel>
               {r.autonomy.perAction.length === 0 ? (
-                <p className="text-[13px]" style={{ color: C.muted }}>No live, verified outcomes yet. Every action needs your approval. Autonomy is only ever raised by you, never by Northmore.</p>
+                <p className="text-[13px]" style={{ color: C.muted }}>No live, verified outcomes yet. Every action needs your approval. Autonomy is only ever raised by you, never by Fortheon.</p>
               ) : (
                 <ul>
                   {r.autonomy.perAction.map((a) => (
@@ -121,7 +121,7 @@ export default function DecisionProofPage() {
             <div>
               <SectionLabel>Replay your history</SectionLabel>
               <p className="text-[13px] max-w-[620px]" style={{ color: C.body }}>
-                Northmore goes back to past dates, sees only what was known then, raises the decisions it would have raised, and checks them against what happened in the following 60 days.
+                Fortheon goes back to past dates, sees only what was known then, raises the decisions it would have raised, and checks them against what happened in the following 60 days.
               </p>
             </div>
             <Button size="sm" variant="secondary" loading={bt.isPending} onClick={() => bt.mutate()}>Run replay</Button>
@@ -135,7 +135,7 @@ export default function DecisionProofPage() {
                 <thead>
                   <tr style={{ color: C.faint }}>
                     <th className="text-left font-normal py-2 pr-3"></th>
-                    <th className="text-right font-normal py-2 pr-3">Northmore</th>
+                    <th className="text-right font-normal py-2 pr-3">Fortheon</th>
                     <th className="text-right font-normal py-2">Simple rule</th>
                   </tr>
                 </thead>

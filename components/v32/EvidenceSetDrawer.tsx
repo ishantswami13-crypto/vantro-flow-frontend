@@ -10,7 +10,7 @@ import type { EvidenceSet, EvidenceItem } from "../../packages/contracts/src/fea
 import { formatMoney, formatNumber } from "@/lib/locale";
 
 const KIND: Record<string, string> = { fact: "Fact", calculated: "Calculated", assumption: "Assumption", estimate: "Estimate", model: "Model" };
-const SOURCE: Record<string, string> = { invoices: "Invoices in Northmore", payments: "Payments", tally: "Tally", your_books: "Your books" };
+const SOURCE: Record<string, string> = { invoices: "Invoices in Fortheon", payments: "Payments", tally: "Tally", your_books: "Your books" };
 
 export function showValue(v: unknown, unit?: string): string {
   if (v === null || v === undefined || v === "") return "—";
@@ -57,7 +57,7 @@ export function EvidenceSetDrawer({ title, record, evidence, onClose, children }
       eyebrow="Evidence"
       titleSize={19}
       subtitle={record ? <span style={{ fontSize: 12.5 }}>{record}</span> : undefined}
-      footer="Conclusion → analysis → evidence → source record. Every figure in Northmore can be traced back to here."
+      footer="Conclusion → analysis → evidence → source record. Every figure in Fortheon can be traced back to here."
     >
       <Section label="Source">
         <Row label="System" value={(evidence?.sources || []).map((s) => SOURCE[s] || s).join(", ") || "—"} />

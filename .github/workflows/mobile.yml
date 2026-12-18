@@ -1,6 +1,6 @@
 name: Mobile
 
-# Northmore for iPhone and Android (mobile/, Expo) and the shared contracts.
+# Fortheon for iPhone and Android (mobile/, Expo) and the shared contracts.
 #   check    every PR/push touching them: typecheck + native JS bundles (iOS and Android)
 #   android  builds an installable APK for internal testing and attaches it to the run
 #

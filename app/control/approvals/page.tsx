@@ -34,7 +34,7 @@ function priorityColor(priority: RankedAction["priority"]): string {
 function actorLabel(action: RankedAction): string {
   if (action.customers?.name) return action.customers.name;
   if (action.customer?.name) return action.customer.name;
-  return "Northmore";
+  return "Fortheon";
 }
 
 function ApprovalRow({
@@ -94,7 +94,7 @@ export default function ControlApprovalsPage() {
       })
       .catch(() => {
         setActions(null);
-        setLoadError("Couldn't reach Northmore's intelligence backend — try again.");
+        setLoadError("Couldn't reach Fortheon's intelligence backend — try again.");
       });
   };
 
@@ -125,7 +125,7 @@ export default function ControlApprovalsPage() {
             Control
           </h1>
           <p className="text-[13.5px] mt-2 max-w-[640px]" style={{ color: "#63635F" }}>
-            Actions waiting on your decision before Northmore carries them out.
+            Actions waiting on your decision before Fortheon carries them out.
           </p>
         </div>
 
@@ -142,7 +142,7 @@ export default function ControlApprovalsPage() {
             {actions !== null && !loadError && actions.length === 0 && (
               <EmptyLine
                 title="No other actions are waiting for a decision right now."
-                body={<>Decisions Northmore raises wait on <Link className="underline" href="/prepared">Approvals</Link>.</>}
+                body={<>Decisions Fortheon raises wait on <Link className="underline" href="/prepared">Approvals</Link>.</>}
               />
             )}
 

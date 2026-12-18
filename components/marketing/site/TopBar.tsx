@@ -146,7 +146,7 @@ export function TopBar() {
     <div ref={wrapRef} className={`tb tb-${theme}${open ? " tb-has-open" : ""}`}>
       <header ref={headerRef} className={`tb-head${scrolled ? " is-scrolled" : ""}`} onMouseLeave={hoverLeave} onMouseEnter={hoverStay}>
         <nav className="tb-bar" aria-label="Main navigation">
-          <Link href="/" aria-label="Northmore home" className="tb-mark"><StarlaneWordmark height={26} title={null} /></Link>
+          <Link href="/" aria-label="Fortheon home" className="tb-mark"><StarlaneWordmark height={26} title={null} /></Link>
           <ul className="tb-items">
             {[...MENUS.slice(0, 2), PLAIN[0], PLAIN[1], ...MENUS.slice(2)].map((item) => {
               if ("href" in item) {

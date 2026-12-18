@@ -4,7 +4,7 @@ import { Cite } from "./Cite";
 import type { ComponentCitations, Citations } from "./citations";
 import type { SignalImpact, ImpactComponent } from "@/lib/api";
 
-// "How Northmore got here" — the cause-to-consequence trace written as
+// "How Fortheon got here" — the cause-to-consequence trace written as
 // numbered reasoning steps, each carrying a citation into the Sources
 // rail. No step exists without a real number or fact behind it.
 function Step({ index, title, detail, cites, last = false, tone }: {

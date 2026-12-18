@@ -48,7 +48,7 @@ const TABS: { key: TabKey; label: string }[] = [
 
 const EMPTY_COPY: Record<TabKey, { title: string; body: string }> = {
   for_you: {
-    title: "Nothing Northmore has flagged for you right now",
+    title: "Nothing Fortheon has flagged for you right now",
     body: "Triggered watches, detected opportunities and forecast risk for your business appear here. There isn't any right now.",
   },
   needs_you: {
@@ -57,7 +57,7 @@ const EMPTY_COPY: Record<TabKey, { title: string; body: string }> = {
   },
   upcoming: {
     title: "Nothing scheduled to be prepared",
-    body: "Work Northmore prepares ahead of a known date will appear here.",
+    body: "Work Fortheon prepares ahead of a known date will appear here.",
   },
   completed: {
     title: "No completed items",
@@ -123,7 +123,7 @@ function PreparedCardView({
       </div>
       <div style={{ fontSize: 15, fontWeight: 500, color: "#191917", marginBottom: 8, lineHeight: 1.45 }}>{card.summary}</div>
       {card.detail ? <div style={{ fontSize: 12.5, color: "#63635F", marginBottom: 6 }}>{card.detail}</div> : null}
-      <div style={{ fontSize: 12.5, color: "#63635F", marginBottom: 14 }}>Source: {SOURCE_LABEL[card.source] || "Northmore"}</div>
+      <div style={{ fontSize: 12.5, color: "#63635F", marginBottom: 14 }}>Source: {SOURCE_LABEL[card.source] || "Fortheon"}</div>
       {primaryIsApprove && card.approve_does && <div style={{ fontSize: 12, color: "#63635F", marginBottom: 12 }}>{card.approve_does}</div>}
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <button
@@ -180,7 +180,7 @@ export default function PreparedPage() {
     return api.intelligence.prepared(user.id)
       .then((res) => { setData(res); setError(null); })
       .catch(() => {
-        setError("Couldn't reach Northmore's intelligence backend.");
+        setError("Couldn't reach Fortheon's intelligence backend.");
         setData(emptyResponse());
       });
   };
@@ -196,7 +196,7 @@ export default function PreparedPage() {
       .then((res) => { if (!cancelled) setData(res); })
       .catch(() => {
         if (cancelled) return;
-        setError("Couldn't reach Northmore's intelligence backend.");
+        setError("Couldn't reach Fortheon's intelligence backend.");
         setData(emptyResponse());
       });
     return () => { cancelled = true; };
@@ -309,7 +309,7 @@ export default function PreparedPage() {
 }
 
 // The top of "Needs you", as on the public site's receivables review: one
-// line on what Northmore reviewed, then light tiles. Every figure comes from
+// line on what Fortheon reviewed, then light tiles. Every figure comes from
 // the same decisions summary the Decisions page shows.
 function ReviewSummary({ reviewedAt, overdue, waiting, prepared, deadlines, atStake }: {
   reviewedAt: string | null;
@@ -323,7 +323,7 @@ function ReviewSummary({ reviewedAt, overdue, waiting, prepared, deadlines, atSt
     <section style={{ margin: "6px 0 22px" }}>
       <p className="ds-line">
         <span className="cc-banner-mark"><StarlaneMark variant="glyph" size={10} /></span>
-        <b>{overdue != null && overdue > 0 ? `Northmore reviewed ${overdue} overdue invoice${overdue === 1 ? "" : "s"} for you` : "Northmore reviewed your ledger"}</b>
+        <b>{overdue != null && overdue > 0 ? `Fortheon reviewed ${overdue} overdue invoice${overdue === 1 ? "" : "s"} for you` : "Fortheon reviewed your ledger"}</b>
         {reviewedAt ? <span>&nbsp;{relTime(reviewedAt)}</span> : null}
       </p>
       <div className="ds-tiles">

@@ -1,9 +1,9 @@
 import { WORDMARK_PATH, WORDMARK_VIEWBOX } from "./wordmark";
 
-// The official Northmore wordmark (brand/northmore-wordmark.svg), drawn from its
+// The official Fortheon wordmark (brand/fortheon-wordmark.svg), drawn from its
 // outline so it is identical everywhere and inherits currentColor. Set the
 // height; the width follows the lockup's proportions.
-export default function StarlaneWordmark({ height = 20, fluid = false, className, title = "Northmore", fill = "currentColor" }: {
+export default function StarlaneWordmark({ height = 20, fluid = false, className, title = "Fortheon", fill = "currentColor" }: {
   /** Pixel height. Ignored when fluid. */
   height?: number;
   /** Fill the container's width instead, keeping proportions. */

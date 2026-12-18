@@ -28,7 +28,7 @@ export function BusinessSummarySection({ brain, brainSection }: BusinessSummaryS
       return (
         <EmptyState
           title="The sales and profit summary is off for this account"
-          message="Your data is unaffected. Write to Northmore support to turn it on."
+          message="Your data is unaffected. Write to Fortheon support to turn it on."
         />
       );
     }

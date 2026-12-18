@@ -106,7 +106,7 @@ export default function GiveWork({ agents, fixedKey, autoFocus = false, title }:
           ))}
         </div>
       )}
-      <p className="gw-note">Agents read and analyse your data and prepare work for you. None sends a message or changes a record on its own: anything that would leave Northmore waits for your approval.</p>
+      <p className="gw-note">Agents read and analyse your data and prepare work for you. None sends a message or changes a record on its own: anything that would leave Fortheon waits for your approval.</p>
     </section>
   );
 }

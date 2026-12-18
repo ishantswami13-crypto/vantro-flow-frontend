@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Download health check: proves a download URL hands out the real Northmore
+// Download health check: proves a download URL hands out the real Fortheon
 // installer, not a page. Downloads the whole file, following redirects.
 //
 //   node scripts/check-download.mjs <url> [--type exe|msi] [--manifest <url>] [--min-bytes N]

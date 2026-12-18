@@ -1,4 +1,4 @@
-// Northmore's app icon set, drawn on the same grid as the public site's
+// Fortheon's app icon set, drawn on the same grid as the public site's
 // glyphs (components/marketing/home/Glyph.tsx): 16px, 1.25 stroke, square
 // caps, mitred joins, currentColor. Geometric and quiet, so they sit next to
 // text without competing with it. Export names are unchanged from the

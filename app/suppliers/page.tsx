@@ -308,7 +308,7 @@ export default function SuppliersPage() {
                           </div>
 
                           {items.length > 0 ? (
-                            // Northmore V32 shared table (handoff §12) — replaces the
+                            // Fortheon V32 shared table (handoff §12) — replaces the
                             // previous hand-rolled .table-premium markup here.
                             <DataTable
                               rowKey={(_item, idx) => `${purchase.id}-${idx}`}

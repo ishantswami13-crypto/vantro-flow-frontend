@@ -35,7 +35,7 @@ export default function ScanHistoryPage() {
   const [kind, setKind] = useState<"all" | "conversations" | "decisions">("all");
 
   // One list, newest first: conversations on this device and every decision
-  // Northmore raised, like the activity table on the public site's views.
+  // Fortheon raised, like the activity table on the public site's views.
   const q = query.trim().toLowerCase();
   type Row = { id: string; at: string; title: string; sub: string; href: string; kind: "conversation" | "decision"; threadId?: string };
   const convs: Row[] = (threads || [])
@@ -59,7 +59,7 @@ export default function ScanHistoryPage() {
       <div className="flex flex-col" style={{ gap: 20 }}>
         <PageHeader
           title="History"
-          subtitle="Your conversations and the decisions Northmore raised, newest first"
+          subtitle="Your conversations and the decisions Fortheon raised, newest first"
           right={<Button href="/bridge"><IconPlus size={14} /> New conversation</Button>}
         />
 
@@ -82,7 +82,7 @@ export default function ScanHistoryPage() {
         {!loading && rows.length === 0 && (
           <EmptyLine icon={<IconHistory size={17} />}
             title={q ? "Nothing matches" : "No history yet"}
-            body={q ? "Search looks through every question, answer and decision title." : "Questions you ask and decisions Northmore raises appear here so you can pick them up again."} />
+            body={q ? "Search looks through every question, answer and decision title." : "Questions you ask and decisions Fortheon raises appear here so you can pick them up again."} />
         )}
 
         {groups.map(g => (

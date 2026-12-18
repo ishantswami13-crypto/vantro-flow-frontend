@@ -113,15 +113,15 @@ export default function BankMatchingPage() {
             <input ref={fileRef} type="file" accept=".csv,text/csv" className="sr-only" onChange={onFile} aria-label="Choose a bank statement CSV" />
             {rows.length > 0 && <button type="button" className="sp-btn" onClick={exportCsv}>Download as CSV</button>}
             <button type="button" className="sp-btn" onClick={() => fileRef.current?.click()}>Import statement</button>
-            <button type="button" className="sp-go" onClick={() => ask("Match my bank receipts against my open invoices and list every gap: unpaid, part-paid, or paid without an invoice.")}><StarlaneMark variant="glyph" size={10} /> Ask Northmore</button>
+            <button type="button" className="sp-go" onClick={() => ask("Match my bank receipts against my open invoices and list every gap: unpaid, part-paid, or paid without an invoice.")}><StarlaneMark variant="glyph" size={10} /> Ask Fortheon</button>
           </div>
         </div>
 
         <div className="sp-summary" style={{ marginBottom: 0 }}>
           <span className="sp-summary-m"><StarlaneMark variant="glyph" size={9} /></span>
           {loading ? "Matching your bank lines…"
-            : rows.length === 0 ? <span>Import a bank statement and Northmore matches each receipt to the invoice it settles.</span>
-            : <span>Northmore matched {count(["suggested", "matched"])} of {rows.length} receipt{rows.length === 1 ? "" : "s"} to open invoices <span style={{ color: "#8F8A81" }}>from your statements and ledger</span></span>}
+            : rows.length === 0 ? <span>Import a bank statement and Fortheon matches each receipt to the invoice it settles.</span>
+            : <span>Fortheon matched {count(["suggested", "matched"])} of {rows.length} receipt{rows.length === 1 ? "" : "s"} to open invoices <span style={{ color: "#8F8A81" }}>from your statements and ledger</span></span>}
         </div>
 
         {note && <p role={note.tone === "err" ? "alert" : "status"} className="cc-note" style={{ margin: 0, color: note.tone === "err" ? "#A3392E" : "#2F6B45" }}>{note.text}</p>}
@@ -166,7 +166,7 @@ export default function BankMatchingPage() {
         </nav>
 
         <div className="sp-table">
-          <div className="sp-tr sp-th sp-tr-rv"><span>Bank line</span><span>Status</span><span>Northmore summary</span><span className="sp-right">Amount</span></div>
+          <div className="sp-tr sp-th sp-tr-rv"><span>Bank line</span><span>Status</span><span>Fortheon summary</span><span className="sp-right">Amount</span></div>
           {loading && <div className="sp-empty">Loading…</div>}
           {(txnsQ.isError || invoicesQ.isError) && <div className="sp-empty" role="alert" style={{ color: "#A3392E" }}>Couldn’t load your {txnsQ.isError ? "bank lines" : "invoices"}. Try again in a moment.</div>}
           {!loading && rows.length === 0 && !txnsQ.isError && (
@@ -215,7 +215,7 @@ export default function BankMatchingPage() {
           </section>
         )}
 
-        <p className="cc-note" style={{ margin: 0 }}>Matches are suggestions worked out from your statements and open invoices. Northmore does not mark an invoice paid: record the payment in your books and it arrives with the next sync.</p>
+        <p className="cc-note" style={{ margin: 0 }}>Matches are suggestions worked out from your statements and open invoices. Fortheon does not mark an invoice paid: record the payment in your books and it arrives with the next sync.</p>
       </div>
     </DashboardLayout>
   );

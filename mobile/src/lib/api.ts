@@ -1,4 +1,4 @@
-// The Northmore API client for the phone app. Sessions live in the iOS Keychain
+// The Fortheon API client for the phone app. Sessions live in the iOS Keychain
 // / Android Keystore via expo-secure-store (this device only, available after
 // unlock) — never AsyncStorage or any file.
 import * as SecureStore from 'expo-secure-store';

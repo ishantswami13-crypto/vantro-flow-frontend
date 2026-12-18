@@ -18,7 +18,7 @@ import { PageHeader } from "@/components/v32/ui";
 // The files are real rows from GET /api/vault (backend lib/domain/vault):
 // spreadsheets it uploaded, one ledger per customer built from its invoices,
 // and the outputs its agents produced. Asking sends the question to
-// Ask Northmore with the chosen folder as context.
+// Ask Fortheon with the chosen folder as context.
 
 type Item = {
   id: string; name: string; category: string; type: string; status?: string; modified_at: string | null;

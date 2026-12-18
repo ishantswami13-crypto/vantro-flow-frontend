@@ -1,7 +1,7 @@
 // Which product names on the public site have a brand mark we can show.
 // Marks come from simple-icons (lib/registry/brandIcons.ts, CC0 SVG data);
 // each is a trademark of its owner and is shown only to say which products
-// Northmore reads from today or plans to (status on /integrations). Products
+// Fortheon reads from today or plans to (status on /integrations). Products
 // with no entry here (Microsoft, Slack, Salesforce, TallyPrime and others whose
 // marks simple-icons does not carry) are shown by name, never a redrawn logo.
 

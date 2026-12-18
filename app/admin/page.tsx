@@ -31,7 +31,7 @@ export default function AdminPage() {
         headers: { ...authHeaders() }, credentials: "include",
       });
       const data = await res.json();
-      if (res.status === 403) throw new Error("This page is only for Northmore administrators.");
+      if (res.status === 403) throw new Error("This page is only for Fortheon administrators.");
       if (!res.ok) throw new Error(data.error || "Failed to load stats");
       setStats(data.stats);
     } catch (err: any) {
@@ -53,7 +53,7 @@ export default function AdminPage() {
             <FiZap size={16} className="text-white" />
           </div>
           <div>
-            <h1 className="font-bold text-primary text-lg">Northmore Admin</h1>
+            <h1 className="font-bold text-primary text-lg">Fortheon Admin</h1>
             <p className="text-xs text-muted">Founder analytics — private</p>
           </div>
         </div>

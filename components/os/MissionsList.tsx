@@ -1,7 +1,7 @@
 "use client";
 
-// MISSIONS: everything Northmore is handling, in one list. A mission is
-// either a decision you told Northmore to handle or a workflow you deployed.
+// MISSIONS: everything Fortheon is handling, in one list. A mission is
+// either a decision you told Fortheon to handle or a workflow you deployed.
 // Its state and outcome come from the backend (GET /api/os/missions), which
 // derives them from the decision, its contract and its action runs, or from
 // the workflow's runs and items. "Steps ran" is never shown as "it worked":
@@ -67,7 +67,7 @@ export function MissionsList({ all, filter, loading, error, agentNames }: { all:
     return (
       <EmptyLine
         title="Nothing is being handled yet."
-        body={<>Open a decision in <Link className="underline" href="/prepared">Approvals</Link> and choose Handle it, or deploy a proposed workflow. Northmore runs it in shadow mode first.</>}
+        body={<>Open a decision in <Link className="underline" href="/prepared">Approvals</Link> and choose Handle it, or deploy a proposed workflow. Fortheon runs it in shadow mode first.</>}
       />
     );
   }

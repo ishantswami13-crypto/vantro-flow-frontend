@@ -42,7 +42,7 @@ export default function Scan() {
       const reply = await api.ask(next, state.status === 'signed_in' ? state.boot?.organization.name : null);
       setTurns([...next, { role: 'assistant', content: reply.message || '(no answer)' }]);
     } catch (e) {
-      setErr(e instanceof OfflineError ? 'Northmore cannot be reached. Your question was not sent.' : (e as Error).message);
+      setErr(e instanceof OfflineError ? 'Fortheon cannot be reached. Your question was not sent.' : (e as Error).message);
       setTurns(turns); setText(question);
     } finally { setBusy(false); setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 60); }
   }

@@ -1,5 +1,5 @@
 // Data loading with honest staleness. The last good answer is kept in memory
-// (never on disk) with the time it was fetched; when Northmore cannot be
+// (never on disk) with the time it was fetched; when Fortheon cannot be
 // reached the screen keeps showing it, labelled "as of <time>", instead of
 // blanking or pretending it is live.
 import { useCallback, useEffect, useRef, useState } from 'react';

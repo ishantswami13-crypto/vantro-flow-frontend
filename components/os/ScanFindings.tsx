@@ -1,6 +1,6 @@
 "use client";
 
-// SCAN: what Northmore discovered in the data. Process map, bottleneck,
+// SCAN: what Fortheon discovered in the data. Process map, bottleneck,
 // documented vs actual, automation candidates with their score components,
 // business opportunities and the constraint. All computed by the backend.
 
@@ -25,7 +25,7 @@ export function ScanFindings() {
   return (
     <div className="space-y-4" style={{ width: "100%" }}>
       <Panel
-        title="What Northmore found in your data"
+        title="What Fortheon found in your data"
         subtitle={scan ? `Last scan ${relTime(scan.asOf)}. Deterministic: no language model decides a number here.` : "Scan rebuilds how invoices turn into cash, finds where it slows down, and proposes only what it can measure."}
         right={<Btn primary onClick={run} disabled={busy}>{busy ? "Scanning…" : scan ? "Scan again" : "Run scan"}</Btn>}
       >
@@ -124,7 +124,7 @@ function AutomationPanel({ scan }: { scan: ScanResult }) {
             </div>
             <Row>
               <p className="text-[13px]" style={{ color: C.body }}><strong style={{ fontWeight: 600 }}>Trigger:</strong> {a.trigger.days}+ days overdue. {a.trigger.why}</p>
-              <p className="text-[13px] mt-1" style={{ color: C.body }}><strong style={{ fontWeight: 600 }}>Without Northmore:</strong> {a.baseline.label}</p>
+              <p className="text-[13px] mt-1" style={{ color: C.body }}><strong style={{ fontWeight: 600 }}>Without Fortheon:</strong> {a.baseline.label}</p>
               <p className="text-[13px] mt-1" style={{ color: C.body }}><strong style={{ fontWeight: 600 }}>Past the trigger today:</strong> {a.inScopeNow.customers} customers, {money(a.inScopeNow.amount)}.</p>
               <p className="text-[12px] mt-2" style={{ color: C.muted }}>{a.steps.deterministic} of {a.steps.total} steps are rules, {a.steps.agent} is drafted by an agent, {a.steps.human} stay with a person ({a.steps.humanDetail.toLowerCase()}).</p>
               <ul className="mt-2 space-y-[2px]">

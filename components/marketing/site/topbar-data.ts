@@ -1,5 +1,5 @@
 // Content for the public top bar. Every link points at a real page or a real
-// section id on it. Featured cards pair sources and outcomes Northmore works
+// section id on it. Featured cards pair sources and outcomes Fortheon works
 // with today; they are not customer logos.
 
 export type MenuLink = { href: string; label: string };
@@ -16,7 +16,7 @@ export const PLAIN: MenuLink[] = [
 ];
 
 export const LOGIN: Array<[string, string, string]> = [
-  ["/login", "Northmore", "Sign in to your business"],
+  ["/login", "Fortheon", "Sign in to your business"],
   ["/download", "Desktop bridge", "Connect TallyPrime on Windows"],
 ];
 
@@ -33,7 +33,7 @@ export const MENUS: Menu[] = [
     ],
     featured: {
       href: "/platform#film",
-      title: "One Morning in the Northmore Command Center",
+      title: "One Morning in the Fortheon Command Center",
       blurb: "Invoices reviewed overnight, the evidence behind every figure, and an agent preparing the reminder you approve once.",
       pairs: [["TallyPrime", "Receivables"], ["Bank statements", "Payments"], ["Stock exports", "Cash at risk"], ["Promises", "Who to call"]],
     },
@@ -63,7 +63,7 @@ export const MENUS: Menu[] = [
     featured: {
       href: "/security",
       title: "Read-Only by Design",
-      blurb: "Nothing in your books is created, changed or deleted. See each control, and what Northmore does not claim.",
+      blurb: "Nothing in your books is created, changed or deleted. See each control, and what Fortheon does not claim.",
       pairs: [["Read-only", "0 writes"], ["Sourced", "Every figure"], ["Approved", "Every message"], ["Scoped", "One business"]],
     },
   },
@@ -71,12 +71,12 @@ export const MENUS: Menu[] = [
     id: "company",
     label: "Company",
     cols: [
-      { h: "Company", links: [l("/company", "About Northmore"), l("/pricing", "Pricing & Pilots"), l("/access", "Request a Demo")] },
+      { h: "Company", links: [l("/company", "About Fortheon"), l("/pricing", "Pricing & Pilots"), l("/access", "Request a Demo")] },
       { h: "Legal", links: [l("/terms", "Terms"), l("/privacy", "Privacy"), l("/security", "Security")] },
     ],
     featured: {
       href: "/company",
-      title: "Why We Built Northmore",
+      title: "Why We Built Fortheon",
       blurb: "Owners should know who owes them, who broke a promise and what cash is at risk, before the working day starts.",
       pairs: [["Who owes you", "Today"], ["Broken promises", "This week"], ["Cash at risk", "This month"], ["What to do", "Now"]],
     },

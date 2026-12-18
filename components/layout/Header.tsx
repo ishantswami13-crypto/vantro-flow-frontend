@@ -22,7 +22,7 @@ export default function Header({ onMenuToggle, pageTitle }: HeaderProps) {
       >
         <FiMenu size={17} />
       </button>
-      <Link href="/bridge" style={{ fontFamily: "'Newsreader', Georgia, serif", fontSize: 19, color: "#F8F7F4", letterSpacing: "-0.3px" }}>Northmore</Link>
+      <Link href="/bridge" style={{ fontFamily: "'Newsreader', Georgia, serif", fontSize: 19, color: "#F8F7F4", letterSpacing: "-0.3px" }}>Fortheon</Link>
       {pageTitle && <span className="truncate" style={{ fontSize: 13, color: "#A9A59E" }}>{pageTitle}</span>}
     </header>
   );

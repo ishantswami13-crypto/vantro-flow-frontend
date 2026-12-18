@@ -1,4 +1,4 @@
-// MEMORY on the phone: what Northmore learned, where from; confirm, correct or
+// MEMORY on the phone: what Fortheon learned, where from; confirm, correct or
 // forget.
 import { useState } from 'react';
 import { TextInput, View } from 'react-native';
@@ -15,9 +15,9 @@ export default function MemoryScreen() {
   return (
     <Screen r={r} title="Memory" aside={<Stale r={r} />}>
       <Back />
-      <T v="small">How your customers pay and how missions went. Inferred things are Northmore’s reading of your books — confirm, correct or forget them.</T>
+      <T v="small">How your customers pay and how missions went. Inferred things are Fortheon’s reading of your books — confirm, correct or forget them.</T>
       <Loaded r={r}>
-        {(list) => list.length === 0 ? <Card><Empty title="Nothing remembered yet.">Northmore learns a customer’s payment timing once it has three paid invoices with due and payment dates.</Empty></Card>
+        {(list) => list.length === 0 ? <Card><Empty title="Nothing remembered yet.">Fortheon learns a customer’s payment timing once it has three paid invoices with due and payment dates.</Empty></Card>
           : <View style={{ gap: 10 }}>{list.map((m) => <Item key={m.id} m={m} onChange={() => void r.reload()} />)}</View>}
       </Loaded>
     </Screen>

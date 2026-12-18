@@ -15,7 +15,7 @@ import { api, type Connector, type CortexHealthResponse, type UserSettings } fro
 import { HistoryTable } from "@/components/hv/Pieces";
 import { auditRows, AUDIT_COLUMNS, AUDIT_TEMPLATE } from "@/components/control/AuditHistory";
 
-// Control — what Northmore can see, what it's doing, and whether it's
+// Control — what Fortheon can see, what it's doing, and whether it's
 // right. Overview is built from ONLY two real endpoints that already
 // exist (api.connectors.list, api.cortexHealth). No "Understanding"
 // layer (entity/relationship coverage) is shown, because no backend
@@ -53,7 +53,7 @@ function timeSince(iso: string | null): string {
 }
 
 // The same list and the same "connected" rule as Data sources, so the two
-// pages never disagree about what Northmore can read.
+// pages never disagree about what Fortheon can read.
 const CONNECTED_HEALTH = ["healthy", "syncing", "connected", "delayed", "stale", "error"];
 const HEALTH_LABEL: Record<string, { label: string; color: string }> = {
   healthy: { label: "Healthy", color: "#477054" },
@@ -68,7 +68,7 @@ const isConnectedSource = (c: Connector) => c.authType !== "public_feed" && CONN
 function ConnectionSection({ connections }: { connections: Connector[] }) {
   if (connections.length === 0) {
     return (
-      <EmptyLine title="No sources connected yet." body="Connect a business system so Northmore can reason from real, current data." action={<Button small href="/sources">Open Sources</Button>} />
+      <EmptyLine title="No sources connected yet." body="Connect a business system so Fortheon can reason from real, current data." action={<Button small href="/sources">Open Sources</Button>} />
     );
   }
   return (
@@ -200,7 +200,7 @@ function OverviewTab() {
       </div>
 
       <div>
-        <SectionLabel>What Northmore is allowed to do</SectionLabel>
+        <SectionLabel>What Fortheon is allowed to do</SectionLabel>
         <div style={{ fontSize: 12.5, color: "#63635F", marginBottom: 10 }}>The same four levels used on every agent.</div>
         <PolicyRows />
       </div>
@@ -297,7 +297,7 @@ function PermissionsTab() {
     <div>
       <SectionLabel>Organization-wide policy</SectionLabel>
       <div style={{ fontSize: 12.5, color: "#63635F", marginBottom: 10, maxWidth: 640 }}>
-        This governs every agent in Northmore. It applies the same way to all agents and cannot be changed per agent.
+        This governs every agent in Fortheon. It applies the same way to all agents and cannot be changed per agent.
       </div>
       <PolicyRows />
     </div>
@@ -308,7 +308,7 @@ function AutomationTab() {
   return (
     <div className="max-w-[640px] space-y-3 text-[13.5px]" style={{ color: "#63635F" }}>
       <p>
-        Automations in Northmore are workflows you deploy from a proposal on{" "}
+        Automations in Fortheon are workflows you deploy from a proposal on{" "}
         <Link className="underline" href="/prepared">Approvals</Link>. Each one starts in shadow mode, never sends a message on its own,
         and has an action budget per run.
       </p>
@@ -330,7 +330,7 @@ function ControlPageInner() {
   return (
     <DashboardLayout pageTitle="Control">
       <div style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", gap: 18 }}>
-        <PageHeader title="Control" subtitle="What Northmore may see, prepare and do" />
+        <PageHeader title="Control" subtitle="What Fortheon may see, prepare and do" />
         <ControlSummary />
 
         <ControlSubnav active={tab} />
@@ -354,7 +354,7 @@ export default function ControlPage() {
   );
 }
 
-// The summary line and tiles from the landing product views: what Northmore
+// The summary line and tiles from the landing product views: what Fortheon
 // is connected to, what waits on the owner and what it ran without acting.
 function ControlSummary() {
   const connections = useQuery<{ success: boolean; connectors: Connector[] }>({ queryKey: ["control-connectors"], queryFn: () => api.connectors.list(), staleTime: 25_000 });
@@ -366,7 +366,7 @@ function ControlSummary() {
   const loading = connections.isLoading || decisions.isLoading;
   return (
     <>
-      <ReviewLine>Northmore may observe, prepare and propose. Anything that changes your business waits for your approval{waiting ? `, and ${waiting} decision${waiting === 1 ? " is" : "s are"} waiting now` : ""}.</ReviewLine>
+      <ReviewLine>Fortheon may observe, prepare and propose. Anything that changes your business waits for your approval{waiting ? `, and ${waiting} decision${waiting === 1 ? " is" : "s are"} waiting now` : ""}.</ReviewLine>
       <StatTiles loading={loading} items={[
         { value: connected, label: "Connected sources" },
         { value: waiting, label: "Waiting for your approval" },

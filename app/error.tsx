@@ -12,7 +12,7 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error('[Northmore Error]', error);
+    console.error('[Fortheon Error]', error);
   }, [error]);
 
   const errorId = error.requestId || 'UNKNOWN';

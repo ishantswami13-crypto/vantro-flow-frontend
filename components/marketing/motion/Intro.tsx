@@ -5,22 +5,22 @@ import { STARLANE_S_PATH } from "@/components/brand/StarlaneMark";
 import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
 
 // The opening of the site, in five beats on a dark stage:
-//   1. the serif N is traced in a single hairline of light,
-//   2. ink rises up through it from the base, filling it northward,
-//   3. the N settles down to logo size as its tile forms around it,
-//   4. the Northmore wordmark unmasks beside it,
+//   1. the serif F is traced in a single hairline of light,
+//   2. ink rises up through it from the base, filling it upward,
+//   3. the F settles down to logo size as its tile forms around it,
+//   4. the Fortheon wordmark unmasks beside it,
 //   5. the stage lifts away to reveal the page.
 // The mark is the same geometry as StarlaneMark's tile. It plays once per visit
 // (sessionStorage), can be skipped with a click, scroll or any key, and never
 // plays under reduced motion. A tiny inline script hides it before first paint
 // on repeat visits so it never flashes.
 
-const KEY = "nm_intro_v2";
+const KEY = "ft_intro_v1";
 const HOLD_MS = 3300;
 const LIFT_MS = 1000;
 const GATE = `try{if(sessionStorage.getItem('${KEY}')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('sl-intro-seen')}catch(e){}`;
-// Same placement as the tile variant of StarlaneMark (N at 46% of the tile).
-const N_TRANSFORM = "translate(27.04 27.04) scale(0.04592)";
+// Same placement as the tile variant of StarlaneMark (F at 48% of the tile).
+const F_TRANSFORM = "translate(25.92 25.92) scale(0.04816)";
 
 export function Intro() {
   const [gone, setGone] = useState(false);
@@ -56,8 +56,8 @@ export function Intro() {
               </defs>
               <rect className="sl-intro-tilebg" width="100" height="100" rx="22" />
               <rect className="sl-intro-edge" x=".5" y=".5" width="99" height="99" rx="21.5" pathLength={1} />
-              <g clipPath="url(#sl-intro-rise)"><path className="sl-intro-fill" transform={N_TRANSFORM} d={STARLANE_S_PATH} /></g>
-              <path className="sl-intro-trace" transform={N_TRANSFORM} d={STARLANE_S_PATH} pathLength={1} />
+              <g clipPath="url(#sl-intro-rise)"><path className="sl-intro-fill" transform={F_TRANSFORM} d={STARLANE_S_PATH} /></g>
+              <path className="sl-intro-trace" transform={F_TRANSFORM} d={STARLANE_S_PATH} pathLength={1} />
             </svg>
           </span>
           <span className="sl-intro-wm"><StarlaneWordmark height={46} title={null} /></span>

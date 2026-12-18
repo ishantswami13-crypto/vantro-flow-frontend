@@ -443,7 +443,7 @@ export const ITEM_STATUS_LABEL: Record<string, string> = {
 export const KIND_LABEL: Record<string, string> = {
   OBSERVED_FACT: 'Observed facts',
   SOURCE_CLAIM: 'From documents',
-  HUMAN_OBSERVATION: 'What people told Northmore',
+  HUMAN_OBSERVATION: 'What people told Fortheon',
   INFERENCE: 'Inferences',
   HYPOTHESIS: 'Hypotheses',
   LEARNED_PATTERN: 'Learned patterns',

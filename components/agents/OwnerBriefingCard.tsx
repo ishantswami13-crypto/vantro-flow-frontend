@@ -176,7 +176,7 @@ export default function OwnerBriefingCard({ data, loading, error, fetchedAt }: P
       >
         <div className="flex items-center gap-1.5 mb-2.5">
           <FiCpu size={11} className="text-accent" />
-          <p className="text-2xs font-bold text-accent uppercase tracking-wider">Northmore Intelligence</p>
+          <p className="text-2xs font-bold text-accent uppercase tracking-wider">Fortheon Intelligence</p>
         </div>
         <div className="flex gap-2 items-center">
           <span className="w-3 h-3 border-2 border-accent/30 border-t-accent rounded-full animate-spin shrink-0" />
@@ -195,7 +195,7 @@ export default function OwnerBriefingCard({ data, loading, error, fetchedAt }: P
       >
         <div className="flex items-center gap-1.5">
           <FiAlertTriangle size={11} className="text-danger" />
-          <p className="text-2xs font-bold text-danger uppercase tracking-wider">Northmore Intelligence</p>
+          <p className="text-2xs font-bold text-danger uppercase tracking-wider">Fortheon Intelligence</p>
           <span className="ml-auto text-2xs text-muted">Unavailable</span>
         </div>
         <p className="text-xs text-muted mt-1.5">
@@ -214,7 +214,7 @@ export default function OwnerBriefingCard({ data, loading, error, fetchedAt }: P
       >
         <div className="flex items-center gap-1.5">
           <FiWifiOff size={11} className="text-muted" />
-          <p className="text-2xs font-bold text-muted uppercase tracking-wider">Northmore Intelligence</p>
+          <p className="text-2xs font-bold text-muted uppercase tracking-wider">Fortheon Intelligence</p>
           <span className="ml-auto text-2xs text-muted/60">Offline</span>
         </div>
         <p className="text-xs text-muted mt-1.5">
@@ -233,12 +233,12 @@ export default function OwnerBriefingCard({ data, loading, error, fetchedAt }: P
       >
         <div className="flex items-center gap-1.5 mb-2">
           <FiCpu size={11} className="text-accent/60" />
-          <p className="text-2xs font-bold text-accent/60 uppercase tracking-wider">Northmore Intelligence</p>
+          <p className="text-2xs font-bold text-accent/60 uppercase tracking-wider">Fortheon Intelligence</p>
           <span className="ml-auto text-2xs text-muted/60">Building evidence</span>
         </div>
         <p className="text-xs text-secondary leading-relaxed">
           No verified evidence yet. Add invoices, customers, payments, sales, or business
-          activity so Northmore can generate a safe briefing.
+          activity so Fortheon can generate a safe briefing.
         </p>
         {ec.fallback_reason && (
           <p className="text-2xs text-muted/50 mt-1">
@@ -261,7 +261,7 @@ export default function OwnerBriefingCard({ data, loading, error, fetchedAt }: P
       {/* Header */}
       <div className="px-3.5 pt-3 pb-2 flex items-center gap-1.5">
         <FiCpu size={11} className="text-accent" />
-        <p className="text-2xs font-bold text-accent uppercase tracking-wider">Northmore Intelligence</p>
+        <p className="text-2xs font-bold text-accent uppercase tracking-wider">Fortheon Intelligence</p>
         <div className="ml-auto flex items-center gap-1.5">
           <FiCheckCircle size={9} className="text-success" />
           <span className="text-2xs text-muted">{fetchedTime ?? ""}</span>

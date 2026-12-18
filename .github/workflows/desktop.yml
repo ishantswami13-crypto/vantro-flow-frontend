@@ -179,7 +179,7 @@ jobs:
             if ($p.HasExited) { throw "Starlane exited within 15 s (exit code $($p.ExitCode))" }
             $p.Refresh()
             Write-Output "Running: pid $($p.Id), window title '$($p.MainWindowTitle)'"
-            if ($p.MainWindowTitle -and $p.MainWindowTitle -ne 'Northmore') { throw "Window title is '$($p.MainWindowTitle)'" }
+            if ($p.MainWindowTitle -and $p.MainWindowTitle -ne 'Fortheon') { throw "Window title is '$($p.MainWindowTitle)'" }
             # Single instance: a second launch must hand over to the first and exit.
             $second = Start-Process -FilePath $exe -PassThru
             Start-Sleep -Seconds 6

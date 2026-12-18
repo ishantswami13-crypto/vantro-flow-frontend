@@ -1,6 +1,6 @@
 "use client";
 
-// MEMORY: what Northmore has learned. Workflow outcomes are checked in the
+// MEMORY: what Fortheon has learned. Workflow outcomes are checked in the
 // ledger (a payment arrived, not "a message was prepared") and compared
 // with what was expected without any action. Knowledge stays split by kind:
 // a person's remark is never shown as a measured pattern.
@@ -78,8 +78,8 @@ export function MemoryLearning() {
         )}
       </Panel>
 
-      <Panel title="What Northmore knows" subtitle="Kept apart by where it came from. Only learned patterns are measured, and each shows its sample size.">
-        {data && kinds.length === 0 && <Muted>Nothing yet. Teach Northmore from Home, or let a workflow run and be checked.</Muted>}
+      <Panel title="What Fortheon knows" subtitle="Kept apart by where it came from. Only learned patterns are measured, and each shows its sample size.">
+        {data && kinds.length === 0 && <Muted>Nothing yet. Teach Fortheon from Home, or let a workflow run and be checked.</Muted>}
         {kinds.map(([kind, items]) => (
           <Row key={kind}>
             <SectionLabel>{KIND_LABEL[kind] || kind}</SectionLabel>
@@ -89,7 +89,7 @@ export function MemoryLearning() {
                 <p className="text-[11.5px]" style={{ color: C.faint }}>
                   {k.sample_count != null ? `${k.sample_count} cases · ` : ""}
                   {k.scope?.name ? `about ${k.scope.name} · ` : ""}
-                  {k.authority === "engine" ? "measured by Northmore" : k.authority === "document" ? "from a document" : "said by a person"}
+                  {k.authority === "engine" ? "measured by Fortheon" : k.authority === "document" ? "from a document" : "said by a person"}
                   {k.status === "QUARANTINED" ? " · quarantined, not used" : ""}
                 </p>
               </div>

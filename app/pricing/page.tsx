@@ -13,12 +13,12 @@ export const metadata: Metadata = pageMetadata({
   path: "/pricing",
   title: "Pricing and pilots",
   description:
-    "Northmore is available through private pilots. How a pilot runs, what it includes, what stays off by default, and how pricing is agreed.",
+    "Fortheon is available through private pilots. How a pilot runs, what it includes, what stays off by default, and how pricing is agreed.",
 });
 
 export const viewport: Viewport = { themeColor: "#0F0E0D" };
 
-// Northmore is sold through private pilots; pricing is agreed directly. This
+// Fortheon is sold through private pilots; pricing is agreed directly. This
 // page describes the pilot as the access flow and product actually run it,
 // and states plainly what is off by default or not yet supported.
 
@@ -30,7 +30,7 @@ const STEPS = [
 ];
 
 const INCLUDED: Array<[string, string, string]> = [
-  ["system", "The seven features", "Ask Northmore, Approvals, Decisions, Monitors, Tasks, Scenarios and Memory, on your own data."],
+  ["system", "The seven features", "Ask Fortheon, Approvals, Decisions, Monitors, Tasks, Scenarios and Memory, on your own data."],
   ["readonly", "Live connections", "Every integration marked Live, connected read-only."],
   ["external", "Custom connectors where needed", "Systems not in the catalogue can be built for the pilot on the connector framework."],
   ["gate", "A walkthrough of the controls", "We take your team through each control on the security page and how it is built."],
@@ -43,9 +43,9 @@ const OFF: Array<[string, string]> = [
 ];
 
 const FAQ: Array<[string, string]> = [
-  ["What does a pilot need from us?", "Someone who knows which systems you run, exports from your accounting system (or TallyPrime on one Windows machine), and a person who will approve or decline what Northmore proposes."],
-  ["Does Northmore change anything in our systems?", "No. Connections are read-only. Accounting data arrives as exports or through a read-only bridge, and each bridge device has its own credential, which you can revoke."],
-  ["Will Northmore contact our customers?", "Not unless outbound messaging is enabled for your account, and then only with text a person has approved, sent once."],
+  ["What does a pilot need from us?", "Someone who knows which systems you run, exports from your accounting system (or TallyPrime on one Windows machine), and a person who will approve or decline what Fortheon proposes."],
+  ["Does Fortheon change anything in our systems?", "No. Connections are read-only. Accounting data arrives as exports or through a read-only bridge, and each bridge device has its own credential, which you can revoke."],
+  ["Will Fortheon contact our customers?", "Not unless outbound messaging is enabled for your account, and then only with text a person has approved, sent once."],
   ["Are the numbers produced by AI?", "No language model produces the figures. They come from your records, simple calculations and simulations you can inspect, each labelled as fact, calculated, assumption or estimate."],
 ];
 
@@ -69,7 +69,7 @@ export default function PricingPage() {
         kicker="Pricing and pilots"
         visual={<Stack3D plates={HERO_PLATES} variant="stairs" label="Four steps rising: apply, connect read-only, mornings on your own data, then decide." />}
         title={<>Start with a pilot, <em>on your own books.</em></>}
-        lead="Northmore is available through private pilots with selected organizations. We agree pricing with each organization directly, once you have seen what Northmore does with your data."
+        lead="Fortheon is available through private pilots with selected organizations. We agree pricing with each organization directly, once you have seen what Fortheon does with your data."
         index={[["#pilot", "How a pilot runs"], ["#included", "What is included"], ["#faq", "Questions"]]}
       >
         <div className="f-actions">
@@ -85,7 +85,7 @@ export default function PricingPage() {
               <Index n="01" k="How a pilot runs" />
               <h2 id="pr1-h" className="f-h2">Four steps, nothing changed in your systems.</h2>
             </div>
-            <p className="f-body">You decide at the end whether Northmore earned a place, on your data rather than a demo.</p>
+            <p className="f-body">You decide at the end whether Fortheon earned a place, on your data rather than a demo.</p>
           </div>
           <ol className="f-steps pr-steps">
             {STEPS.map(([k, b], i) => (

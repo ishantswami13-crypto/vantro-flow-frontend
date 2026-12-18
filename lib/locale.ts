@@ -1,6 +1,6 @@
 // lib/locale.ts — how money, numbers and dates are written for this business.
 //
-// Northmore serves businesses in any country, so nothing in the app should
+// Fortheon serves businesses in any country, so nothing in the app should
 // assume rupees, lakh/crore grouping, GST or Indian time. The business's
 // region (country, currency, locale, timezone, tax label) comes from the
 // backend (GET /api/settings/region, backend lib/locale/region.js), is cached
@@ -21,7 +21,7 @@ export interface Region {
 
 const STORAGE_KEY = "starlane.region.v1";
 
-// Northmore is a New York company; with nothing known about the business the
+// Fortheon is a New York company; with nothing known about the business the
 // neutral default is US English and US dollars, in the browser's own timezone.
 function browserTimezone(): string {
   try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York"; } catch { return "America/New_York"; }

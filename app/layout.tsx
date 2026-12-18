@@ -41,8 +41,8 @@ export const metadata: Metadata = {
   },
 
   icons: {
-    icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/branding/northmore-icon-light-192.png", sizes: "192x192", type: "image/png" }],
-    apple: [{ url: "/branding/northmore-icon-light-180.png", sizes: "180x180", type: "image/png" }],
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/branding/fortheon-icon-light-192.png", sizes: "192x192", type: "image/png" }],
+    apple: [{ url: "/branding/fortheon-icon-light-180.png", sizes: "180x180", type: "image/png" }],
     shortcut: "/icon.svg",
   },
 

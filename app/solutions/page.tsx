@@ -11,7 +11,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/solutions",
   title: "Solutions",
   description:
-    "How finance teams, owners and collections staff use Northmore across distribution, manufacturing, wholesale and global trade: receivables, payables, stock and cash on one sourced record.",
+    "How finance teams, owners and collections staff use Fortheon across distribution, manufacturing, wholesale and global trade: receivables, payables, stock and cash on one sourced record.",
 });
 
 export const viewport: Viewport = { themeColor: "#0F0E0D" };
@@ -64,13 +64,13 @@ export default function SolutionsPage() {
   return (
     <HxShell>
       <JsonLd data={breadcrumb("/solutions", "Solutions")} />
-      <Hero kicker="Solutions" title={<>One Record for Owners,<br />Finance and Collections</>} lead="Northmore reads the systems a business already runs, read-only, and gives each person their part: the owner the decisions, finance the evidence, collections the calls.">
+      <Hero kicker="Solutions" title={<>One Record for Owners,<br />Finance and Collections</>} lead="Fortheon reads the systems a business already runs, read-only, and gives each person their part: the owner the decisions, finance the evidence, collections the calls.">
         <Panel id="sols-hero" tone="moss" seed={4} kind="hero"><ScopeMock /></Panel>
       </Hero>
       <section className="hx-s pt128" aria-label="Solutions">
         <div className="hx-w hx-cards">
           {SOLUTIONS.map((s, i) => (
-            <Card key={s.slug} i={i} c={{ href: `/solutions/${s.slug}`, title: s.kicker.replace("Northmore for ", ""), body: s.lead, meta: "Solution", tone: s.tone, art: s.kicker.replace("Northmore for ", ""), tag: "Northmore for" }} />
+            <Card key={s.slug} i={i} c={{ href: `/solutions/${s.slug}`, title: s.kicker.replace("Fortheon for ", ""), body: s.lead, meta: "Solution", tone: s.tone, art: s.kicker.replace("Fortheon for ", ""), tag: "Fortheon for" }} />
           ))}
         </div>
       </section>

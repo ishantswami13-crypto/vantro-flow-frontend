@@ -17,7 +17,7 @@ function Frame({ step, children }: { step: number; children: ReactNode }) {
   return (
     <div className="onb">
       <aside className="onb-side">
-        <div className="wordmark" style={{ padding: 0 }}><Mark size={20} />Northmore</div>
+        <div className="wordmark" style={{ padding: 0 }}><Mark size={20} />Fortheon</div>
         <p className="sentence" style={{ marginTop: 56 }}>Know what needs you today, from your company’s own books.</p>
         <ol className="steps">
           {steps.map((s, i) => (
@@ -74,14 +74,14 @@ export function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
     e.preventDefault(); setBusy(true); setErr(null);
     try { await api().login(email.trim(), password); onSignedIn(); }
     catch (e2) {
-      setErr(e2 instanceof OfflineError ? 'Northmore cannot be reached from this computer. Check the internet connection.'
+      setErr(e2 instanceof OfflineError ? 'Fortheon cannot be reached from this computer. Check the internet connection.'
         : e2 instanceof ApiError && e2.status === 401 ? 'That email and password do not match.'
           : e2 instanceof ApiError && e2.status === 429 ? 'Too many attempts. Wait a minute and try again.' : (e2 as Error).message);
     } finally { setBusy(false); }
   }
   return (
     <Frame step={0}>
-      <h1 className="page-title">Sign in to Northmore</h1>
+      <h1 className="page-title">Sign in to Fortheon</h1>
       <div className="signin-options">
         <button type="button" className="so-btn" onClick={() => void signInWithBrowser()} disabled={busy || !providers?.google}>
           <svg width="16" height="16" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
@@ -95,8 +95,8 @@ export function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
           Continue with phone number{providers && !providers.phone ? <em className="so-soon">Soon</em> : null}
         </button>
-        {waiting ? <p className="small muted" role="status">Finish signing in in your browser. Northmore opens here signed in when you are done.</p> : null}
-        <div className="so-divider"><span>or use your Northmore ID</span></div>
+        {waiting ? <p className="small muted" role="status">Finish signing in in your browser. Fortheon opens here signed in when you are done.</p> : null}
+        <div className="so-divider"><span>or use your Fortheon ID</span></div>
       </div>
       <form onSubmit={submit} style={{ display: 'grid', gap: 14 }}>
         <div className="field"><label htmlFor="email">Work email</label><input id="email" className="input" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus /></div>
@@ -125,7 +125,7 @@ export function Onboarding({ boot, onDone }: { boot: Bootstrap | null; onDone: (
       <Frame step={1}>
         <div className="eyebrow">Signed in as {boot?.user?.email}</div>
         <h1 className="page-title">{boot?.organization.name || 'Your organization'}</h1>
-        <p className="muted">Northmore will work on this organization’s records only. {boot && boot.organizationsAvailable > 1 ? `You have access to ${boot.organizationsAvailable} organizations; switching between them comes later.` : ''}</p>
+        <p className="muted">Fortheon will work on this organization’s records only. {boot && boot.organizationsAvailable > 1 ? `You have access to ${boot.organizationsAvailable} organizations; switching between them comes later.` : ''}</p>
         <dl className="kv small">
           <dt>Country</dt><dd>{boot?.organization.country || '—'}</dd>
           <dt>Currency</dt><dd>{boot?.organization.currency || 'INR'}</dd>
@@ -141,7 +141,7 @@ export function Onboarding({ boot, onDone }: { boot: Bootstrap | null; onDone: (
     return (
       <Frame step={2}>
         <h1 className="page-title">Which systems does the company use?</h1>
-        <p className="muted small">Choose everything that applies. Northmore connects what it can today and tells you plainly what is not available yet.</p>
+        <p className="muted small">Choose everything that applies. Fortheon connects what it can today and tells you plainly what is not available yet.</p>
         {!catalog ? <Spinner label="Loading…" /> : (
           <div className="cat">
             {items.map((c) => {
@@ -174,7 +174,7 @@ export function Onboarding({ boot, onDone }: { boot: Bootstrap | null; onDone: (
     <Frame step={4}>
       <h1 className="page-title">You’re set up</h1>
       <p className="muted">You can connect sources any time from Sources.</p>
-      <div><button className="btn primary" onClick={() => void finish()}>Open Northmore</button></div>
+      <div><button className="btn primary" onClick={() => void finish()}>Open Fortheon</button></div>
     </Frame>
   );
 }
@@ -200,7 +200,7 @@ function ConnectTally({ onNext, onSkip }: { onNext: () => void; onSkip: () => vo
   return (
     <Frame step={3}>
       <h1 className="page-title">Connect Tally on this computer</h1>
-      <p className="muted small">Northmore reads the Day Book from TallyPrime running here. It never writes to Tally.</p>
+      <p className="muted small">Fortheon reads the Day Book from TallyPrime running here. It never writes to Tally.</p>
       <div className="panel panel-pad small" style={{ display: 'grid', gap: 10 }}>
         {!probe ? <Spinner label="Looking for TallyPrime on this computer…" /> : probe.reachable ? (
           <>
@@ -249,12 +249,12 @@ function FirstSync({ onDone }: { onDone: () => void }) {
           <>
             <div><span className="dot ok" style={{ marginRight: 8 }} />Synced {ago(host.lastSuccessAt)}.</div>
             <div className="fig">{host.last.imported} records imported · {host.last.rejected} rejected · {host.last.skipped} skipped (other voucher types or incomplete)</div>
-            <div className="muted">Northmore will keep this up to date every {15} minutes while the app runs, including from the tray.</div>
+            <div className="muted">Fortheon will keep this up to date every {15} minutes while the app runs, including from the tray.</div>
           </>
         ) : <div className="err">{host.message || 'The first sync did not complete.'}</div>}
       </div>
       <div style={{ display: 'flex', gap: 8 }}>
-        <button className="btn primary" disabled={running} onClick={onDone}>Open Northmore</button>
+        <button className="btn primary" disabled={running} onClick={onDone}>Open Fortheon</button>
         {!running && host.phase !== 'idle' ? <button className="btn" onClick={() => void tallyHost.syncNow()}>Try again</button> : null}
       </div>
     </Frame>

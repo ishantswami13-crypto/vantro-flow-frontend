@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 import { AppTile } from "./AppTile";
 import { iconForName } from "@/lib/registry/appIcons";
 
-// A curved wall of what Northmore does, seen from inside the curve: three rows
-// of cards, each labelled with the part of Northmore it shows, on a cylinder that drift slowly in alternate directions and move with
+// A curved wall of what Fortheon does, seen from inside the curve: three rows
+// of cards, each labelled with the part of Fortheon it shows, on a cylinder that drift slowly in alternate directions and move with
 // scroll. Every card is something the product does today, on sample data.
 // The stage is laid out at 1280 x 620 and scaled to fit; under reduced motion
 // it holds still.
@@ -18,7 +18,7 @@ type Body =
 
 type Card = { c: string; t: string; tone: [string, string]; b: Body };
 
-// Each card is one part of Northmore (the small label) doing one job. Thirty
+// Each card is one part of Fortheon (the small label) doing one job. Thirty
 // different cards, ten per row, so nothing repeats on the wall.
 const T: Record<string, [string, string]> = {
   Agents: ["#3E5C76", "#7C98B3"], Workflows: ["#4B6B3F", "#97B07A"], Vault: ["#384A63", "#8296B5"],
@@ -39,7 +39,7 @@ const CARDS: Card[] = [
   card("Decisions", "Decision with evidence", { k: "approve", line: "Hold new orders for Kestrel Ltd until €22,000 clears" }),
   card("Command Center", "Cash at risk", { k: "stat", v: "$212,400", l: "overdue more than 30 days", bar: 38 }),
   card("Connectors", "Connections", { k: "apps", apps: [["Google Sheets", "Live"], ["TallyPrime", "Live"], ["Gmail", "Live"]] }),
-  card("Memory", "What Northmore learned", { k: "list", rows: [["Meridian GmbH", "Pays on the 28th"], ["Arlo Freight", "Replies to email"], ["Dura Imports", "Partial payer"]] }),
+  card("Memory", "What Fortheon learned", { k: "list", rows: [["Meridian GmbH", "Pays on the 28th"], ["Arlo Freight", "Replies to email"], ["Dura Imports", "Partial payer"]] }),
   // Row 2
   card("Collections", "Who to call first", { k: "list", rows: [["Meridian GmbH", "€48,200"], ["Arlo Freight", "$31,900"], ["Rivera Retail", "$12,450"]] }),
   card("Approvals", "Reminder ready", { k: "approve", line: "Second reminder to Arlo Freight, 21 days overdue" }),
@@ -145,7 +145,7 @@ export function CardWall() {
 
   const all = CARDS.slice(0, ROWS * PER_ROW);
   return (
-    <div ref={host} className="mo-wall" role="img" aria-label="A curved wall of what Northmore does, on sample data: agents, workflows you build, the Vault, security and approvals, intelligence, spaces for each company, decisions with evidence, the Command Center, connectors, memory and collections.">
+    <div ref={host} className="mo-wall" role="img" aria-label="A curved wall of what Fortheon does, on sample data: agents, workflows you build, the Vault, security and approvals, intelligence, spaces for each company, decisions with evidence, the Command Center, connectors, memory and collections.">
       <div ref={stage} className="mo-stage" aria-hidden="true">
         {all.map((c, n) => (
           <article key={n} className="mo-card" style={{ "--a": c.tone[0], "--b": c.tone[1] } as React.CSSProperties}>

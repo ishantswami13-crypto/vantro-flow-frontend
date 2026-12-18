@@ -7,7 +7,7 @@ import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
 const COLS: Array<{ h: string; links: Array<[string, string]> }> = [
   { h: "Product", links: [["/platform", "Overview"], ["/platform#connect", "Connect"], ["/platform#watch", "Watch"], ["/platform#decide", "Decide"], ["/platform#verify", "Verify"], ["/product", "Product guide"]] },
   { h: "Platform", links: [["/integrations", "Integrations"], ["/security", "Security and control"], ["/pricing", "Pricing and pilots"]] },
-  { h: "Company", links: [["/company", "About Northmore"], ["/access", "Request a pilot"], ["/login", "Sign in"]] },
+  { h: "Company", links: [["/company", "About Fortheon"], ["/access", "Request a pilot"], ["/login", "Sign in"]] },
   { h: "Legal", links: [["/terms", "Terms"], ["/privacy", "Privacy"], ["/security#disclosure", "Report a vulnerability"]] },
 ];
 
@@ -17,7 +17,7 @@ export function Footer({ tone = "light" }: { tone?: "light" | "dark" }) {
       <div className="sl-wrap" style={{ paddingTop: 72, paddingBottom: 28 }}>
         <div className="sl-footer-grid sl-footer-grid-5">
           <div>
-            <Link href="/" aria-label="Northmore home" className="sl-wordmark sl-wordmark-lockup"><StarlaneWordmark height={20} title={null} /></Link>
+            <Link href="/" aria-label="Fortheon home" className="sl-wordmark sl-wordmark-lockup"><StarlaneWordmark height={20} title={null} /></Link>
             <p className="sl-p" style={{ marginTop: 18, maxWidth: 280 }}>Know what changed in your business, with the evidence, before it costs you.</p>
           </div>
           {COLS.map((c) => (
@@ -28,7 +28,7 @@ export function Footer({ tone = "light" }: { tone?: "light" | "dark" }) {
           ))}
         </div>
         <div className="sl-foot-legal">
-          <span>© {new Date().getFullYear()} Northmore</span>
+          <span>© {new Date().getFullYear()} Fortheon</span>
           <span>Product figures on this site are illustrative, on a fictional company.</span>
         </div>
       </div>

@@ -1,4 +1,4 @@
-// Writes an original ambient score for a Northmore film as a WAV file, so the
+// Writes an original ambient score for a Fortheon film as a WAV file, so the
 // films have sound like a launch film does. Pure synthesis, no samples: soft
 // detuned pads on a slow chord progression, a low root, and a bell at each
 // scene change. Deterministic, so every run gives the same file.

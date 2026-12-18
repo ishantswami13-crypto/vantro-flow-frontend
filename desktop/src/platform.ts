@@ -3,7 +3,7 @@
 //
 // In the desktop app:
 //   - HTTP goes through Tauri's native client (plugin-http), scoped by
-//     src-tauri/capabilities/default.json to Northmore's API and local Tally.
+//     src-tauri/capabilities/default.json to Fortheon's API and local Tally.
 //   - Secrets go to the OS credential store through the Rust `secret_*`
 //     commands (Windows Credential Manager / macOS Keychain).
 // In a browser preview there is no secure store, so secrets live in memory
@@ -107,7 +107,7 @@ export const updates = {
   },
 };
 
-// ── The live Northmore app (desktop only) ──────────────────────────────────
+// ── The live Fortheon app (desktop only) ──────────────────────────────────
 // Opens the website in the app's own "web" window, signed in with a 60-second
 // single-use code from the API; the shell builds the URL, so this window can
 // never be pointed anywhere else.

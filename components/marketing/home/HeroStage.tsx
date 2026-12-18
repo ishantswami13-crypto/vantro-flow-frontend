@@ -26,7 +26,7 @@ const SOURCES = [
 export function HeroStage() {
   return (
     <>
-    <InView className="hs" role="img" aria-label="Illustration of Northmore on a fictional company: the Today view lists four material changes, and the first, a missed payment promise from Harbor Supply Co., leads to a decision awaiting approval.">
+    <InView className="hs" role="img" aria-label="Illustration of Fortheon on a fictional company: the Today view lists four material changes, and the first, a missed payment promise from Harbor Supply Co., leads to a decision awaiting approval.">
       <div className="hs-ghost" aria-hidden>
         <p className="hs-ghost-h">Source records</p>
         <table>

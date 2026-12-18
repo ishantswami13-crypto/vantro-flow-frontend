@@ -1,18 +1,18 @@
-// The Northmore mark: a serif N (outlined from Playfair Display Bold, SIL OFL) on
-// the dark rail colour. Master is brand/northmore-n.svg; every raster icon (web,
+// The Fortheon mark: a serif F (outlined from Playfair Display Bold, SIL OFL) on
+// the dark rail colour. Master is brand/fortheon-f.svg; every raster icon (web,
 // desktop, mobile) is regenerated from it with `node scripts/make-brand.mjs`.
 
-/** The N on a 1000 x 1000 grid (cap height = 1000). The export keeps its old
+/** The F on a 1000 x 1000 grid (cap height = 1000). The export keeps its old
  * name so existing imports do not change. */
 export const STARLANE_S_PATH =
-  "M963.4 0L963.4 28.2Q918.3 33.8 895.8 51.4Q873.2 69 865.5 107Q857.7 145.1 857.7 214.1L857.7 1000Q840.8 998.6 823.2 998.6Q805.6 998.6 785.9 1000L174.6 225.4L174.6 766.2Q174.6 843.7 183.1 885.2Q191.5 926.8 220.4 944.4Q249.3 962 311.3 969L311.3 997.2Q284.5 994.4 240.8 993.7Q197.2 993 159.2 993Q126.8 993 93 993.7Q59.2 994.4 36.6 997.2L36.6 969Q81.7 962 104.2 945.1Q126.8 928.2 134.5 889.4Q142.3 850.7 142.3 783.1L142.3 149.3Q142.3 97.2 134.5 72.5Q126.8 47.9 103.5 38.7Q80.3 29.6 36.6 28.2L36.6 0Q59.2 1.4 93 2.8Q126.8 4.2 159.2 4.2Q193 4.2 223.9 2.8Q254.9 1.4 280.3 0L825.4 671.8L825.4 231Q825.4 153.5 816.9 112Q808.5 70.4 779.6 52.1Q750.7 33.8 688.7 28.2L688.7 0Q715.5 1.4 759.2 2.8Q802.8 4.2 840.8 4.2Q874.6 4.2 907.7 2.8Q940.8 1.4 963.4 0";
+  "M908.8 -0Q903.2 63.6 901.1 122.9Q898.9 182.2 898.9 214.7Q898.9 245.8 900.4 274Q901.8 302.3 903.2 322H870.7Q852.3 211.9 819.8 149Q787.4 86.2 740 59.3Q692.7 32.5 627.8 32.5H581.1Q540.2 32.5 519 39.5Q497.8 46.6 490.7 67.8Q483.7 89 483.7 132.8V841.8Q483.7 896.9 495 923.7Q506.3 950.6 538.8 959Q571.3 967.5 634.8 968.9V1000Q591 998.6 521.8 997.2Q452.6 995.8 376.3 995.8Q315.6 995.8 257.7 997.2Q199.8 998.6 153.2 1000V971.8Q198.4 968.9 221 960.5Q243.6 952 251.3 926.6Q259.1 901.1 259.1 850.3V149.7Q259.1 97.5 251.3 72.7Q243.6 48 220.3 38.8Q197 29.7 153.2 28.2V-0Q211.1 1.4 276.1 2.1Q341 2.8 404.6 3.5Q468.1 4.2 523.2 4.2Q578.3 4.2 613.6 4.2Q678.6 4.2 761.2 3.5Q843.9 2.8 908.8 -0ZM698.4 488.7Q698.4 488.7 698.4 502.8Q698.4 516.9 698.4 516.9H441.3Q441.3 516.9 441.3 502.8Q441.3 488.7 441.3 488.7ZM733.7 302.3Q728 382.8 728.7 425.1Q729.4 467.5 729.4 502.8Q729.4 538.1 730.9 580.5Q732.3 622.9 737.9 703.4H705.4Q697 654 678.6 611.6Q660.2 569.2 624.9 543.1Q589.6 516.9 533.1 516.9V488.7Q575.5 488.7 604.4 471Q633.4 453.4 653.2 424.4Q672.9 395.5 684.2 363Q695.5 330.5 701.2 302.3Z";
 
 const RAIL = "#1B1B18";
 const INK = "#F2F1EC";
 
 interface StarlaneMarkProps {
   size?: number;
-  /** "tile": off-white N on the dark rounded square. "glyph": the N alone, in currentColor. */
+  /** "tile": off-white F on the dark rounded square. "glyph": the F alone, in currentColor. */
   variant?: "tile" | "glyph";
   className?: string;
   title?: string;
@@ -23,15 +23,15 @@ export default function StarlaneMark({ size = 28, variant = "tile", className = 
   if (variant === "glyph") {
     return (
       <svg width={size} height={size} viewBox="0 0 1000 1000" className={className} style={{ flexShrink: 0 }} {...label}>
-        <path transform="translate(90 90) scale(0.82)" d={STARLANE_S_PATH} fill="currentColor" />
+        <path transform="translate(70 70) scale(0.86)" d={STARLANE_S_PATH} fill="currentColor" />
       </svg>
     );
   }
-  // Same geometry as public/icon.svg: the N at 46% of the tile (56% x 0.82, see make-brand.mjs).
+  // Same geometry as public/icon.svg: the F at 48% of the tile (56% x 0.86, see make-brand.mjs).
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" className={className} style={{ flexShrink: 0 }} {...label}>
       <rect width="100" height="100" rx="22" fill={RAIL} />
-      <path transform="translate(27.04 27.04) scale(0.04592)" d={STARLANE_S_PATH} fill={INK} />
+      <path transform="translate(25.92 25.92) scale(0.04816)" d={STARLANE_S_PATH} fill={INK} />
     </svg>
   );
 }
