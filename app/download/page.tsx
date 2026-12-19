@@ -14,7 +14,7 @@ type Loaded = { company?: string; name?: string; expiresAt?: string; artifacts: 
 
 export default function DownloadPage() {
   const [token, setToken] = useState("");
-  const [state, setState] = useState<{ loading: boolean; data?: Loaded; error?: string }>({ loading: true });
+  const [state, setState] = useState<{ loading: boolean; data?: Loaded; error?: string; noLink?: boolean }>({ loading: true });
   const [busy, setBusy] = useState<string | null>(null);
   const [dlError, setDlError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -22,7 +22,9 @@ export default function DownloadPage() {
   useEffect(() => {
     const t = tokenFromHash();
     setToken(t);
-    if (!t) { setState({ loading: false, error: "Open this page from the link in your approval email or status page." }); return; }
+    // No link at all: someone arrived from the website's navigation, not from
+    // an approval email. Explain the bridge instead of showing an error.
+    if (!t) { setState({ loading: false, noLink: true }); return; }
     accessApi.downloads(t)
       .then(({ status, body }) => {
         if (status === 200 && body.artifacts) setState({ loading: false, data: { company: body.company, name: body.name, expiresAt: body.expiresAt, artifacts: body.artifacts } });
@@ -61,6 +63,33 @@ export default function DownloadPage() {
       <div>
         <span className="sl-eyebrow">Setup</span>
         {state.loading && <div aria-busy="true"><div className="sl-skeleton" style={{ height: 44, width: "60%", marginBottom: 20 }} /><div className="sl-skeleton" style={{ height: 200 }} /></div>}
+
+        {!state.loading && state.noLink && (
+          <>
+            <h2 className="sl-h2">The desktop bridge connects TallyPrime to Northmore, read-only.</h2>
+            <p className="sl-p" style={{ marginTop: 12 }}>
+              It runs on the Windows computer that runs Tally and is available to businesses in a Northmore pilot. Approved pilots receive a private setup link by email.
+            </p>
+            <ol style={{ listStyle: "none", padding: 0, margin: "36px 0 0", display: "grid", gap: 16 }}>
+              <li className="sl-panel">
+                <span className="sl-eyebrow" style={{ marginBottom: 10 }}>Reads, never writes</span>
+                <p className="sl-p">It sends Tally only export requests over Tally’s local XML port (9000 by default). No voucher, ledger or stock item is ever created, changed or deleted.</p>
+              </li>
+              <li className="sl-panel">
+                <span className="sl-eyebrow" style={{ marginBottom: 10 }}>Its own credential</span>
+                <p className="sl-p">Each computer is paired with its own device credential, which you can revoke at any time. Your password never leaves Northmore, and the bridge opens no inbound port.</p>
+              </li>
+              <li className="sl-panel">
+                <span className="sl-eyebrow" style={{ marginBottom: 10 }}>You choose the company</span>
+                <p className="sl-p">You pick which Tally company is shared. Everything else can come in as CSV or Excel exports.</p>
+              </li>
+            </ol>
+            <div className="sl-hero-ctas" style={{ marginTop: 28 }}>
+              <Link className="sl-btn sl-btn-solid" href="/access">Request a pilot</Link>
+              <Link className="sl-link-arrow" href="/access/status">I have a setup link</Link>
+            </div>
+          </>
+        )}
 
         {!state.loading && state.error && (
           <>
