@@ -245,7 +245,7 @@ function DebtorCallCard({ d, rank, twilioReady }: { d: Debtor; rank: number; twi
       const data = await r.json().catch(() => ({}));
       if (data.success) { setScript(data.script); setShowModal(true); setActionError(null); }
       else setActionError(data.error || "The script could not be written. Try again.");
-    } catch { setActionError("Fortheon could not be reached. Check your connection."); }
+    } catch { setActionError("Halvor could not be reached. Check your connection."); }
     finally { setLoading(false); }
   };
 
@@ -264,7 +264,7 @@ function DebtorCallCard({ d, rank, twilioReady }: { d: Debtor; rank: number; twi
       const data = await r.json().catch(() => ({}));
       if (data.success) setCallDone(true);
       else setActionError(data.error || (data.blocked ? "Calls are switched off on this account, so nothing was dialled." : "The call was not placed."));
-    } catch { setActionError("The call was not placed: Fortheon could not be reached."); }
+    } catch { setActionError("The call was not placed: Halvor could not be reached."); }
     finally { setCalling(false); }
   };
 
@@ -470,7 +470,7 @@ function AIFounderPageInner() {
       if (data.actions?.length) reply += "\n\n" + data.actions.join("\n");
       setMessages(prev => [...prev, { role: "assistant", content: reply }]);
     } catch {
-      setMessages(prev => [...prev, { role: "assistant", content: "Fortheon could not be reached. Check your connection and try again." }]);
+      setMessages(prev => [...prev, { role: "assistant", content: "Halvor could not be reached. Check your connection and try again." }]);
     } finally {
       setChatLoading(false);
     }

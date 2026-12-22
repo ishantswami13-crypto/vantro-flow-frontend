@@ -21,7 +21,7 @@ export default function SimulatePage() {
       <Section title="Where assumptions come from">
         <Facts items={[
           ["Your history", "Where your own paid invoices give enough history, their real payment rates."],
-          ["Starting assumptions", "Otherwise Fortheon’s starting values, marked as such — not learned from your business."],
+          ["Starting assumptions", "Otherwise Halvor’s starting values, marked as such — not learned from your business."],
           ["Missions", "Simulate a mission to see whether its target is likely, possible or unlikely."],
         ]} />
       </Section>

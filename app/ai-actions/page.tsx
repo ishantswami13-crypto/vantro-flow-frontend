@@ -91,7 +91,7 @@ function ActionCard({ action, onUpdate }: { action: AiAction; onUpdate: (id: str
         setActionError("Couldn't save that. Nothing was changed — try again.");
       }
     } catch {
-      setActionError("Couldn't reach Fortheon. Nothing was changed — try again.");
+      setActionError("Couldn't reach Halvor. Nothing was changed — try again.");
     } finally {
       setLoading(false);
     }
@@ -366,7 +366,7 @@ export default function AiActionsPage() {
             </p>
             <p className="text-sm text-muted mt-1">
               {statusTab === "pending"
-                ? "Fortheon will raise actions here as your data comes in."
+                ? "Halvor will raise actions here as your data comes in."
                 : "Approved and done actions will appear here."}
             </p>
           </div>

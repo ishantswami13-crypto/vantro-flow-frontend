@@ -7,7 +7,7 @@ interface V32StubPageProps {
   description: string;
 }
 
-// Honest empty-state stub for a Fortheon Version 32 route whose real page
+// Honest empty-state stub for a Halvor Version 32 route whose real page
 // content is Phase 3/4 work (out of scope for the current redesign pass —
 // see STARLANE_FRONTEND_HANDOFF.md §8 for the empty-state copy pattern
 // this follows: plain sentence-case explanation, no fabricated numbers or

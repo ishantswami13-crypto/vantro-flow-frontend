@@ -131,7 +131,7 @@ function ActionCard({ action, rank, dominant, onApprove, execState, execResult }
             <p className="text-2xs font-semibold text-secondary">What will happen</p>
             <p className="text-2xs text-muted mt-0.5">Create a draft purchase order: {action.title}.</p>
             <p className="text-2xs text-muted mt-0.5">
-              Simulated execution — writes to Fortheon's demo ERP adapter only, no live Odoo write occurs.
+              Simulated execution — writes to Halvor's demo ERP adapter only, no live Odoo write occurs.
             </p>
           </div>
         )}

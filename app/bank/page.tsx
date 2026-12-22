@@ -654,7 +654,7 @@ export default function BankPage() {
               <div className="p-3 bg-surface-2 rounded-xl flex items-start gap-2">
                 <FiAlertCircle size={13} className="text-muted shrink-0 mt-0.5" />
                 <p className="text-2xs text-muted">
-                  Fortheon stores only the bank name and the last 4 digits. It never asks for the full account number, a password or an OTP.
+                  Halvor stores only the bank name and the last 4 digits. It never asks for the full account number, a password or an OTP.
                 </p>
               </div>
               <div className="flex gap-3 pt-1">

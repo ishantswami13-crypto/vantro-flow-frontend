@@ -11,11 +11,19 @@ export const SITE = {
   legalName: "Fortheon",
   tagline: "Know what changed before it costs you",
   description:
-    "Fortheon reads the systems your business already runs, raises the few changes that matter each morning with the evidence behind every figure, and leaves every decision to a person.",
+    "Halvor, the first product from Fortheon, reads the systems your business already runs, raises the few changes that matter each morning with the evidence behind every figure, and leaves every decision to a person.",
   twitter: "@ishantswami13",
   locale: "en_US",
   /** Where the company is based. */
   location: "New York, NY",
+};
+
+// The company is Fortheon; its first product is Halvor (company + product,
+// like Anthropic + Claude). Company claims, legal text and the logo say
+// Fortheon; what the software does, and the app itself, say Halvor.
+export const PRODUCT = {
+  name: "Halvor",
+  byline: "Halvor by Fortheon",
 };
 
 // Legal identity used by /terms and /privacy. Edit these in one place.

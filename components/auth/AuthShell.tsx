@@ -23,7 +23,7 @@ export function AuthShell({
         <header className="sl-auth-top">
           <Link href="/" className="sl-auth-logo" aria-label="Fortheon home">
             <StarlaneMark variant="glyph" size={22} />
-            <span>Fortheon</span>
+            <span>Halvor</span>
           </Link>
           {aside && <div className="sl-auth-aside">{aside}</div>}
         </header>

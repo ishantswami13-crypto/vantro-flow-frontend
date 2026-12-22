@@ -379,7 +379,7 @@ export function RepliesPanel({ refreshKey }: { refreshKey: number }) {
   useEffect(load, [load, refreshKey]);
   const handled = async (id: string) => { try { await outreachApi.replyHandled(id); load(); } catch (e) { setError(errorText(e)); } };
   return (
-    <Panel title="Replies that need you" subtitle="Fortheon stops follow-ups on any real reply and never answers for you. Opt-outs are suppressed immediately.">
+    <Panel title="Replies that need you" subtitle="Halvor stops follow-ups on any real reply and never answers for you. Opt-outs are suppressed immediately.">
       {replies?.length === 0 && <Muted>No replies waiting.</Muted>}
       {replies?.map((r) => (
         <Row key={r.id}>

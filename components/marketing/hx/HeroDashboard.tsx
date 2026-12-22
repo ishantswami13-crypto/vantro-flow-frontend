@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 
-// The homepage hero: the Fortheon Command Center on a painted panel, laid out
+// The homepage hero: the Halvor Command Center on a painted panel, laid out
 // on the reference's grid. Every position is in units of 1/2000 of the panel
 // width (--u), so the window, its type, its hairlines and its gaps keep the
 // same proportions at every size. Sample data on a fictional business.
@@ -131,7 +131,7 @@ export function HeroDashboard() {
       <div className="hd-win">
         {/* Sidebar */}
         <aside className="hd-side">
-          <p className="hd-logo">Fortheon</p>
+          <p className="hd-logo">Halvor</p>
           <span className="hd-tool" style={{ "--x": 218 } as React.CSSProperties}><Icon d={IC.Bell} /></span>
           <span className="hd-tool" style={{ "--x": 255 } as React.CSSProperties}><Icon d={IC.Search} /></span>
           {NAV.map((n, i) => (
@@ -152,7 +152,7 @@ export function HeroDashboard() {
         <p className="hd-title">Halden Trading’s Command Center</p>
         <span className="hd-toggle"><i />Plan</span>
         <span className="hd-btn" style={{ "--x": 1375, "--w": 122 } as React.CSSProperties}>View all reports</span>
-        <span className="hd-btn dark" style={{ "--x": 1507, "--w": 110 } as React.CSSProperties}><b>F</b>Ask Fortheon</span>
+        <span className="hd-btn dark" style={{ "--x": 1507, "--w": 110 } as React.CSSProperties}><b>F</b>Ask Halvor</span>
 
         <p className="hd-notice"><b>F</b>There are 12 prepared actions waiting for your approval</p>
 

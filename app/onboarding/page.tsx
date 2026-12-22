@@ -27,7 +27,7 @@ const SS_KEY = "vantro_onboarding_draft";
 type Role = "Founder/CEO" | "Finance" | "Operations" | "Sales" | "Procurement" | "Technology" | "Other";
 const ROLES: Role[] = ["Founder/CEO", "Finance", "Operations", "Sales", "Procurement", "Technology", "Other"];
 
-// The countries Fortheon sets currency, formats, timezone and tax up for
+// The countries Halvor sets currency, formats, timezone and tax up for
 // (backend lib/locale/region.js). "Other" works too; Settings sets the rest.
 const COUNTRIES = [
   "United States", "Canada", "Mexico", "Brazil", "United Kingdom", "Ireland", "Germany", "France", "Spain", "Italy",
@@ -252,7 +252,7 @@ export default function OnboardingPage() {
     <div className="atlas-page auth-page">
       <header className="topbar">
         <Link href="/" style={{ display: "flex", alignItems: "center", textDecoration: "none", color: "#fff" }}>
-          <span className="brand-wm">Fortheon</span>
+          <span className="brand-wm">Halvor</span>
         </Link>
         <div className="topbar-right">
           {stage < 4 && <button onClick={goToWorkspace} className="hover-dim" style={{ background: "none", border: "none", color: "rgba(255,255,255,.4)", cursor: "pointer", fontSize: 13, fontFamily: "inherit" }}>I&apos;ll do this later</button>}
@@ -277,7 +277,7 @@ export default function OnboardingPage() {
         {stage === 1 && (
           <form onSubmit={submitStage1}>
             <div className="auth-head">
-              <h1>Let Fortheon understand your business.</h1>
+              <h1>Let Halvor understand your business.</h1>
               <p>Start with the basics. We&apos;ll learn the rest from your data.</p>
             </div>
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
@@ -308,7 +308,7 @@ export default function OnboardingPage() {
         {stage === 2 && (
           <div>
             <div className="auth-head">
-              <h1>What should Fortheon understand first?</h1>
+              <h1>What should Halvor understand first?</h1>
               <p>Choose what matters right now. You can change this later.</p>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 18 }}>
@@ -323,7 +323,7 @@ export default function OnboardingPage() {
               </button>
             </div>
             <button type="button" onClick={() => submitStage2(true)} disabled={loading} className="hover-dim" style={{ marginTop: 14, width: "100%", background: "none", border: "none", color: "rgba(255,255,255,.4)", cursor: "pointer", fontSize: 13, fontFamily: "inherit", textAlign: "center" }}>
-              Let Fortheon decide
+              Let Halvor decide
             </button>
           </div>
         )}
@@ -333,7 +333,7 @@ export default function OnboardingPage() {
           <div>
             <div className="auth-head">
               <h1>Where does your business already live?</h1>
-              <p>Connect a source and let Fortheon build the picture.</p>
+              <p>Connect a source and let Halvor build the picture.</p>
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 12, marginBottom: 20 }}>
@@ -363,7 +363,7 @@ export default function OnboardingPage() {
                     <p style={{ fontSize: 12.5, color: "rgba(255,255,255,.6)", marginBottom: 8 }}>
                       On the computer that runs TallyPrime (Node.js 18+),{" "}
                       <button type="button" onClick={() => api.connectors.downloadBridge("tally").catch(() => setError("Could not download the bridge — try again"))}
-                        style={{ background: "none", border: "none", padding: 0, color: "#fff", textDecoration: "underline", cursor: "pointer", font: "inherit" }}>download the Fortheon bridge</button>, then run this in the same folder:
+                        style={{ background: "none", border: "none", padding: 0, color: "#fff", textDecoration: "underline", cursor: "pointer", font: "inherit" }}>download the Halvor bridge</button>, then run this in the same folder:
                     </p>
                     <div style={{ fontFamily: "'JetBrains Mono',monospace", fontSize: 12.5, padding: "10px 12px", background: "rgba(255,255,255,.05)", borderRadius: 6, marginBottom: 10, overflowX: "auto", whiteSpace: "nowrap" }}>
                       {enrollment.command}
@@ -438,7 +438,7 @@ export default function OnboardingPage() {
 
             {!stateLoading && topItems.length === 0 && (
               <div style={{ padding: "20px 0 24px", color: "rgba(255,255,255,.55)", fontSize: 14.5, lineHeight: 1.6 }}>
-                We need a little more business history before Fortheon can rank what matters.
+                We need a little more business history before Halvor can rank what matters.
               </div>
             )}
 
@@ -455,7 +455,7 @@ export default function OnboardingPage() {
       </main>
 
       <footer className="page-foot">
-        <span>&copy; 2026 Fortheon</span>
+        <span>&copy; 2026 Halvor</span>
       </footer>
       <style>{`@keyframes spin{to{transform:rotate(360deg)}} .spin{animation:spin .8s linear infinite}`}</style>
     </div>

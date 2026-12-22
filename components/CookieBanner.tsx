@@ -60,7 +60,7 @@ export default function CookieBanner() {
       <div className="cookie-card">
         <p className="cookie-title">We use cookies</p>
         <p className="cookie-text">
-          By choosing &ldquo;Accept all&rdquo;, you agree to cookies that help us understand how the site is used. Fortheon works the same if you reject them.
+          By choosing &ldquo;Accept all&rdquo;, you agree to cookies that help us understand how the site is used. The site works the same if you reject them.
         </p>
         <div className="cookie-actions">
           <button type="button" onClick={accept} className="cookie-btn">Accept all</button>

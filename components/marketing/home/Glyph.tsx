@@ -1,4 +1,4 @@
-// Fortheon's glyph set: 16px grid, 1.25 stroke, square caps and mitred joins.
+// Halvor's glyph set: 16px grid, 1.25 stroke, square caps and mitred joins.
 // Used sparingly (systems, integrations, control, verification), never as
 // decoration.
 

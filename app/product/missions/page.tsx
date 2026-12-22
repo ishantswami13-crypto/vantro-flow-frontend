@@ -9,11 +9,11 @@ export default function MissionsPage() {
       eyebrow="Feature 4 of 7"
       title="Missions"
       status="live"
-      lede="A mission gives Fortheon one objective with a deadline, “collect ₹12 lakh from Gupta Traders within 14 days”, and measures progress against your books, not against what was sent."
+      lede="A mission gives Halvor one objective with a deadline, “collect ₹12 lakh from Gupta Traders within 14 days”, and measures progress against your books, not against what was sent."
     >
       <Section title="How a mission works">
         <Facts items={[
-          ["You set it", "Who, how much and by when. Fortheon shows the likely outcome before you start."],
+          ["You set it", "Who, how much and by when. Halvor shows the likely outcome before you start."],
           ["It proposes", "One reminder per customer, drafted and checked by the policy guard. Nothing is sent without your approval."],
           ["It measures", "Progress is the money that actually came in on the mission’s invoices since it started, from your books."],
           ["It closes itself", "Completed when the target is reached; missed when the deadline passes first. The result is remembered."],

@@ -1,5 +1,5 @@
 // Content for the public top bar. Every link points at a real page or a real
-// section id on it. Featured cards pair sources and outcomes Fortheon works
+// section id on it. Featured cards pair sources and outcomes Halvor works
 // with today; they are not customer logos.
 
 export type MenuLink = { href: string; label: string };
@@ -16,7 +16,7 @@ export const PLAIN: MenuLink[] = [
 ];
 
 export const LOGIN: Array<[string, string, string]> = [
-  ["/login", "Fortheon", "Sign in to your business"],
+  ["/login", "Halvor", "Sign in to your business"],
   ["/download", "Desktop bridge", "Connect TallyPrime on Windows"],
 ];
 
@@ -33,7 +33,7 @@ export const MENUS: Menu[] = [
     ],
     featured: {
       href: "/platform#film",
-      title: "One Morning in the Fortheon Command Center",
+      title: "One Morning in the Halvor Command Center",
       blurb: "Invoices reviewed overnight, the evidence behind every figure, and an agent preparing the reminder you approve once.",
       pairs: [["TallyPrime", "Receivables"], ["Bank statements", "Payments"], ["Stock exports", "Cash at risk"], ["Promises", "Who to call"]],
     },
@@ -76,7 +76,7 @@ export const MENUS: Menu[] = [
     ],
     featured: {
       href: "/company",
-      title: "Why We Built Fortheon",
+      title: "Why We Built Halvor",
       blurb: "Owners should know who owes them, who broke a promise and what cash is at risk, before the working day starts.",
       pairs: [["Who owes you", "Today"], ["Broken promises", "This week"], ["Cash at risk", "This month"], ["What to do", "Now"]],
     },

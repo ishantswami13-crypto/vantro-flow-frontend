@@ -1,4 +1,4 @@
-// ─── Fortheon Demo Mode ────────────────────────────────────────────────────────
+// ─── Halvor Demo Mode ────────────────────────────────────────────────────────
 // Lets visitors try the app without signing up.
 // Sets a demo flag + fake token → app shows demo data everywhere.
 

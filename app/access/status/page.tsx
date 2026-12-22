@@ -13,7 +13,7 @@ const STATUS_COPY: Record<ApplicationStatus["status"], { label: string; tone: "o
   reviewing: { label: "In review", tone: "warn", body: "We are reviewing your application and may contact you about onboarding." },
   approved: { label: "Approved", tone: "ok", body: "You’re approved. Your private setup page has the download and next steps; its link comes to you by email or directly from our team." },
   waitlisted: { label: "Waitlisted", tone: "warn", body: "We can’t onboard your company yet. We’ll contact you when that changes." },
-  rejected: { label: "Not a fit right now", tone: "bad", body: "Fortheon isn’t the right fit for your company at this stage." },
+  rejected: { label: "Not a fit right now", tone: "bad", body: "Halvor isn’t the right fit for your company at this stage." },
   expired: { label: "Expired", tone: "", body: "Your access link expired. Contact us if you would still like to proceed." },
 };
 
@@ -28,7 +28,7 @@ export default function AccessStatusPage() {
       if (status === 200 && body.application) setState({ loading: false, app: body.application });
       else setState({ loading: false, error: status === 404 ? "This status link isn’t valid. Use the exact link from your application." : body.error || "Could not load your status." });
     } catch {
-      setState({ loading: false, error: "Could not reach Fortheon. Check your connection and try again." });
+      setState({ loading: false, error: "Could not reach Halvor. Check your connection and try again." });
     }
   }, []);
 

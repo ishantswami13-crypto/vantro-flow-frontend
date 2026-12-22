@@ -167,7 +167,7 @@ function ActionRow({ action, onChanged }: { action: IntelligenceAction; onChange
                   ))}
                   {detail.purchaseOrders.length > 0 && (
                     <p className="text-[11px] text-muted mt-1">
-                      This created a real Fortheon purchase_orders row (sandbox/demo adapter — no live external ERP write occurred).
+                      This created a real Halvor purchase_orders row (sandbox/demo adapter — no live external ERP write occurred).
                     </p>
                   )}
                 </section>
@@ -264,7 +264,7 @@ export default function SupplyChainActionsPage() {
         <div>
           <h1 className="text-xl font-bold text-primary">Supply Chain Actions</h1>
           <p className="text-sm text-secondary mt-0.5">
-            An audit ledger — every recommendation Fortheon made from a real world event, whether it was approved, what exactly executed, and whether it worked.
+            An audit ledger — every recommendation Halvor made from a real world event, whether it was approved, what exactly executed, and whether it worked.
           </p>
         </div>
 

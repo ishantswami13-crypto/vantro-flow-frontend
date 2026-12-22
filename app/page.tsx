@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { SITE, SITE_URL, pageMetadata } from "@/lib/site";
+import { PRODUCT, SITE, SITE_URL, pageMetadata } from "@/lib/site";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { HxShell, Paint } from "@/components/marketing/hx/Shell";
 import { Hero, CenterHead, DuoCards, StatRows, Controls } from "@/components/marketing/hx/Blocks";
@@ -9,7 +9,6 @@ import { LedgerMock, DecisionMock, MemoryMock, PlanMock } from "@/components/mar
 import { HeroDashboard } from "@/components/marketing/hx/HeroDashboard";
 import { CloseWindow, ReviewWindow, DuoPaint, AgentRunView, AccFrame } from "@/components/marketing/hx/DuoViews";
 import { IntroducingFilm } from "@/components/marketing/site/CommandCenterVideo";
-import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
 import { HeroIcons } from "@/components/marketing/motion/HeroIcons";
 import { ConnectorField } from "@/components/marketing/motion/ConnectorField";
 import { ActionPath } from "@/components/marketing/motion/ActionPath";
@@ -22,16 +21,16 @@ import "./ccv.css";
 import "./motion.css";
 import "./intro.css";
 
-// Fortheon, public homepage. Product views are sample data on a fictional
+// Halvor, public homepage. Product views are sample data on a fictional
 // business. No customer names, logos or results: the proof is what the product
 // does and the rules it keeps.
 
 const HOME_DESCRIPTION =
-  "Fortheon is the agent platform for finance teams: agents read your ledgers, bank statements and stock read-only, work out what changed and what to do, and nothing reaches a customer or supplier until a person approves it.";
+  "Halvor, from Fortheon, is the agent platform for finance teams: agents read your ledgers, bank statements and stock read-only, work out what changed and what to do, and nothing reaches a customer or supplier until a person approves it.";
 
 export const metadata: Metadata = pageMetadata({
   path: "/",
-  title: `${SITE.name} · Agents for finance teams that show their work`,
+  title: `${PRODUCT.byline} · Agents for finance teams that show their work`,
   absoluteTitle: true,
   description: HOME_DESCRIPTION,
 });
@@ -43,11 +42,11 @@ const STRUCTURED = {
   "@graph": [
     { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: SITE.name, legalName: SITE.legalName, url: SITE_URL, logo: `${SITE_URL}/branding/fortheon-icon-light-512.png` },
     { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: SITE.name, description: HOME_DESCRIPTION, publisher: { "@id": `${SITE_URL}/#organization` }, inLanguage: "en" },
-    { "@type": "SoftwareApplication", name: SITE.name, url: SITE_URL, applicationCategory: "BusinessApplication", operatingSystem: "Web", description: HOME_DESCRIPTION, publisher: { "@id": `${SITE_URL}/#organization` } },
+    { "@type": "SoftwareApplication", name: PRODUCT.name, url: SITE_URL, applicationCategory: "BusinessApplication", operatingSystem: "Web", description: HOME_DESCRIPTION, author: { "@id": `${SITE_URL}/#organization` }, publisher: { "@id": `${SITE_URL}/#organization` } },
   ],
 };
 
-// The systems Fortheon reads, cycling in place: only connections that are
+// The systems Halvor reads, cycling in place: only connections that are
 // live today (integrationsData.ts), then the currencies it reads as booked.
 const SOURCES = [
   ["TallyPrime", "Bank statements", "Excel", "Google Sheets", "CSV", "Stock exports"],
@@ -56,14 +55,14 @@ const SOURCES = [
 ];
 
 const ACC = [
-  { k: "agents", title: "Agents", body: "Describe the work and Fortheon plans it, reads the records, and returns a review-ready result with every figure sourced.", href: "/platform/agents", view: <AgentRunView /> },
+  { k: "agents", title: "Agents", body: "Describe the work and Halvor plans it, reads the records, and returns a review-ready result with every figure sourced.", href: "/platform/agents", view: <AgentRunView /> },
   { k: "cc", title: "Command Center", body: "Cash at risk, collections against plan and what the agents did overnight, across every entity and currency.", href: "/platform/command-center", view: <AccFrame id="acc-cc" className="acc-cc"><div className="hx-panel hero hd-host"><HeroDashboard /></div></AccFrame> },
   { k: "dec", title: "Decisions", body: "Every recommendation arrives with its evidence, each figure marked fact, calculation, assumption or estimate.", href: "/platform/decisions", view: <AccFrame id="acc-dc" className="acc-mk"><div className="acc-win"><p className="acc-t">Decisions waiting for you</p><DecisionMock className="fit" /></div></AccFrame> },
   { k: "vault", title: "Vault", body: "Ledgers, bank statements, contracts and policies in one place, read-only, for agents and people to work from.", href: "/platform/vault", view: <AccFrame id="acc-vt" className="acc-vt"><CloseWindow /></AccFrame> },
-  { k: "mem", title: "Memory", body: "Fortheon learns how each customer pays and how your team works, and shows you what it learned so you can change it.", href: "/platform/memory", view: <AccFrame id="acc-mm" className="acc-mk"><div className="acc-win"><p className="acc-t">What Fortheon has learned</p><MemoryMock className="fit" /></div></AccFrame> },
+  { k: "mem", title: "Memory", body: "Halvor learns how each customer pays and how your team works, and shows you what it learned so you can change it.", href: "/platform/memory", view: <AccFrame id="acc-mm" className="acc-mk"><div className="acc-win"><p className="acc-t">What Halvor has learned</p><MemoryMock className="fit" /></div></AccFrame> },
 ];
 
-// Principles rather than testimonials: Fortheon is in private pilots and names
+// Principles rather than testimonials: Halvor is in private pilots and names
 // no customers.
 const QUOTES = [
   { text: "If Fortheon cannot show where a number came from, it does not show the number.", by: "Evidence before assertion", role: "Fortheon operating principle 01", href: "/company", cta: "Our principles", view: <AccFrame id="q-a" className="q-art"><div className="acc-win"><p className="acc-t">Evidence, record by record</p><DecisionMock className="fit" /></div></AccFrame> },
@@ -76,7 +75,7 @@ const RAIL = [
   { href: "/product/watch", tab: "Watch", t: "Watch: promises missed and invoices slipping, raised once with evidence.", tone: "umber" as const },
   { href: "/product/missions", tab: "Missions", t: "Missions: one objective with a deadline, planned step by step.", tone: "ink" as const },
   { href: "/product/simulate", tab: "Simulate", t: "Simulate: likely collections, every assumption visible and yours.", tone: "slate" as const },
-  { href: "/product/memory", tab: "Memory", t: "Memory: what Fortheon learned about how you get paid.", tone: "plum" as const },
+  { href: "/product/memory", tab: "Memory", t: "Memory: what Halvor learned about how you get paid.", tone: "plum" as const },
 ];
 
 const FACTS: Array<[string, string, string]> = [
@@ -112,7 +111,7 @@ export default function HomePage() {
       <JsonLd data={STRUCTURED} />
       <Hero
         title={<>Run Finance on Agents That Show Their Work</>}
-        lead="Finance teams and owners use Fortheon to see what changed overnight, what it puts at risk and what to do, with the evidence behind every figure."
+        lead="Finance teams and owners use Halvor to see what changed overnight, what it puts at risk and what to do, with the evidence behind every figure."
       >
         <div className="mo-hero">
           <div className="hx-panel hero hd-host"><HeroDashboard /></div>
@@ -130,7 +129,7 @@ export default function HomePage() {
       <section className="hx-s mo-conn pt128 pb64" aria-labelledby="conn-h">
         <div className="hx-w">
           <h2 id="conn-h" className="hx-d3 hx-r" style={{ textAlign: "center" }}>Connected to the Software You Already Run</h2>
-          <p className="mo-conn-note">Each system keeps working as it does today. Fortheon reads from it and does not change it.</p>
+          <p className="mo-conn-note">Each system keeps working as it does today. Halvor reads from it and does not change it.</p>
         </div>
         <ConnectorField />
         <div className="hx-w">
@@ -155,8 +154,8 @@ export default function HomePage() {
         <div className="hx-w">
           <CenterHead title={<span id="one-h">One Platform for Finance Work</span>} body={"Owners and finance teams work from one sourced record. Agents run the\nrepetitive work, and every action waits for a person."} />
           <DuoCards items={[
-            { title: "For Finance Teams", body: "Close faster on one record across ledgers, bank and stock, with agents doing the matching and first pass.", href: "/solutions/finance-teams", cta: "Explore Fortheon for Finance Teams", tone: "moss", view: <CloseWindow />, paint: <DuoPaint id="dp-a" base="#3A4746" light="#56625F" dark="#141716" /> },
-            { title: "For Owners", body: "Know who owes you, who broke a promise and what cash is at risk, and approve the next step from your phone.", href: "/solutions/owners", cta: "Explore Fortheon for Owners", tone: "umber", view: <ReviewWindow />, paint: <DuoPaint id="dp-b" base="#4A4535" light="#625B47" dark="#15130F" /> },
+            { title: "For Finance Teams", body: "Close faster on one record across ledgers, bank and stock, with agents doing the matching and first pass.", href: "/solutions/finance-teams", cta: "Explore Halvor for Finance Teams", tone: "moss", view: <CloseWindow />, paint: <DuoPaint id="dp-a" base="#3A4746" light="#56625F" dark="#141716" /> },
+            { title: "For Owners", body: "Know who owes you, who broke a promise and what cash is at risk, and approve the next step from your phone.", href: "/solutions/owners", cta: "Explore Halvor for Owners", tone: "umber", view: <ReviewWindow />, paint: <DuoPaint id="dp-b" base="#4A4535" light="#625B47" dark="#15130F" /> },
           ]} />
         </div>
       </section>
@@ -173,8 +172,8 @@ export default function HomePage() {
         <div className="hx-w">
           <CenterHead
             pill="New"
-            title={<span id="film-h" className="hx-film-h">Introducing <StarlaneWordmark className="hx-film-wm" title="Fortheon" /> Agents</span>}
-            body="The most capable Fortheon yet. Give an agent a piece of finance work and get back a result you can check, figure by figure."
+            title={<span id="film-h" className="hx-film-h">Introducing Halvor</span>}
+            body="The first product from Fortheon. Give Halvor a piece of finance work and get back a result you can check, figure by figure."
           >
             <Link href="/access" className="hx-btn">Request a Demo</Link>
           </CenterHead>
@@ -205,7 +204,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="hx-s ink pt128 pb128" aria-label="Fortheon by design">
+      <section className="hx-s ink pt128 pb128" aria-label="Halvor by design">
         <div className="hx-w">
           <StatRows title="Built to Keep Finance Teams Focused, and Every Figure Checkable" items={FACTS} />
         </div>
@@ -230,7 +229,7 @@ export default function HomePage() {
 
       <section className="hx-s pt160 pb160" aria-labelledby="roll-h">
         <div className="hx-w">
-          <CenterHead title={<span id="roll-h">How Teams Roll Fortheon Out</span>} body={"Start without connecting anything, then widen what agents prepare\nonly as the evidence earns it."} />
+          <CenterHead title={<span id="roll-h">How Teams Roll Halvor Out</span>} body={"Start without connecting anything, then widen what agents prepare\nonly as the evidence earns it."} />
           <ol className="mo-roll">
             {ROLLOUT.map(([t, d, apps], i) => (
               <li key={t} className="hx-r">

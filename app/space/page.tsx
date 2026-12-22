@@ -44,7 +44,7 @@ const TABS = [
 ] as const;
 type Tab = (typeof TABS)[number]["key"];
 
-// The tasks the run box offers, each a question Fortheon answers from the attached files.
+// The tasks the run box offers, each a question Halvor answers from the attached files.
 const RUNS = [
   { label: "Match open invoices against payments and flag the gaps", text: "Match my open invoices against the payments recorded and list every gap: unpaid, part-paid or paid without an invoice." },
   { label: "Rank who to chase first and draft the reminders", text: "Rank the customers I should chase first, with how much each owes and how late, and draft a polite reminder for the top three." },
@@ -196,7 +196,7 @@ function HomeTab({ uploads, folders, loading, onRun }: { uploads: Item[]; folder
 
       <section className="sp-sec">
         <h2 className="sp-h">Library</h2>
-        <p className="sp-sub">Ready questions Fortheon answers from this space</p>
+        <p className="sp-sub">Ready questions Halvor answers from this space</p>
         <div className="sp-table">
           <div className="sp-tr sp-th"><span>Question</span><span>Area</span><span /></div>
           {PROMPTS.slice(0, 6).map((p) => (
@@ -222,7 +222,7 @@ function TasksTab() {
   return (
     <section className="sp-sec sp-sec-first">
       <div className="sp-head">
-        <div><h2 className="sp-h">Tasks</h2><p className="sp-sub">What Fortheon is handling in this space, and whether it worked</p></div>
+        <div><h2 className="sp-h">Tasks</h2><p className="sp-sub">What Halvor is handling in this space, and whether it worked</p></div>
         <Link href="/missions/new" className="sp-btn">New task</Link>
       </div>
       <MissionsList all={all} filter="active" loading={missions.isLoading} error={missions.error} agentNames={names} />
@@ -314,7 +314,7 @@ function LedgersTab({ ledgers, loading, onAsk }: { ledgers: Item[]; loading: boo
   const late = ledgers.filter((l) => (l.overdue || 0) > 0);
   return (
     <section className="sp-sec sp-sec-first">
-      <div className="sp-summary"><span className="sp-summary-m"><StarlaneMark variant="glyph" size={9} /></span>Fortheon built {ledgers.length} customer ledger{ledgers.length === 1 ? "" : "s"} from your invoices{late.length > 0 ? `; ${late.length} have overdue bills` : ""}.</div>
+      <div className="sp-summary"><span className="sp-summary-m"><StarlaneMark variant="glyph" size={9} /></span>Halvor built {ledgers.length} customer ledger{ledgers.length === 1 ? "" : "s"} from your invoices{late.length > 0 ? `; ${late.length} have overdue bills` : ""}.</div>
       <div className="sp-stats">
         <div className="sp-stat"><div className="sp-stat-n">{loading ? "—" : ledgers.length}</div><div className="sp-stat-l">Customer ledgers</div></div>
         <div className="sp-stat"><div className="sp-stat-n">{loading ? "—" : money(total)}</div><div className="sp-stat-l">Outstanding</div></div>
@@ -327,7 +327,7 @@ function LedgersTab({ ledgers, loading, onAsk }: { ledgers: Item[]; loading: boo
       <div className="sp-table">
         <div className="sp-tr sp-th sp-tr-4"><span>Customer</span><span>Status</span><span>Invoices</span><span className="sp-right">Outstanding</span></div>
         {loading && <div className="sp-empty">Loading…</div>}
-        {!loading && shown.length === 0 && <div className="sp-empty">No ledgers yet. <Link href="/decisions/import" className="underline">Import your bills</Link> and Fortheon builds one per customer.</div>}
+        {!loading && shown.length === 0 && <div className="sp-empty">No ledgers yet. <Link href="/decisions/import" className="underline">Import your bills</Link> and Halvor builds one per customer.</div>}
         {shown.map((l) => (
           <button key={l.id} type="button" className="sp-tr sp-tr-4" onClick={() => onAsk(`Show me ${l.name}'s ledger: every invoice, what is paid and what is still owed.`)}>
             <span className="sp-td-main"><span className="sp-doc"><DocIcon /></span><span className="min-w-0"><span className="block truncate">{l.name}</span><span className="sp-td-sub">Customer ledger</span></span></span>

@@ -9,7 +9,7 @@ import Button from "@/components/ui/Button";
 import { C, Notice, Pill, SectionLabel, Skeleton } from "@/components/decisions/ui";
 import { decisionsApi, relTime } from "@/lib/decisions";
 
-// Execution control plane for Fortheon decisions: pilot mode and kill
+// Execution control plane for Halvor decisions: pilot mode and kill
 // switches. Enforced by the backend outside any model; this page only reads
 // and sets them for the signed-in business.
 
@@ -52,7 +52,7 @@ export default function DecisionControlsPage() {
         {c && (
           <>
             {c.globalStop && (
-              <div className="mt-6"><Notice tone="bad" title="Operator stop is on">Fortheon&apos;s operator has paused all decision actions. This overrides the settings below.</Notice></div>
+              <div className="mt-6"><Notice tone="bad" title="Operator stop is on">Halvor&apos;s operator has paused all decision actions. This overrides the settings below.</Notice></div>
             )}
 
             <section className="mt-8">
@@ -62,7 +62,7 @@ export default function DecisionControlsPage() {
                   {c.pilotMode === "SHADOW" ? <Pill tone="accent">Shadow</Pill> : <Pill tone="good">Live</Pill>}
                   <p className="text-[13px] flex-1 min-w-[240px]" style={{ color: C.body }}>
                     {c.pilotMode === "SHADOW"
-                      ? "Approved decisions are recorded exactly as they would run, but nothing is changed. Use this to see how Fortheon would act before trusting it."
+                      ? "Approved decisions are recorded exactly as they would run, but nothing is changed. Use this to see how Halvor would act before trusting it."
                       : "Approved decisions are carried out and each step is checked in the system it changed. Customer messages are still prepared for your approval."}
                   </p>
                   {c.pilotMode === "SHADOW" ? (

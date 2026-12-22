@@ -8,7 +8,7 @@ import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
 //   1. the serif F is traced in a single hairline of light,
 //   2. ink rises up through it from the base, filling it upward,
 //   3. the F settles down to logo size as its tile forms around it,
-//   4. the Fortheon wordmark unmasks beside it,
+//   4. the Halvor wordmark unmasks beside it,
 //   5. the stage lifts away to reveal the page.
 // The mark is the same geometry as StarlaneMark's tile. It plays once per visit
 // (sessionStorage), can be skipped with a click, scroll or any key, and never

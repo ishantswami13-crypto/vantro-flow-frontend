@@ -14,7 +14,7 @@ import {
 } from "@/lib/api";
 import { formatDate, formatDateTime, formatMoney, formatNumber } from "@/lib/locale";
 
-// Workflows: the owner's own automations, built from Fortheon's agents and
+// Workflows: the owner's own automations, built from Halvor's agents and
 // the software they connected.
 //
 //   trigger (a schedule, a Gmail message, a webhook)  →  agent  →  condition  →  action
@@ -267,7 +267,7 @@ function StepEditor({ step, index, steps, trigger, catalog, connections, onChang
             {actionMeta?.flag && actionMeta.enabledOnServer === false && (
               <p style={{ ...small, margin: 0, color: V.warning }}>
                 {actionMeta.key === "send_email"
-                  ? "Sending to people outside Fortheon is switched off on this server, so drafts wait in Approvals and are not sent even when approved."
+                  ? "Sending to people outside Halvor is switched off on this server, so drafts wait in Approvals and are not sent even when approved."
                   : "Calling other apps is switched off on this server, so this step is recorded as blocked when the workflow runs."}
               </p>
             )}
@@ -700,7 +700,7 @@ function ApprovalsTab({ onCount }: { onCount: (n: number) => void }) {
   return (
     <div style={{ display: "grid", gap: 10 }}>
       {!data.externalSendEnabled && (
-        <p style={{ fontSize: 12.5, color: V.warning, margin: 0 }}>Sending to people outside Fortheon is switched off on this server. You can review drafts here; approving one records that it was not sent, and you can approve it again once sending is on.</p>
+        <p style={{ fontSize: 12.5, color: V.warning, margin: 0 }}>Sending to people outside Halvor is switched off on this server. You can review drafts here; approving one records that it was not sent, and you can approve it again once sending is on.</p>
       )}
       {!open.length && <EmptyLine title="Nothing waiting for you" body="Emails your workflows draft appear here. None is sent until you approve it." />}
       {open.map((a) => <ApprovalCard key={a.id} a={a} onDone={load} />)}
@@ -827,7 +827,7 @@ function WorkflowsInner() {
   const header = (
     <PageHeader
       title="Workflows"
-      subtitle="Chain Fortheon's agents and the software you connect into automations of your own: pick what starts it, what the agents do, and what happens with the result."
+      subtitle="Chain Halvor's agents and the software you connect into automations of your own: pick what starts it, what the agents do, and what happens with the result."
       right={!editing && tab === "workflows" ? <Button primary onClick={() => setEditing({ name: "", definition: blank })}><IconPlus size={14} /> New workflow</Button> : undefined}
     />
   );

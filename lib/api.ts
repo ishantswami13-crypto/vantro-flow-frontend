@@ -154,7 +154,7 @@ export async function fetchWithRetry(url: string, init: RequestInit): Promise<Re
   }
 }
 
-// Which model answered an Ask Fortheon question (server: modelRouter session).
+// Which model answered an Ask Halvor question (server: modelRouter session).
 export interface AnsweredBy { provider: string; model: string; picked: string | null }
 
 export async function request<T>(path: string, options: RequestInit = {}, timeoutMs = 30_000): Promise<T> {
@@ -923,7 +923,7 @@ export interface Connector {
   app?: boolean;
   availability: 'available' | 'not_available'; syncMode: string; summary: string;
   unavailableReason?: string; objects: string[]; access: string[]; setup: string[];
-  /** What Fortheon can do through it: READ, SEARCH, SUBSCRIBE, WRITE, EXECUTE. */
+  /** What Halvor can do through it: READ, SEARCH, SUBSCRIBE, WRITE, EXECUTE. */
   capabilities?: string[];
   state: {
     /** Canonical health (CONNECTED, STALE, AUTH_EXPIRED, ...) and what the connection allows. */

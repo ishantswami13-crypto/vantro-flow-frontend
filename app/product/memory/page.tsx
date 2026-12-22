@@ -9,7 +9,7 @@ export default function MemoryPage() {
       eyebrow="Feature 6 of 7"
       title="Memory"
       status="live"
-      lede="What Fortheon has learned about how your business runs — each thing with where it came from, and your say on whether it is right."
+      lede="What Halvor has learned about how your business runs — each thing with where it came from, and your say on whether it is right."
     >
       <Section title="What it remembers">
         <Facts items={[
@@ -21,7 +21,7 @@ export default function MemoryPage() {
       <Section title="Your say">
         <Facts items={[
           ["Confirm", "Mark something as right."],
-          ["Correct", "Replace it with your own words; Fortheon keeps what it had said."],
+          ["Correct", "Replace it with your own words; Halvor keeps what it had said."],
           ["Forget", "Remove it; it is never inferred again."],
           ["Freshness", "Flags what has not been rechecked in 30 days, or where your books changed after you confirmed it."],
         ]} />

@@ -62,7 +62,7 @@ export function CloseWindow() {
   const vaults = ["Bank Statements", "Supplier Bills", "Sales Ledger"];
   const plays = ["Reconcile Bank Lines", "Chase Overdue Invoices", "Review FX Revaluation"];
   return (
-    <Win label="A month-end close in Fortheon: the files attached, an agent instruction, and the vaults and playbooks for the close. Sample data.">
+    <Win label="A month-end close in Halvor: the files attached, an agent instruction, and the vaults and playbooks for the close. Sample data.">
       <Rail />
       <div className="dw-band" />
       <p className="dw-t xs mute" style={at(89, 27)}>Close period #: 2026-10 · Halden UK</p>
@@ -103,7 +103,7 @@ export function CloseWindow() {
   );
 }
 
-/* For Owners: overdue invoices Fortheon reviewed overnight. */
+/* For Owners: overdue invoices Halvor reviewed overnight. */
 const ROWS: Array<[string, string, "prog" | "ready", string]> = [
   ["INV-2291 · Arlo Freight", "Halden UK", "prog", "Drafting reminder..."],
   ["INV-2310 · Meridian GmbH", "Halden GmbH", "prog", "Drafting reminder..."],
@@ -114,11 +114,11 @@ const ROWS: Array<[string, string, "prog" | "ready", string]> = [
 
 export function ReviewWindow() {
   return (
-    <Win label="Receivables review in Fortheon: invoices reviewed overnight, ready to approve, with status and a summary for each. Sample data.">
+    <Win label="Receivables review in Halvor: invoices reviewed overnight, ready to approve, with status and a summary for each. Sample data.">
       <Rail />
       <p className="dw-t serif xl" style={at(60, 34)}>Receivables Review</p>
       <b className="dw-badge sm" style={at(63, 68)}>F</b>
-      <p className="dw-t sm" style={at(80, 68)}><b>Fortheon reviewed 14 overdue invoices for you</b> <span className="mute">since yesterday.</span> <span className="mute">⌃</span></p>
+      <p className="dw-t sm" style={at(80, 68)}><b>Halvor reviewed 14 overdue invoices for you</b> <span className="mute">since yesterday.</span> <span className="mute">⌃</span></p>
       {[["31", "Ready to approve"], ["8", "Assigned to you"], ["4", "Disputed, on hold"]].map(([n, l], i) => (
         <div key={l} className="dw-stat" style={at(60 + i * 224, 83, 214, 52)}>
           <b>{n}</b>
@@ -128,7 +128,7 @@ export function ReviewWindow() {
       <span className="dw-tab on" style={at(60, 171, 66)}>My approvals (12)</span>
       <span className="dw-tab" style={at(139, 171)}>All (31)</span>
       <div className="dw-th" style={at(60, 191, 940, 22)} />
-      {[["Invoice", 68], ["Status", 274], ["Fortheon summary", 387], ["Last updated", 534]].map(([t, x]) => (
+      {[["Invoice", 68], ["Status", 274], ["Halvor summary", 387], ["Last updated", 534]].map(([t, x]) => (
         <span key={t} className="dw-t xs mute" style={at(x as number, 202)}>{t}</span>
       ))}
       {ROWS.map(([n, s, st, sum], i) => {
@@ -209,7 +209,7 @@ const OUTS: Array<[string, string, "doc" | "xls"]> = [
 export function AgentRunView() {
   let y = 127;
   return (
-    <div className="aw-host" role="img" aria-label="A Fortheon agent run in progress: a summary of findings, files it produced, and a checklist of steps. Sample data.">
+    <div className="aw-host" role="img" aria-label="A Halvor agent run in progress: a summary of findings, files it produced, and a checklist of steps. Sample data.">
       <DuoPaint id="aw-p" base="#2C2B28" light="#3B3A36" dark="#191816" />
       <div className="aw">
         <div className="aw-win">

@@ -81,7 +81,7 @@ export default function TodayPage() {
       else { setSummary(null); setLoadError(data.error || `The server answered ${res.status}.`); }
     } catch {
       setSummary(null);
-      setLoadError("Could not reach Fortheon. Check your connection.");
+      setLoadError("Could not reach Halvor. Check your connection.");
     } finally { setLoading(false); }
   }, [date]);
 
@@ -107,7 +107,7 @@ export default function TodayPage() {
       setShowExpForm(false);
       load(date);
     } catch {
-      setFormError("The expense was not saved: Fortheon could not be reached.");
+      setFormError("The expense was not saved: Halvor could not be reached.");
     } finally { setSubmitting(false); }
   };
 
@@ -132,7 +132,7 @@ export default function TodayPage() {
       setShowSaleForm(false);
       load(date);
     } catch {
-      setFormError("The sale was not saved: Fortheon could not be reached.");
+      setFormError("The sale was not saved: Halvor could not be reached.");
     } finally { setSubmitting(false); }
   };
 

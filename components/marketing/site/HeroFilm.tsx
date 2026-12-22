@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CHANGES } from "@/components/marketing/home/HeroStage";
 
-// The homepage hero's product film: the Fortheon app, floating on a textured
+// The homepage hero's product film: the Halvor app, floating on a textured
 // panel, playing one morning on a fictional business in five chapters. It is
 // drawn in the page (no video file), so it stays sharp at any size and its
 // text is real. It plays only while on screen, pauses on request, and under
@@ -149,8 +149,8 @@ export function HeroFilm() {
 
       <div className="fm-app" aria-hidden>
         <aside className="fm-side">
-          <p className="fm-brand">Fortheon<span className="fm-side-ic"><i /><i /></span></p>
-          <p className="fm-new"><b>+</b>Ask Fortheon</p>
+          <p className="fm-brand">Halvor<span className="fm-side-ic"><i /><i /></span></p>
+          <p className="fm-new"><b>+</b>Ask Halvor</p>
           <ul>
             {NAV.map((n) => (
               <li key={n} className={n === ch.nav ? "is-on" : undefined}>
@@ -269,7 +269,7 @@ export function HeroFilm() {
       </div>
 
       <p className="sl-sr">
-        A short film of the Fortheon app on a fictional business. Fortheon reads the accounting system, bank statements and stock overnight,
+        A short film of the Halvor app on a fictional business. Halvor reads the accounting system, bank statements and stock overnight,
         read-only. The morning brief raises four changes: {CHANGES.map((c) => `${c.what}, ${c.who}, ${c.amt}`).join("; ")}. The first,
         {" "}{first.who}, shows {first.amt} open across three invoices, 47 days overdue, each figure labelled fact, calculated, assumption
         or estimate. A firm reminder is drafted and waits until the owner approves it, then is sent once. Eight days later the books

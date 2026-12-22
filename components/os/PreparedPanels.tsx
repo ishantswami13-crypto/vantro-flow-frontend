@@ -2,7 +2,7 @@
 
 // PREPARED: what needs a person. Automation proposals (deploy in shadow,
 // deploy with approval, reject) and prepared reminders waiting for approval.
-// Fortheon never sends: in shadow pilot mode an approval records what would
+// Halvor never sends: in shadow pilot mode an approval records what would
 // have gone out; in live mode it marks the reminder ready for a person to send.
 
 import React, { useEffect, useState } from "react";
@@ -17,7 +17,7 @@ export function AutomationProposals() {
   const list = data?.workflows || [];
   if (!loading && !error && list.length === 0) return null;
   return (
-    <Panel title="Automations Fortheon proposes" subtitle="Nothing runs until you choose. Shadow records what it would do without contacting anyone.">
+    <Panel title="Automations Halvor proposes" subtitle="Nothing runs until you choose. Shadow records what it would do without contacting anyone.">
       {loading && <Skeleton rows={2} />}
       <ErrorLine error={error ? errorText(error) : null} />
       {list.map((w) => <ProposalRow key={w.id} w={w} onChange={reload} />)}
@@ -73,7 +73,7 @@ export function ReminderApprovals() {
   const list = (data?.items || []).filter((i) => !done.some((d) => d.id === i.id));
   if (!loading && !error && list.length === 0 && done.length === 0) return null;
   return (
-    <Panel title="Reminders waiting for you" subtitle="Prepared by the overdue follow-up workflow from ledger facts only. Fortheon does not send them.">
+    <Panel title="Reminders waiting for you" subtitle="Prepared by the overdue follow-up workflow from ledger facts only. Halvor does not send them.">
       {loading && <Skeleton rows={2} />}
       <ErrorLine error={error ? errorText(error) : null} />
       {list.map((i) => <ItemRow key={i.id} item={i} onDone={(x) => { setDone((d) => [...d, x]); }} onStale={reload} />)}
@@ -83,7 +83,7 @@ export function ReminderApprovals() {
             <p className="text-[13px]" style={{ color: C.body }}>{i.target} · {money(i.amount, i.currency)}</p>
             <Pill tone={i.status === "REJECTED" ? "neutral" : "good"}>{ITEM_STATUS_LABEL[i.status] || i.status}</Pill>
           </div>
-          {i.verifyAfter && <p className="text-[12px] mt-1" style={{ color: C.muted }}>Fortheon checks the ledger for a payment on {shortDate(i.verifyAfter)}.</p>}
+          {i.verifyAfter && <p className="text-[12px] mt-1" style={{ color: C.muted }}>Halvor checks the ledger for a payment on {shortDate(i.verifyAfter)}.</p>}
         </Row>
       ))}
       {done.length > 0 && <p className="text-[12px] mt-2"><Link href="/memory" className="underline" style={{ color: C.accent }}>Outcomes appear in Memory once checked</Link></p>}
@@ -149,14 +149,14 @@ export function DecisionsNeedingYou({ onCount }: { onCount?: (n: number) => void
   return (
     <Panel
       title="Decisions"
-      subtitle="Each one shows why now, what is at stake, what Fortheon does not know, every option against doing nothing, and Handle it."
+      subtitle="Each one shows why now, what is at stake, what Halvor does not know, every option against doing nothing, and Handle it."
       right={<Link href="/decisions" className="text-[12.5px] hover-dim" style={{ color: C.muted }}>All decisions</Link>}
     >
       {loading && <Skeleton rows={2} />}
       <ErrorLine error={error ? `Decisions could not be loaded: ${errorText(error)}` : null} />
       {error ? <Btn onClick={reload}>Try again</Btn> : null}
       {!loading && !error && waiting.length === 0 && (
-        <Muted>No decision needs you. Fortheon only raises one when something material changed and there is still time to act.</Muted>
+        <Muted>No decision needs you. Halvor only raises one when something material changed and there is still time to act.</Muted>
       )}
       {waiting.map((d) => {
         const left = daysUntil(d.deadline);
@@ -170,7 +170,7 @@ export function DecisionsNeedingYou({ onCount }: { onCount?: (n: number) => void
                 <p className="text-[12px] mt-1" style={{ color: C.faint }}>
                   {stake ? `${money(stake, d.currency)} at stake` : "Amount not estimated"}
                   {left != null ? ` · ${left < 0 ? "past its latest safe date" : left === 0 ? "act today" : `${left} day${left === 1 ? "" : "s"} left to act`}` : ""}
-                  {d.recommendation ? ` · Fortheon suggests: ${d.recommendation.label}` : ""}
+                  {d.recommendation ? ` · Halvor suggests: ${d.recommendation.label}` : ""}
                 </p>
               </Link>
               <Pill tone={d.status === "NEEDS_INFORMATION" ? "warn" : d.status === "APPROVED" ? "good" : "accent"}>{STATUS_LABEL[d.status] || d.status}</Pill>

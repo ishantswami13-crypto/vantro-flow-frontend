@@ -1,6 +1,6 @@
 import { loadManifest } from "@/lib/desktopRelease";
 
-// GET /download/windows — the stable public download for Fortheon on Windows.
+// GET /download/windows — the stable public download for Halvor on Windows.
 // Redirects to the current installer binary (never to a page). When no valid
 // release is published it says so with a 503, so the download health check
 // fails loudly instead of the site pretending.
@@ -10,7 +10,7 @@ import { loadManifest } from "@/lib/desktopRelease";
 export const dynamic = "force-dynamic";
 
 function notPublished() {
-  return new Response("Fortheon for Windows is not published yet. Please try again later.\n", {
+  return new Response("Halvor for Windows is not published yet. Please try again later.\n", {
     status: 503,
     headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "Retry-After": "600" },
   });

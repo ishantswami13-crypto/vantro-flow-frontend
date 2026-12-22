@@ -59,7 +59,7 @@ function applicationMailto(v: ApplicationInput, catalog: CatalogConnector[] | nu
     ["Problem", v.problem], ["Desired outcome", v.desiredOutcome], ["Notes", v.notes],
   ];
   const body = lines.filter(([, x]) => x).map(([k, x]) => `${k}: ${x}`).join("\n");
-  return `mailto:${CONTACT}?subject=${encodeURIComponent(`Fortheon pilot application: ${v.company}`)}&body=${encodeURIComponent(body)}`;
+  return `mailto:${CONTACT}?subject=${encodeURIComponent(`Halvor pilot application: ${v.company}`)}&body=${encodeURIComponent(body)}`;
 }
 
 export default function RequestAccessPage() {
@@ -125,7 +125,7 @@ export default function RequestAccessPage() {
         setSubmitError(body.error || "Too many applications from this network. Please try again later.");
       } else if (status >= 500) {
         setUnreachable(true);
-        setSubmitError("Fortheon could not take applications just now.");
+        setSubmitError("Halvor could not take applications just now.");
       } else if (!body.success) {
         setSubmitError(body.error || "Something went wrong. Please try again.");
       } else {
@@ -133,7 +133,7 @@ export default function RequestAccessPage() {
       }
     } catch {
       setUnreachable(true);
-      setSubmitError("Could not reach Fortheon.");
+      setSubmitError("Could not reach Halvor.");
     } finally {
       setSubmitting(false);
     }
@@ -145,18 +145,18 @@ export default function RequestAccessPage() {
   const aria = (k: string) => ({ "aria-invalid": Boolean(errors[k]), "aria-describedby": errors[k] ? `e-${k}` : undefined, id: `f-${k}` });
 
   return (
-    <ContactShell title={<>See Fortheon Run<br />On Your Books.</>} lead="Fortheon is onboarding a small number of finance teams and owners at a time. Tell us about your company, the systems you run and what you want to change. It takes about three minutes.">
+    <ContactShell title={<>See Halvor Run<br />On Your Books.</>} lead="Halvor is onboarding a small number of finance teams and owners at a time. Tell us about your company, the systems you run and what you want to change. It takes about three minutes.">
       <div>
         <span className="sl-eyebrow">Request a pilot · Step {step + 1} of 3</span>
         <h2 className="sl-h2" tabIndex={-1} ref={headingRef}>
           {step === 0 && "Tell us about your company."}
           {step === 1 && "Connect your software."}
-          {step === 2 && "What should Fortheon improve?"}
+          {step === 2 && "What should Halvor improve?"}
         </h2>
         <p className="sl-p" style={{ marginTop: 12 }}>
           {step === 0 && "Who you are and where your company works."}
-          {step === 1 && "Pick every app your business runs on. Fortheon links the live ones with one sign-in, read-only, and nothing changes without your approval."}
-          {step === 2 && "Be specific — the more concrete the problem, the better we can tell whether Fortheon will help."}
+          {step === 1 && "Pick every app your business runs on. Halvor links the live ones with one sign-in, read-only, and nothing changes without your approval."}
+          {step === 2 && "Be specific — the more concrete the problem, the better we can tell whether Halvor will help."}
         </p>
 
         <ol className="sl-steps" aria-label="Progress">
@@ -275,7 +275,7 @@ export default function RequestAccessPage() {
           )}
 
           <div className="sl-form-actions">
-            {step > 0 ? <button type="button" className="sl-btn sl-btn-outline" onClick={() => { setErrors({}); setStep((s) => s - 1); }}>Back</button> : <Link href="/" className="sl-link-arrow" style={{ fontWeight: 500 }}>Back to Fortheon</Link>}
+            {step > 0 ? <button type="button" className="sl-btn sl-btn-outline" onClick={() => { setErrors({}); setStep((s) => s - 1); }}>Back</button> : <Link href="/" className="sl-link-arrow" style={{ fontWeight: 500 }}>Back to Halvor</Link>}
             <button type="submit" className="sl-btn sl-btn-solid" disabled={submitting} aria-busy={submitting}>
               {step < 2 ? "Continue" : submitting ? "Submitting…" : "Submit application"}
             </button>
