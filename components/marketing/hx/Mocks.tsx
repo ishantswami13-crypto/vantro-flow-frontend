@@ -33,7 +33,7 @@ export function CommandCenterMock({ className = "" }: { className?: string }) {
             <p className="m-title">{BIZ} Command Center</p>
             <div style={{ display: "flex", gap: 6 }}><span className="m-chip">All entities</span><span className="m-chip solid">Ask Halvor</span></div>
           </div>
-          <p className="m-note"><b>F</b>Agents prepared 6 actions overnight. Each one waits for your approval.</p>
+          <p className="m-note"><b>H</b>Agents prepared 6 actions overnight. Each one waits for your approval.</p>
           <div className="m-grid">
             <div className="m-card">
               <div className="m-top"><small>Cash at risk, next 30 days</small><span className="m-chip">USD</span></div>

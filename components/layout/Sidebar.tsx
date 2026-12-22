@@ -432,7 +432,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
             aria-label={`Account: ${userName}`}
             className={`sb-row sb-user w-full text-left ${isActive("/settings") ? "is-active" : ""}`}
           >
-            <span className="sb-avatar" aria-hidden="true">{(userName.trim()[0] || "F").toUpperCase()}</span>
+            <span className="sb-avatar" aria-hidden="true">{(userName.trim()[0] || "H").toUpperCase()}</span>
             <span className="flex-1 truncate">{userName}</span>
           </button>
 

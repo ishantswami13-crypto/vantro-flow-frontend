@@ -38,7 +38,7 @@ const RAIL: Array<[string, string, number]> = [
 function Rail({ active }: { active?: string }) {
   return (
     <aside className="dw-rail" aria-hidden>
-      <b className="dw-logo" style={at(17, 16)}>F</b>
+      <b className="dw-logo" style={at(17, 16)}>H</b>
       {RAIL.map(([l, d, y]) => (
         <span key={l} className={`dw-rl${active === l ? " on" : ""}`} style={at(17, y)}>
           <I d={d} />
@@ -117,7 +117,7 @@ export function ReviewWindow() {
     <Win label="Receivables review in Halvor: invoices reviewed overnight, ready to approve, with status and a summary for each. Sample data.">
       <Rail />
       <p className="dw-t serif xl" style={at(60, 34)}>Receivables Review</p>
-      <b className="dw-badge sm" style={at(63, 68)}>F</b>
+      <b className="dw-badge sm" style={at(63, 68)}>H</b>
       <p className="dw-t sm" style={at(80, 68)}><b>Halvor reviewed 14 overdue invoices for you</b> <span className="mute">since yesterday.</span> <span className="mute">⌃</span></p>
       {[["31", "Ready to approve"], ["8", "Assigned to you"], ["4", "Disputed, on hold"]].map(([n, l], i) => (
         <div key={l} className="dw-stat" style={at(60 + i * 224, 83, 214, 52)}>
@@ -140,7 +140,7 @@ export function ReviewWindow() {
             <p className="dw-t xs mute" style={at(80, y + 8)}>{s}</p>
             <span className={`dw-st ${st}`} style={at(274, y)}><i />{st === "prog" ? "In progress" : "Ready for review"}</span>
             {sum ? (
-              <span className="dw-t xs mute dw-sum" style={at(387, y)}><b className="dw-badge xs">F</b>{sum}</span>
+              <span className="dw-t xs mute dw-sum" style={at(387, y)}><b className="dw-badge xs">H</b>{sum}</span>
             ) : (
               <span className="dw-cnt" style={at(387, y)}><i className="g" />5<i className="o" />2<i className="r" />0</span>
             )}

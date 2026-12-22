@@ -152,9 +152,9 @@ export function HeroDashboard() {
         <p className="hd-title">Halden Trading’s Command Center</p>
         <span className="hd-toggle"><i />Plan</span>
         <span className="hd-btn" style={{ "--x": 1375, "--w": 122 } as React.CSSProperties}>View all reports</span>
-        <span className="hd-btn dark" style={{ "--x": 1507, "--w": 110 } as React.CSSProperties}><b>F</b>Ask Halvor</span>
+        <span className="hd-btn dark" style={{ "--x": 1507, "--w": 110 } as React.CSSProperties}><b>H</b>Ask Halvor</span>
 
-        <p className="hd-notice"><b>F</b>There are 12 prepared actions waiting for your approval</p>
+        <p className="hd-notice"><b>H</b>There are 12 prepared actions waiting for your approval</p>
 
         {/* Card 1: collected on time */}
         <section className="hd-card" style={{ "--x": 347, "--y": 182, "--w": 519, "--h": 396 } as React.CSSProperties}>
