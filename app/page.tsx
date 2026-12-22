@@ -9,7 +9,6 @@ import { LedgerMock, DecisionMock, MemoryMock, PlanMock } from "@/components/mar
 import { HeroDashboard } from "@/components/marketing/hx/HeroDashboard";
 import { CloseWindow, ReviewWindow, DuoPaint, AgentRunView, AccFrame } from "@/components/marketing/hx/DuoViews";
 import { IntroducingFilm } from "@/components/marketing/site/CommandCenterVideo";
-import { HeroIcons } from "@/components/marketing/motion/HeroIcons";
 import { ConnectorField } from "@/components/marketing/motion/ConnectorField";
 import { ActionPath } from "@/components/marketing/motion/ActionPath";
 import { AppTile } from "@/components/marketing/motion/AppTile";
@@ -40,7 +39,7 @@ export const viewport: Viewport = { themeColor: "#0F0E0D" };
 const STRUCTURED = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: SITE.name, legalName: SITE.legalName, url: SITE_URL, logo: `${SITE_URL}/branding/fortheon-icon-light-512.png` },
+    { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "Fortheon", legalName: SITE.legalName, url: SITE_URL, logo: `${SITE_URL}/branding/fortheon-icon-light-512.png` },
     { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: SITE.name, description: HOME_DESCRIPTION, publisher: { "@id": `${SITE_URL}/#organization` }, inLanguage: "en" },
     { "@type": "SoftwareApplication", name: PRODUCT.name, url: SITE_URL, applicationCategory: "BusinessApplication", operatingSystem: "Web", description: HOME_DESCRIPTION, author: { "@id": `${SITE_URL}/#organization` }, publisher: { "@id": `${SITE_URL}/#organization` } },
   ],
@@ -65,9 +64,9 @@ const ACC = [
 // Principles rather than testimonials: Halvor is in private pilots and names
 // no customers.
 const QUOTES = [
-  { text: "If Fortheon cannot show where a number came from, it does not show the number.", by: "Evidence before assertion", role: "Fortheon operating principle 01", href: "/company", cta: "Our principles", view: <AccFrame id="q-a" className="q-art"><div className="acc-win"><p className="acc-t">Evidence, record by record</p><DecisionMock className="fit" /></div></AccFrame> },
-  { text: "Agents prepare the work. A person approves it, and the approval is recorded.", by: "People decide", role: "Fortheon operating principle 02", href: "/security", cta: "How approvals work", view: <AccFrame id="q-b" className="q-art"><div className="acc-win"><p className="acc-t">Waiting for your approval</p><PlanMock className="fit" /></div></AccFrame> },
-  { text: "Nothing in your books is created, changed or deleted. Connections are read-only.", by: "Read before write", role: "Fortheon operating principle 03", href: "/security#controls", cta: "See every control", view: <AccFrame id="q-c" className="q-art"><div className="acc-win"><p className="acc-t">Read-only, as booked</p><LedgerMock className="fit" /></div></AccFrame> },
+  { text: "If Halvor cannot show where a number came from, it does not show the number.", by: "Evidence before assertion", role: "Halvor principle 01", href: "/company", cta: "Our principles", view: <AccFrame id="q-a" className="q-art"><div className="acc-win"><p className="acc-t">Evidence, record by record</p><DecisionMock className="fit" /></div></AccFrame> },
+  { text: "Agents prepare the work. A person approves it, and the approval is recorded.", by: "People decide", role: "Halvor principle 02", href: "/security", cta: "How approvals work", view: <AccFrame id="q-b" className="q-art"><div className="acc-win"><p className="acc-t">Waiting for your approval</p><PlanMock className="fit" /></div></AccFrame> },
+  { text: "Nothing in your books is created, changed or deleted. Connections are read-only.", by: "Read before write", role: "Halvor principle 03", href: "/security#controls", cta: "See every control", view: <AccFrame id="q-c" className="q-art"><div className="acc-win"><p className="acc-t">Read-only, as booked</p><LedgerMock className="fit" /></div></AccFrame> },
 ];
 
 const RAIL = [
@@ -115,7 +114,6 @@ export default function HomePage() {
       >
         <div className="mo-hero">
           <div className="hx-panel hero hd-host"><HeroDashboard /></div>
-          <HeroIcons />
         </div>
       </Hero>
 
@@ -221,7 +219,7 @@ export default function HomePage() {
         <div className="hx-w">
           <Controls
             title="Controls Built In, Not Bolted On"
-            body="Fortheon is built so that agents can prepare work without being able to change your books. Every request is scoped to your account, every decision is logged, and the security page says plainly what Fortheon does not claim."
+            body="Halvor is built so that agents can prepare work without being able to change your books. Every request is scoped to your account, every decision is logged, and the security page says plainly what Halvor does not claim."
             items={CONTROLS}
           />
         </div>
@@ -240,7 +238,7 @@ export default function HomePage() {
               </li>
             ))}
           </ol>
-          <p className="mo-roll-note hx-r">Evaluating for a larger organisation? Fortheon does not yet hold SOC 2 or ISO 27001 and does not support SSO. <Link href="/security#claims">Read what we do not claim</Link>.</p>
+          <p className="mo-roll-note hx-r">Evaluating for a larger organisation? Fortheon, the company behind Halvor, does not yet hold SOC 2 or ISO 27001 and does not support SSO. <Link href="/security#claims">Read what we do not claim</Link>.</p>
         </div>
       </section>
     </HxShell>

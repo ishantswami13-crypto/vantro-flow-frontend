@@ -10,7 +10,7 @@ export default function NotFound() {
         <p className="sl-p" style={{ marginTop: 14 }}>It may have moved, or the link may be mistyped.</p>
         <div className="sl-hero-ctas" style={{ justifyContent: "center" }}>
           <Link href="/bridge" className="sl-btn sl-btn-solid">Open Halvor</Link>
-          <Link href="/" className="sl-link-arrow">Fortheon home</Link>
+          <Link href="/" className="sl-link-arrow">Halvor home</Link>
         </div>
       </main>
     </div>

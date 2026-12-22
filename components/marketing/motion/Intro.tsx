@@ -5,9 +5,9 @@ import { STARLANE_S_PATH } from "@/components/brand/StarlaneMark";
 import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
 
 // The opening of the site, in five beats on a dark stage:
-//   1. the serif F is traced in a single hairline of light,
+//   1. the serif H is traced in a single hairline of light,
 //   2. ink rises up through it from the base, filling it upward,
-//   3. the F settles down to logo size as its tile forms around it,
+//   3. the H settles down to logo size as its tile forms around it,
 //   4. the Halvor wordmark unmasks beside it,
 //   5. the stage lifts away to reveal the page.
 // The mark is the same geometry as StarlaneMark's tile. It plays once per visit
@@ -15,12 +15,12 @@ import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
 // plays under reduced motion. A tiny inline script hides it before first paint
 // on repeat visits so it never flashes.
 
-const KEY = "ft_intro_v1";
+const KEY = "hv_intro_v1";
 const HOLD_MS = 3300;
 const LIFT_MS = 1000;
 const GATE = `try{if(sessionStorage.getItem('${KEY}')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('sl-intro-seen')}catch(e){}`;
-// Same placement as the tile variant of StarlaneMark (F at 48% of the tile).
-const F_TRANSFORM = "translate(25.92 25.92) scale(0.04816)";
+// Same placement as the tile variant of StarlaneMark (H at 44.8% of the tile).
+const F_TRANSFORM = "translate(27.6 27.6) scale(0.0448)";
 
 export function Intro() {
   const [gone, setGone] = useState(false);

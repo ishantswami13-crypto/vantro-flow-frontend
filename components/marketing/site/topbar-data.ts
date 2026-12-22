@@ -63,7 +63,7 @@ export const MENUS: Menu[] = [
     featured: {
       href: "/security",
       title: "Read-Only by Design",
-      blurb: "Nothing in your books is created, changed or deleted. See each control, and what Fortheon does not claim.",
+      blurb: "Nothing in your books is created, changed or deleted. See each control, and what Halvor does not claim.",
       pairs: [["Read-only", "0 writes"], ["Sourced", "Every figure"], ["Approved", "Every message"], ["Scoped", "One business"]],
     },
   },

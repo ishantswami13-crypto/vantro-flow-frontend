@@ -39,7 +39,7 @@ const ALL: CardItem[] = [
   { href: "/integrations", title: "Integrations: every connector and its real status", meta: "Guide · Connections", tone: "moss", art: "Integrations", tag: "Guide", type: "Guide", topic: "Connections", aud: "Finance teams" },
   { href: "/download", title: "Set up the desktop bridge for TallyPrime", meta: "Guide · Connections", tone: "night", art: "Desktop bridge", tag: "Guide", type: "Guide", topic: "Connections", aud: "Finance teams" },
   { href: "/pricing", title: "How pilots and pricing work", meta: "Guide · Pilots", tone: "slate", art: "Pilots and pricing", tag: "Guide", type: "Guide", topic: "Pilots", aud: "Owners Finance teams" },
-  { href: "/security#claims", title: "What Fortheon does not claim, said plainly", meta: "Explainer · Security", tone: "plum", art: "What is absent", tag: "Explainer", type: "Explainer", topic: "Security", aud: "Owners Finance teams" },
+  { href: "/security#claims", title: "What Halvor does not claim, said plainly", meta: "Explainer · Security", tone: "plum", art: "What is absent", tag: "Explainer", type: "Explainer", topic: "Security", aud: "Owners Finance teams" },
 ];
 
 export default function ResourcesPage() {

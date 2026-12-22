@@ -16,13 +16,13 @@ export const CONTROLS: Control[] = [
   ["key", "Revocable device credentials", "/security#controls"],
 ];
 
-export const CONTROLS_BODY = "Fortheon is built so agents can prepare work without being able to change your books. Every request is scoped to your account, every decision is logged, and the security page says plainly what Fortheon does not claim.";
+export const CONTROLS_BODY = "Halvor is built so agents can prepare work without being able to change your books. Every request is scoped to your account, every decision is logged, and the security page says plainly what Halvor does not claim.";
 
 export const PRINCIPLES = [
-  { text: "If Fortheon cannot show where a number came from, it does not show the number.", by: "Evidence before assertion", role: "Fortheon operating principle 01", href: "/company", cta: "Our principles" },
-  { text: "Agents prepare the work. A person approves it, and the approval is recorded.", by: "People decide", role: "Fortheon operating principle 02", href: "/security", cta: "How approvals work" },
-  { text: "Nothing in your books is created, changed or deleted. Connections are read-only.", by: "Read before write", role: "Fortheon operating principle 03", href: "/security#controls", cta: "See every control" },
-  { text: "Only material changes are raised. A good morning is measured by how little you had to read.", by: "Quiet by default", role: "Fortheon operating principle 04", href: "/company", cta: "Why we built Fortheon" },
+  { text: "If Halvor cannot show where a number came from, it does not show the number.", by: "Evidence before assertion", role: "Halvor principle 01", href: "/company", cta: "Our principles" },
+  { text: "Agents prepare the work. A person approves it, and the approval is recorded.", by: "People decide", role: "Halvor principle 02", href: "/security", cta: "How approvals work" },
+  { text: "Nothing in your books is created, changed or deleted. Connections are read-only.", by: "Read before write", role: "Halvor principle 03", href: "/security#controls", cta: "See every control" },
+  { text: "Only material changes are raised. A good morning is measured by how little you had to read.", by: "Quiet by default", role: "Halvor principle 04", href: "/company", cta: "Why we built Halvor" },
 ];
 
 export type Module = {

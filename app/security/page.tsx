@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/security",
   title: "Security and control",
   description:
-    "The controls Fortheon has today, stated plainly: read-only connections, an approval queue, actions that run at most once, an append-only audit trail, and what it does not claim.",
+    "The controls Halvor has today, stated plainly: read-only connections, an approval queue, actions that run at most once, an append-only audit trail, and what it does not claim.",
 });
 
 export const viewport: Viewport = { themeColor: "#0F0E0D" };
@@ -34,7 +34,7 @@ const FAQ: Array<[string, string]> = [
   ["Are the figures made up by AI?", "No language model produces the figures. They come from your records, simple calculations and simulations you can inspect, each labelled fact, calculation, assumption or estimate."],
   ["Who can see my data?", "Every request is scoped to your account, and one account is one business."],
   ["How is the site and app protected in transit?", "HTTPS with HTTP Strict Transport Security, standard security headers, and a content security policy on the web app."],
-  ["Does Fortheon hold SOC 2 or ISO 27001?", "No. Fortheon does not hold third-party certifications and does not claim compliance with frameworks it has not been assessed against."],
+  ["Does Halvor hold SOC 2 or ISO 27001?", "No. Fortheon, the company behind Halvor, does not hold third-party certifications and does not claim compliance with frameworks it has not been assessed against."],
   ["Do you support SSO and multi-user organisations?", "Not yet. Multi-user organisations and single sign-on are not supported today."],
   ["Is there a bug bounty?", "There is no bug bounty programme. Please report vulnerabilities privately, as described below."],
 ];
@@ -67,7 +67,7 @@ export default function SecurityPage() {
         <div className="hx-w">
           <Faq
             title="Security Is Stated Plainly, Including What Is Absent"
-            body="We would rather lose a deal than imply something exists. Fortheon does not hold certifications, does not support SSO yet and has no bug bounty programme. Every control listed on this page is in the product today."
+            body="We would rather lose a deal than imply something exists. Fortheon, the company behind Halvor, does not hold certifications, does not support SSO yet and has no bug bounty programme. Every control listed on this page is in the product today."
             href="/privacy" cta="Read the Privacy Policy"
             items={FAQ}
           />

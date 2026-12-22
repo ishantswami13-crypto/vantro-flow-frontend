@@ -21,7 +21,7 @@ export function AuthShell({
       <a className="hx-skip" href="#main">Skip to content</a>
       <div className="sl-auth-l">
         <header className="sl-auth-top">
-          <Link href="/" className="sl-auth-logo" aria-label="Fortheon home">
+          <Link href="/" className="sl-auth-logo" aria-label="Halvor home">
             <StarlaneMark variant="glyph" size={22} />
             <span>Halvor</span>
           </Link>
@@ -31,7 +31,7 @@ export function AuthShell({
           <div className="sl-auth-col">{children}</div>
         </main>
         <footer className="sl-auth-foot">
-          <span>© {new Date().getFullYear()} Fortheon</span>
+          <span>© {new Date().getFullYear()} Fortheon, Inc.</span>
           <nav aria-label="Legal">
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>
@@ -45,7 +45,7 @@ export function AuthShell({
           <DecisionMock className="sl-auth-mock" />
           <blockquote>
             <p>Agents prepare the work. A person approves it, and the approval is recorded.</p>
-            <footer>Fortheon operating principle</footer>
+            <footer>Halvor principle</footer>
           </blockquote>
         </div>
       </aside>

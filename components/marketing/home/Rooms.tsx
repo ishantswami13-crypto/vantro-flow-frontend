@@ -110,7 +110,7 @@ export function VerificationRecord() {
             <div><dt>Still open</dt><dd className="num">$124,200</dd></div>
           </dl>
         </div>
-        <figcaption>Fortheon records what followed. It does not claim the reminder caused it.</figcaption>
+        <figcaption>Halvor records what followed. It does not claim the reminder caused it.</figcaption>
       </figure>
     </InView>
   );

@@ -25,7 +25,7 @@ const PRINCIPLES: Array<[string, string, React.ReactNode, "moss" | "slate" | "cl
   ["People decide", "Halvor recommends. A person approves, and the approval is recorded. Actions that would mark a payment received, change an amount or delete a record are blocked.", <PlanMock key="b" />, "plum"],
   ["Read before write", "Connections are read-only. Nothing reaches a customer or supplier until messaging is enabled and a person approves it.", <SourcesMock key="c" />, "moss"],
   ["Quiet by default", "Only material changes are raised. A good morning is measured by how little you had to read.", <CommandCenterMock key="d" />, "slate"],
-  ["Say what is absent", "Every integration carries its real status, and the security page lists what Fortheon does not claim.", <LedgerMock key="e" />, "clay"],
+  ["Say what is absent", "Every integration carries its real status, and the security page lists what Halvor does not claim.", <LedgerMock key="e" />, "clay"],
   ["Learn, and show it", "What Halvor learns about how a business gets paid is shown in plain words, and is yours to change.", <MemoryMock key="f" className="fit" />, "umber"],
 ];
 

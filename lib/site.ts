@@ -7,20 +7,20 @@ import type { Metadata } from "next";
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://vantro-flow-frontend.vercel.app").replace(/\/+$/, "");
 
 export const SITE = {
-  name: "Fortheon",
-  legalName: "Fortheon",
+  name: "Halvor",
+  legalName: "Fortheon, Inc.",
   tagline: "Know what changed before it costs you",
   description:
-    "Halvor, the first product from Fortheon, reads the systems your business already runs, raises the few changes that matter each morning with the evidence behind every figure, and leaves every decision to a person.",
+    "Halvor reads the systems your business already runs, raises the few changes that matter each morning with the evidence behind every figure, and leaves every decision to a person.",
   twitter: "@ishantswami13",
   locale: "en_US",
   /** Where the company is based. */
   location: "New York, NY",
 };
 
-// The company is Fortheon; its first product is Halvor (company + product,
-// like Anthropic + Claude). Company claims, legal text and the logo say
-// Fortheon; what the software does, and the app itself, say Halvor.
+// This site is Halvor's. Halvor is the first product of Fortheon, the company
+// (like Claude and Anthropic); Fortheon gets its own site. Legal text, the
+// copyright line and certification claims name the company.
 export const PRODUCT = {
   name: "Halvor",
   byline: "Halvor by Fortheon",
@@ -44,7 +44,7 @@ export const LEGAL = {
 export function pageMetadata({ path, title, description, absoluteTitle }: {
   /** Route path, e.g. "/pricing". */
   path: string;
-  /** Page title; the layout template appends " · Fortheon". */
+  /** Page title; the layout template appends " · Halvor". */
   title: string;
   description: string;
   /** Use the title as written, without the template (the homepage). */
