@@ -86,7 +86,7 @@ export function IntegrationHub() {
         <dl className="st-legend">
           <div><dt><span className="st-state live">Live</span></dt><dd>Works in the product today.</dd></div>
           <div><dt><span className="st-state planned">Planned</span></dt><dd>On the roadmap. Not available yet.</dd></div>
-          <div><dt><span className="st-state custom">Custom</span></dt><dd>Built for your pilot on Fortheon’s connector framework.</dd></div>
+          <div><dt><span className="st-state custom">Custom</span></dt><dd>Built for your pilot on Halvor’s connector framework.</dd></div>
         </dl>
       </div>
     </div>

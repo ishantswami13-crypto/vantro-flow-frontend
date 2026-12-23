@@ -24,7 +24,7 @@ export function SystemsPlate() {
   return (
     <InView className="sp2">
       <svg className="sp2-svg" viewBox="0 0 820 516" role="img" aria-labelledby="sp2-t" focusable="false">
-        <title id="sp2-t">Eight kinds of business system, each holding part of the picture, feeding one model in Fortheon. ERP connections are planned or built for a pilot as custom work; CRM and commerce connections are planned. External feeds are switched on per pilot.</title>
+        <title id="sp2-t">Eight kinds of business system, each holding part of the picture, feeding one model in Halvor. ERP connections are planned or built for a pilot as custom work; CRM and commerce connections are planned. External feeds are switched on per pilot.</title>
         {SYSTEMS.map((s, i) => {
           const y = rowY(i);
           const d = `M262 ${y}H440V258H486`;
@@ -41,7 +41,7 @@ export function SystemsPlate() {
           );
         })}
         <rect x="486" y="0" width="58" height="516" className="sp2-bar" />
-        <text className="sp2-bar-t" transform="translate(520 258) rotate(-90)" textAnchor="middle">Fortheon · one model</text>
+        <text className="sp2-bar-t" transform="translate(520 258) rotate(-90)" textAnchor="middle">Halvor · one model</text>
         <text x="580" y="20" className="sp2-k">Sample data · Narmada Pipes & Fittings</text>
         {MODEL.map(([k, v], i) => {
           const y = 66 + i * 58;
@@ -66,7 +66,7 @@ export function SystemsPlate() {
             </li>
           ))}
         </ol>
-        <div className="sp2-m-bar">Fortheon · one model</div>
+        <div className="sp2-m-bar">Halvor · one model</div>
         <dl>
           {MODEL.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
         </dl>

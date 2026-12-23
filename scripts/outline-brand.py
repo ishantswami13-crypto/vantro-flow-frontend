@@ -1,7 +1,8 @@
-# Outlines the Fortheon masters (brand/fortheon-f.svg, brand/fortheon-wordmark.svg)
+# Outlines a brand's masters (brand/<slug>-<letter>.svg, brand/<slug>-wordmark.svg)
 # from a static Playfair Display Bold TTF, with HarfBuzz kerning.
 #   pip install fonttools uharfbuzz
-#   python3 scripts/outline-brand.py PlayfairDisplay-Bold.ttf brand
+#   python3 scripts/outline-brand.py PlayfairDisplay-Bold.ttf brand            # Halvor (product)
+#   python3 scripts/outline-brand.py PlayfairDisplay-Bold.ttf brand Fortheon   # Fortheon (company)
 # Then run node scripts/make-brand.mjs.
 import sys
 from fontTools.ttLib import TTFont
@@ -34,14 +35,20 @@ def svgpath(text, tx, ty):
         # map font units -> output: X = (x+gx)*k + tx ; Y = ty - gy*k
         gs[g].draw(TransformPen(pen, (k,0,0,-k,x*k+tx,ty))); x += adv
     return pen.getCommands()
-# Monogram F: cap height 0..1000, centred horizontally
-xmin,ymin,xmax,ymax = path_for("F")
+NAME = sys.argv[3] if len(sys.argv) > 3 else "Halvor"
+LETTER = NAME[0]
+SLUG = NAME.lower()
+# Optical nudge: an F carries its weight on the stem, so it sits 31 units right
+# of centre; a symmetric letter such as H needs none.
+NUDGE = {"F": 31}.get(LETTER, 0)
+# Monogram: cap height 0..1000, centred horizontally
+xmin,ymin,xmax,ymax = path_for(LETTER)
 w = (xmax-xmin)*k
-mono = svgpath("F", 500 - w/2 - xmin*k + 31, 1000)  # +31: optical nudge, the F carries its weight on the stem
-print("F width", w, "ymin", ymin, "ymax", ymax, "cap", cap)
-open(sys.argv[2]+"/fortheon-f.svg","w").write('<!-- Fortheon F. Optically centred (shifted 31 units right). Outlined from Playfair Display Bold (SIL Open Font License 1.1). Master for scripts/make-brand.mjs. -->\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><path d="%s"/></svg>\n' % mono)
-xmin,ymin,xmax,ymax = path_for("Fortheon")
+mono = svgpath(LETTER, 500 - w/2 - xmin*k + NUDGE, 1000)
+print(LETTER, "width", w, "ymin", ymin, "ymax", ymax, "cap", cap)
+open(sys.argv[2]+"/%s-%s.svg" % (SLUG, LETTER.lower()),"w").write('<!-- %s %s. Optically centred (shifted %d units right). Outlined from Playfair Display Bold (SIL Open Font License 1.1). Master for scripts/make-brand.mjs. -->\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><path d="%s"/></svg>\n' % (NAME, LETTER, NUDGE, mono))
+xmin,ymin,xmax,ymax = path_for(NAME)
 W = (xmax-xmin)*k; H = (ymax-ymin)*k
-word = svgpath("Fortheon", -xmin*k, ymax*k)
-open(sys.argv[2]+"/fortheon-wordmark.svg","w").write('<!-- "Fortheon" outlined from Playfair Display Bold (SIL Open Font License 1.1). Master for scripts/make-brand.mjs. -->\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d"><path d="%s"/></svg>\n' % (round(W), round(H), word))
+word = svgpath(NAME, -xmin*k, ymax*k)
+open(sys.argv[2]+"/%s-wordmark.svg" % SLUG,"w").write('<!-- "%s" outlined from Playfair Display Bold (SIL Open Font License 1.1). Master for scripts/make-brand.mjs. -->\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d"><path d="%s"/></svg>\n' % (NAME, round(W), round(H), word))
 print("word", W, H)

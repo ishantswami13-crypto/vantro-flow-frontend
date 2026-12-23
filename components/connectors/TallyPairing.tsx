@@ -97,7 +97,7 @@ export function TallyPairing({ onConnected }: { onConnected?: (tally: Connector)
     <div>
       {error && <p role="alert" style={{ fontSize: 13, color: bad, background: "#FBEFEF", border: "1px solid #F0D5D5", borderRadius: 8, padding: 12, marginBottom: 12 }}>{error}</p>}
       <ol style={{ listStyle: "none", margin: 0, padding: 0 }}>
-        <Step n={1} title="Download the Fortheon Tally bridge" done={!!downloaded} active={!downloaded}>
+        <Step n={1} title="Download the Halvor Tally bridge" done={!!downloaded} active={!downloaded}>
           <p style={{ fontSize: 13, color: soft, margin: "0 0 10px", lineHeight: 1.55 }}>
             Save it on the computer that runs TallyPrime. It needs Node.js 18 or newer, and Tally&apos;s XML server enabled (F1 › Settings › Connectivity, port 9000).
           </p>
@@ -123,7 +123,7 @@ export function TallyPairing({ onConnected }: { onConnected?: (tally: Connector)
                 <button type="button" onClick={copy} style={{ background: "none", border: `1px solid ${line}`, borderRadius: 8, padding: "0 12px", fontSize: 12.5, cursor: "pointer", color: ink }}>{copied ? "Copied" : "Copy"}</button>
               </div>
               <p style={{ fontSize: 12, color: faint, marginTop: 8 }} aria-live="polite">
-                Code works once and expires in {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}. The bridge gets its own credential; your password never leaves Fortheon.
+                Code works once and expires in {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}. The bridge gets its own credential; your password never leaves Halvor.
               </p>
             </>
           )}

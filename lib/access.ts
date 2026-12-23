@@ -48,7 +48,7 @@ async function call<T>(path: string, init: RequestInit & { token?: string } = {}
   return { status: res.status, body };
 }
 
-/** Which Fortheon apps have a real published build (backend: DESKTOP_/MOBILE_DOWNLOAD_URL_*). */
+/** Which Halvor apps have a real published build (backend: DESKTOP_/MOBILE_DOWNLOAD_URL_*). */
 export type Platforms = Partial<Record<"windows" | "macos" | "linux" | "android" | "ios", boolean>>;
 
 export const accessApi = {

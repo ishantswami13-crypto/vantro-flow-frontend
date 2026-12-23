@@ -1,4 +1,4 @@
-// Ready questions for Ask Fortheon, shown in the Vault and on Prompts and workflows.
+// Ready questions for Ask Halvor, shown in the Vault and on Prompts and workflows.
 export type Prompt = { text: string; area: string };
 export const PROMPTS: Prompt[] = [
   { area: "Collections", text: "Who owes us the most right now?" },

@@ -1,7 +1,7 @@
 "use client";
 
 // The few lines a person needs each morning, counted by the backend
-// (GET /api/os/today) from real rows: what needs you, what Fortheon is
+// (GET /api/os/today) from real rows: what needs you, what Halvor is
 // handling, which source needs attention, what is being watched. Nothing
 // else. Each line opens the surface that answers it.
 
@@ -16,12 +16,12 @@ export function TodaySummary() {
     <section className="rounded-[8px] mb-6" style={{ background: "#FFFFFF", border: `1px solid ${C.line}`, padding: "18px 20px" }} aria-label="What needs you today">
       <div className="flex items-center justify-between gap-3 mb-2">
         <p className="text-[11px] uppercase tracking-[0.08em]" style={{ color: C.faint, fontWeight: 500 }}>Today</p>
-        {data && <Pill tone={data.pilotMode === "SHADOW" ? "accent" : "good"}>{data.pilotMode === "SHADOW" ? "Shadow mode: nothing changes outside Fortheon" : "Live"}</Pill>}
+        {data && <Pill tone={data.pilotMode === "SHADOW" ? "accent" : "good"}>{data.pilotMode === "SHADOW" ? "Shadow mode: nothing changes outside Halvor" : "Live"}</Pill>}
       </div>
       {loading && <Skeleton rows={2} />}
       {error ? (
         <p className="text-[13px]" role="alert" style={{ color: C.bad }}>
-          Fortheon could not load today&apos;s summary ({errorText(error)}). Your data is unchanged.{" "}
+          Halvor could not load today&apos;s summary ({errorText(error)}). Your data is unchanged.{" "}
           <button type="button" className="underline" onClick={reload}>Try again</button>
         </p>
       ) : null}

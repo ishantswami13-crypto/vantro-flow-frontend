@@ -12,18 +12,18 @@ import "../ccv.css";
 export const metadata: Metadata = pageMetadata({
   path: "/resources",
   title: "Resources",
-  description: "Guides, walkthroughs and explainers on how Fortheon works: agents, decisions, connections, security and pilots.",
+  description: "Guides, walkthroughs and explainers on how Halvor works: agents, decisions, connections, security and pilots.",
 });
 
 export const viewport: Viewport = { themeColor: "#0F0E0D" };
 
 // Every resource here is a page on this site. Types and topics drive the filter.
 
-const LEAD: CardItem = { href: "/product", title: "The Fortheon Product Guide: every view, from the Bridge to Memory", meta: "Guide", tone: "stone", art: "The Fortheon Product Guide", tag: "Guide", body: "What each part of Fortheon shows, what it reads, and what it leaves to you. The best place to start." };
+const LEAD: CardItem = { href: "/product", title: "The Halvor Product Guide: every view, from the Bridge to Memory", meta: "Guide", tone: "stone", art: "The Halvor Product Guide", tag: "Guide", body: "What each part of Halvor shows, what it reads, and what it leaves to you. The best place to start." };
 
 const SIDE: CardItem[] = [
   { href: "/platform#film", title: "One morning in the Command Center, in 38 seconds", meta: "Film", tone: "night", art: "Command Center film", tag: "Film" },
-  { href: "/platform/decisions", title: "Four kinds of figure: how Fortheon shows its working", meta: "Explainer", tone: "clay", art: "Fact, calculation, assumption, estimate", tag: "Explainer" },
+  { href: "/platform/decisions", title: "Four kinds of figure: how Halvor shows its working", meta: "Explainer", tone: "clay", art: "Fact, calculation, assumption, estimate", tag: "Explainer" },
   { href: "/security", title: "Read-only by design: every control, and what we do not claim", meta: "Explainer", tone: "slate", art: "Read-only by design", tag: "Security" },
 ];
 
@@ -33,20 +33,20 @@ const ALL: CardItem[] = [
   { href: "/product/watch", title: "Watch: promises missed and invoices slipping", meta: "Walkthrough · Collections", tone: "night", art: "Watch", tag: "Walkthrough", type: "Walkthrough", topic: "Collections", aud: "Collections teams Owners" },
   { href: "/product/missions", title: "Missions: one objective, planned step by step", meta: "Walkthrough · Agents", tone: "plum", art: "Missions", tag: "Walkthrough", type: "Walkthrough", topic: "Agents", aud: "Finance teams" },
   { href: "/product/simulate", title: "Simulate: likely collections, every assumption visible", meta: "Walkthrough · Cash", tone: "slate", art: "Simulate", tag: "Walkthrough", type: "Walkthrough", topic: "Cash", aud: "Finance teams Owners" },
-  { href: "/product/memory", title: "Memory: what Fortheon learned about how you get paid", meta: "Walkthrough · Agents", tone: "clay", art: "Memory", tag: "Walkthrough", type: "Walkthrough", topic: "Agents", aud: "Collections teams" },
+  { href: "/product/memory", title: "Memory: what Halvor learned about how you get paid", meta: "Walkthrough · Agents", tone: "clay", art: "Memory", tag: "Walkthrough", type: "Walkthrough", topic: "Agents", aud: "Collections teams" },
   { href: "/product/prepared", title: "Prepared: the next 24 hours, 7 days and 30 days", meta: "Walkthrough · Cash", tone: "stone", art: "Prepared", tag: "Walkthrough", type: "Walkthrough", topic: "Cash", aud: "Owners" },
-  { href: "/platform/agents", title: "How Fortheon agents plan, work and wait for approval", meta: "Explainer · Agents", tone: "umber", art: "Agents", tag: "Explainer", type: "Explainer", topic: "Agents", aud: "Finance teams Owners" },
+  { href: "/platform/agents", title: "How Halvor agents plan, work and wait for approval", meta: "Explainer · Agents", tone: "umber", art: "Agents", tag: "Explainer", type: "Explainer", topic: "Agents", aud: "Finance teams Owners" },
   { href: "/integrations", title: "Integrations: every connector and its real status", meta: "Guide · Connections", tone: "moss", art: "Integrations", tag: "Guide", type: "Guide", topic: "Connections", aud: "Finance teams" },
   { href: "/download", title: "Set up the desktop bridge for TallyPrime", meta: "Guide · Connections", tone: "night", art: "Desktop bridge", tag: "Guide", type: "Guide", topic: "Connections", aud: "Finance teams" },
   { href: "/pricing", title: "How pilots and pricing work", meta: "Guide · Pilots", tone: "slate", art: "Pilots and pricing", tag: "Guide", type: "Guide", topic: "Pilots", aud: "Owners Finance teams" },
-  { href: "/security#claims", title: "What Fortheon does not claim, said plainly", meta: "Explainer · Security", tone: "plum", art: "What is absent", tag: "Explainer", type: "Explainer", topic: "Security", aud: "Owners Finance teams" },
+  { href: "/security#claims", title: "What Halvor does not claim, said plainly", meta: "Explainer · Security", tone: "plum", art: "What is absent", tag: "Explainer", type: "Explainer", topic: "Security", aud: "Owners Finance teams" },
 ];
 
 export default function ResourcesPage() {
   return (
     <HxShell>
       <JsonLd data={breadcrumb("/resources", "Resources")} />
-      <Hero variant="stack" title="Resources" lead="Guides, walkthroughs and explainers on how Fortheon works." cta={null} />
+      <Hero variant="stack" title="Resources" lead="Guides, walkthroughs and explainers on how Halvor works." cta={null} />
 
       <section className="hx-s pt64 pb128" aria-label="Featured">
         <div className="hx-w hx-res">

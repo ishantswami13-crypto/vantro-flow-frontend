@@ -65,11 +65,11 @@ export function CommandPalette({ open, onClose, routes }: CommandPaletteProps) {
       .map(r => ({ key: `p:${r.href}`, href: r.href, title: r.label, context: r.context, icon: <span style={{ width: 16, display: "inline-block" }} /> }));
     if (pageRows.length) out.push({ label: "Work", rows: pageRows });
     const actions: Row[] = [
-      { key: "a:ask", href: "/scan", title: "Ask Fortheon", context: "Open the Assistant", icon: <IconScan {...ICON} />, shortcut: "↵" },
+      { key: "a:ask", href: "/scan", title: "Ask Halvor", context: "Open the Assistant", icon: <IconScan {...ICON} />, shortcut: "↵" },
       { key: "a:watch", href: "/watch?new=1", title: "New monitor", icon: <IconPlus {...ICON} /> },
       { key: "a:mission", href: "/missions/new", title: "New task", icon: <IconMissions {...ICON} /> },
       { key: "a:sim", href: "/simulate", title: "Scenarios", context: "Run a new what-if", icon: <IconSimulate {...ICON} /> },
-      { key: "a:watchlist", href: "/watch", title: "Monitors", context: "What Fortheon is watching", icon: <IconWatch {...ICON} /> },
+      { key: "a:watchlist", href: "/watch", title: "Monitors", context: "What Halvor is watching", icon: <IconWatch {...ICON} /> },
     ].filter(a => hit(a.title));
     if (actions.length) out.push({ label: "Actions", rows: actions });
     return out;
@@ -119,7 +119,7 @@ export function CommandPalette({ open, onClose, routes }: CommandPaletteProps) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Search Fortheon"
+        aria-label="Search Halvor"
         className="fixed pop-in flex flex-col overflow-hidden"
         style={{
           top: 90, left: "50%", transform: "translateX(-50%)", width: "min(660px, calc(100vw - 32px))", maxHeight: "70vh",
@@ -133,7 +133,7 @@ export function CommandPalette({ open, onClose, routes }: CommandPaletteProps) {
             ref={inputRef}
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Search Fortheon or run a command…"
+            placeholder="Search Halvor or run a command…"
             className="flex-1 bg-transparent outline-none"
             style={{ color: "#191917", fontSize: 14.5, boxShadow: "none" }}
             role="combobox"

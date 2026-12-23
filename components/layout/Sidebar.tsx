@@ -230,8 +230,8 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
       >
         {/* Wordmark, notifications and search, as one quiet row */}
         <div className="flex items-center justify-between shrink-0" style={{ padding: "4px 4px 22px 10px" }}>
-          <Link href="/bridge" onClick={onClose} aria-label="Fortheon home" className="sb-mark">
-            <span className="sb-mark-full">Fortheon</span>
+          <Link href="/bridge" onClick={onClose} aria-label="Halvor home" className="sb-mark">
+            <span className="sb-mark-full" title="Halvor by Fortheon">Halvor</span>
             <span className="sb-mark-glyph" aria-hidden="true"><StarlaneMark variant="glyph" size={11} /></span>
           </Link>
           <div className="sb-head-icons flex items-center" style={{ gap: 2 }}>
@@ -248,7 +248,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
                 <span className="absolute rounded-full" style={{ width: 6, height: 6, top: 6, right: 7, background: "#D9776F" }} />
               )}
             </Link>
-            <button onClick={() => setSearchOpen(true)} className="sb-icon-btn" aria-label="Search Fortheon (Ctrl+K)" title="Search (Ctrl+K)">
+            <button onClick={() => setSearchOpen(true)} className="sb-icon-btn" aria-label="Search Halvor (Ctrl+K)" title="Search (Ctrl+K)">
               <IconSearch size={15} />
             </button>
             <button aria-label="Close menu" onClick={onClose} className="sb-icon-btn lg:hidden">
@@ -432,7 +432,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
             aria-label={`Account: ${userName}`}
             className={`sb-row sb-user w-full text-left ${isActive("/settings") ? "is-active" : ""}`}
           >
-            <span className="sb-avatar" aria-hidden="true">{(userName.trim()[0] || "F").toUpperCase()}</span>
+            <span className="sb-avatar" aria-hidden="true">{(userName.trim()[0] || "H").toUpperCase()}</span>
             <span className="flex-1 truncate">{userName}</span>
           </button>
 

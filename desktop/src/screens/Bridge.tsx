@@ -14,7 +14,7 @@ const FRESH: Record<BridgeView['freshness'], { label: string; tone: string }> = 
 const SEV_RISK: Record<string, string> = { critical: 'high', high: 'high', normal: 'medium', low: 'low' };
 
 export function sentenceFor(b: BridgeView): string {
-  if (!b.hasData || !b.state) return 'Fortheon has no books to read yet.';
+  if (!b.hasData || !b.state) return 'Halvor has no books to read yet.';
   const s = b.state;
   const parts = [`You are owed ${inrShort(s.openReceivables)}`];
   parts[0] += s.overdueReceivables > 0 ? `, and ${inrShort(s.overdueReceivables)} of it is overdue.` : ', none of it overdue.';
@@ -45,7 +45,7 @@ export function BridgeScreen({ businessName }: { businessName: string | null }) 
             {!b.hasData ? (
               <div className="panel panel-pad" style={{ marginTop: 26, maxWidth: 620 }}>
                 <div className="t" style={{ fontWeight: 500, marginBottom: 6 }}>Connect your books to start.</div>
-                <div className="small muted" style={{ marginBottom: 12 }}>Fortheon works from your company’s own records. Connect Tally on this computer, or import a sheet exported from Busy, Marg, Zoho Books, QuickBooks, Xero or any other system. Nothing here is sample data.</div>
+                <div className="small muted" style={{ marginBottom: 12 }}>Halvor works from your company’s own records. Connect Tally on this computer, or import a sheet exported from Busy, Marg, Zoho Books, QuickBooks, Xero or any other system. Nothing here is sample data.</div>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button className="btn primary" onClick={() => go('/sources/tally')}>Connect Tally</button>
                   <button className="btn" onClick={() => go('/sources')}>Other sources</button>
@@ -99,7 +99,7 @@ export function BridgeScreen({ businessName }: { businessName: string | null }) 
                     <h2 className="section">Missions</h2>
                     <div className="panel">
                       {b.missions.length === 0 ? (
-                        <Empty title="No mission is running.">A mission gives Fortheon one objective — collect a sum within a time — and measures progress against it.
+                        <Empty title="No mission is running.">A mission gives Halvor one objective — collect a sum within a time — and measures progress against it.
                           <div><button className="btn sm" style={{ marginTop: 10 }} onClick={() => go('/missions/new')}>Start a collections mission</button></div>
                         </Empty>
                       ) : (
@@ -143,7 +143,7 @@ export function BridgeScreen({ businessName }: { businessName: string | null }) 
                           );
                         })}
                       </div>
-                      <div className="small faint" style={{ marginTop: 8 }}>{b.dataAsOf ? `From your books, last synced ${ago(b.dataAsOf)}.` : 'From invoices in Fortheon; no sync has been recorded.'}</div>
+                      <div className="small faint" style={{ marginTop: 8 }}>{b.dataAsOf ? `From your books, last synced ${ago(b.dataAsOf)}.` : 'From invoices in Halvor; no sync has been recorded.'}</div>
                     </div>
                   ) : null}
 

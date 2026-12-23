@@ -1,57 +1,76 @@
-/* The opening logo animation (components/marketing/motion/Intro.tsx).
-   Timeline: trace 0.25–1.65s, rise 1.35–2.15s, settle + tile 2.0–2.75s,
-   wordmark 2.45–3.25s, tagline 2.9s, lift at 3.3s. */
+/* The opening logo animation (components/marketing/motion/Intro.tsx),
+   "two pillars, one bridge". Timeline: left stem rises 0.25–1.05s, right stem
+   descends 0.45–1.25s, crossbar of light 1.2–1.6s, settle + tile 1.75–2.5s,
+   wordmark 2.2–3.0s, tagline 2.6s; exit at 3.2s (logo out 0.3s, stage dissolves 0.26–0.76s). */
 .sl-intro { --ease-out: cubic-bezier(.16,1,.3,1); --ease-io: cubic-bezier(.76,0,.24,1);
   position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center; justify-items: center; gap: 26px;
-  cursor: pointer; background: #0C0C0B; color: #F2F1EC; clip-path: inset(0 0 0 0 round 0); }
+  cursor: pointer; background: #0C0C0B; color: #F2F1EC; }
 html.sl-intro-seen .sl-intro { display: none; }
 html.sl-intro-on { overflow: hidden; }
-html.sl-intro-lift .sl-intro { animation: sl-intro-lift 1s var(--ease-io) forwards; }
-html.sl-intro-lift .sl-intro-lock, html.sl-intro-lift .sl-intro-tag { animation: sl-intro-away .7s var(--ease-io) forwards; }
-@keyframes sl-intro-lift { to { clip-path: inset(0 0 100% 0 round 0 0 56px 56px); } }
-@keyframes sl-intro-away { to { transform: translateY(-40px); opacity: 0; } }
+/* The exit, in two clean beats: the lockup leaves first (a short lift and focus-out,
+   at full brightness, never a dim grey), then the black stage dissolves to the page
+   all at once. No wipe, so the page never peeks in underneath the logo. */
+html.sl-intro-lift .sl-intro { animation: sl-intro-out .5s .26s cubic-bezier(.4,0,.2,1) forwards; }
+html.sl-intro-lift .sl-intro-lock, html.sl-intro-lift .sl-intro-tag, html.sl-intro-lift .sl-intro-skip {
+  animation: sl-intro-away .3s cubic-bezier(.4,0,1,1) forwards; }
+html.sl-intro-lift .sl-intro-glow { animation: sl-intro-dim .3s ease forwards; }
+@keyframes sl-intro-out { to { opacity: 0; visibility: hidden; } }
+/* Explicit start frame: the lift replaces each element's entrance animation, so without
+   it the tag and glow would snap back to their hidden base style. The logo holds full
+   brightness for the first half of the exit, then goes. */
+@keyframes sl-intro-away {
+  0% { opacity: 1; transform: none; filter: none; }
+  55% { opacity: 1; filter: blur(1px); }
+  100% { transform: translateY(-10px) scale(1.03); filter: blur(6px); opacity: 0; } }
+@keyframes sl-intro-dim { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 1; } }
 
-/* A soft pool of light that blooms once the F is filled. */
+/* A soft pool of light that blooms as the bridge joins the two stems. */
 .sl-intro-glow { position: absolute; left: 50%; top: 50%; width: 120vmin; height: 120vmin; translate: -50% -50%; border-radius: 50%;
   background: radial-gradient(circle, rgba(242,241,236,.10), rgba(242,241,236,.03) 40%, transparent 68%);
-  opacity: 0; scale: .6; animation: sl-intro-bloom 1.6s 1.7s var(--ease-out) forwards; }
+  opacity: 0; scale: .6; animation: sl-intro-bloom 1.6s 1.35s var(--ease-out) forwards; }
 @keyframes sl-intro-bloom { to { opacity: 1; scale: 1; } }
 
 .sl-intro-lock { position: relative; display: flex; align-items: center; }
 
 /* The mark starts at 2.2x and settles to logo size. */
 .sl-intro-mark { position: relative; display: block; width: 92px; height: 92px; border-radius: 21px;
-  transform: scale(2.2); animation: sl-intro-settle .8s 2s var(--ease-io) forwards; }
+  transform: scale(2.2); animation: sl-intro-settle .75s 1.75s var(--ease-io) forwards; }
 .sl-intro-mark svg { display: block; overflow: visible; }
 @keyframes sl-intro-settle { to { transform: none; box-shadow: 0 30px 60px -20px rgba(0,0,0,.8); } }
 
-/* 1. The trace: one hairline of light runs the outline of the F. */
-.sl-intro-trace { fill: none; stroke: #F2F1EC; stroke-width: 14; stroke-linejoin: round;
-  stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: sl-intro-draw 1.4s .25s cubic-bezier(.45,0,.2,1) forwards, sl-intro-fade .5s 2s ease forwards; }
-@keyframes sl-intro-draw { to { stroke-dashoffset: 0; } }
-@keyframes sl-intro-fade { to { opacity: 0; } }
-
-/* 2. The rise: ink fills the F from its base upward. */
 .sl-intro-fill { fill: #F2F1EC; }
-.sl-intro-tide { transform: translateY(100px); animation: sl-intro-tide .8s 1.35s var(--ease-io) forwards; }
-@keyframes sl-intro-tide { to { transform: translateY(0); } }
+
+/* 1. The pillars: the left stem rises from below, the right one comes down. */
+.hv-intro-up { transform: translateY(1000px); animation: hv-intro-slide .8s .25s var(--ease-io) forwards; }
+.hv-intro-down { transform: translateY(-1000px); animation: hv-intro-slide .8s .45s var(--ease-io) forwards; }
+@keyframes hv-intro-slide { to { transform: translateY(0); } }
+
+/* 2. The bridge: a line of light runs out from the centre and becomes the crossbar. */
+.hv-intro-span { transform-box: fill-box; transform-origin: 50% 50%; transform: scaleX(0);
+  animation: hv-intro-span .4s 1.2s var(--ease-out) forwards; }
+@keyframes hv-intro-span { to { transform: scaleX(1); } }
+.hv-intro-spark { fill: #FFFFFF; opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; transform: scaleX(0);
+  filter: drop-shadow(0 0 18px rgba(255,255,255,.9));
+  animation: hv-intro-spark .75s 1.15s var(--ease-out) forwards; }
+@keyframes hv-intro-spark { 0% { opacity: 0; transform: scaleX(0); } 30% { opacity: 1; } 55% { opacity: .9; transform: scaleX(1.06); } 100% { opacity: 0; transform: scaleX(1); } }
 
 /* 3. The tile forms around it: its edge draws, then the rail colour fills in. */
-.sl-intro-tilebg { fill: #1B1B18; opacity: 0; animation: sl-intro-in .6s 2.15s ease forwards; }
+.sl-intro-tilebg { fill: #1B1B18; opacity: 0; animation: sl-intro-in .6s 1.9s ease forwards; }
 .sl-intro-edge { fill: none; stroke: rgba(242,241,236,.22); stroke-width: .6; stroke-dasharray: 1 1; stroke-dashoffset: 1;
-  opacity: 0; animation: sl-intro-draw .7s 1.95s var(--ease-io) forwards, sl-intro-in .01s 1.95s linear forwards, sl-intro-edge .6s 2.6s ease forwards; }
+  opacity: 0; animation: sl-intro-draw .7s 1.7s var(--ease-io) forwards, sl-intro-in .01s 1.7s linear forwards, sl-intro-edge .6s 2.35s ease forwards; }
+@keyframes sl-intro-draw { to { stroke-dashoffset: 0; } }
 @keyframes sl-intro-in { to { opacity: 1; } }
 @keyframes sl-intro-edge { to { stroke: rgba(242,241,236,.08); } }
 
 /* 4. The wordmark opens beside the mark and comes into focus. */
-.sl-intro-wm { display: block; overflow: hidden; max-width: 0; animation: sl-intro-wm .9s 2.45s var(--ease-io) forwards; }
+.sl-intro-wm { display: block; overflow: hidden; max-width: 0; animation: sl-intro-wm .9s 2.2s var(--ease-io) forwards; }
 .sl-intro-wm svg { display: block; margin-left: 24px; opacity: 0; filter: blur(6px); transform: translateX(-14px);
-  animation: sl-intro-focus .9s 2.55s var(--ease-out) forwards; }
+  animation: sl-intro-focus .9s 2.3s var(--ease-out) forwards; }
 @keyframes sl-intro-wm { to { max-width: 340px; } }
 @keyframes sl-intro-focus { to { opacity: 1; filter: none; transform: none; } }
 
 .sl-intro-tag { position: relative; margin: 0; font-size: 15px; letter-spacing: .02em; color: rgba(242,241,236,.55); opacity: 0;
-  animation: sl-intro-up .8s 2.9s var(--ease-out) forwards; }
+  animation: sl-intro-up .8s 2.6s var(--ease-out) forwards; }
 @keyframes sl-intro-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .sl-intro-skip { position: absolute; bottom: 28px; left: 50%; translate: -50% 0; font-size: 12px; color: rgba(242,241,236,.35); letter-spacing: .04em; }
 

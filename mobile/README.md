@@ -1,8 +1,8 @@
-# Fortheon for iPhone and Android
+# Halvor for iPhone and Android
 
 This is the phone app: an Expo SDK 57 project using Expo Router. It is built for the owner's day away from the desk:
 
-Tabs follow Fortheon's seven features:
+Tabs follow Halvor's seven features:
 
 - **Bridge.** What the company is owed and how much is overdue (by band), what needs a decision, what Watch noticed, missions and what is coming — with how current the books are.
 - **Watch.** Events raised once with their evidence and closed when they stop being true; urgent ones arrive as a push. Notifications live here too.
@@ -66,4 +66,4 @@ The app is configured for iOS (`app.json`: bundle id `app.starlane.mobile`, Face
 
 ## Not in this app (on purpose)
 
-- **Connecting Tally.** That happens on the computer that runs TallyPrime, in Fortheon for desktop.
+- **Connecting Tally.** That happens on the computer that runs TallyPrime, in Halvor for desktop.

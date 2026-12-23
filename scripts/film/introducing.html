@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  "Introducing Fortheon Agents", the homepage film, the composition.
+  "Introducing Halvor Agents", the homepage film, the composition.
   One 1920x1080 stage, 62 seconds. Every frame is a pure function of time:
   render(t) draws everything, so render.mjs can step through it frame by frame
   and encode a real video (public/film/).
@@ -11,17 +11,17 @@
   The product sits inside that world as clean white windows and cards.
   Palette: paper, ink, graphite, stone, sage, slate, clay, plum.
 
-  Story: the paper world of ledgers and terms, the Fortheon home, the agents,
+  Story: the paper world of ledgers and terms, the Halvor home, the agents,
   giving an agent the close, the sources it reads, letters of ledgers and
   invoices that resolve into "Evidence.", what it found, what it produced, the
-  CFO's approval, and the Fortheon mark. The F and the wordmark are injected by
+  CFO's approval, and the Halvor mark. The H and the wordmark are injected by
   render.mjs from components/brand. Sample data on a fictional multinational
   group.
 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Introducing Fortheon Agents film</title>
+<title>Introducing Halvor Agents film</title>
 <style>
 @font-face { font-family: "Newsreader"; src: url(../../public/fonts/newsreader-normal-latin.woff2) format("woff2"); font-weight: 200 800; }
 @font-face { font-family: "Hanken"; src: url(../../public/fonts/hanken-grotesk-normal-latin.woff2) format("woff2"); font-weight: 100 900; }
@@ -116,7 +116,7 @@ canvas.full { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px
         <p class="hello serif" data-in="10.3">Good morning, Lena</p>
         <div class="box" data-in="10.6">
           <div class="top"><span>Halden Group · 14 entities</span><span>All regions · USD</span></div>
-          <div class="body"><span class="ph">Ask Fortheon anything across the group</span></div>
+          <div class="body"><span class="ph">Ask Halvor anything across the group</span></div>
           <div class="foot"><span>+</span><span class="send">↑</span></div>
         </div>
         <div class="recent">
@@ -231,11 +231,11 @@ const PAL = { paper: "#ECEBE6", ink: "#1F1E1C", graph: "#55534F", stone: "#B8B2A
 // Brand: the S and the wordmark, from components/brand (injected by render.mjs).
 const BRAND = window.__BRAND || { m: "M0 0h1000v1000H0z", w: "M0 0h7184v1132H0z", ww: 7184, wh: 1132 };
 const SPATH = new Path2D(BRAND.m);
-const markTile = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 100 100" style="display:block"><rect width="100" height="100" rx="22" fill="#1B1B18"/><path transform="translate(25.92 25.92) scale(0.04816)" d="${BRAND.m}" fill="#F2F1EC"/></svg>`;
+const markTile = (s) => `<svg width="${s}" height="${s}" viewBox="0 0 100 100" style="display:block"><rect width="100" height="100" rx="22" fill="#1B1B18"/><path transform="translate(27.6 27.6) scale(0.0448)" d="${BRAND.m}" fill="#F2F1EC"/></svg>`;
 for (const el of $$("[data-mark]")) {
   const s = Number(el.dataset.size), k = el.dataset.mark;
   el.style.display = "inline-flex";
-  el.innerHTML = k === "tile" ? markTile(s) : `<svg width="${s}" height="${s}" viewBox="0 0 1000 1000"><path transform="translate(70 70) scale(0.86)" d="${BRAND.m}" fill="${k === "glyph-w" ? "#F2F1EC" : "#1B1B18"}"/></svg>`;
+  el.innerHTML = k === "tile" ? markTile(s) : `<svg width="${s}" height="${s}" viewBox="0 0 1000 1000"><path transform="translate(100 100) scale(0.8)" d="${BRAND.m}" fill="${k === "glyph-w" ? "#F2F1EC" : "#1B1B18"}"/></svg>`;
 }
 const ICO = { a: "M4 7h16v10H4zM4 7l8 6 8-6", b: "M4 8h11m0 0-3-3m3 3-3 3M20 16H9m0 0 3-3m-3 3 3 3", c: "M4 18l5-6 4 3 7-8", d: "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z",
   x: "M5 4h14v16H5zM5 10h14M5 15h14M11 4v16", w: "M6 3h9l4 4v14H6zM9 11h7M9 15h7", p: "M6 3h9l4 4v14H6zM9 13h3m-3 4h6" };
@@ -382,7 +382,7 @@ function solid(g, o) {
   return vis.map((v) => ({ i: v.i, pts: v.f.map((j) => P[j]) }));
 }
 
-// The Fortheon frame: a deep square frame whose opening shifts as if it turns, the F inside.
+// The Halvor frame: a deep square frame whose opening shifts as if it turns, the H inside.
 function sframe(g, x, y, S, depth, dx, dy, fills, s = 1, glyph = 1) {
   if (s <= .001) return;
   g.save(); g.translate(x, y); g.scale(s, s);
@@ -392,7 +392,7 @@ function sframe(g, x, y, S, depth, dx, dy, fills, s = 1, glyph = 1) {
   const sides = [[o[0], o[1], i[1], i[0], .9], [o[1], o[2], i[2], i[1], .62], [o[2], o[3], i[3], i[2], .45], [o[3], o[0], i[0], i[3], .75]];
   sides.forEach(([a, b, c, d, f], k) => { poly(g, [a, b, c, d]); g.fillStyle = pat(g, fills[k % fills.length]); g.fill(); g.fillStyle = `rgba(20,18,16,${(1 - f) * .6})`; g.fill(); g.strokeStyle = "rgba(30,28,25,.3)"; g.lineWidth = 1; g.stroke(); });
   poly(g, i); g.fillStyle = PAL.white; g.fill(); g.strokeStyle = "rgba(30,28,25,.35)"; g.stroke();
-  if (glyph > 0) { const gs = (q * 2) * .44 * .86 / 1000; g.save(); g.globalAlpha = glyph; g.translate(dx - 500 * gs, dy - 500 * gs); g.scale(gs, gs); g.fillStyle = PAL.ink; g.fill(SPATH); g.restore(); }
+  if (glyph > 0) { const gs = (q * 2) * .44 * .8 / 1000; g.save(); g.globalAlpha = glyph; g.translate(dx - 500 * gs, dy - 500 * gs); g.scale(gs, gs); g.fillStyle = PAL.ink; g.fill(SPATH); g.restore(); }
   g.restore();
 }
 
@@ -580,7 +580,7 @@ function ending(g, t) {
   });
   solid(g, { x: cx, y: cy, size: size * pop(t, 55.5, 99), yaw: lerp(2.3, 0, e), pitch: lerp(.75, 0, e), fills: [["charcoal", "ink", 172], ["charcoal", "graph", 173], ["hatch", "ink", 174]] });
   const gl = ramp(t, 58.1, 58.7);
-  if (gl > 0) { const f = 2200 / (2200 - size / 2), gs = size * f * .5 * .86 / 1000; g.save(); g.globalAlpha = gl; g.translate(cx - 500 * gs, cy - 500 * gs); g.scale(gs, gs); g.fillStyle = "#F2F1EC"; g.fill(SPATH); g.restore(); }
+  if (gl > 0) { const f = 2200 / (2200 - size / 2), gs = size * f * .5 * .8 / 1000; g.save(); g.globalAlpha = gl; g.translate(cx - 500 * gs, cy - 500 * gs); g.scale(gs, gs); g.fillStyle = "#F2F1EC"; g.fill(SPATH); g.restore(); }
 }
 
 // ---------- Product layer ----------

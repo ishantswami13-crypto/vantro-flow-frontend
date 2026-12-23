@@ -7,7 +7,7 @@ import Button from "@/components/ui/Button";
 import { api, type RegionOptions, type RegionSettings } from "@/lib/api";
 import { formatDate, formatMoney, setRegion } from "@/lib/locale";
 
-// Region: where the business is and how Fortheon writes its money, dates and
+// Region: where the business is and how Halvor writes its money, dates and
 // tax. Saved to the backend's versioned definitions (PUT /api/settings/region),
 // so every decision records the currency and timezone it was computed in.
 
@@ -96,7 +96,7 @@ export function RegionSettingsCard() {
   return (
     <Card>
       <h3 className="text-sm font-semibold text-primary mb-1 flex items-center gap-2"><FiGlobe size={14} /> Region</h3>
-      <p className="text-xs text-muted mb-5">Where your business is, and how Fortheon writes its money, dates and tax.</p>
+      <p className="text-xs text-muted mb-5">Where your business is, and how Halvor writes its money, dates and tax.</p>
       <form onSubmit={save} className="space-y-4 max-w-lg">
         <div className="grid grid-cols-2 gap-4">
           <div>
@@ -133,7 +133,7 @@ export function RegionSettingsCard() {
         </div>
         <p className="text-xs text-muted">Preview: <span className="text-primary">{preview}</span>. Invoices that carry their own currency keep it.</p>
         {error && <p className="text-xs" style={{ color: "#A64F4B" }}>{error}</p>}
-        {saved && !changed && <p className="text-xs" style={{ color: "#477054" }}>Saved. Amounts and dates across Fortheon now use this region.</p>}
+        {saved && !changed && <p className="text-xs" style={{ color: "#477054" }}>Saved. Amounts and dates across Halvor now use this region.</p>}
         <Button type="submit" icon={<FiCheck size={14} />} loading={saving} disabled={!changed}>Save region</Button>
       </form>
     </Card>

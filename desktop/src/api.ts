@@ -1,4 +1,4 @@
-// The one Fortheon API client for the desktop app, plus the small set of
+// The one Halvor API client for the desktop app, plus the small set of
 // non-secret preferences (kept in the OS store alongside the session so the
 // app has exactly one place it persists anything).
 import { createStarlaneClient, type StarlaneClient, type TelemetryEvent } from '@starlane/contracts';
@@ -17,7 +17,7 @@ export interface Prefs {
 }
 const DEFAULT_PREFS: Prefs = { channel: 'stable', notifications: true, tally: { port: 9000, company: null, intervalMin: 15 } };
 
-/** Only Fortheon-operated HTTPS hosts are accepted; a local development server only in development builds. */
+/** Only Halvor-operated HTTPS hosts are accepted; a local development server only in development builds. */
 export function allowedApiBase(url: string): boolean {
   try {
     const u = new URL(url);
@@ -58,7 +58,7 @@ export async function initClient(): Promise<StarlaneClient> {
   return client;
 }
 export function api(): StarlaneClient {
-  if (!client) throw new Error('Fortheon client not initialised');
+  if (!client) throw new Error('Halvor client not initialised');
   return client;
 }
 export const app = () => info!;

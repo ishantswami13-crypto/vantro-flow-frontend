@@ -43,7 +43,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={'width': 1280, 'height': 820})
     pg.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
     pg.on('pageerror', lambda e: errors.append(str(e)))
-    pg.goto('http://localhost:1420'); pg.wait_for_selector('text=Sign in to Fortheon')
+    pg.goto('http://localhost:1420'); pg.wait_for_selector('text=Sign in to Halvor')
     pg.screenshot(path=out + '01-signin.png')
     pg.fill('#email', 'owner@desktop-e2e.starlane.invalid'); pg.fill('#pw', 'wrong-password'); pg.click('button:has-text("Sign in")')
     pg.wait_for_selector('text=do not match')
@@ -58,7 +58,7 @@ with sync_playwright() as p:
     pg.wait_for_selector('text=records imported', timeout=30000); pg.screenshot(path=out + '03-first-sync.png')
     step('first sync: ' + pg.inner_text('.fig'))
 
-    pg.click('text=Open Fortheon'); pg.wait_for_selector('.sentence'); pg.wait_for_timeout(1500)
+    pg.click('text=Open Halvor'); pg.wait_for_selector('.sentence'); pg.wait_for_timeout(1500)
     sentence = pg.inner_text('.sentence')
     assert 'owed' in sentence, sentence
     pg.screenshot(path=out + '04-bridge.png'); step('The Bridge: ' + sentence)
@@ -89,7 +89,7 @@ with sync_playwright() as p:
     pg.click('button:has-text("‹ Back")') if pg.locator('button:has-text("‹ Back")').count() else None
     nav(pg, 'Missions'); pg.click('.row:has-text("Collect from Mehta Hardware")'); pg.wait_for_selector('text=Firm reminder: Mehta Hardware')
 
-    pg.click('.row:has-text("Firm reminder: Mehta Hardware")'); pg.wait_for_selector('text=Why Fortheon suggests this')
+    pg.click('.row:has-text("Firm reminder: Mehta Hardware")'); pg.wait_for_selector('text=Why Halvor suggests this')
     pg.screenshot(path=out + '11-action.png')
     pg.click('button:has-text("Approve")'); pg.wait_for_selector('text=send the drafted message yourself', timeout=15000)
     pg.wait_for_timeout(500); pg.screenshot(path=out + '12-approved.png'); step('Approved: recorded, honestly not sent (messaging off)')
@@ -108,7 +108,7 @@ with sync_playwright() as p:
 
     nav(pg, 'The Bridge'); pg.wait_for_timeout(1200); pg.screenshot(path=out + '16-bridge-after.png', full_page=True)
     nav(pg, 'Scan'); pg.fill('input[aria-label="Scan"]', 'kap'); pg.wait_for_selector('.row:has-text("Kapoor & Co")'); pg.screenshot(path=out + '17-scan-search.png')
-    nav(pg, 'Sources'); pg.wait_for_selector('text=Where Fortheon gets'); pg.wait_for_timeout(400); pg.screenshot(path=out + '18-sources.png')
+    nav(pg, 'Sources'); pg.wait_for_selector('text=Where Halvor gets'); pg.wait_for_timeout(400); pg.screenshot(path=out + '18-sources.png')
     nav(pg, 'Settings'); pg.wait_for_selector('text=Signed-in devices'); pg.wait_for_timeout(400); pg.screenshot(path=out + '19-settings.png')
     step('utilities open')
     b.close()

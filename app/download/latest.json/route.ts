@@ -10,7 +10,7 @@ export async function GET(req: Request) {
   const channel = new URL(req.url).searchParams.get("channel") === "beta" ? "beta" : "stable";
   const m = await loadManifest(channel);
   if (!m) {
-    return Response.json({ published: false, error: "No Fortheon desktop release is published yet." }, { status: 404, headers: { "Cache-Control": "no-store" } });
+    return Response.json({ published: false, error: "No Halvor desktop release is published yet." }, { status: 404, headers: { "Cache-Control": "no-store" } });
   }
   return Response.json({ published: true, ...m }, { headers: { "Cache-Control": "public, max-age=60" } });
 }

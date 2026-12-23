@@ -122,7 +122,7 @@ export default function BrainPage() {
   };
 
   return (
-    <DashboardLayout pageTitle="Fortheon Brain">
+    <DashboardLayout pageTitle="Halvor Brain">
       <div className="flex flex-col h-[calc(100vh-8rem)] lg:h-[calc(100vh-6rem)]">
 
         {/* Header */}
@@ -132,7 +132,7 @@ export default function BrainPage() {
               <FiCpu size={15} className="text-white" />
             </div>
             <div>
-              <p className="font-bold text-primary text-sm">Fortheon Brain</p>
+              <p className="font-bold text-primary text-sm">Halvor Brain</p>
               <p className="text-2xs text-muted">Live data, your vocabulary and your rules</p>
             </div>
           </div>

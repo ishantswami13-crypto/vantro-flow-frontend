@@ -22,17 +22,17 @@ export const viewport: Viewport = { themeColor: "#0F0E0D" };
 
 const PRINCIPLES: Array<[string, string, React.ReactNode, "moss" | "slate" | "clay" | "plum" | "umber" | "stone"]> = [
   ["Evidence before assertion", "Every figure carries the records it came from and says whether it is a fact, a calculation, an assumption or an estimate.", <DecisionMock key="a" />, "stone"],
-  ["People decide", "Fortheon recommends. A person approves, and the approval is recorded. Actions that would mark a payment received, change an amount or delete a record are blocked.", <PlanMock key="b" />, "plum"],
+  ["People decide", "Halvor recommends. A person approves, and the approval is recorded. Actions that would mark a payment received, change an amount or delete a record are blocked.", <PlanMock key="b" />, "plum"],
   ["Read before write", "Connections are read-only. Nothing reaches a customer or supplier until messaging is enabled and a person approves it.", <SourcesMock key="c" />, "moss"],
   ["Quiet by default", "Only material changes are raised. A good morning is measured by how little you had to read.", <CommandCenterMock key="d" />, "slate"],
-  ["Say what is absent", "Every integration carries its real status, and the security page lists what Fortheon does not claim.", <LedgerMock key="e" />, "clay"],
-  ["Learn, and show it", "What Fortheon learns about how a business gets paid is shown in plain words, and is yours to change.", <MemoryMock key="f" className="fit" />, "umber"],
+  ["Say what is absent", "Every integration carries its real status, and the security page lists what Halvor does not claim.", <LedgerMock key="e" />, "clay"],
+  ["Learn, and show it", "What Halvor learns about how a business gets paid is shown in plain words, and is yours to change.", <MemoryMock key="f" className="fit" />, "umber"],
 ];
 
 const SLIDES: Array<[string, "night" | "umber" | "slate" | "plum"]> = [
   ["The facts of a business are already there.", "night"],
   ["The trouble lives between the systems.", "umber"],
-  ["Fortheon joins them up every morning.", "slate"],
+  ["Halvor joins them up every morning.", "slate"],
   ["And leaves the decision to a person.", "plum"],
 ];
 
@@ -40,9 +40,9 @@ export default function CompanyPage() {
   return (
     <HxShell>
       <JsonLd data={breadcrumb("/company", "Company")} />
-      <Hero variant="stack" kicker="Company" title={<>We’re helping finance teams know what changed, and act on it</>} cta={null} />
+      <Hero variant="stack" kicker="Company" title={<>We’re helping finance teams know what changed, and act on it</>} lead="Fortheon is the company. Halvor is our first product: agents that read your books, show their work and wait for a person to decide." cta={null} />
 
-      <section className="hx-s pt64" aria-label="Fortheon at a glance">
+      <section className="hx-s pt64" aria-label="Halvor at a glance">
         <div className="hx-w">
           <ul className="hx-tri">
             {[["Read-only", "Connections to your systems"], ["Sourced", "Every figure, with its record"], ["Approved", "Every outbound step, by a person"]].map(([n, l], i) => (
@@ -58,7 +58,7 @@ export default function CompanyPage() {
           <h2 id="why-h" className="hx-h2 hx-r">Why Fortheon</h2>
           <div className="hx-r" style={{ display: "grid", gap: 16 }}>
             <p className="hx-lead" style={{ color: "var(--fg)" }}>The facts of a business are spread across its accounts, its bank, its stock and what customers said on the phone.</p>
-            <p className="hx-b1" style={{ fontSize: "calc(18px * var(--s))" }}>Each system is right about its own part. The trouble lives between them: a promise that was missed while the invoice still looked current, a supplier bill that grew because a currency moved, an order that depends on stock that is running out. By the time someone joins them up, the money is late. Fortheon joins them up every morning, from the systems a company already runs, and puts the few things that matter in front of the person who can act, with everything needed to check them.</p>
+            <p className="hx-b1" style={{ fontSize: "calc(18px * var(--s))" }}>Each system is right about its own part. The trouble lives between them: a promise that was missed while the invoice still looked current, a supplier bill that grew because a currency moved, an order that depends on stock that is running out. By the time someone joins them up, the money is late. Halvor joins them up every morning, from the systems a company already runs, and puts the few things that matter in front of the person who can act, with everything needed to check them.</p>
           </div>
         </div>
         <div className="hx-w hx-tiles" style={{ marginTop: "calc(96px * var(--s))" }}>
@@ -74,8 +74,8 @@ export default function CompanyPage() {
 
       <section className="hx-s pt64 pb128" aria-label="A line we hold to">
         <div className="hx-w hx-pull hx-r">
-          <blockquote>“If Fortheon cannot show its work, it does not show the number.”</blockquote>
-          <p>The rule every screen in Fortheon is built to</p>
+          <blockquote>“If Halvor cannot show its work, it does not show the number.”</blockquote>
+          <p>The rule every screen in Halvor is built to</p>
         </div>
       </section>
 

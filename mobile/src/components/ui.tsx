@@ -1,4 +1,4 @@
-// Fortheon mobile UI kit — the same tokens as desktop (packages/contracts),
+// Halvor mobile UI kit — the same tokens as desktop (packages/contracts),
 // set for one hand: a paper background, one serif sentence per screen, figures
 // in mono, and state colours only for state.
 import type { ReactNode } from 'react';
@@ -113,7 +113,7 @@ export function Loaded<D>({ r, children }: { r: Resource<D>; children: (d: D) =>
     if (r.error) {
       return (
         <Card style={{ padding: 16, gap: 12 }}>
-          <T v="error">{r.offline ? 'Fortheon cannot be reached. Check your connection.' : r.error.message}</T>
+          <T v="error">{r.offline ? 'Halvor cannot be reached. Check your connection.' : r.error.message}</T>
           <Button label="Try again" kind="secondary" onPress={() => void r.reload()} />
         </Card>
       );

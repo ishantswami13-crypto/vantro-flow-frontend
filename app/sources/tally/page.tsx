@@ -56,7 +56,7 @@ function tallySteps(h: ConnectorHealth | undefined, hasRow: boolean): RailStep[]
   const stage = h === "healthy" || h === "syncing" ? 4 : h === "delayed" || h === "stale" || h === "error" ? 3 : h === "connected" ? 2 : h === "pairing" ? 1 : hasRow ? 2 : 0;
   const st = (i: number): RailStep["state"] => (i < stage ? "done" : i === stage ? (h === "error" && i === 3 ? "failed" : "active") : "waiting");
   return [
-    { key: "dl", label: "Download the Fortheon bridge", detail: "Runs on the computer that has TallyPrime", state: st(0) },
+    { key: "dl", label: "Download the Halvor bridge", detail: "Runs on the computer that has TallyPrime", state: st(0) },
     { key: "pair", label: "Pair it with a one-time code", detail: "From Sources, Connect Tally", state: st(1) },
     { key: "first", label: "First sync", detail: "Sales, purchases, receipts and payments, read only", state: st(2) },
     { key: "sched", label: h === "error" ? "Sync failed" : h === "delayed" || h === "stale" ? "Sync is late" : "Syncing on schedule", state: stage >= 4 ? "done" : st(3) },
@@ -145,7 +145,7 @@ export default function SourcesTallyPage() {
           </Section>
           <Section label="Overview">
             {loading ? <SkeletonRows rows={3} height={36} /> : !tally ? (
-              <Quiet>Tally is not connected yet. Connect it to see its sync history and what Fortheon reads from it.</Quiet>
+              <Quiet>Tally is not connected yet. Connect it to see its sync history and what Halvor reads from it.</Quiet>
             ) : (
               <>
                 {(() => {
@@ -162,16 +162,16 @@ export default function SourcesTallyPage() {
               </>
             )}
           </Section>
-          <Section label="What Fortheon understands from Tally">
+          <Section label="What Halvor understands from Tally">
             <Quiet>
               Per-domain coverage (customers, receivables, sales, suppliers, purchases, stock) is not computed yet,
-              so no Available or Partial status is shown here. What Fortheon read from your data is under Sources, Data Quality.
+              so no Available or Partial status is shown here. What Halvor read from your data is under Sources, Data Quality.
             </Quiet>
           </Section>
         </div>
         <div className="flex flex-col" style={{ flex: 1, maxWidth: 320, minWidth: 0, gap: 22 }}>
           <Section label="Reconciliation">
-            <Quiet>Once enabled, Fortheon compares receivables, payables and sales totals against Tally and flags any difference before those numbers are used.</Quiet>
+            <Quiet>Once enabled, Halvor compares receivables, payables and sales totals against Tally and flags any difference before those numbers are used.</Quiet>
           </Section>
           <Section label="Access">
             <Quiet>Read only. The bridge never creates, edits or deletes anything in Tally, and its device credential can be revoked from Sources.</Quiet>

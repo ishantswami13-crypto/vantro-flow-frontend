@@ -110,7 +110,7 @@ function SettingsPageInner() {
   const [extractResult, setExtractResult] = useState<{ style_description: string; sample_phrase: string } | null>(null);
   const [voiceActive, setVoiceActive] = useState(false);
 
-  // ── Integrations state (test WhatsApp only — rest is Fortheon-managed) ──
+  // ── Integrations state (test WhatsApp only — rest is Halvor-managed) ──
   const [testLoading, setTestLoading]     = useState(false);
   const [testResult, setTestResult]       = useState<{ ok: boolean; msg: string } | null>(null);
 
@@ -312,7 +312,7 @@ function SettingsPageInner() {
                   <Button type="submit" icon={<FiCheck size={14} />} loading={saving}>Save Profile</Button>
                 </form>
                 <div className="mt-6 pt-4 border-t border-border flex items-center justify-between">
-                  <div><p className="text-xs font-semibold text-secondary">Sign out of Fortheon</p><p className="text-2xs text-muted">You can log back in anytime</p></div>
+                  <div><p className="text-xs font-semibold text-secondary">Sign out of Halvor</p><p className="text-2xs text-muted">You can log back in anytime</p></div>
                   <button onClick={handleLogout} className="btn-secondary-v32 flex items-center gap-1.5" style={{ padding: "6px 12px", fontSize: 12 }}>
                     <FiLogOut size={12} /> Sign out
                   </button>
@@ -462,7 +462,7 @@ function SettingsPageInner() {
               </Card>
             )}
 
-            {/* ── INTEGRATIONS — Fortheon AutoPilot ────────── */}
+            {/* ── INTEGRATIONS — Halvor AutoPilot ────────── */}
             {tab === "integrations" && (
               <div className="space-y-5">
 
@@ -478,7 +478,7 @@ function SettingsPageInner() {
                     </div>
                     <div>
                       <div className="flex items-center gap-2 mb-1">
-                        <p className="text-base font-black text-primary">Fortheon AutoPilot</p>
+                        <p className="text-base font-black text-primary">Halvor AutoPilot</p>
                         <DeliveryBadge line={delivery ? { active: delivery.whatsapp.active && delivery.dunning.active, reason: null } : undefined} />
                       </div>
                       <p className="text-sm text-secondary leading-relaxed">
@@ -490,7 +490,7 @@ function SettingsPageInner() {
 
                 {/* Status rows */}
                 <Card>
-                  <p className="text-xs font-bold text-secondary uppercase tracking-wider mb-4">What Fortheon Manages For You</p>
+                  <p className="text-xs font-bold text-secondary uppercase tracking-wider mb-4">What Halvor Manages For You</p>
                   <div className="space-y-4">
                     {/* WhatsApp */}
                     <div className="flex items-center gap-4 p-4 bg-surface-2 rounded-xl border border-border">
@@ -499,7 +499,7 @@ function SettingsPageInner() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-bold text-primary">WhatsApp Reminders</p>
-                        <p className="text-2xs text-muted">{delivery?.whatsapp.reason || "Sent from Fortheon's verified WhatsApp number"}</p>
+                        <p className="text-2xs text-muted">{delivery?.whatsapp.reason || "Sent from Halvor's verified WhatsApp number"}</p>
                       </div>
                       <DeliveryBadge line={delivery?.whatsapp} />
                     </div>

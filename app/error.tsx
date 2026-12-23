@@ -12,7 +12,7 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error('[Fortheon Error]', error);
+    console.error('[Halvor Error]', error);
   }, [error]);
 
   const errorId = error.requestId || 'UNKNOWN';

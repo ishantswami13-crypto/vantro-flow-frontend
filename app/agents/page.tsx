@@ -1,6 +1,6 @@
 "use client";
 
-// Agents: the workers that actually run in Fortheon, read from
+// Agents: the workers that actually run in Halvor, read from
 // GET /api/os/agents. Each one is backed by code that runs today and by rows
 // it writes (runs, last activity, measured performance, kill-switch state).
 // Agents with no behaviour yet are listed separately with the reason, never

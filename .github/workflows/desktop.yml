@@ -155,7 +155,7 @@ jobs:
 
       # Install the real installers the way a user would and check what a user
       # would see: the app starts and stays up (WebView2, keyring and plugins
-      # load), its window is titled Starlane, the Start Menu shortcut and the
+      # load), its window is titled Halvor, the Start Menu shortcut and the
       # Apps-list entry say Starlane with this version; a reinstall over itself
       # works; uninstall removes the app, shortcut and entry. When a release is
       # already published, the new installer must also upgrade over it.
@@ -179,7 +179,7 @@ jobs:
             if ($p.HasExited) { throw "Starlane exited within 15 s (exit code $($p.ExitCode))" }
             $p.Refresh()
             Write-Output "Running: pid $($p.Id), window title '$($p.MainWindowTitle)'"
-            if ($p.MainWindowTitle -and $p.MainWindowTitle -ne 'Fortheon') { throw "Window title is '$($p.MainWindowTitle)'" }
+            if ($p.MainWindowTitle -and $p.MainWindowTitle -ne 'Halvor') { throw "Window title is '$($p.MainWindowTitle)'" }
             # Single instance: a second launch must hand over to the first and exit.
             $second = Start-Process -FilePath $exe -PassThru
             Start-Sleep -Seconds 6

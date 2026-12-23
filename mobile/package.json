@@ -41,5 +41,5 @@
     "icons": "node ../scripts/make-brand.mjs"
   },
   "private": true,
-  "description": "Fortheon for iPhone and Android (Expo): Today, approvals with evidence, Discover, Ask Fortheon, push."
+  "description": "Halvor for iPhone and Android (Expo): Today, approvals with evidence, Discover, Ask Halvor, push."
 }

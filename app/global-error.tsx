@@ -10,7 +10,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error('[Fortheon Global Error]', error);
+    console.error('[Halvor Global Error]', error);
   }, [error]);
 
   const errorId = error.requestId || 'UNKNOWN';

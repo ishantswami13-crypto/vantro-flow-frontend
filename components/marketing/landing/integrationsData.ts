@@ -1,4 +1,4 @@
-// What Fortheon connects to, by category, with an honest status on every
+// What Halvor connects to, by category, with an honest status on every
 // entry. "Live" works in the product today. "Planned" is on the roadmap (in
 // the connector catalogue, or built but not switched on) and not usable yet.
 // "Custom" is not in the catalogue and would be built for a pilot on the

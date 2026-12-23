@@ -9,7 +9,7 @@ export default function WatchPage() {
       eyebrow="Feature 3 of 7"
       title="Watch"
       status="live"
-      lede="Fortheon watches your books for what should not slip past you and raises each thing once, with the evidence — then closes it itself when it stops being true."
+      lede="Halvor watches your books for what should not slip past you and raises each thing once, with the evidence — then closes it itself when it stops being true."
     >
       <Section title="What Watch notices">
         <Facts items={[
@@ -22,7 +22,7 @@ export default function WatchPage() {
       <Section title="What happens next">
         <Facts items={[
           ["Evidence", "Why it was raised: the invoice, its due date, days overdue, where it came from."],
-          ["States", "Open, seen, resolved by Fortheon (paid, moved on, sync recovered) or dismissed by you."],
+          ["States", "Open, seen, resolved by Halvor (paid, moved on, sync recovered) or dismissed by you."],
           ["Your phone", "Urgent events reach your phone once. A first sync of an older business sends one summary, not a burst."],
           ["From here", "Scan why it is happening, or start a mission to collect."],
         ]} />

@@ -12,17 +12,17 @@ import { BridgeHealthPanel } from "@/components/os/BridgePanels";
 import IntegrationsPanel from "@/components/os/IntegrationsPanel";
 import AppConnectorsPanel from "@/components/connectors/AppConnectorsPanel";
 
-// Sources — every system a business runs on that Fortheon can connect to,
+// Sources — every system a business runs on that Halvor can connect to,
 // and its live state. Accounting, ERP, banks, payments, CRM, e-commerce,
 // spreadsheets, email and messaging; Tally is one of many.
 //
 // Driven entirely by GET /api/connectors (backend lib/connectors): the
-// manifest says what a connector is and what access Fortheon receives; the
+// manifest says what a connector is and what access Halvor receives; the
 // state is derived only from rows a real sync or import wrote. Connectors
 // that are not built say so and offer no connect action.
 //
 // Tabs: Connected / Available are real. Sync Activity is the last real sync
-// per source (no fabricated feed). Data Quality shows what Fortheon understood
+// per source (no fabricated feed). Data Quality shows what Halvor understood
 // from the connections; Reconciliation has no computation behind it yet and
 // says exactly that.
 
@@ -76,11 +76,11 @@ function noteFor(c: Connector): string {
   return c.summary;
 }
 
-// What the connection lets Fortheon do, from the backend's capability label.
+// What the connection lets Halvor do, from the backend's capability label.
 const CAPABILITY_TEXT: Record<string, string> = {
-  READ_ONLY: "Read only: Fortheon reads from it and never writes back",
-  WRITE_CAPABLE: "Fortheon can write to it",
-  EXECUTION_REQUIRES_APPROVAL: "Fortheon can act through it, only after you approve each action",
+  READ_ONLY: "Read only: Halvor reads from it and never writes back",
+  WRITE_CAPABLE: "Halvor can write to it",
+  EXECUTION_REQUIRES_APPROVAL: "Halvor can act through it, only after you approve each action",
 };
 
 // Catalog groups, in the order a business owner thinks about their systems.
@@ -182,7 +182,7 @@ export default function SourcesPage() {
     if (appId && result) {
       const name = ({ zoho_books: "Zoho Books", quickbooks: "QuickBooks Online" } as Record<string, string>)[appId] || "The app";
       setTab("apps");
-      setBanner(result === "connected" ? { tone: "ok", text: `${name} is connected. Fortheon is reading its invoices now; they appear here in a minute.` }
+      setBanner(result === "connected" ? { tone: "ok", text: `${name} is connected. Halvor is reading its invoices now; they appear here in a minute.` }
         : result === "cancelled" ? { tone: "bad", text: `${name} was not connected: the sign-in was cancelled.` }
           : { tone: "bad", text: `${name} could not be connected. Try again, and allow access when asked.` });
       window.history.replaceState(null, "", "/sources");
@@ -262,8 +262,8 @@ export default function SourcesPage() {
 
         <ReviewLine>
           {connectors === null ? "Checking your connections…"
-            : connected.length === 0 ? "Nothing is connected yet. Upload a ledger or connect your books and Fortheon starts from your own data."
-            : `${connected.length} source${connected.length === 1 ? " feeds" : "s feed"} Fortheon${allHealthy ? ", all healthy" : ""}${lastSync ? `; last sync ${relSync(lastSync)}` : ""}.`}
+            : connected.length === 0 ? "Nothing is connected yet. Upload a ledger or connect your books and Halvor starts from your own data."
+            : `${connected.length} source${connected.length === 1 ? " feeds" : "s feed"} Halvor${allHealthy ? ", all healthy" : ""}${lastSync ? `; last sync ${relSync(lastSync)}` : ""}.`}
         </ReviewLine>
         <StatTiles loading={connectors === null} items={[
           { value: connected.length, label: "Connected" },
@@ -285,7 +285,7 @@ export default function SourcesPage() {
                 {connected.length > 0 && <TableHeader />}
                 {connected.map((c) => <Row key={c.id} c={c} action={actionFor(c)} />)}
                 {!connected.length && (
-                  <Empty title="No company system is connected yet." body="Upload an export from your accounting system, ERP or a spreadsheet, or connect TallyPrime, to give Fortheon your real receivables, payables and stock.">
+                  <Empty title="No company system is connected yet." body="Upload an export from your accounting system, ERP or a spreadsheet, or connect TallyPrime, to give Halvor your real receivables, payables and stock.">
                     <div style={{ display: "flex", gap: 18 }}>
                       <Quiet href="/decisions/import">Upload an export</Quiet><Quiet onClick={() => setTab("available")}>Browse the catalog</Quiet>
                     </div>
@@ -361,7 +361,7 @@ export default function SourcesPage() {
                 ))}
                 {!groups.length && <p style={{ fontSize: 12.5, color: SOFT, margin: "4px 12px" }}>Nothing coming soon matches your search.</p>}
                 <p style={{ fontSize: 12, color: FAINT, margin: "24px 12px 0" }}>
-                  Use something that is not listed? Connect it today with an incoming webhook (it sends data to Fortheon) or its REST API (workflows act on it), under Gmail, apps and webhooks.
+                  Use something that is not listed? Connect it today with an incoming webhook (it sends data to Halvor) or its REST API (workflows act on it), under Gmail, apps and webhooks.
                 </p>
               </div>
             );
@@ -397,7 +397,7 @@ export default function SourcesPage() {
             ) : <Empty title="No sync activity yet" body="The last sync of each connected source appears here. Nothing has synced yet." />
           )}
 
-          {/* What Fortheon understood from each connection, likely duplicate
+          {/* What Halvor understood from each connection, likely duplicate
               customers and how it reads the data (GET /api/os/bridge). */}
           {tab === "quality" && <BridgeHealthPanel />}
           {tab === "reconciliation" && <Empty title="Reconciliation isn’t running yet." body="Planned: receivables, payables and sales totals compared against your books of record before those numbers are used elsewhere. Nothing is compared today." />}

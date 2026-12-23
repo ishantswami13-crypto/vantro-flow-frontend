@@ -44,7 +44,7 @@ function KeyForm({ c, onSaved }: { c: Connector; onSaved: (note: string) => void
       const s = r.sync;
       onSaved(!s ? `${c.name} is connected.`
         : "error" in s ? `${c.name} is connected, but the first sync failed: ${s.error}`
-          : `${c.name} is connected. ${s.counts.inserted} new, ${s.counts.updated} updated${s.counts.skippedOtherSource ? `, ${s.counts.skippedOtherSource} already in Fortheon from another source` : ""}${s.counts.rejected ? `, ${s.counts.rejected} could not be read` : ""}.`);
+          : `${c.name} is connected. ${s.counts.inserted} new, ${s.counts.updated} updated${s.counts.skippedOtherSource ? `, ${s.counts.skippedOtherSource} already in Halvor from another source` : ""}${s.counts.rejected ? `, ${s.counts.rejected} could not be read` : ""}.`);
     } catch (err) { setError(errText(err, "Could not connect.")); }
     finally { setBusy(false); }
   };
@@ -60,7 +60,7 @@ function KeyForm({ c, onSaved }: { c: Connector; onSaved: (note: string) => void
       ))}
       <div className="flex items-center flex-wrap" style={{ gap: 8 }}>
         <Button small primary type="submit" disabled={busy || fields.some((f) => !values[f.name])}>{busy ? "Checking…" : "Check and connect"}</Button>
-        <span style={small}>Fortheon checks the key with one read before saving it.</span>
+        <span style={small}>Halvor checks the key with one read before saving it.</span>
       </div>
       {error && <p style={{ fontSize: 12.5, color: V.critical, margin: 0 }}>{error}</p>}
     </form>
@@ -87,13 +87,13 @@ function AppCard({ c, onChanged }: { c: Connector; onChanged: () => void }) {
     setBusy("sync"); setError(null); setNote(null);
     try {
       const r = await api.connectors.appSync(c.id);
-      setNote(`Synced: ${r.counts.inserted} new, ${r.counts.updated} updated, ${r.counts.unchanged} unchanged${r.counts.skippedOtherSource ? `, ${r.counts.skippedOtherSource} already in Fortheon from another source` : ""}${r.counts.rejected ? `, ${r.counts.rejected} could not be read` : ""}.`);
+      setNote(`Synced: ${r.counts.inserted} new, ${r.counts.updated} updated, ${r.counts.unchanged} unchanged${r.counts.skippedOtherSource ? `, ${r.counts.skippedOtherSource} already in Halvor from another source` : ""}${r.counts.rejected ? `, ${r.counts.rejected} could not be read` : ""}.`);
       onChanged();
     } catch (e) { setError(errText(e, "The sync failed.")); onChanged(); }
     finally { setBusy(null); }
   };
   const disconnect = async () => {
-    if (!window.confirm(`Disconnect ${c.name}? Fortheon forgets its access. Invoices already synced stay.`)) return;
+    if (!window.confirm(`Disconnect ${c.name}? Halvor forgets its access. Invoices already synced stay.`)) return;
     setBusy("disconnect"); setError(null);
     try { await api.connectors.appDisconnect(c.id); setNote(null); onChanged(); }
     catch (e) { setError(errText(e, "Could not disconnect.")); }

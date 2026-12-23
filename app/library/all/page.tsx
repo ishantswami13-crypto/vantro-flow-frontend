@@ -13,7 +13,7 @@ import { PROMPTS } from "@/lib/libraryPrompts";
 import { listSavedPrompts, removeSavedPrompt, SAVED_PROMPTS_EVENT, type SavedPrompt } from "@/lib/promptStore";
 
 // Library: ready questions to ask Scan, the ones the person saved, and the
-// workflows Fortheon can run. Like Harvey's Library (Prompts, Workflows),
+// workflows Halvor can run. Like Harvey's Library (Prompts, Workflows),
 // but every entry here maps to something that already works: a prompt opens
 // Scan with the question asked, and a workflow opens the screen that does it.
 
@@ -22,13 +22,13 @@ import { listSavedPrompts, removeSavedPrompt, SAVED_PROMPTS_EVENT, type SavedPro
 type Workflow = { title: string; does: string; get: string; href: string; area: string; icon: React.ReactNode };
 const WORKFLOWS: Workflow[] = [
   { area: "Collections", title: "Chase overdue invoices", does: "Picks who to follow up and prepares reminders.", get: "Reminders waiting for your approval", href: "/missions/new", icon: <IconMissions size={15} /> },
-  { area: "Collections", title: "Decide what's waiting", does: "Decisions Fortheon has prepared, with what is at stake.", get: "Options you approve or turn down", href: "/prepared", icon: <IconPrepared size={15} /> },
+  { area: "Collections", title: "Decide what's waiting", does: "Decisions Halvor has prepared, with what is at stake.", get: "Options you approve or turn down", href: "/prepared", icon: <IconPrepared size={15} /> },
   { area: "Cash", title: "Forecast cash", does: "Tries a what-if against your open invoices.", get: "Expected cash in by week", href: "/simulate", icon: <IconSimulate size={15} /> },
   { area: "Cash", title: "Watch a number", does: "Re-checks a condition, like overdue share, against live data.", get: "An alert when it changes", href: "/watch", icon: <IconWatch size={15} /> },
   { area: "Data", title: "Import invoices", does: "Bring in a receivables or sales export.", get: "Your invoices ready to scan", href: "/decisions/import", icon: <IconUpload size={15} /> },
   { area: "Data", title: "Connect Tally", does: "Sync customers and invoices from Tally.", get: "Data that stays up to date", href: "/sources", icon: <IconLink size={15} /> },
   { area: "Insight", title: "Scan my books", does: "Rebuilds how invoices turn into cash.", get: "Bottlenecks and opportunities", href: "/scan?books=1", icon: <IconSparkle size={15} /> },
-  { area: "Insight", title: "Find opportunities", does: "Findings Fortheon spotted in your data.", get: "A ranked list to act on", href: "/discover", icon: <IconDiscover size={15} /> },
+  { area: "Insight", title: "Find opportunities", does: "Findings Halvor spotted in your data.", get: "A ranked list to act on", href: "/discover", icon: <IconDiscover size={15} /> },
   { area: "Insight", title: "See what changed", does: "How each item reached its current state.", get: "A timeline you can trace", href: "/memory", icon: <IconMemory size={15} /> },
   { area: "Insight", title: "See what runs for you", does: "The agents working in this workspace.", get: "Last run and status of each", href: "/agents", icon: <IconAgents size={15} /> },
 ];

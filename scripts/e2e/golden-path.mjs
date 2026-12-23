@@ -1,8 +1,8 @@
-// Browser end-to-end check of the Fortheon golden path, against a running
+// Browser end-to-end check of the Halvor golden path, against a running
 // frontend + backend (e.g. local: backend on :8787 with a migrated Postgres,
 // `next start` on :3000 built with NEXT_PUBLIC_API_URL=http://localhost:8787).
 //
-//   Flow A  visitor: landing -> Get Fortheon -> 3 steps -> deterministic result -> status page
+//   Flow A  visitor: landing -> Get Halvor -> 3 steps -> deterministic result -> status page
 //   Admin   review queue -> approve -> one-time download link
 //   Flow B  applicant: status shows approved -> setup page -> bridge download
 //   Flow C  owner: Sources -> Connect Tally -> download bridge -> pairing code ->
@@ -46,7 +46,7 @@ console.log('— Flow A: visitor applies');
 const v = await (await ctxFor()).newPage();
 v.on('pageerror', (e) => errs.push('visitor: ' + e.message));
 await v.goto(APP + '/', { waitUntil: 'networkidle' });
-await v.getByRole('link', { name: 'Get Fortheon' }).first().click();
+await v.getByRole('link', { name: 'Get Halvor' }).first().click();
 await v.waitForURL('**/access');
 await v.getByRole('button', { name: 'Continue' }).click();
 check('empty step shows field errors', await v.getByText('Name is required').isVisible());
@@ -64,7 +64,7 @@ await v.fill('#f-problem', 'We never know which customers will actually pay this
 await v.fill('#f-desiredOutcome', 'Receivables over 30 days halved without losing key customers.');
 await v.getByRole('button', { name: 'Submit application' }).click();
 await v.getByText('Here is where you stand').waitFor({ timeout: 15000 });
-check('result shows the deterministic assessment', await v.getByText('Ready for Fortheon').isVisible());
+check('result shows the deterministic assessment', await v.getByText('Ready for Halvor').isVisible());
 check('result names the unsupported system', await v.getByText(/Not connectable yet: Xero/).isVisible());
 if (process.env.E2E_SHOTS) await v.screenshot({ path: 'e2e-apply-result.png', fullPage: true });
 await v.getByRole('link', { name: 'Open my status page' }).click();
@@ -90,8 +90,8 @@ console.log('— Flow B: approved applicant');
 await v.goto(statusUrl); await v.reload({ waitUntil: 'networkidle' });
 check('status page now approved with note', await v.getByText('Approved', { exact: true }).isVisible() && await v.getByText('Welcome — onboarding call').isVisible());
 await v.goto(dlUrl, { waitUntil: 'networkidle' });
-await v.getByText('Install the Fortheon Tally bridge').waitFor();
-check('no app download offered while no build is published', (await v.getByRole('button', { name: 'Download for Windows' }).count()) === 0 && (await v.getByText('Fortheon on your other devices').count()) === 0);
+await v.getByText('Install the Halvor Tally bridge').waitFor();
+check('no app download offered while no build is published', (await v.getByRole('button', { name: 'Download for Windows' }).count()) === 0 && (await v.getByText('Halvor on your other devices').count()) === 0);
 const [dl] = await Promise.all([v.waitForEvent('download'), v.getByRole('button', { name: /Download tally-sync.mjs/ }).click()]);
 const dlPath = await dl.path();
 check('bridge downloaded from setup page', rf(dlPath, 'utf8').includes('Fortheon Tally Connector'));

@@ -92,7 +92,7 @@ export default function DiscoverPage() {
     let cancelled = false;
     api.intelligence.signals()
       .then(res => { if (!cancelled) setSignals(res.signals || []); })
-      .catch(() => { if (!cancelled) { setSignals([]); setLoadError("Couldn't reach Fortheon's intelligence backend."); } });
+      .catch(() => { if (!cancelled) { setSignals([]); setLoadError("Couldn't reach Halvor's intelligence backend."); } });
 
     const user = getUser();
     if (user?.id) {
@@ -105,7 +105,7 @@ export default function DiscoverPage() {
         .catch(() => {
           if (cancelled) return;
           setOpportunities([]);
-          setOpportunitiesError("Couldn't reach Fortheon's opportunity engine.");
+          setOpportunitiesError("Couldn't reach Halvor's opportunity engine.");
         });
     } else {
       setOpportunities([]);
@@ -170,14 +170,14 @@ export default function DiscoverPage() {
     <DashboardLayout pageTitle="Discover">
       <PageHeader
         title="Discover"
-        subtitle="Things Fortheon found that may be worth your attention."
+        subtitle="Things Halvor found that may be worth your attention."
         right={latest ? (
           <span style={{ fontSize: 12, color: "#6E6E69" }}>Last signal {relativeTime(latest)}</span>
         ) : undefined}
       />
 
       <div className="flex flex-col" style={{ gap: 18, marginBottom: 6 }}>
-        <ReviewLine>{loading ? "Looking through your signals…" : all.length + oppCount === 0 ? "Fortheon checked your data and the outside signals it follows. Nothing needs a look right now." : `Fortheon found ${all.length} thing${all.length === 1 ? "" : "s"} worth investigating and ${oppCount} opportunit${oppCount === 1 ? "y" : "ies"}.`}</ReviewLine>
+        <ReviewLine>{loading ? "Looking through your signals…" : all.length + oppCount === 0 ? "Halvor checked your data and the outside signals it follows. Nothing needs a look right now." : `Halvor found ${all.length} thing${all.length === 1 ? "" : "s"} worth investigating and ${oppCount} opportunit${oppCount === 1 ? "y" : "ies"}.`}</ReviewLine>
         <StatTiles loading={loading} items={[
           { value: all.length, label: "Worth investigating" },
           { value: oppCount, label: "Opportunities" },
@@ -202,7 +202,7 @@ export default function DiscoverPage() {
           title={`No opportunity found from ${opportunitiesSummary?.suppliersEvaluated ?? 0} supplier${(opportunitiesSummary?.suppliersEvaluated ?? 0) === 1 ? "" : "s"} checked.`}
           body={(opportunitiesSummary?.suppliersEvaluated ?? 0) === 0
             ? "No suppliers are on file yet, so there is nothing to check against."
-            : "Fortheon checked demand and supplier stability for every supplier and found no bounded opportunity right now."}
+            : "Halvor checked demand and supplier stability for every supplier and found no bounded opportunity right now."}
         />
       )}
 
@@ -248,7 +248,7 @@ export default function DiscoverPage() {
         ) : (
           <EvidenceDrawer
             evidence={evidence}
-            title="Why Fortheon flagged this"
+            title="Why Halvor flagged this"
             onClose={() => { setEvidenceSignalId(null); setEvidence(null); }}
           />
         )
@@ -327,19 +327,19 @@ function EmptyTabState({ tab }: { tab: TabKey }) {
   const copy: Record<string, { title: string; body: string }> = {
     opportunities: {
       title: "No opportunity detection yet",
-      body: "Fortheon doesn't yet compute upside opportunities from your connected data — only risk and change signals are detected today. This tab will populate once opportunity detection is built.",
+      body: "Halvor doesn't yet compute upside opportunities from your connected data — only risk and change signals are detected today. This tab will populate once opportunity detection is built.",
     },
     leakage: {
       title: "No leakage detection yet",
-      body: "Fortheon doesn't yet compute margin or revenue leakage from your connected data. This tab will populate once a real leakage-detection engine is connected.",
+      body: "Halvor doesn't yet compute margin or revenue leakage from your connected data. This tab will populate once a real leakage-detection engine is connected.",
     },
     patterns: {
       title: "No pattern detection yet",
-      body: "Fortheon doesn't yet cluster signals into recurring patterns across time. This tab will populate once cross-signal pattern detection is built.",
+      body: "Halvor doesn't yet cluster signals into recurring patterns across time. This tab will populate once cross-signal pattern detection is built.",
     },
     saved: {
       title: "Nothing saved yet",
-      body: "Fortheon doesn't yet support saving a discovery for later — this tab will populate once that's built.",
+      body: "Halvor doesn't yet support saving a discovery for later — this tab will populate once that's built.",
     },
   };
   const c = copy[tab] || copy.patterns;

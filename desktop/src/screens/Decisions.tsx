@@ -67,7 +67,7 @@ export function ActionScreen({ id }: { id: string }) {
                   {a.risks.length ? <ul className="small muted" style={{ margin: '10px 0 0', paddingLeft: 18 }}>{a.risks.map((x) => <li key={x}>{x}</li>)}</ul> : null}
                 </div>
                 <div>
-                  <h2 className="section">Why Fortheon suggests this</h2>
+                  <h2 className="section">Why Halvor suggests this</h2>
                   <div className="panel">
                     {a.evidence.facts.length === 0 ? (
                       <Empty title="No structured evidence was recorded for this action.">Treat it as a suggestion to check yourself.</Empty>

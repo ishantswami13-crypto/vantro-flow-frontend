@@ -1,7 +1,7 @@
 "use client";
 
 // Agent detail (V32 AgentDetail). Read from the same GET /api/os/agents the
-// list uses: an agent is one of the workers that really runs in Fortheon,
+// list uses: an agent is one of the workers that really runs in Halvor,
 // addressed by its key. Unknown keys say so instead of rendering made-up
 // detail. Stopping an agent lives on Control, Decisions. Agents that are safe
 // to run on demand (POST /api/os/agents/:key/run) get a box to give them work,
@@ -150,7 +150,7 @@ export default function AgentDetail() {
                 )}
                 <div>
                   <div style={{ fontSize: 10.5, letterSpacing: 0, color: "#6E6E69", marginBottom: 6 }}>Approval</div>
-                  <div style={{ fontSize: 12.5, color: "#43433F", lineHeight: 1.6 }}>Nothing leaves Fortheon without a person approving it. Approvals wait on Control.</div>
+                  <div style={{ fontSize: 12.5, color: "#43433F", lineHeight: 1.6 }}>Nothing leaves Halvor without a person approving it. Approvals wait on Control.</div>
                 </div>
               </div>
             </div>

@@ -28,7 +28,7 @@ export default function DownloadPage() {
         if (status === 200 && body.artifacts) setState({ loading: false, data: { company: body.company, name: body.name, expiresAt: body.expiresAt, artifacts: body.artifacts } });
         else setState({ loading: false, error: body.error || "This link is not valid." });
       })
-      .catch(() => setState({ loading: false, error: "Could not reach Fortheon. Check your connection and try again." }));
+      .catch(() => setState({ loading: false, error: "Could not reach Halvor. Check your connection and try again." }));
   }, []);
 
   const download = async (a: Artifact) => {
@@ -57,7 +57,7 @@ export default function DownloadPage() {
   const otherApps = (state.data?.artifacts || []).filter((a) => (a.kind === "desktop" || a.kind === "mobile") && a.available && a !== windowsApp);
 
   return (
-    <ContactShell title={<>Set Up<br />Fortheon.</>} lead="Connect your books in a few minutes. Fortheon only reads from your systems, and nothing changes without your approval." wide>
+    <ContactShell title={<>Set Up<br />Halvor.</>} lead="Connect your books in a few minutes. Halvor only reads from your systems, and nothing changes without your approval." wide>
       <div>
         <span className="sl-eyebrow">Setup</span>
         {state.loading && <div aria-busy="true"><div className="sl-skeleton" style={{ height: 44, width: "60%", marginBottom: 20 }} /><div className="sl-skeleton" style={{ height: 200 }} /></div>}
@@ -81,7 +81,7 @@ export default function DownloadPage() {
             <ol style={{ listStyle: "none", padding: 0, margin: "36px 0 0", display: "grid", gap: 16 }}>
               <li className="sl-panel">
                 <span className="sl-eyebrow" style={{ marginBottom: 10 }}>Step 1</span>
-                <p className="sl-h3">Create your Fortheon account</p>
+                <p className="sl-h3">Create your Halvor account</p>
                 <p className="sl-p" style={{ marginTop: 8 }}>Use the same email address you applied with. The same account signs you in on the web{windowsApp || otherApps.length ? " and in the apps" : ""}.</p>
                 <div className="sl-hero-ctas" style={{ marginTop: 16 }}><Link className="sl-btn sl-btn-solid" href="/signup">Create account</Link><Link className="sl-link-arrow" href="/login">I already have one</Link></div>
               </li>
@@ -89,7 +89,7 @@ export default function DownloadPage() {
               {windowsApp && (
                 <li className="sl-panel">
                   <span className="sl-eyebrow" style={{ marginBottom: 10 }}>Step 2, if you use TallyPrime</span>
-                  <p className="sl-h3">Install Fortheon for Windows on the computer that runs Tally</p>
+                  <p className="sl-h3">Install Halvor for Windows on the computer that runs Tally</p>
                   <p className="sl-p" style={{ marginTop: 8 }}>
                     Sign in, choose TallyPrime, and the app finds Tally on that computer and keeps your books in sync — including when its window is closed. It only reads from Tally.
                   </p>
@@ -105,9 +105,9 @@ export default function DownloadPage() {
               {bridge && (
                 <li className="sl-panel">
                   <span className="sl-eyebrow" style={{ marginBottom: 10 }}>{windowsApp ? "Advanced: without the app" : "Step 2, if you use TallyPrime"}</span>
-                  <p className="sl-h3">Install the Fortheon Tally bridge</p>
+                  <p className="sl-h3">Install the Halvor Tally bridge</p>
                   <p className="sl-p" style={{ marginTop: 8 }}>
-                    A small, read-only program for the computer that runs Tally. It reads vouchers and stock from Tally’s local export port and sends them to Fortheon. {bridge.requirements}
+                    A small, read-only program for the computer that runs Tally. It reads vouchers and stock from Tally’s local export port and sends them to Halvor. {bridge.requirements}
                   </p>
                   <div className="sl-hero-ctas" style={{ marginTop: 16 }}>
                     <button className="sl-btn sl-btn-solid" onClick={() => download(bridge)} disabled={busy === bridge.id} aria-busy={busy === bridge.id}>
@@ -122,8 +122,8 @@ export default function DownloadPage() {
                     <summary style={{ cursor: "pointer", fontSize: 14, fontWeight: 600 }}>How pairing works</summary>
                     <ol className="sl-reasons" style={{ marginTop: 12 }}>
                       <li>In TallyPrime, enable the XML server: F1 › Settings › Connectivity, port 9000.</li>
-                      <li>In Fortheon, open Sources › Tally › Connect. You get a one-time pairing code that expires in 10 minutes, with the exact command to run.</li>
-                      <li>Run that command in the folder where you saved the bridge. It pairs this computer with its own revocable credential — your password never leaves Fortheon.</li>
+                      <li>In Halvor, open Sources › Tally › Connect. You get a one-time pairing code that expires in 10 minutes, with the exact command to run.</li>
+                      <li>Run that command in the folder where you saved the bridge. It pairs this computer with its own revocable credential — your password never leaves Halvor.</li>
                       <li>Leave <span className="sl-num">node tally-sync.mjs --watch</span> running to sync every 30 minutes.</li>
                     </ol>
                   </details>
@@ -139,7 +139,7 @@ export default function DownloadPage() {
               {otherApps.length > 0 && (
                 <li className="sl-panel">
                   <span className="sl-eyebrow" style={{ marginBottom: 10 }}>Apps</span>
-                  <p className="sl-h3">Fortheon on your other devices</p>
+                  <p className="sl-h3">Halvor on your other devices</p>
                   <ul style={{ listStyle: "none", padding: 0, margin: "12px 0 0", display: "grid", gap: 10 }}>
                     {otherApps.map((a) => (
                       <li key={a.id} style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "center", flexWrap: "wrap" }}>

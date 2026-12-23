@@ -89,7 +89,7 @@ export default function LoginPage() {
       <AuthHead
         title={appState ? "Sign in to the app" : "Welcome back"}
         lead={step === "email"
-          ? (appState ? "Sign in here and Fortheon on your computer opens signed in." : "Sign in to your Fortheon workspace.")
+          ? (appState ? "Sign in here and Halvor on your computer opens signed in." : "Sign in to your Halvor workspace.")
           : "Enter your password to continue."}
       />
 
@@ -97,8 +97,8 @@ export default function LoginPage() {
 
       {handedOff && (
         <div className="sl-auth-note good">
-          You are signed in. Fortheon should open on your computer now. If it did not, open it again here.
-          <a className="sl-btn" href={handedOff}>Open Fortheon <FiArrowRight size={16}/></a>
+          You are signed in. Halvor should open on your computer now. If it did not, open it again here.
+          <a className="sl-btn" href={handedOff}>Open Halvor <FiArrowRight size={16}/></a>
         </div>
       )}
 

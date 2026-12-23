@@ -8,7 +8,7 @@ export function CommandCenterVideo() {
     <FilmPlayer
       src="/film/command-center"
       duration={38}
-      label="Fortheon Command Center, a 38 second film with music, made as a moving paper collage: the Fortheon home for a fourteen-entity group, the agent reading six ledgers and four bank feeds, the words ledgers, invoices and bank lines resolving into Evidence, what it found for Meridian GmbH, and the CFO approving one dunning letter that is sent once and recorded."
+      label="Halvor Command Center, a 38 second film with music, made as a moving paper collage: the Halvor home for a fourteen-entity group, the agent reading six ledgers and four bank feeds, the words ledgers, invoices and bank lines resolving into Evidence, what it found for Meridian GmbH, and the CFO approving one dunning letter that is sent once and recorded."
       caption="Sample data on a fictional business"
     />
   );
@@ -22,7 +22,7 @@ export function IntroducingFilm() {
     <FilmPlayer
       src="/film/introducing"
       duration={62}
-      label="Introducing Fortheon Agents, a 62 second film with music, made as a moving paper collage: terms, ledgers and charcoal marks gather into the Fortheon home for a fourteen-entity group, four agents appear around the Fortheon mark, group finance asks for the October close across EMEA, the agent reads six ledgers and four bank feeds, the words ledgers, invoices and bank lines resolve into Evidence, the findings and the review, letters and CFO memo it produced appear, and the CFO approves one letter that is sent once and recorded."
+      label="Introducing Halvor Agents, a 62 second film with music, made as a moving paper collage: terms, ledgers and charcoal marks gather into the Halvor home for a fourteen-entity group, four agents appear around the Halvor mark, group finance asks for the October close across EMEA, the agent reads six ledgers and four bank feeds, the words ledgers, invoices and bank lines resolve into Evidence, the findings and the review, letters and CFO memo it produced appear, and the CFO approves one letter that is sent once and recorded."
     />
   );
 }

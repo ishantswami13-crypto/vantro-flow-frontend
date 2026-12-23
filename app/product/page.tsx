@@ -8,7 +8,7 @@ export default function ProductOverview() {
     <GuidePage
       eyebrow="Features"
       title="Seven features, one picture of your company."
-      lede="Fortheon reads the systems your company already runs on and keeps one current picture of it. Everything you do in Fortheon happens in seven places — the same seven in the sidebar when you sign in."
+      lede="Halvor reads the systems your company already runs on and keeps one current picture of it. Everything you do in Halvor happens in seven places — the same seven in the sidebar when you sign in."
     >
       <Section title="The seven">
         <Cards items={[
@@ -17,11 +17,11 @@ export default function ProductOverview() {
           { title: "Watch", status: "live", href: "/product/watch", body: "Invoices slipping, promises missed, syncs failing — raised once, with evidence, closed when resolved." },
           { title: "Missions", status: "live", href: "/product/missions", body: "One objective with a deadline, proposed step by step and measured against your books." },
           { title: "Simulate", status: "live", href: "/product/simulate", body: "Likely collections, with every assumption visible and yours to change." },
-          { title: "Memory", status: "live", href: "/product/memory", body: "What Fortheon learned about how you get paid, where from, and your say on it." },
+          { title: "Memory", status: "live", href: "/product/memory", body: "What Halvor learned about how you get paid, where from, and your say on it." },
           { title: "Prepared", status: "live", href: "/product/prepared", body: "The next 24 hours, 7 days and 30 days, worked out from the dates in your books." },
         ]} />
       </Section>
-      <Note>The seven features are in Fortheon for Windows and the phone app; the web app is catching up. Fortheon never shows sample data as if it were yours.</Note>
+      <Note>The seven features are in Halvor for Windows and the phone app; the web app is catching up. Halvor never shows sample data as if it were yours.</Note>
     </GuidePage>
   );
 }

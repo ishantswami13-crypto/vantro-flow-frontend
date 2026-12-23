@@ -43,7 +43,7 @@ export function Nav({ tone = "light" }: { tone?: "light" | "dark" }) {
   return (
     <>
       <nav aria-label="Main navigation" className={`sl-nav${tone === "dark" ? " sl-nav-dark" : ""}`} ref={navRef}>
-        <Link href="/" aria-label="Fortheon home" className="sl-wordmark sl-wordmark-lockup"><StarlaneWordmark height={19} title={null} /></Link>
+        <Link href="/" aria-label="Halvor home" className="sl-wordmark sl-wordmark-lockup"><StarlaneWordmark height={19} title={null} /></Link>
         <div className="sl-navlinks">
           <div className="sl-navmid">
             {LINKS.map(([href, label]) => (

@@ -5,7 +5,7 @@
 //   sign in -> Home -> sidebar -> Agents (give the Scan agent work, it completes)
 //   -> Decisions (open one, Handle it, recorded in shadow mode)
 //   -> Tasks (start one, approve its first step, cancel it)
-//   -> Scenarios (run a what-if) -> Monitors -> Approvals -> Ask Fortheon
+//   -> Scenarios (run a what-if) -> Monitors -> Approvals -> Ask Halvor
 //   -> every app page loads with no error.
 //
 // Signs in through the real login form, so no token is minted here. Needs:
@@ -51,7 +51,7 @@ try {
   check('login lands on Home', true);
 
   console.log('— Home');
-  await p.getByPlaceholder(/Ask Fortheon/i).waitFor({ timeout: 15000 });
+  await p.getByPlaceholder(/Ask Halvor/i).waitFor({ timeout: 15000 });
   check('Home shows the question box', true);
   check('Home shows no error', !(await looksBroken()));
   await shot('home');
@@ -121,9 +121,9 @@ try {
   check('a what-if shows its downstream effects', true);
   await shot('scenarios');
 
-  console.log('— Ask Fortheon');
+  console.log('— Ask Halvor');
   await go('/bridge');
-  await p.getByPlaceholder(/Ask Fortheon/i).fill('Who owes us the most right now?');
+  await p.getByPlaceholder(/Ask Halvor/i).fill('Who owes us the most right now?');
   await p.keyboard.press('Enter');
   await p.waitForURL(/\/scan\/[0-9a-f-]{36}/, { timeout: 20000 });
   await p.getByText(/owes you the most/i).first().waitFor({ timeout: 30000 });

@@ -5,7 +5,7 @@ collections Mission -> approve its reminder -> state updates, then the
 Bridge / Watch / Scan / Missions / More tabs.
 
 A web preview cannot receive a real push, so the "tap" is the same thing the
-app does with one: take the route of the notification Fortheon created
+app does with one: take the route of the notification Halvor created
 (GET /api/client/inbox) and open the screen it maps to (src/lib/routes.ts).
 
 Prerequisites (all local):
@@ -82,7 +82,7 @@ with sync_playwright() as p:
     pg.locator('[role=button]:has-text("Start mission") >> visible=true').click(); pg.wait_for_selector('text=Firm reminder >> visible=true', timeout=20000); pg.wait_for_timeout(600)
     pg.screenshot(path=out + '05-mission.png', full_page=True); step('Mission started; reminder proposed')
 
-    pg.locator('text=Firm reminder >> visible=true').first.click(); pg.wait_for_selector('text=Why Fortheon suggests this >> visible=true'); pg.wait_for_timeout(400)
+    pg.locator('text=Firm reminder >> visible=true').first.click(); pg.wait_for_selector('text=Why Halvor suggests this >> visible=true'); pg.wait_for_timeout(400)
     pg.locator('[role=button]:has-text("Approve") >> visible=true').first.click(); pg.wait_for_selector('text=send the drafted message yourself >> visible=true', timeout=20000); pg.wait_for_timeout(600)
     pg.screenshot(path=out + '06-approved.png', full_page=True); step('Approved: recorded, honestly not sent')
     pg.locator('text=Part of a mission › >> visible=true').click(); pg.wait_for_selector('text=Done >> visible=true', timeout=20000); pg.wait_for_timeout(500)

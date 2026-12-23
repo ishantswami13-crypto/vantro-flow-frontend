@@ -28,7 +28,7 @@ const GROUP_ORDER: IntelligenceEvidenceItem["kind"][] = [
 export function EvidenceDrawer({
   evidence,
   onClose,
-  title = "Why Fortheon believes this",
+  title = "Why Halvor believes this",
   record,
 }: {
   evidence: IntelligenceEvidenceItem[];
@@ -46,11 +46,11 @@ export function EvidenceDrawer({
       eyebrow="Evidence"
       titleSize={19}
       subtitle={record ? <span style={{ fontSize: 12.5 }}>{record}</span> : undefined}
-      footer="Conclusion → analysis → evidence → source record. Every figure in Fortheon can be traced back to here."
+      footer="Conclusion → analysis → evidence → source record. Every figure in Halvor can be traced back to here."
     >
       <p className="mb-5" style={{ fontSize: 12.5, color: "#63635F", lineHeight: 1.6 }}>
-        Every number on this screen traces back to one of the items below. Facts are things Fortheon read directly from your
-        records or the external event. Assumptions are planning parameters you or Fortheon recorded. Forecasts are
+        Every number on this screen traces back to one of the items below. Facts are things Halvor read directly from your
+        records or the external event. Assumptions are planning parameters you or Halvor recorded. Forecasts are
         projections, not observations.
       </p>
       {/* Open list, thin dividers — not a card per fact. Opening this drawer
