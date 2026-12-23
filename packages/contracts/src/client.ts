@@ -1,4 +1,4 @@
-// Platform-neutral Fortheon API client used by the desktop and mobile apps.
+// Platform-neutral Halvor API client used by the desktop and mobile apps.
 //
 // The platform supplies:
 //   - fetch       (desktop: Tauri's native HTTP client; mobile: React Native fetch)
@@ -7,9 +7,9 @@
 // It never touches localStorage.
 //
 // Errors are typed so the UI can be honest about what happened:
-//   OfflineError   the request never reached Fortheon (show last-known data + "offline")
+//   OfflineError   the request never reached Halvor (show last-known data + "offline")
 //   SessionEnded   refresh failed / session revoked (go to sign-in)
-//   ApiError       Fortheon answered with an error (show its message)
+//   ApiError       Halvor answered with an error (show its message)
 
 import type {
   ActionDetail, ActionSummary, AskReply, Bootstrap, ClientKind, Connector, DecisionResult, DeviceClaim, DeviceToken,
@@ -28,7 +28,7 @@ export interface TokenStore {
 
 export interface ClientInfo { client: ClientKind; platform: string; appVersion: string; deviceName?: string }
 
-export class OfflineError extends Error { constructor(msg = 'Fortheon could not be reached') { super(msg); this.name = 'OfflineError'; } }
+export class OfflineError extends Error { constructor(msg = 'Halvor could not be reached') { super(msg); this.name = 'OfflineError'; } }
 export class SessionEnded extends Error { constructor(msg = 'Your session has ended. Sign in again.') { super(msg); this.name = 'SessionEnded'; } }
 export class ApiError extends Error {
   status: number; code?: string; body: unknown;

@@ -66,7 +66,7 @@ export default function MissionScreen() {
               </View>
               {note ? <T v="small">{note}</T> : null}
               {err ? <T v="error">{err}</T> : null}
-              <Section title="Actions" count={m.actions?.length || 0}><ActionRows actions={m.actions || []} empty={m.status === 'draft' ? 'Start the mission and Fortheon proposes the first steps.' : 'No actions.'} /></Section>
+              <Section title="Actions" count={m.actions?.length || 0}><ActionRows actions={m.actions || []} empty={m.status === 'draft' ? 'Start the mission and Halvor proposes the first steps.' : 'No actions.'} /></Section>
               {blockers.length ? <Section title="Blockers"><Lines items={blockers.map((b) => b.text)} /></Section> : null}
               {p?.evidence ? <EvidenceCard ev={p.evidence} title="How progress is measured" /> : null}
             </>

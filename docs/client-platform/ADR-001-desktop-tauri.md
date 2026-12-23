@@ -1,16 +1,16 @@
-# ADR-001: Fortheon desktop is a Tauri 2 app with its own interface and an embedded Tally connector host
+# ADR-001: Halvor desktop is a Tauri 2 app with its own interface and an embedded Tally connector host
 
 Status: accepted · 2026-09-27
 
 ## Context
 
-Fortheon's first data source for Indian MSMEs is TallyPrime. TallyPrime runs on the owner's or accountant's Windows PC and exposes data only through its local HTTP server on port 9000. The cloud cannot reach it. Until now that gap was closed by a command-line bridge (`vantro-flow-backend/tally-connector/tally-sync.mjs`). The bridge works, but a business owner won't install and schedule a Node script.
+Halvor's first data source for Indian MSMEs is TallyPrime. TallyPrime runs on the owner's or accountant's Windows PC and exposes data only through its local HTTP server on port 9000. The cloud cannot reach it. Until now that gap was closed by a command-line bridge (`vantro-flow-backend/tally-connector/tally-sync.mjs`). The bridge works, but a business owner won't install and schedule a Node script.
 
 The product needs a desktop app that meets three requirements:
 
 1. **Runs on the Tally PC.** It must read Tally locally, keep syncing while its window is closed, and start at login.
 2. **Holds credentials safely.** Credentials go in the OS credential store: never in a file, never in `localStorage`.
-3. **Is Fortheon itself, not the website in a frame.** Now, decisions with evidence, sources and settings are built for a window, not a browser tab.
+3. **Is Halvor itself, not the website in a frame.** Now, decisions with evidence, sources and settings are built for a window, not a browser tab.
 
 ## Decision
 
@@ -65,6 +65,6 @@ The product needs a desktop app that meets three requirements:
 - **macOS builds** (`app`/`dmg`) need a Mac runner, plus an Apple Developer ID and notarization to run without warnings. That is not in CI yet.
 - **Transport:**
   - The web view never makes cross-origin browser requests to the API; all HTTP goes through the native client.
-  - The capability file (`src-tauri/capabilities/default.json`) restricts that client to the Fortheon API hosts and local Tally on port 9000.
+  - The capability file (`src-tauri/capabilities/default.json`) restricts that client to the Halvor API hosts and local Tally on port 9000.
   - The backend accepts the Tauri origins without credentials.
 - **Offline behaviour:** a screen keeps the last good answer in memory and labels it "Offline · as of HH:MM". Nothing is presented as live when it is not.

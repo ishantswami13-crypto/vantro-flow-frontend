@@ -1,4 +1,4 @@
-// MEMORY — what Fortheon has learned about your business, where each thing
+// MEMORY — what Halvor has learned about your business, where each thing
 // came from, and whether you agree. Inferred things can be confirmed,
 // corrected in your own words, or removed (and are then never re-inferred).
 import { useState } from 'react';
@@ -22,21 +22,21 @@ export function MemoryScreen() {
   }
   return (
     <Page title="Memory" aside={<Stale r={r} />}>
-      <p className="muted" style={{ marginTop: -8, maxWidth: '68ch' }}>What Fortheon knows about how your customers pay and how your missions went. Inferred things are Fortheon’s reading of your books — confirm them, correct them in your words, or remove them.</p>
+      <p className="muted" style={{ marginTop: -8, maxWidth: '68ch' }}>What Halvor knows about how your customers pay and how your missions went. Inferred things are Halvor’s reading of your books — confirm them, correct them in your words, or remove them.</p>
       <div className="tabs" role="tablist" style={{ marginTop: 14 }}>
         <button className="tab" role="tab" aria-selected={!removed} onClick={() => setRemoved(false)}>Remembered</button>
         <button className="tab" role="tab" aria-selected={removed} onClick={() => setRemoved(true)}>Removed</button>
       </div>
       <Loaded r={r}>
         {(list) => list.length === 0 ? (
-          <div className="panel"><Empty title={removed ? 'Nothing removed.' : 'Nothing remembered yet.'}>{removed ? null : 'Fortheon learns a customer’s payment timing once it has at least three paid invoices with due and payment dates. You can also write things down below.'}</Empty></div>
+          <div className="panel"><Empty title={removed ? 'Nothing removed.' : 'Nothing remembered yet.'}>{removed ? null : 'Halvor learns a customer’s payment timing once it has at least three paid invoices with due and payment dates. You can also write things down below.'}</Empty></div>
         ) : (
           <div style={{ display: 'grid', gap: 10 }}>{list.map((m) => <Record key={m.id} m={m} onChange={() => void r.reload()} />)}</div>
         )}
       </Loaded>
       {!removed ? (
         <div className="panel panel-pad" style={{ marginTop: 22, display: 'grid', gap: 10, maxWidth: 680 }}>
-          <div className="t" style={{ fontWeight: 500 }}>Tell Fortheon something</div>
+          <div className="t" style={{ fontWeight: 500 }}>Tell Halvor something</div>
           <div style={{ display: 'grid', gridTemplateColumns: '200px minmax(0,1fr)', gap: 8 }}>
             <input className="input" placeholder="About (customer, optional)" value={subject} onChange={(e) => setSubject(e.target.value)} aria-label="About" />
             <input className="input" placeholder="e.g. Call the accountant, not the owner" value={note} onChange={(e) => setNote(e.target.value)} maxLength={400} aria-label="What to remember" />
@@ -78,7 +78,7 @@ function Record({ m, onChange }: { m: MemoryRecord; onChange: () => void }) {
       ) : <div style={{ fontSize: 15 }}>{m.statement}</div>}
       <div className="small muted">
         {SOURCE[m.provenance.source] || m.provenance.source}{m.provenance.method ? ` · ${m.provenance.method}` : ''}{m.provenance.sampleSize ? ` · ${m.provenance.sampleSize} invoices` : ''}
-        {m.provenance.correctedFrom ? <> · Fortheon had said: “{m.provenance.correctedFrom}”</> : null}
+        {m.provenance.correctedFrom ? <> · Halvor had said: “{m.provenance.correctedFrom}”</> : null}
       </div>
       {m.status !== 'removed' ? (
         <div style={{ display: 'flex', gap: 8 }}>

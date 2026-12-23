@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Fortheon",
+    "name": "Halvor",
     "slug": "starlane",
     "scheme": "starlane",
     "version": "0.1.0",
@@ -12,7 +12,7 @@
       "supportsTablet": false,
       "bundleIdentifier": "app.starlane.mobile",
       "infoPlist": {
-        "NSFaceIDUsageDescription": "Fortheon asks for Face ID before you approve a high-risk action.",
+        "NSFaceIDUsageDescription": "Halvor asks for Face ID before you approve a high-risk action.",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -50,7 +50,7 @@
       [
         "expo-local-authentication",
         {
-          "faceIDPermission": "Fortheon asks for Face ID before you approve a high-risk action."
+          "faceIDPermission": "Halvor asks for Face ID before you approve a high-risk action."
         }
       ],
       [

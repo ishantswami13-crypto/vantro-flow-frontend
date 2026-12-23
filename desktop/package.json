@@ -3,13 +3,13 @@
   "version": "0.1.4",
   "private": true,
   "type": "module",
-  "description": "Fortheon for Windows and macOS: native shell (Tauri) around a purpose-built interface, with the local Tally connector host.",
+  "description": "Halvor for Windows and macOS: native shell (Tauri) around a purpose-built interface, with the local Tally connector host.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "tauri": "tauri",
-    "icons": "node ../scripts/make-brand.mjs && tauri icon icon-source.png",
+    "icons": "node ../scripts/make-brand.mjs --apps && tauri icon icon-source.png",
     "e2e:preview": "python3 scripts/e2e-preview.py"
   },
   "dependencies": {

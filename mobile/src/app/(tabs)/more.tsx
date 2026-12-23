@@ -1,4 +1,4 @@
-// More: the rest of Fortheon's seven features, and the utilities.
+// More: the rest of Halvor's seven features, and the utilities.
 import { router } from 'expo-router';
 import { Card, Row, Screen, Section } from '../../components/ui';
 
@@ -8,7 +8,7 @@ export default function More() {
       <Section title="Features">
         <Card>
           <Row first title="Simulate" sub="What is likely to come in, and what if" onPress={() => router.push('/simulate')} />
-          <Row title="Memory" sub="What Fortheon learned, and where from" onPress={() => router.push('/memory')} />
+          <Row title="Memory" sub="What Halvor learned, and where from" onPress={() => router.push('/memory')} />
           <Row title="Prepared" sub="The next 24 hours, 7 days and 30 days" onPress={() => router.push('/prepared')} />
         </Card>
       </Section>

@@ -45,7 +45,7 @@ export function SettingsScreen({ boot, onSignOut }: { boot: Bootstrap | null; on
           <h2 className="section">Account</h2>
           <div className="panel">
             <div className="setting">
-              <div className="d"><div className="t">{boot?.user?.email || '—'}</div><div className="small muted">{boot?.organization.name || 'Organization not named yet'} · Fortheon {boot?.env || ''}</div></div>
+              <div className="d"><div className="t">{boot?.user?.email || '—'}</div><div className="small muted">{boot?.organization.name || 'Organization not named yet'} · Halvor {boot?.env || ''}</div></div>
               <button className="btn" onClick={onSignOut}>Sign out</button>
             </div>
           </div>
@@ -60,7 +60,7 @@ export function SettingsScreen({ boot, onSignOut }: { boot: Bootstrap | null; on
                   <div className="setting" key={s.id}>
                     <div className="d">
                       <div className="t">{s.device_name || (s.client === 'mobile' ? 'Phone' : 'Computer')}{s.current ? <span className="chip accent" style={{ marginLeft: 8 }}>This app</span> : null}</div>
-                      <div className="small muted">Fortheon for {s.client}{s.platform ? ` · ${s.platform}` : ''}{s.app_version ? ` · ${s.app_version}` : ''} · active {ago(s.last_used_at)}</div>
+                      <div className="small muted">Halvor for {s.client}{s.platform ? ` · ${s.platform}` : ''}{s.app_version ? ` · ${s.app_version}` : ''} · active {ago(s.last_used_at)}</div>
                     </div>
                     {!s.current ? <button className="btn sm danger" onClick={() => void api().revokeSession(s.id).then(() => sessions.reload())}>Sign out</button> : null}
                   </div>
@@ -74,7 +74,7 @@ export function SettingsScreen({ boot, onSignOut }: { boot: Bootstrap | null; on
           <h2 className="section">On this computer</h2>
           <div className="panel">
             <div className="setting">
-              <div className="d"><div className="t">Start Fortheon when I sign in</div><div className="small muted">Opens quietly in the tray so Tally keeps syncing.</div></div>
+              <div className="d"><div className="t">Start Halvor when I sign in</div><div className="small muted">Opens quietly in the tray so Tally keeps syncing.</div></div>
               <Switch label="Start at login" on={auto} onChange={(v) => { void autostart.set(v).then(() => setAuto(v)); }} />
             </div>
             <div className="setting">
@@ -82,7 +82,7 @@ export function SettingsScreen({ boot, onSignOut }: { boot: Bootstrap | null; on
               <Switch label="Notifications" on={notify} onChange={(v) => { setNotify(v); void savePrefs({ notifications: v }); }} />
             </div>
             <div className="setting">
-              <div className="d"><div className="t">Closing the window</div><div className="small muted">Fortheon keeps running in the tray. Use “Quit Fortheon” from the tray icon to stop it completely.</div></div>
+              <div className="d"><div className="t">Closing the window</div><div className="small muted">Halvor keeps running in the tray. Use “Quit Halvor” from the tray icon to stop it completely.</div></div>
             </div>
           </div>
         </div>
@@ -92,8 +92,8 @@ export function SettingsScreen({ boot, onSignOut }: { boot: Bootstrap | null; on
           <div className="panel">
             <div className="setting">
               <div className="d">
-                <div className="t">Fortheon {info.version}</div>
-                <div className="small muted">{info.updater_configured ? 'Updates are downloaded from Fortheon’s releases and verified against Fortheon’s signing key before they install.' : isDesktop ? 'This build was made without an update signing key, so it cannot update itself. Install new versions from the download page.' : 'Browser preview — updates apply to the installed app only.'}</div>
+                <div className="t">Halvor {info.version}</div>
+                <div className="small muted">{info.updater_configured ? 'Updates are downloaded from Halvor’s releases and verified against Halvor’s signing key before they install.' : isDesktop ? 'This build was made without an update signing key, so it cannot update itself. Install new versions from the download page.' : 'Browser preview — updates apply to the installed app only.'}</div>
               </div>
               <select className="input" style={{ width: 120 }} value={channel} onChange={(e) => { const c = e.target.value as 'stable' | 'beta'; setChannel(c); void savePrefs({ channel: c }); setUpd(null); }} aria-label="Update channel">
                 <option value="stable">Stable</option>
@@ -133,15 +133,15 @@ function Diagnostics() {
   async function run() {
     setBusy(true); setCopied(false);
     const out: Row[] = [
-      { label: 'App version', value: `Fortheon ${info.version} (${getPrefs().channel}) · ${info.os} ${info.arch}`, tone: '' },
+      { label: 'App version', value: `Halvor ${info.version} (${getPrefs().channel}) · ${info.os} ${info.arch}`, tone: '' },
       { label: 'Updates', value: info.updater_configured ? 'Signed updates configured' : 'This build cannot update itself; install new versions from the website', tone: info.updater_configured ? 'ok' : 'warn' },
     ];
     const started = Date.now();
     try {
       const r = await platformFetch(`${api().baseUrl}/api/health`, { method: 'GET' });
-      out.push({ label: 'Fortheon service', value: r.ok ? `Reachable (${Date.now() - started} ms) · ${api().baseUrl}` : `Answered ${r.status} · ${api().baseUrl}`, tone: r.ok ? 'ok' : 'bad' });
+      out.push({ label: 'Halvor service', value: r.ok ? `Reachable (${Date.now() - started} ms) · ${api().baseUrl}` : `Answered ${r.status} · ${api().baseUrl}`, tone: r.ok ? 'ok' : 'bad' });
     } catch (e) {
-      out.push({ label: 'Fortheon service', value: `Not reachable from this computer (${(e as Error).name}) · ${api().baseUrl}`, tone: 'bad' });
+      out.push({ label: 'Halvor service', value: `Not reachable from this computer (${(e as Error).name}) · ${api().baseUrl}`, tone: 'bad' });
     }
     try {
       await api().bootstrap();
@@ -171,7 +171,7 @@ function Diagnostics() {
 
   async function copy() {
     if (!rows) return;
-    const text = [`Fortheon diagnostics ${new Date().toISOString()}`, ...rows.map((r) => `${r.label}: ${r.value}`)].join('\n');
+    const text = [`Halvor diagnostics ${new Date().toISOString()}`, ...rows.map((r) => `${r.label}: ${r.value}`)].join('\n');
     try { await navigator.clipboard.writeText(text); setCopied(true); } catch { setCopied(false); }
   }
 
@@ -180,7 +180,7 @@ function Diagnostics() {
       <h2 className="section">Diagnostics</h2>
       <div className="panel">
         <div className="setting">
-          <div className="d"><div className="t">Check this computer’s connection to Fortheon</div><div className="small muted">Version, service, sign-in, the Bridge and connectors. Nothing secret is shown or copied.</div></div>
+          <div className="d"><div className="t">Check this computer’s connection to Halvor</div><div className="small muted">Version, service, sign-in, the Bridge and connectors. Nothing secret is shown or copied.</div></div>
           <button className="btn" disabled={busy} onClick={() => void run()}>{busy ? <span className="spin" /> : null}Run checks</button>
           {isDesktop ? <button className="btn" onClick={() => void openLogs()}>Open logs</button> : null}
         </div>
@@ -189,7 +189,7 @@ function Diagnostics() {
             <div className="d"><div className="t"><span className={`dot ${r.tone}`} /> {r.label}</div><div className="small muted">{r.value}</div></div>
           </div>
         )) : null}
-        {rows ? <div className="setting"><div className="d small muted">{copied ? 'Copied. Paste it into your message to Fortheon support.' : 'Send this to Fortheon support if something is not working.'}</div><button className="btn" onClick={() => void copy()}>Copy diagnostics</button></div> : null}
+        {rows ? <div className="setting"><div className="d small muted">{copied ? 'Copied. Paste it into your message to Halvor support.' : 'Send this to Halvor support if something is not working.'}</div><button className="btn" onClick={() => void copy()}>Copy diagnostics</button></div> : null}
       </div>
     </div>
   );

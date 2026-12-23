@@ -48,7 +48,7 @@ function downloadTemplate() {
   const blob = new Blob([TEMPLATE + "\n"], { type: "text/csv" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "starlane-receivables-template.csv";
+  a.download = "halvor-receivables-template.csv";
   a.click();
   URL.revokeObjectURL(a.href);
 }

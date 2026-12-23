@@ -450,7 +450,7 @@ function ReportDownloads() {
       const blob = await res.blob();
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `starlane-${id}-${from}-to-${to}.${fmt}`;
+      a.download = `halvor-${id}-${from}-to-${to}.${fmt}`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     } catch (e) {

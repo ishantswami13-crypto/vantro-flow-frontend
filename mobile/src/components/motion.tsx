@@ -73,7 +73,7 @@ export function TypingDots() {
     return () => loops.forEach((l) => l.stop());
   }, [reduced]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <View accessible accessibilityLabel="Fortheon is looking this up" style={{ flexDirection: 'row', gap: 5, paddingVertical: 4 }}>
+    <View accessible accessibilityLabel="Halvor is looking this up" style={{ flexDirection: 'row', gap: 5, paddingVertical: 4 }}>
       {dots.map((d, i) => (
         <Animated.View key={i} style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.faint,
           opacity: d.interpolate({ inputRange: [0, 1], outputRange: [0.35, 1] }),

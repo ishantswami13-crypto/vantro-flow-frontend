@@ -79,7 +79,7 @@ export default function ActionScreen() {
               {a.risks.map((x) => <T key={x} v="small">• {x}</T>)}
             </Section>
 
-            <Section title="Why Fortheon suggests this">
+            <Section title="Why Halvor suggests this">
               <Card>
                 {a.evidence.facts.length === 0 ? <Empty title="No structured evidence was recorded.">Treat it as a suggestion to check yourself.</Empty> : a.evidence.facts.map((fct, i) => (
                   <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 11, borderTopWidth: i ? 1 : 0, borderTopColor: c.rule }}>

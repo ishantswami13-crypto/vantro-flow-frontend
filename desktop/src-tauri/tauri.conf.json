@@ -15,7 +15,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Fortheon",
+        "title": "Halvor",
         "width": 1240,
         "height": 800,
         "minWidth": 960,
@@ -40,7 +40,7 @@
     ],
     "publisher": "Fortheon",
     "category": "Business",
-    "shortDescription": "Fortheon: decisions and action from your company’s real data",
+    "shortDescription": "Halvor by Fortheon: decisions and action from your company’s real data",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -58,8 +58,8 @@
         "type": "downloadBootstrapper"
       }
     },
-    "copyright": "© Fortheon",
-    "longDescription": "Fortheon connects to the systems your business already runs on (TallyPrime on this computer, or file exports), shows what needs a decision with the evidence for each, and carries out approved actions."
+    "copyright": "© Fortheon, Inc.",
+    "longDescription": "Halvor connects to the systems your business already runs on (TallyPrime on this computer, or file exports), shows what needs a decision with the evidence for each, and carries out approved actions."
   },
   "plugins": {
     "deep-link": {

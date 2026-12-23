@@ -2,10 +2,10 @@
 // (vantro-flow-backend/tally-connector/tally-sync.mjs). Same wire protocol,
 // same parser (packages/contracts/src/tally.ts, parity-tested against the CLI),
 // same device credential model; what changes is where it lives: inside the
-// Fortheon app, running while the window is hidden in the tray.
+// Halvor app, running while the window is hidden in the tray.
 //
 // Credentials
-//   Pairing: the signed-in owner asks Fortheon for a one-time code, the host
+//   Pairing: the signed-in owner asks Halvor for a one-time code, the host
 //   claims it immediately, and the long-lived device secret goes straight to the
 //   OS credential store ('device:tally'). It is only ever exchanged for a
 //   15-minute device token; imports never carry the owner's session.
@@ -33,8 +33,8 @@ export type HostPhase =
   | 'idle'              // paired, waiting for the next run
   | 'syncing'
   | 'tally_unreachable' // TallyPrime closed or "Act as Server" off
-  | 'starlane_offline'  // no route to Fortheon; will retry
-  | 'error'             // Fortheon refused the data or something unexpected
+  | 'starlane_offline'  // no route to Halvor; will retry
+  | 'error'             // Halvor refused the data or something unexpected
   | 'revoked';          // device revoked from another place; must re-pair
 
 export interface HostState {
@@ -136,7 +136,7 @@ class TallyHost {
     }
   }
 
-  /** Sign this computer out of Tally sync: tell Fortheon, then forget the secret. */
+  /** Sign this computer out of Tally sync: tell Halvor, then forget the secret. */
   async disconnect() {
     this.stop();
     try { await api().device.disconnect(await this.deviceToken()); } catch { /* revoke locally regardless */ }
@@ -219,7 +219,7 @@ class TallyHost {
       }
       const rows = [...opening, ...parsed.rows];
       // Customers' mobile numbers from their Tally ledgers, so reminders can reach
-      // them; Fortheon uses them only where it has no number. Optional, like the above.
+      // them; Halvor uses them only where it has no number. Optional, like the above.
       let contacts: ReturnType<typeof parseLedgerContacts> = [];
       try {
         const contactsXml = await this.tallyPost(debtorContactsRequestXML(company));
@@ -241,7 +241,7 @@ class TallyHost {
         rejected += r.rejected?.length || 0;
       }
       // Everything imported, so what Tally no longer has in the range was deleted there.
-      // Fortheon holds back (and says so) when an export looks partial.
+      // Halvor holds back (and says so) when an export looks partial.
       const recon = await api().device.reconcileTally(token, {
         from: tallyDateToISO(rangeFrom) || rangeFrom, to: tallyDateToISO(rangeTo) || rangeTo, present: voucherIdentities(allVouchers),
       }).catch(() => null);
@@ -254,11 +254,11 @@ class TallyHost {
       this.failures++;
       const { phase, message, code } = describe(e);
       if (phase === 'revoked') return; // forget() already set state; no reschedule
-      // Closed as failed with the error code. If Fortheon is unreachable the
+      // Closed as failed with the error code. If Halvor is unreachable the
       // server closes the run itself as timed out.
       if (runId && token && phase !== 'starlane_offline') await api().device.failRun(token, runId, message, code).catch(() => {});
       else if (!runId && token && phase === 'tally_unreachable') {
-        // Make sure Fortheon knows why nothing arrived.
+        // Make sure Halvor knows why nothing arrived.
         try { const id = await api().device.startRun(token); await api().device.failRun(token, id, message, code); } catch { /* offline */ }
       }
       this.set({ phase, message });
@@ -283,7 +283,7 @@ function describe(e: unknown): { phase: HostPhase; message: string; code: string
   if (e instanceof Revoked) return { phase: 'revoked', message: 'revoked', code: 'revoked' };
   if (e instanceof TallyUnreachable) return { phase: 'tally_unreachable', message: e.message, code: 'tally_unreachable' };
   if (e instanceof TallyRefused) return { phase: 'error', message: `Tally refused the export: ${e.message}`, code: 'tally_error' };
-  if (e instanceof OfflineError) return { phase: 'starlane_offline', message: 'Fortheon cannot be reached from this computer. Sync will retry automatically.', code: 'offline' };
+  if (e instanceof OfflineError) return { phase: 'starlane_offline', message: 'Halvor cannot be reached from this computer. Sync will retry automatically.', code: 'offline' };
   if (e instanceof ApiError) return { phase: 'error', message: e.message, code: String(e.status) };
   return { phase: 'error', message: (e as Error)?.message || 'Unexpected error', code: 'unknown' };
 }

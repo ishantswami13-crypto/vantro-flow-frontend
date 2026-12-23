@@ -18,7 +18,7 @@ export default function Settings() {
     <Screen r={sessions} title="Settings">
       <Pressable onPress={() => router.back()} hitSlop={12}><T v="small">‹ Back</T></Pressable>
       <Section title="Account">
-        <Card><Row first title={boot?.user?.email || '—'} sub={`${boot?.organization.name || 'Organization'} · Fortheon ${boot?.env || ''}`} /></Card>
+        <Card><Row first title={boot?.user?.email || '—'} sub={`${boot?.organization.name || 'Organization'} · Halvor ${boot?.env || ''}`} /></Card>
       </Section>
       <Section title="Notifications">
         <Card><Row first title="Push notifications" sub={push ? (push.status === 'registered' ? 'On for this phone' : push.reason) : 'Checking…'}
@@ -28,13 +28,13 @@ export default function Settings() {
         <Loaded r={sessions}>
           {(list) => <Card>{list.length === 0 ? <Empty title="No devices." /> : list.map((s, i) => (
             <Row key={s.id} first={i === 0} title={`${s.device_name || (s.client === 'mobile' ? 'Phone' : 'Computer')}${s.current ? ' · this phone' : ''}`}
-              sub={`Fortheon for ${s.client}${s.platform ? ` · ${s.platform}` : ''} · active ${ago(s.last_used_at)}`}
+              sub={`Halvor for ${s.client}${s.platform ? ` · ${s.platform}` : ''} · active ${ago(s.last_used_at)}`}
               right={s.current ? undefined : <Pressable onPress={() => void api.revokeSession(s.id).then(() => sessions.reload())} hitSlop={8}><Chip label="Sign out" tone="bad" /></Pressable>} />
           ))}</Card>}
         </Loaded>
       </Section>
       <Button label="Sign out of this phone" kind="danger" onPress={() => void signOut()} />
-      <T v="small">Fortheon {appVersion} · {platform} · {api.baseUrl}</T>
+      <T v="small">Halvor {appVersion} · {platform} · {api.baseUrl}</T>
     </Screen>
   );
 }

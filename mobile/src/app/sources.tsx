@@ -18,7 +18,7 @@ export default function Sources() {
             right={x.availability === 'available' ? <Health health={x.state.health} /> : <Chip label="Not available yet" />} />
         ))}</Card>}
       </Loaded>
-      <T v="small">To connect Tally, install Fortheon on the computer that runs TallyPrime.</T>
+      <T v="small">To connect Tally, install Halvor on the computer that runs TallyPrime.</T>
     </Screen>
   );
 }

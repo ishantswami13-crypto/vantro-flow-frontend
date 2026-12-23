@@ -1,4 +1,4 @@
-// Fortheon design tokens shared by desktop and mobile. They continue the web
+// Halvor design tokens shared by desktop and mobile. They continue the web
 // product (app/globals.css V32 values): warm-neutral paper, near-black ink,
 // a dark navigation rail, Fraunces for the one sentence that matters on a
 // screen, Plus Jakarta Sans for the interface, IBM Plex Mono for figures.
