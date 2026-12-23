@@ -11,10 +11,18 @@ html.sl-intro-on { overflow: hidden; }
    at full brightness, never a dim grey), then the black stage dissolves to the page
    all at once. No wipe, so the page never peeks in underneath the logo. */
 html.sl-intro-lift .sl-intro { animation: sl-intro-out .5s .26s cubic-bezier(.4,0,.2,1) forwards; }
-html.sl-intro-lift .sl-intro-lock, html.sl-intro-lift .sl-intro-tag, html.sl-intro-lift .sl-intro-glow, html.sl-intro-lift .sl-intro-skip {
+html.sl-intro-lift .sl-intro-lock, html.sl-intro-lift .sl-intro-tag, html.sl-intro-lift .sl-intro-skip {
   animation: sl-intro-away .3s cubic-bezier(.4,0,1,1) forwards; }
+html.sl-intro-lift .sl-intro-glow { animation: sl-intro-dim .3s ease forwards; }
 @keyframes sl-intro-out { to { opacity: 0; visibility: hidden; } }
-@keyframes sl-intro-away { to { transform: translateY(-10px) scale(1.03); filter: blur(6px); opacity: 0; } }
+/* Explicit start frame: the lift replaces each element's entrance animation, so without
+   it the tag and glow would snap back to their hidden base style. The logo holds full
+   brightness for the first half of the exit, then goes. */
+@keyframes sl-intro-away {
+  0% { opacity: 1; transform: none; filter: none; }
+  55% { opacity: 1; filter: blur(1px); }
+  100% { transform: translateY(-10px) scale(1.03); filter: blur(6px); opacity: 0; } }
+@keyframes sl-intro-dim { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 1; } }
 
 /* A soft pool of light that blooms as the bridge joins the two stems. */
 .sl-intro-glow { position: absolute; left: 50%; top: 50%; width: 120vmin; height: 120vmin; translate: -50% -50%; border-radius: 50%;
