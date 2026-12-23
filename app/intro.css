@@ -1,16 +1,20 @@
 /* The opening logo animation (components/marketing/motion/Intro.tsx),
    "two pillars, one bridge". Timeline: left stem rises 0.25–1.05s, right stem
    descends 0.45–1.25s, crossbar of light 1.2–1.6s, settle + tile 1.75–2.5s,
-   wordmark 2.2–3.0s, tagline 2.6s, lift at 3.2s. */
+   wordmark 2.2–3.0s, tagline 2.6s; exit at 3.2s (logo out 0.3s, stage dissolves 0.26–0.76s). */
 .sl-intro { --ease-out: cubic-bezier(.16,1,.3,1); --ease-io: cubic-bezier(.76,0,.24,1);
   position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center; justify-items: center; gap: 26px;
-  cursor: pointer; background: #0C0C0B; color: #F2F1EC; clip-path: inset(0 0 0 0 round 0); }
+  cursor: pointer; background: #0C0C0B; color: #F2F1EC; }
 html.sl-intro-seen .sl-intro { display: none; }
 html.sl-intro-on { overflow: hidden; }
-html.sl-intro-lift .sl-intro { animation: sl-intro-lift 1s var(--ease-io) forwards; }
-html.sl-intro-lift .sl-intro-lock, html.sl-intro-lift .sl-intro-tag { animation: sl-intro-away .7s var(--ease-io) forwards; }
-@keyframes sl-intro-lift { to { clip-path: inset(0 0 100% 0 round 0 0 56px 56px); } }
-@keyframes sl-intro-away { to { transform: translateY(-40px); opacity: 0; } }
+/* The exit, in two clean beats: the lockup leaves first (a short lift and focus-out,
+   at full brightness, never a dim grey), then the black stage dissolves to the page
+   all at once. No wipe, so the page never peeks in underneath the logo. */
+html.sl-intro-lift .sl-intro { animation: sl-intro-out .5s .26s cubic-bezier(.4,0,.2,1) forwards; }
+html.sl-intro-lift .sl-intro-lock, html.sl-intro-lift .sl-intro-tag, html.sl-intro-lift .sl-intro-glow, html.sl-intro-lift .sl-intro-skip {
+  animation: sl-intro-away .3s cubic-bezier(.4,0,1,1) forwards; }
+@keyframes sl-intro-out { to { opacity: 0; visibility: hidden; } }
+@keyframes sl-intro-away { to { transform: translateY(-10px) scale(1.03); filter: blur(6px); opacity: 0; } }
 
 /* A soft pool of light that blooms as the bridge joins the two stems. */
 .sl-intro-glow { position: absolute; left: 50%; top: 50%; width: 120vmin; height: 120vmin; translate: -50% -50%; border-radius: 50%;

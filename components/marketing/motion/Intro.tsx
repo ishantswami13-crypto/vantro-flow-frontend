@@ -17,7 +17,7 @@ import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
 
 const KEY = "hv_intro_v2";
 const HOLD_MS = 3200;
-const LIFT_MS = 1000;
+const LIFT_MS = 800;
 const GATE = `try{if(sessionStorage.getItem('${KEY}')||matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('sl-intro-seen')}catch(e){}`;
 // Same placement as the tile variant of StarlaneMark (H at 44.8% of the tile).
 const F_TRANSFORM = "translate(27.6 27.6) scale(0.0448)";
