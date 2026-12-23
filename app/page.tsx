@@ -10,7 +10,6 @@ import { HeroDashboard } from "@/components/marketing/hx/HeroDashboard";
 import { CloseWindow, ReviewWindow, DuoPaint, AgentRunView, AccFrame } from "@/components/marketing/hx/DuoViews";
 import { IntroducingFilm } from "@/components/marketing/site/CommandCenterVideo";
 import { ConnectorField } from "@/components/marketing/motion/ConnectorField";
-import { ActionPath } from "@/components/marketing/motion/ActionPath";
 import { AppTile } from "@/components/marketing/motion/AppTile";
 import { iconForName } from "@/lib/registry/appIcons";
 import { GROUPS, groupItems } from "@/components/marketing/landing/integrationsData";
@@ -205,13 +204,6 @@ export default function HomePage() {
       <section className="hx-s ink pt128 pb128" aria-label="Halvor by design">
         <div className="hx-w">
           <StatRows title="Built to Keep Finance Teams Focused, and Every Figure Checkable" items={FACTS} />
-        </div>
-      </section>
-
-      <section className="hx-s ink pt64 pb128" aria-labelledby="path-h">
-        <div className="hx-w">
-          <CenterHead title={<span id="path-h">The Path Every Action Takes</span>} body={"Agents prepare the work.\nEvery action passes six fixed stages and leaves a record."} />
-          <ActionPath />
         </div>
       </section>
 
