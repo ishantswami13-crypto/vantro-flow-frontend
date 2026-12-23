@@ -1,0 +1,54 @@
+/* Page transitions for the public site.
+ * Cover: components/marketing/motion/SiteCover.tsx. Sweep and fades:
+ * components/marketing/motion/PageTransitions.tsx.
+ * Only transform, opacity, clip-path and filter are animated; will-change is set
+ * only while something moves. Durations are 20% shorter on phones. Under
+ * reduced motion nothing moves: pages change instantly. */
+
+:root {
+  --ft-ease: cubic-bezier(.76, 0, .24, 1);
+  --ft-cover: 900ms; --ft-cover-delay: 800ms;
+  --ft-sweep: 700ms; --ft-out: 250ms; --ft-in: 500ms;
+}
+@media (max-width: 640px) {
+  :root { --ft-cover: 720ms; --ft-cover-delay: 640ms; --ft-sweep: 560ms; --ft-out: 200ms; --ft-in: 400ms; }
+}
+
+/* 1. Logo cover, first load only. */
+.ft-cover { display: none; }
+html.ft-cover-on .ft-cover {
+  position: fixed; inset: 0; z-index: 950; display: grid; place-items: center; pointer-events: none;
+  background: var(--ft-cover-bg); color: var(--ft-cover-ink);
+  will-change: transform; animation: ft-cover-up var(--ft-cover) var(--ft-ease) var(--ft-cover-delay) forwards;
+}
+html.ft-cover-done .ft-cover { display: none; }
+.ft-cover svg { display: block; width: min(56vw, 340px); height: auto; overflow: visible; }
+.ft-cover-l {
+  opacity: 0; transform: translateY(22%); transform-box: fill-box;
+  animation: ft-letter 600ms cubic-bezier(.16, 1, .3, 1) forwards; animation-delay: calc(100ms + var(--i, 0) * 30ms);
+}
+@keyframes ft-letter { to { opacity: 1; transform: none; } }
+@keyframes ft-cover-up { to { transform: translateY(-100%); } }
+
+/* 2. Fade and sweep, between public pages. The page being left fades into the
+ * colour behind what the reader was looking at (sampled on click), so there is
+ * never a flash lighter or darker than the page itself. */
+.ft-sweep {
+  position: fixed; inset: 0; z-index: 940; pointer-events: none; visibility: hidden; transform: translateX(-100%);
+  background: linear-gradient(90deg, #0F0E0D 0%, #23221F 55%, #0F0E0D 100%);
+}
+.ft-sweep.ft-go { visibility: visible; will-change: transform; animation: ft-sweep var(--ft-sweep) var(--ft-ease) forwards; }
+@keyframes ft-sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+html.ft-nav, html.ft-nav body { background: var(--ft-backdrop, #FAFAF9); }
+.ft-root.ft-out { opacity: 0; transition: opacity var(--ft-out) ease; will-change: opacity; }
+html.ft-nav .ft-root:not(.ft-out):not(.ft-in) { opacity: 0; transform: translateY(12px); }
+.ft-root.ft-in {
+  opacity: 1; transform: none; will-change: opacity, transform;
+  transition: opacity var(--ft-in) ease-out, transform var(--ft-in) cubic-bezier(.16, 1, .3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-cover, .ft-sweep { display: none !important; }
+  html.ft-nav .ft-root { opacity: 1 !important; transform: none !important; transition: none !important; }
+}

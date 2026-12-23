@@ -3,8 +3,11 @@ import { preload } from "react-dom";
 import { TopBar } from "@/components/marketing/site/TopBar";
 import { Footer } from "@/components/marketing/Footer";
 import { MotionGate } from "@/components/marketing/home/InView";
+import { SiteCover } from "@/components/marketing/motion/SiteCover";
+import { PageTransitions } from "@/components/marketing/motion/PageTransitions";
 import "@/app/editorial.css";
 import "@/app/topbar.css";
+import "@/app/transitions.css";
 
 // The public site's frame and its shared pieces. Every marketing page uses the
 // same "Operating Record" surfaces (start.css + site.css): light editorial
@@ -17,7 +20,9 @@ const FONTS = ["newsreader-normal-latin", "newsreader-italic-latin", "plus-jakar
 export function SiteShell({ children, navTone = "light" }: { children: React.ReactNode; navTone?: "light" | "dark" }) {
   for (const f of FONTS) preload(`/fonts/${f}.woff2`, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
-    <div className="sl sl-start sl-ed">
+    <div className="sl sl-start sl-ed ft-root">
+      <SiteCover bg="#F8F7F4" ink="#121211" />
+      <PageTransitions />
       <MotionGate />
       <a className="sl-skip" href="#main">Skip to content</a>
       <TopBar />

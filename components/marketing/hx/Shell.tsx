@@ -4,8 +4,11 @@ import { TopBar } from "@/components/marketing/site/TopBar";
 import StarlaneMark from "@/components/brand/StarlaneMark";
 import { Texture, type TextureTone } from "@/components/marketing/home2/Texture";
 import { HxMotion } from "./Interactive";
+import { SiteCover } from "@/components/marketing/motion/SiteCover";
+import { PageTransitions } from "@/components/marketing/motion/PageTransitions";
 import "@/app/topbar.css";
 import "@/app/hx.css";
+import "@/app/transitions.css";
 
 // The public site's frame: the top bar, the page, then the closing call and
 // footer every page ends on.
@@ -51,7 +54,9 @@ export function HxFooter({ cta = "Put agents to work on your finance operations"
 export function HxShell({ children, cta }: { children: React.ReactNode; cta?: string }) {
   for (const f of FONTS) preload(`/fonts/${f}.woff2`, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
-    <div className="hx">
+    <div className="hx ft-root">
+      <SiteCover bg="#FAFAF9" ink="#0F0E0D" />
+      <PageTransitions />
       <HxMotion />
       <a className="hx-skip" href="#main">Skip to content</a>
       <TopBar />
