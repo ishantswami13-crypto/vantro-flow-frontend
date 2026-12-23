@@ -52,3 +52,45 @@ html.ft-nav .ft-root:not(.ft-out):not(.ft-in) { opacity: 0; transform: translate
   .ft-cover, .ft-sweep { display: none !important; }
   html.ft-nav .ft-root { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
+
+/* 3. Clip reveal: hero headline, hero visual and major section headings
+ * (the selector list is REVEAL in PageTransitions.tsx; keep the two in step).
+ * Uncovered top to bottom once 20% is on screen, 60ms apart. The headings'
+ * own rise-in is set aside so the two never stack. */
+:root { --ft-clip: 800ms; --ft-wipe: 900ms; }
+@media (max-width: 640px) { :root { --ft-clip: 640ms; --ft-wipe: 720ms; } }
+html.ft-reveal .ft-root :is(.hx-hero h1, .hx-hero-media, .hx-c-h1, .ph-h, .ph-visual, .hx-ch > h1, .hx-ch > h2, .hx-split-h, .hx-feat-h > h2, .hx-ctl-l > h2, .hx-spot-t > h2, .hx-faq-l > h2, .hx-tools > h2, .hx-stack-stats > h2, .hx-w > h2, h2.f-h2):not([id="inn-h"]) { opacity: 1; transform: none; }
+html.ft-reveal .ft-root :is(.hx-hero h1, .hx-hero-media, .hx-c-h1, .ph-h, .ph-visual, .hx-ch > h1, .hx-ch > h2, .hx-split-h, .hx-feat-h > h2, .hx-ctl-l > h2, .hx-spot-t > h2, .hx-faq-l > h2, .hx-tools > h2, .hx-stack-stats > h2, .hx-w > h2, h2.f-h2):not([id="inn-h"]):not(.ft-shown) { clip-path: inset(0 0 100% 0); }
+html.ft-reveal .ft-root .ft-shown:not(.ft-done) {
+  clip-path: inset(0 0 0 0); will-change: clip-path;
+  transition: clip-path var(--ft-clip) cubic-bezier(.16, 1, .3, 1) var(--ft-d, 0ms);
+}
+
+/* 5. Diagonal wipe: once only, entering the homepage's product section. An
+ * angled edge crosses the section while its title sharpens from blur(8px). */
+html.ft-reveal .ft-root section[aria-labelledby="inn-h"] > .hx-w:not(.ft-wiped) { clip-path: polygon(0 0, 0 0, -25% 100%, -25% 100%); }
+html.ft-reveal .ft-root section[aria-labelledby="inn-h"] [id="inn-h"]:not(.ft-done) { opacity: 1; transform: none; filter: blur(8px); }
+html.ft-reveal .ft-root .hx-w.ft-wiped:not(.ft-done) { will-change: clip-path; animation: ft-wipe var(--ft-wipe) var(--ft-ease) var(--ft-d, 0ms) both; }
+html.ft-reveal .ft-root .hx-w.ft-wiped [id="inn-h"]:not(.ft-done) { will-change: filter; animation: ft-sharpen var(--ft-wipe) var(--ft-ease) var(--ft-d, 0ms) both; }
+@keyframes ft-wipe { from { clip-path: polygon(0 0, 0 0, -25% 100%, -25% 100%); } to { clip-path: polygon(0 0, 125% 0, 100% 100%, -25% 100%); } }
+@keyframes ft-sharpen { from { filter: blur(8px); } to { filter: blur(0); } }
+
+/* 4. Colour stack, between Home, Platform and Company: a still copy of the page
+ * being left scales to 0.98 and dims to 60%, and the new page slides up over it
+ * from 40px below with a soft shadow along its top edge (750ms). */
+:root { --ft-stack: 750ms; }
+@media (max-width: 640px) { :root { --ft-stack: 600ms; } }
+.ft-still { position: fixed; inset: 0; z-index: 930; overflow: hidden; pointer-events: none; transform: scale(1); transform-origin: 50% 40%; }
+.ft-still.ft-go { will-change: transform, filter; transform: scale(.98); filter: brightness(.6); transition: transform var(--ft-stack) var(--ft-ease), filter var(--ft-stack) var(--ft-ease); }
+html.ft-nav-stack .ft-root.ft-out { opacity: 0; transition: none; }
+html.ft-nav-stack .ft-root:not(.ft-out) { position: relative; z-index: 935; box-shadow: 0 -24px 60px -12px rgba(15, 14, 13, .35); }
+html.ft-nav-stack .ft-root:not(.ft-out):not(.ft-in) { opacity: 0; transform: translateY(40px); }
+html.ft-nav-stack .ft-root.ft-in {
+  opacity: 1; transform: none; will-change: transform, opacity;
+  transition: transform var(--ft-stack) var(--ft-ease), opacity calc(var(--ft-stack) * .4) ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft-still { display: none !important; }
+  html.ft-reveal .ft-root * { clip-path: none !important; filter: none !important; }
+}

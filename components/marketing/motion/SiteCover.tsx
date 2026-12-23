@@ -12,7 +12,10 @@ import { WORDMARK_PATH, WORDMARK_VIEWBOX } from "@/components/brand/wordmark";
 
 const SEEN = "ft_cover_v1";
 const INTRO_SEEN = "ft_intro_v1"; // Intro.tsx's key
-const GATE = `try{var d=document.documentElement,s=sessionStorage;if(!s.getItem('${SEEN}')){s.setItem('${SEEN}','1');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(location.pathname==='/'&&!s.getItem('${INTRO_SEEN}'))){d.classList.add('ft-cover-on');setTimeout(function(){d.classList.add('ft-cover-done')},matchMedia('(max-width: 640px)').matches?1600:2000)}}}catch(e){}`;
+// Also turns on the entrance reveals (PageTransitions.tsx) before first paint,
+// so revealed elements never flash in and out; if the page's script never runs,
+// they are shown again after 4 seconds.
+const GATE = `try{var d=document.documentElement,s=sessionStorage;if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('ft-reveal');setTimeout(function(){if(!window.__ftReveal)d.classList.remove('ft-reveal')},4000)}if(!s.getItem('${SEEN}')){s.setItem('${SEEN}','1');if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!(location.pathname==='/'&&!s.getItem('${INTRO_SEEN}'))){d.classList.add('ft-cover-on');setTimeout(function(){d.classList.add('ft-cover-done')},matchMedia('(max-width: 640px)').matches?1600:2000)}}}catch(e){}`;
 
 // The wordmark's outline holds 12 shapes; these are the 8 letters of
 // "Fortheon" (F has 3 shapes, each o has 2). If the wordmark is ever redrawn
