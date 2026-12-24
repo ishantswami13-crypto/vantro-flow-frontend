@@ -180,3 +180,11 @@ a.mi-tr:hover { background: #F8F7F4; }
 .mi .mi-band:focus-visible { outline: 2px solid #0F0E0D; outline-offset: 1px; }
 .mi-axis { display: flex; justify-content: space-between; margin: 6px 0 4px; font-size: 12px; color: #77736C; }
 @media (max-width: 760px) { .mi-three { grid-template-columns: minmax(0, 1fr); } .mi-bars { gap: 4px; } .mi-grid { min-width: 560px; } }
+
+.mi-plain { margin: 0; padding: 0; border: 0; }
+.mi-quote { margin: 6px 0 0; padding-left: 12px; border-left: 2px solid #DCD9D2; font-size: 12.5px; line-height: 1.5; color: #55524D; overflow-wrap: anywhere; }
+.mi-people { grid-template-columns: minmax(0, 1fr) 150px 110px; }
+.mi-people select { height: 34px; padding: 0 8px; border: 1px solid #DCD9D2; border-radius: 6px; background: #FFFFFF; font-size: 13px; }
+.mi-q { padding: 16px 0; border-top: 1px solid #F0EEEA; }
+.mi-q > p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: #191917; }
+@media (max-width: 760px) { .mi-tr.mi-people { grid-template-columns: minmax(0, 1fr) auto; } .mi-people > :first-child { grid-column: 1 / -1; } }

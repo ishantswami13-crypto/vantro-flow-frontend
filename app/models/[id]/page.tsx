@@ -12,9 +12,10 @@ import { DecideForm, Scorecard } from "@/components/models/forms";
 import { History } from "@/components/models/history";
 import { ChangesTab } from "@/components/models/changes";
 import { PerformanceTab } from "@/components/models/performance";
+import { FieldSuggestions, FindingSuggestions } from "@/components/models/suggestions";
 import { ValidationTab } from "@/components/models/validation";
 import { SwitchOff, type Panel } from "@/components/models/switch";
-import { day, modelsApi, stamp, type Detail, type FieldKey } from "@/lib/modelInventory";
+import { can, day, modelsApi, stamp, type Detail, type FieldKey, type Changed } from "@/lib/modelInventory";
 
 const TABS = [["overview", "Overview"], ["validation", "Validation"], ["changes", "Changes"], ["performance", "Performance"], ["switch", "Switch-off"], ["history", "History"]] as const;
 type Tab = (typeof TABS)[number][0];
@@ -33,7 +34,7 @@ export default function ModelPage() {
   const d = q.data;
   const m = d?.model;
 
-  const saved = (r: Omit<Detail, "lists" | "today">) => {
+  const saved = (r: Changed) => {
     qc.setQueryData<Detail>(["model-inventory", id], (old) => (old ? { ...old, ...r } : old));
     qc.invalidateQueries({ queryKey: ["model-inventory"], exact: true });
     qc.invalidateQueries({ queryKey: ["model-inventory-gaps"] });
@@ -61,6 +62,7 @@ export default function ModelPage() {
     );
   }
   const isRule = m.kind === "Rule";
+  const approver = can(d.access, "Approver"), editor = can(d.access, "Editor");
   const tabs = TABS.filter(([t]) => !isRule || t === "overview" || t === "changes" || t === "history");
 
   return (
@@ -73,8 +75,10 @@ export default function ModelPage() {
       <nav className="mi-tabs" aria-label="This model" style={{ marginTop: 0 }}>
         {tabs.map(([t, label]) => { const n = t === "validation" ? m.signals?.open : t === "changes" ? m.signals?.waiting : 0; return <button key={t} type="button" aria-current={tab === t ? "page" : undefined} className={`mi-tab ${tab === t ? "is-on" : ""}`} onClick={() => go(t)}>{label}{n ? <span className="mi-count"><span className="sr-only">, </span>{n}<span className="sr-only"> open</span></span> : null}</button>; })}
       </nav>
+      {!editor && <p className="mi-soft">You can look at this inventory, not change it.</p>}
       <div className="mi-two">
-        <div className="mi-col">
+        <fieldset className="mi-col mi-plain" disabled={!editor}>
+          {tab === "validation" && <FindingSuggestions d={d} onSaved={saved} />}
           {tab === "validation" && <ValidationTab d={d} onSaved={saved} />}
           {tab === "changes" && <ChangesTab d={d} onSaved={saved} />}
           {tab === "performance" && <PerformanceTab d={d} onSaved={saved} />}
@@ -87,8 +91,8 @@ export default function ModelPage() {
               {!isRule && m.calc && panel === null && (
                 <div className="flex gap-2 flex-wrap">
                   <button type="button" className="sp-btn" onClick={() => setPanel("score")}>Score again</button>
-                  <button type="button" className="sp-btn" onClick={() => setPanel("change")}>Change the tier</button>
-                  {!m.tier_approved && <button type="button" className="sp-go" onClick={() => setPanel("approve")}>Approve {m.calc.tier}</button>}
+                  {approver && <button type="button" className="sp-btn" onClick={() => setPanel("change")}>Change the tier</button>}
+                  {!m.tier_approved && approver && <button type="button" className="sp-go" onClick={() => setPanel("approve")}>Approve {m.calc.tier}</button>}
                 </div>
               )}
             </div>
@@ -117,14 +121,15 @@ export default function ModelPage() {
             {panel === "score" && <Scorecard model={m} factors={d.lists.factors} settings={d.settings} onSaved={saved} onCancel={() => setPanel(null)} />}
           </section>
 
+          <FieldSuggestions d={d} onSaved={saved} />
           <Record d={d} editing={panel === "edit"} onEdit={() => setPanel("edit")} onCancel={() => setPanel(null)} onSaved={saved} />
 
           <div className="mi-row">
             <ErrorLine>{err}</ErrorLine>
-            {!m.decision && d.tests.length === 0 && !d.events.some((e) => e.kind === "gateway") && !m.switch && !Object.values(m.life).some((l) => l.length) && <Delete onYes={remove} />}
+            {!m.decision && !m.builtin && d.tests.length === 0 && !d.events.some((e) => e.kind === "gateway") && !m.switch && !Object.values(m.life).some((l) => l.length) && <Delete onYes={remove} />}
           </div>
           </>}
-        </div>
+        </fieldset>
 
         <aside className={`mi-col ${tab === "overview" ? "mi-side" : ""}`}>
           <section className="mi-card">
@@ -158,7 +163,7 @@ function Due({ label, on, today }: { label: string; on: string | null; today: st
   return <div><dt>{label}</dt><dd className={on < today ? "is-missing" : undefined}>{day(on)}{on < today ? ", overdue" : ""}</dd></div>;
 }
 
-function Record({ d, editing, onEdit, onCancel, onSaved }: { d: Detail; editing: boolean; onEdit: () => void; onCancel: () => void; onSaved: (r: Omit<Detail, "lists" | "today">) => void }) {
+function Record({ d, editing, onEdit, onCancel, onSaved }: { d: Detail; editing: boolean; onEdit: () => void; onCancel: () => void; onSaved: (r: Changed) => void }) {
   return (
     <section className="mi-card" aria-labelledby="mi-rec-h">
       <div className="mi-row" style={{ marginBottom: 20 }}><h2 id="mi-rec-h" className="mi-h2">The record</h2>{!editing && <button type="button" className="sp-btn" onClick={onEdit}>Edit</button>}</div>
@@ -178,7 +183,7 @@ function Record({ d, editing, onEdit, onCancel, onSaved }: { d: Detail; editing:
   );
 }
 
-function EditRecord({ d, onCancel, onSaved }: { d: Detail; onCancel: () => void; onSaved: (r: Omit<Detail, "lists" | "today">) => void }) {
+function EditRecord({ d, onCancel, onSaved }: { d: Detail; onCancel: () => void; onSaved: (r: Changed) => void }) {
   const start = Object.fromEntries(d.lists.fields.map((f) => [f.key, d.model[f.key] || ""])) as Record<FieldKey, string>;
   const [v, setV] = useState(start);
   const [busy, setBusy] = useState(false);

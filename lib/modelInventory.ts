@@ -22,7 +22,7 @@ export type Model = Record<FieldKey, string | null> & {
   scores: number[] | null; scored_by: string | null; scored_on: string | null; score_note: string | null;
   tier: AnyTier; tier_approved: boolean; calc: Calc | null; decision: TierDecision | null; route: string;
   next_validation_on: string | null; last_switch_test_on: string | null; next_switch_test_on: string | null; tier_review_due: string | null;
-  switch: SwitchedOff | null; signals: { open: number; overdue: number; waiting: number; check: { state: CheckState; data_to: string } | null } | null; missing: string[]; attention: string[]; created_at: string; updated_at: string;
+  builtin: string | null; switch: SwitchedOff | null; signals: { open: number; overdue: number; waiting: number; check: { state: CheckState; data_to: string } | null } | null; missing: string[]; attention: string[]; created_at: string; updated_at: string;
 };
 export type CheckState = "Reference" | "Within" | "Watch" | "Over";
 export type Validation = { id: string; reason: string; version: string | null; finished_on: string; validator: string; independent: boolean; outcome: "Fit for use" | "Fit with conditions" | "Not fit for use"; summary: string; evidence: string | null; reported_on: string | null; reported_to: string | null };
@@ -40,6 +40,20 @@ export type ReportSection = {
   draft: { id: string; body: string; model_name: string; odd_numbers: string[]; asked_by: string; created_at: string } | null;
 };
 export type WrittenReport = { model: { id: string; name: string; model_ref: string }; validation: Validation; findings: Finding[]; check: Check | null; ai: AiState; sections: ReportSection[] };
+export type Access = "Viewer" | "Editor" | "Approver" | "Admin";
+export type Suggestion = { id: string; made_by: string; created_at: string } & (
+  | { kind: "field"; payload: { field: FieldKey; value: string }; source: { file: string; quote: string } }
+  | { kind: "finding"; payload: { title: string; severity: string; detail: string; owner: string | null }; source: { check_id: string } });
+export type Reading = { found: number; dropped: number; read: number; of: number };
+export type Team = {
+  me: { access: Access; member: boolean; email: string | null }; company: string | null; owner: string | null; two_people: boolean; levels: Access[];
+  members: { id: string; email: string; access: Access; joined_at: string }[]; invites: { id: string; email: string; access: Access; expires_at: string }[];
+  log: { detail: { did: string; email?: string; access?: string; was?: string }; account_email: string | null; created_at: string }[];
+};
+export type Trust = { checked_at: string; seal: { entries: number; hash: string } | null; problems: { problem: "chain" | "missing" | "added" | "changed" | "record"; line_table: string; line_id: string; seq: number | null }[] };
+export type ReadinessRow = { key: string; area: string; ask: string; answer: string; todo: string; paragraphs: string };
+export type ReadinessCheck = { id: string; company: string; answered_by: string; on: string; answers: Record<string, string>; result: { rows: ReadinessRow[]; first: ReadinessRow[]; counts: { yes: number; partly: number; no: number; unsure: number; total: number } } };
+export type Readiness = { company: string; who: { key: string; ask: string; options: string[] }[]; questions: { key: string; area: string; only?: string; ask: string }[]; answers: string[]; rbi: Lists["rbi"]; checks: ReadinessCheck[] };
 export type Field = { key: FieldKey; heading: string; label: string; group: string; type: "short" | "long" | "choice" | "date"; max: number; required?: boolean; options?: string[] };
 export type Factor = { group: string; name: string; levels: string[] };
 export type Settings = {
@@ -68,8 +82,8 @@ type GatewayCount = { n: number; last_at: string } | null;
 export type Gateway = { available: boolean; path: string; set: { url: string; fallback_url: string | null; key_hint: string } | null; counts: { passed: GatewayCount; blocked: GatewayCount; fallback: GatewayCount } };
 export type Review = { what: string; due_on: string | null; days: number | null; state: "Never done" | "No date" | "Overdue" | "Due"; who: string | null; model_id: string | null; model_ref: string | null; name: string; tier: AnyTier | null; gap_key: string | null };
 export type AsOf = { today: string; date: string; first: string | null; models: Model[] };
-export type Overview = { today: string; models: Model[]; summary: Summary; settings: Settings; defaults: Settings; ai: AiState; gapTotals: GapTotals; lists: Lists };
-export type Detail = { model: Model & { life: Life }; settings: Settings; decisions: TierDecision[]; tests: SwitchTest[]; events: ModelEvent[]; switches: SwitchAction[]; gateway: Gateway; lists: Lists; today: string };
+export type Overview = { today: string; models: Model[]; summary: Summary; settings: Settings; defaults: Settings; ai: AiState; access: Access; gapTotals: GapTotals; lists: Lists };
+export type Detail = { model: Model & { life: Life }; settings: Settings; decisions: TierDecision[]; tests: SwitchTest[]; events: ModelEvent[]; switches: SwitchAction[]; gateway: Gateway; suggestions: Suggestion[]; two_people: boolean; ai: AiState; access: Access; lists: Lists; today: string };
 export type ImportPreview = {
   rows: { line: number; model_ref: string; name: string; action: "new" | "update" | "same"; changed: string[]; scored: boolean; approval: Tier | null; warnings: string[] }[];
   skipped: { line: number; model_ref: string | null; name: string | null; reason: string; problem?: boolean }[];
@@ -78,7 +92,7 @@ export type ImportPreview = {
 
 const API = "/api/model-inventory";
 const send = <T,>(method: string, path: string, body: unknown) => request<T>(`${API}${path}`, { method, body: JSON.stringify(body) });
-export type Changed = Omit<Detail, "lists" | "today">;
+export type Changed = Omit<Detail, "lists" | "today" | "ai" | "access">;
 type Body = Record<string, unknown>;
 
 export const modelsApi = {
@@ -111,6 +125,21 @@ export const modelsApi = {
   rejectDraft: (draftId: string, body: { decided_by: string }) => send<WrittenReport>("POST", `/drafts/${draftId}/reject`, body),
   downloadValidation: (validationId: string) => download(`${API}/validations/${validationId}/pdf`, "GET", "validation-report.pdf"),
   switchAi: (body: { on: boolean; decided_by: string; reason: string }) => send<{ ai: AiState }>("POST", "/ai-switch", body),
+  readDocument: (id: string, file: File) => upload<Changed & { reading: Reading }>(`/models/${id}/read-document`, file, {}),
+  suggestion: (id: string, body: Body) => send<Changed>("POST", `/suggestions/${id}`, body),
+  team: () => request<Team>(`${API}/team`),
+  invite: (body: { email: string; access: string }) => send<Team & { code: string; days: number }>("POST", "/team/invites", body),
+  cancelInvite: (id: string) => request<Team>(`${API}/team/invites/${id}`, { method: "DELETE" }),
+  join: (code: string) => send<{ joined: true }>("POST", "/team/join", { code }),
+  setAccess: (id: string, access: string) => send<Team>("PATCH", `/team/members/${id}`, { access }),
+  removeMember: (id: string) => request<Team>(`${API}/team/members/${id}`, { method: "DELETE" }),
+  twoPeople: (on: boolean) => send<Team>("PUT", "/team/two-people", { on }),
+  trust: () => request<Trust>(`${API}/trust`),
+  checkSeal: (entries: number, hash: string) => send<{ match: boolean; at: string | null }>("POST", "/trust/check", { entries, hash }),
+  readiness: () => request<Readiness>(`${API}/readiness`),
+  saveReadiness: (body: { company: string; answered_by: string; answers: Record<string, string> }) => send<ReadinessCheck>("POST", "/readiness", body),
+  downloadReadiness: (id: string) => download(`${API}/readiness/${id}/pdf`, "GET", "readiness-check.pdf"),
+  applyReadiness: (id: string) => send<{ changed: number }>("POST", `/readiness/${id}/apply`, {}),
   gaps: () => request<{ today: string; gaps: Gap[]; totals: GapTotals; statuses: string[]; rbi: Lists["rbi"] }>(`${API}/gaps`),
   updateGap: (key: string, body: Partial<Pick<Gap, "status" | "owner" | "due_on" | "missing" | "evidence">>) => send<{ gap: Gap; totals: GapTotals }>("PATCH", `/gaps/${key}`, body),
   saveSettings: (s: Settings) => send<{ settings: Settings }>("PUT", "/settings", s),
@@ -173,5 +202,8 @@ export const stamp = (iso: string) => new Date(iso).toLocaleString("en-IN", { da
 /** A cell that starts with = + - or @ would run as a formula in Excel. */
 export const csvCell = (v: string | null | undefined) => (v && /^[=+\-@\t]/.test(v) ? `'${v}` : v || "");
 export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const LEVELS: Access[] = ["Viewer", "Editor", "Approver", "Admin"];
+/** Whether to show a button. The server decides again on every call. */
+export const can = (have: Access | undefined, need: Access) => LEVELS.indexOf(have || "Viewer") >= LEVELS.indexOf(need);
 /** What the state of a performance check is called on screen. */
 export const CHECK_WORD: Record<CheckState, string> = { Reference: "Reference", Within: "Within its limits", Watch: "Watch", Over: "Outside its limits" };

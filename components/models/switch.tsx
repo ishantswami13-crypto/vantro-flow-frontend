@@ -7,21 +7,21 @@
 import { useState } from "react";
 import { ErrorLine, Labelled } from "@/components/models/ui";
 import { ASKS, SwitchTestForm, YesNo } from "@/components/models/forms";
-import { count, day, modelsApi, stamp, type Detail } from "@/lib/modelInventory";
+import { can, count, day, modelsApi, stamp, type Detail, type Changed } from "@/lib/modelInventory";
 
 export type Panel = "score" | "approve" | "change" | "edit" | "test" | "off" | "confirm" | "on" | "gateway" | null;
-type Saved = (r: Omit<Detail, "lists" | "today">) => void;
+type Saved = (r: Changed) => void;
 type Props = { d: Detail; panel: Panel; setPanel: (p: Panel) => void; onSaved: Saved; onStale: () => void };
 
 export function SwitchOff({ d, panel, setPanel, onSaved, onStale }: Props) {
   const m = d.model, off = m.switch, routed = !!d.gateway.set;
-  const idle = panel === null;
+  const idle = panel === null, decide = idle && can(d.access, "Approver");
   const c = d.gateway.counts;
   return (
     <section className="mi-card" aria-labelledby="mi-off-h">
       <div className="mi-row">
         <h2 id="mi-off-h" className="mi-h2">Switch-off</h2>
-        {idle && (
+        {decide && (
           <div className="flex gap-2 flex-wrap">
             {!off && <button type="button" className="sp-btn" onClick={() => setPanel("off")}>Switch it off</button>}
             {off && <button type="button" className="sp-btn" onClick={() => setPanel("on")}>Switch it on again</button>}
@@ -30,7 +30,7 @@ export function SwitchOff({ d, panel, setPanel, onSaved, onStale }: Props) {
         )}
       </div>
       <p className="mi-text" style={{ marginTop: 10 }}>
-        {routed
+        {m.builtin ? (off ? "This is Halvor's own AI. It is off, so Halvor sends it nothing." : "This is Halvor's own AI. Switching it off here stops it at once.") : routed
           ? off ? `Halvor is ${d.gateway.set!.fallback_url ? "sending its calls to the fallback" : "stopping its calls"}. Calls that go straight to the model are not stopped.` : "Its calls go through Halvor, so switching it off here stops them from the next call. Calls that go straight to the model are not stopped."
           : off ? "Its calls do not go through Halvor, so your team stops the model itself. Confirm it here once someone has checked." : "Its calls do not go through Halvor. Switching it off here records the decision, and your team stops the model itself."}
       </p>
@@ -56,7 +56,7 @@ export function SwitchOff({ d, panel, setPanel, onSaved, onStale }: Props) {
         )}
       </div>
 
-      {(d.gateway.available || routed) && <GatewayPart d={d} editing={panel === "gateway"} idle={idle} onEdit={() => setPanel("gateway")} onSaved={onSaved} onCancel={() => setPanel(null)} />}
+      {!m.builtin && (d.gateway.available || routed) && <GatewayPart d={d} editing={panel === "gateway"} idle={idle && can(d.access, "Admin")} onEdit={() => setPanel("gateway")} onSaved={onSaved} onCancel={() => setPanel(null)} />}
     </section>
   );
 }
@@ -103,7 +103,7 @@ function GatewayPart({ d, editing, idle, onEdit, onSaved, onCancel }: { d: Detai
   const [sure, setSure] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const run = async (fn: () => Promise<Omit<Detail, "lists" | "today"> & { key?: string | null }>) => {
+  const run = async (fn: () => Promise<Changed & { key?: string | null }>) => {
     setBusy(true); setErr(null);
     try { const { key: made, ...rest } = await fn(); if (made !== undefined) setKey(made); setSure(false); onSaved(rest); } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
   };
