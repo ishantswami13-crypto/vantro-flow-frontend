@@ -27,7 +27,7 @@ export default function PrivacyPage() {
         <div className="f-wrap">
           <div className="lg-body">
             <h2>Who we are</h2>
-            <p><strong>Fortheon</strong> is an AI-powered collections, cashflow and inventory management app for businesses, operated by {LEGAL.entityName}, {LEGAL.address}. {LEGAL.entityName} is the controller of account data and processes business data on your behalf.</p>
+            <p><strong>Fortheon</strong> is an AI-powered collections, cashflow and inventory management app for businesses, operated by {LEGAL.entityName}{LEGAL.address ? `, ${LEGAL.address}` : null}. {LEGAL.entityName} is the controller of account data and processes business data on your behalf.</p>
             <p>This policy explains what data we collect, how we use it, and what rights you have. It applies to all users of the Fortheon app.</p>
 
             <h2>What we collect</h2>
@@ -78,7 +78,7 @@ export default function PrivacyPage() {
             <h2>Contact</h2>
             <div className="lg-notice">
               <strong>{LEGAL.entityName}</strong><br/>
-              {LEGAL.address}<br/>
+              {LEGAL.address && <>{LEGAL.address}<br/></>}
               Legal and privacy: <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a><br/>
               Response time: within 30 days
             </div>

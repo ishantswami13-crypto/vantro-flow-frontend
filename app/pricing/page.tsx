@@ -13,47 +13,47 @@ export const metadata: Metadata = pageMetadata({
   path: "/pricing",
   title: "Pricing and pilots",
   description:
-    "Halvor is available through private pilots. How a pilot runs, what it includes, what stays off by default, and how pricing is agreed.",
+    "How a model risk pilot for an NBFC would run, what it includes, what is not built yet, and how pricing is agreed.",
 });
 
 export const viewport: Viewport = { themeColor: "#0F0E0D" };
 
-// Halvor is sold through private pilots; pricing is agreed directly. This
-// page describes the pilot as the access flow and product actually run it,
-// and states plainly what is off by default or not yet supported.
+// Pricing is agreed directly with each lender. The model inventory is a draft
+// no NBFC uses yet, so this page says how a pilot would run and what is not
+// built yet.
 
 const STEPS = [
-  ["Apply", "Three short steps: your company, the systems you run, and what you want to change. You see an explained assessment straight away, produced by fixed rules rather than AI."],
-  ["Scope", "We confirm which of your systems connect today, what would be custom work, and who approves actions on your side."],
-  ["Connect read-only", "Accounting, bank, stock and spreadsheet exports, or TallyPrime through the local bridge. Nothing in your systems changes."],
-  ["Review with your team", "Work through real changes and decisions on your own data, with the evidence. Then decide whether to continue, and on what terms."],
+  ["Apply", "Three short steps: your company, where your models are kept, and what you need. A person reads every application."],
+  ["See the sample", "We walk your team through a made-up NBFC with 14 entries, from the import to the Board report."],
+  ["Bring your list", "Import your models from Excel or CSV, or add them by hand. Your risk team scores them and approves each tier."],
+  ["Review and choose", "Take a Board report from your own records. Then decide whether to continue, and on what terms."],
 ];
 
 const INCLUDED: Array<[string, string, string]> = [
-  ["system", "The seven features", "Ask Halvor, Approvals, Decisions, Monitors, Tasks, Scenarios and Memory, on your own data."],
-  ["readonly", "Live connections", "Every integration marked Live, connected read-only."],
-  ["external", "Custom connectors where needed", "Systems not in the catalogue can be built for the pilot on the connector framework."],
-  ["gate", "A walkthrough of the controls", "We take your team through each control on the security page and how it is built."],
+  ["system", "Model inventory", "Every model, with its people, dates and links, and each missing field named."],
+  ["gate", "Risk tiers", "A scorecard your team can adjust, and a person’s approval on every tier."],
+  ["readonly", "RBI gap tracker", "35 requirements from the guidance of 3 December 2026, by paragraph, with owners and dates."],
+  ["external", "Board report", "One PDF for the Board committee, from the same records."],
 ];
 
 const OFF: Array<[string, string]> = [
-  ["Outbound messaging", "Off until you enable it for the account. Even then, each message waits for approval."],
-  ["External feeds", "Exchange rates and public events are switched on per pilot."],
-  ["Organisations and SSO", "Multi-user organisations and single sign-on are not supported yet."],
+  ["Loan system connections", "Models reach Halvor by import or by hand. There is no link to loan systems."],
+  ["Several people on one account", "An account has one sign-in today. The name of the person deciding is typed beside it."],
+  ["Single sign-on", "Not supported yet."],
 ];
 
 const FAQ: Array<[string, string]> = [
-  ["What does a pilot need from us?", "Someone who knows which systems you run, exports from your accounting system (or TallyPrime on one Windows machine), and a person who will approve or decline what Halvor proposes."],
-  ["Does Halvor change anything in our systems?", "No. Connections are read-only. Accounting data arrives as exports or through a read-only bridge, and each bridge device has its own credential, which you can revoke."],
-  ["Will Halvor contact our customers?", "Not unless outbound messaging is enabled for your account, and then only with text a person has approved, sent once."],
-  ["Are the numbers produced by AI?", "No language model produces the figures. They come from your records, simple calculations and simulations you can inspect, each labelled as fact, calculated, assumption or estimate."],
+  ["What does a pilot need from us?", "A list of your models, however rough, and a person on the risk side who will approve or change each tier."],
+  ["Is there an RBI deadline we have to meet?", "The guidance of 3 December 2026 gives no start date. You set your own due date for each requirement."],
+  ["Do you need our customer data?", "No. The inventory holds facts about your models, such as owners and validation dates. It does not need loan or customer records."],
+  ["Is any of it done by AI?", "No. People type, score and approve, and the code adds up."],
 ];
 
 const HERO_PLATES: Plate[] = [
   { k: "Step 1", title: "Apply", lines: 2 },
-  { k: "Step 2", title: "Connect read-only", lines: 2 },
-  { k: "Step 3", title: "Mornings on your data", lines: 2 },
-  { k: "Step 4", title: "Decide", kind: "top", lines: 2 },
+  { k: "Step 2", title: "Bring your list", lines: 2 },
+  { k: "Step 3", title: "Decide the tiers", lines: 2 },
+  { k: "Step 4", title: "Choose", kind: "top", lines: 2 },
 ];
 
 export default function PricingPage() {
@@ -67,14 +67,14 @@ export default function PricingPage() {
       <PageHero
         tone="clay"
         kicker="Pricing and pilots"
-        visual={<Stack3D plates={HERO_PLATES} variant="stairs" label="Four steps rising: apply, connect read-only, mornings on your own data, then decide." />}
-        title={<>Start with a pilot, <em>on your own books.</em></>}
-        lead="Halvor is available through private pilots with selected organizations. We agree pricing with each organization directly, once you have seen what Halvor does with your data."
-        index={[["#pilot", "How a pilot runs"], ["#included", "What is included"], ["#faq", "Questions"]]}
+        visual={<Stack3D plates={HERO_PLATES} variant="stairs" label="Four steps rising: apply, bring your list, decide the tiers, then choose." />}
+        title={<>Start with a pilot, <em>on your own model list.</em></>}
+        lead="We are looking for the first Non-Banking Financial Companies (NBFCs) to try model risk in Halvor. It is a draft, tested with a made-up lender. We agree pricing with each lender directly, once you have seen it."
+        index={[["#pilot", "How a pilot would run"], ["#included", "What is included"], ["#faq", "Questions"]]}
       >
         <div className="f-actions">
           <Link href="/access" className="sl-btn sl-btn-solid">Request a pilot</Link>
-          <Link href="/integrations" className="f-link">Check your systems<span aria-hidden>→</span></Link>
+          <Link href="/solutions/nbfc" className="f-link">Halvor for NBFCs<span aria-hidden>→</span></Link>
         </div>
       </PageHero>
 
@@ -82,10 +82,10 @@ export default function PricingPage() {
         <div className="f-wrap">
           <div className="f-head f-head-split">
             <div>
-              <Index n="01" k="How a pilot runs" />
-              <h2 id="pr1-h" className="f-h2">Four steps, nothing changed in your systems.</h2>
+              <Index n="01" k="How a pilot would run" />
+              <h2 id="pr1-h" className="f-h2">Four steps, nothing connected to your systems.</h2>
             </div>
-            <p className="f-body">You decide at the end whether Halvor earned a place, on your data rather than a demo.</p>
+            <p className="f-body">You decide at the end whether Halvor earned a place, on your own list rather than a demo.</p>
           </div>
           <ol className="f-steps pr-steps">
             {STEPS.map(([k, b], i) => (
@@ -99,14 +99,14 @@ export default function PricingPage() {
         <div className="f-wrap f-grid">
           <div className="f-side">
             <Index n="02" k="What is included" />
-            <h2 id="pr2-h" className="f-h2">The whole product, on your data.</h2>
-            <p className="f-body">A pilot is not a cut-down trial. What is off by default stays off until you choose otherwise.</p>
+            <h2 id="pr2-h" className="f-h2">All four parts, on your list.</h2>
+            <p className="f-body">A pilot is not a cut-down trial. What is not built yet is said here, not discovered later.</p>
           </div>
           <div className="f-main">
             <ul className="c9">
               {INCLUDED.map(([g, k, b]) => <li key={k}><Glyph name={g} size={20} /><h3>{k}</h3><p>{b}</p></li>)}
             </ul>
-            <h3 className="sg-k pr-off-k">Off by default, or not yet supported</h3>
+            <h3 className="sg-k pr-off-k">Not built yet</h3>
             <ul className="pz-list">
               {OFF.map(([k, v]) => <li key={k}><h4 className="pz-h">{k}</h4><p>{v}</p></li>)}
             </ul>

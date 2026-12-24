@@ -10,6 +10,7 @@ import Link from "next/link";
 import { C, Pill, Skeleton } from "@/components/decisions/ui";
 import { osApi, Workflow, WorkflowItem, ITEM_STATUS_LABEL } from "@/lib/os";
 import { money, pct, shortDate, daysUntil, decisionsApi, STATUS_LABEL } from "@/lib/decisions";
+import { agentLabel } from "./MissionsList";
 import { Panel, Btn, Row, Muted, ErrorLine, errorText, useLoad, stakeOf } from "./shared";
 
 export function AutomationProposals() {
@@ -123,7 +124,7 @@ function ItemRow({ item, onDone, onStale }: { item: WorkflowItem; onDone: (i: Wo
       </div>
       <pre className="mt-2 text-[12.5px] whitespace-pre-wrap rounded-lg px-3 py-2" style={{ background: C.wash, border: `1px solid ${C.line}`, color: C.body, fontFamily: "inherit" }}>{item.draft.text}</pre>
       <p className="text-[11.5px] mt-1" style={{ color: C.faint }}>
-        Drafted by {item.agent.agent}, {item.agent.model} · policy {item.policy.map((p) => `${p.key.replace(/_/g, " ")}: ${p.verdict.toLowerCase().replace(/_/g, " ")}`).join(", ")}
+        Drafted by {agentLabel(item.agent.agent)}, {item.agent.model} · policy {item.policy.map((p) => `${p.key.replace(/_/g, " ")}: ${p.verdict.toLowerCase().replace(/_/g, " ")}`).join(", ")}
       </p>
       {item.expectedOutcome.baselineProbability != null && (
         <p className="text-[12px] mt-1" style={{ color: C.muted }}>Without a reminder, {pct(item.expectedOutcome.baselineProbability)} chance of a payment within {item.expectedOutcome.withinDays} days.</p>
