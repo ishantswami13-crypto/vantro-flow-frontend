@@ -6,6 +6,7 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import { ControlSubnav } from "@/components/control/ControlSubnav";
 import { ErrorState } from "@/components/ui/ErrorState";
 import Button from "@/components/ui/Button";
+import { agentLabel } from "@/components/os/MissionsList";
 import { C, Notice, Pill, SectionLabel, Skeleton } from "@/components/decisions/ui";
 import { decisionsApi, relTime } from "@/lib/decisions";
 
@@ -89,7 +90,7 @@ export default function DecisionControlsPage() {
               <div className="rounded-2xl" style={{ background: "#FFFFFF", border: `1px solid ${C.line}` }}>
                 {[
                   { scope: "TENANT", key: "tenant", label: "Stop everything", detail: "No analysis runs and no action executes for this business." },
-                  { scope: "AGENT", key: c.agent.key, label: "Stop the decision engine", detail: `${c.agent.key} ${c.agent.version} (${c.agent.model}).` },
+                  { scope: "AGENT", key: c.agent.key, label: "Stop the decision engine", detail: `${agentLabel(c.agent.key)} ${c.agent.version} (${c.agent.model}).` },
                   ...ACTION_CLASSES.map((a) => ({ scope: "ACTION_CLASS", key: a.key, label: `Stop ${a.label.toLowerCase()}`, detail: "Decisions that need this action cannot run." })),
                 ].map((row, i) => {
                   const on = row.scope === "TENANT" ? tenantStopped : row.scope === "AGENT" ? agentStopped : stopped(row.scope, row.key);
