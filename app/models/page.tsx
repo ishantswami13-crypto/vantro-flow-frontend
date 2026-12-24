@@ -8,6 +8,7 @@ import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PillSelect, downloadCsv } from "@/components/command/Charts";
+import { DemoButton } from "@/components/models/demo";
 import { DownloadButton, ErrorLine, LoadProblem, ModelRow, ModelRowHead, ModelsShell } from "@/components/models/ui";
 import { count, csvCell as guard, useOverview } from "@/lib/modelInventory";
 
@@ -67,6 +68,7 @@ function Inventory() {
           <h2 className="mi-h2">Start your inventory</h2>
           <p className="mi-text" style={{ marginTop: 6 }}>Begin with the models that decide who gets a loan, at what price, and who is called about a late payment. Bought models count too, such as credit bureau scores and fraud scores.</p>
           <p className="mi-soft" style={{ marginTop: 6 }}>Not sure where you stand? <Link href="/models/readiness" className="sp-link">Take the readiness check</Link>. Were you given a code? <Link href="/models/team" className="sp-link">Join your team</Link>.</p>
+          <div className="mi-buttons" style={{ marginTop: 12 }}><DemoButton>See it filled in, with a made-up lender</DemoButton></div>
           <div className="mi-start">
             <div><h3 className="mi-h2" style={{ fontSize: 14 }}>Fill in the workbook</h3><p className="mi-soft">Send it to the teams that own the models. It works in Excel, offline.</p><DownloadButton what="template" onError={setErr}>Download the template</DownloadButton></div>
             <div><h3 className="mi-h2" style={{ fontSize: 14 }}>Import what you have</h3><p className="mi-soft">A filled-in template, or a CSV. You see every change before it is saved.</p><Link href="/models/import" className="sp-btn">Import a file</Link></div>

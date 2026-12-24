@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { DemoButton } from "@/components/models/demo";
 import { ErrorLine, LoadProblem, ModelsShell } from "@/components/models/ui";
 import { QuickForm } from "@/components/models/forms";
 import { can, modelsApi, stamp, useOverview, type AiState, type Settings, type Tier } from "@/lib/modelInventory";
@@ -84,6 +85,12 @@ export default function ModelSettingsPage() {
           </div>
           <p className="mi-soft">A change here can move a model to another tier. Any tier that moves needs approving again.</p>
         </form>
+      )}
+      {q.data && !q.data.demo && (
+        <section className="mi-card" style={{ maxWidth: 820 }} aria-labelledby="mi-demo-h">
+          <div className="mi-row"><h2 id="mi-demo-h" className="mi-h2">Demo lender</h2><DemoButton /></div>
+          <p className="mi-text" style={{ marginTop: 10 }}>A made-up lender with a short tour, to show Halvor to someone. Your own inventory is kept apart and comes back when you leave the demo.</p>
+        </section>
       )}
       {q.data && <AiSwitch ai={q.data.ai} admin={admin} onSaved={() => qc.invalidateQueries({ queryKey: ["model-inventory"] })} />}
     </ModelsShell>

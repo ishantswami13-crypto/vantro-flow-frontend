@@ -188,3 +188,10 @@ a.mi-tr:hover { background: #F8F7F4; }
 .mi-q { padding: 16px 0; border-top: 1px solid #F0EEEA; }
 .mi-q > p { margin: 0 0 10px; font-size: 14px; line-height: 1.5; color: #191917; }
 @media (max-width: 760px) { .mi-tr.mi-people { grid-template-columns: minmax(0, 1fr) auto; } .mi-people > :first-child { grid-column: 1 / -1; } }
+
+.mi-demo { padding: 14px 18px; border: 1px solid #D9C9A3; border-radius: 10px; background: #FBF6E9; }
+.mi-demo-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-size: 12.5px; line-height: 1.5; color: #5C5340; }
+.mi-demo-top b { font-weight: 500; color: #2B2926; }
+.mi-demo-step { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #EADFC4; }
+.mi-demo-step > :first-child { flex: 1 1 320px; max-width: 720px; }
+.mi-demo-step .mi-text { margin-top: 4px; }
