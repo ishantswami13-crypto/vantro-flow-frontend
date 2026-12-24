@@ -88,7 +88,11 @@ export function DecideForm({ model, action, onSaved, onCancel, onStale }: { mode
   );
 }
 
-const ASKS = [["stopped", "Did the model stop?"], ["nothing_calls", "Is nothing still calling it?"], ["fallback_worked", "Did the fallback work?"]] as const;
+export const ASKS = [["stopped", "Did the model stop?"], ["nothing_calls", "Is nothing still calling it?"], ["fallback_worked", "Did the fallback work?"]] as const;
+
+export function YesNo({ label, value, onChange }: { label: string; value: boolean | null; onChange: (b: boolean) => void }) {
+  return <div className="mi-field" role="group" aria-label={label}><span className="mi-text">{label}</span><div className="mi-seg">{[true, false].map((b) => <button key={String(b)} type="button" aria-pressed={value === b} onClick={() => onChange(b)}>{b ? "Yes" : "No"}</button>)}</div></div>;
+}
 
 export function SwitchTestForm({ id: modelId, today, onSaved, onCancel }: { id: string; today: string; onSaved: Saved; onCancel: () => void }) {
   const [v, setV] = useState({ tested_on: today, tested_by: "", how: "", minutes_to_stop: "", notes: "" });
@@ -108,9 +112,7 @@ export function SwitchTestForm({ id: modelId, today, onSaved, onCancel }: { id: 
   return (
     <form onSubmit={save} className="mi-decide">
       <div className="mi-form">
-        {ASKS.map(([k, label]) => (
-          <div key={k} className="mi-field" role="group" aria-label={label}><span className="mi-text">{label}</span><div className="mi-seg">{[true, false].map((b) => <button key={String(b)} type="button" aria-pressed={yn[k] === b} onClick={() => setYn({ ...yn, [k]: b })}>{b ? "Yes" : "No"}</button>)}</div></div>
-        ))}
+        {ASKS.map(([k, label]) => <YesNo key={k} label={label} value={yn[k]} onChange={(b) => setYn({ ...yn, [k]: b })} />)}
         <Labelled label="Minutes to stop">{(id) => <input id={id} type="number" min={0} step="0.1" value={v.minutes_to_stop} onChange={set("minutes_to_stop")} />}</Labelled>
         <Labelled label="Date of the test" required>{(id) => <input id={id} type="date" max={today} value={v.tested_on} onChange={set("tested_on")} />}</Labelled>
         <Labelled label="Tested by" required>{(id) => <input id={id} value={v.tested_by} maxLength={300} onChange={set("tested_by")} />}</Labelled>

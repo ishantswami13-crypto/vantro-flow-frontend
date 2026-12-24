@@ -16,12 +16,13 @@ export type FieldKey =
   | "model_ref" | "name" | "version" | "kind" | "kind_reason" | "status" | "business_area" | "intended_use" | "model_type" | "source" | "vendor" | "vendor_contract"
   | "customer_facing" | "customers_told" | "owner" | "developer" | "validator" | "approver" | "commissioned_on" | "last_validated_on" | "exception_ends_on" | "decommissioned_on"
   | "inputs_from" | "feeds_into" | "fallback" | "switch_off_by" | "past_findings";
+export type SwitchedOff = { on: string; at: string; by: string; reason: string; drill: boolean; confirmed: { on: string; by: string } | null };
 export type Model = Record<FieldKey, string | null> & {
   id: string; model_ref: string; name: string; status: string;
   scores: number[] | null; scored_by: string | null; scored_on: string | null; score_note: string | null;
   tier: AnyTier; tier_approved: boolean; calc: Calc | null; decision: TierDecision | null; route: string;
   next_validation_on: string | null; last_switch_test_on: string | null; next_switch_test_on: string | null; tier_review_due: string | null;
-  missing: string[]; attention: string[]; created_at: string; updated_at: string;
+  switch: SwitchedOff | null; missing: string[]; attention: string[]; created_at: string; updated_at: string;
 };
 export type Field = { key: FieldKey; heading: string; label: string; group: string; type: "short" | "long" | "choice" | "date"; max: number; required?: boolean; options?: string[] };
 export type Factor = { group: string; name: string; levels: string[] };
@@ -45,8 +46,14 @@ export type Gap = {
 };
 export type SwitchTest = { id: string; tested_on: string; how: string | null; stopped: boolean | null; nothing_calls: boolean | null; fallback_worked: boolean | null; minutes_to_stop: number | null; tested_by: string; result: string; notes: string | null };
 export type ModelEvent = { id: string; kind: string; detail: Record<string, unknown>; account_email: string | null; created_at: string };
+export type SwitchAction = { action: "off" | "confirmed" | "on"; drill: boolean; decided_by: string; reason: string; account_email: string | null; created_at: string };
+type GatewayCount = { n: number; last_at: string } | null;
+/** Calls to this model that pass through Halvor. `counts.passed` is since the switch-off when the model is off, else the last 7 days. */
+export type Gateway = { available: boolean; path: string; set: { url: string; fallback_url: string | null; key_hint: string } | null; counts: { passed: GatewayCount; blocked: GatewayCount; fallback: GatewayCount } };
+export type Review = { what: string; due_on: string | null; days: number | null; state: "Never done" | "Overdue" | "Due"; who: string | null; model_id: string | null; model_ref: string | null; name: string; tier: AnyTier | null; gap_key: string | null };
+export type AsOf = { today: string; date: string; first: string | null; models: Model[] };
 export type Overview = { today: string; models: Model[]; summary: Summary; settings: Settings; defaults: Settings; gapTotals: GapTotals; lists: Lists };
-export type Detail = { model: Model; settings: Settings; decisions: TierDecision[]; tests: SwitchTest[]; events: ModelEvent[]; lists: Lists; today: string };
+export type Detail = { model: Model; settings: Settings; decisions: TierDecision[]; tests: SwitchTest[]; events: ModelEvent[]; switches: SwitchAction[]; gateway: Gateway; lists: Lists; today: string };
 export type ImportPreview = {
   rows: { line: number; model_ref: string; name: string; action: "new" | "update" | "same"; changed: string[]; scored: boolean; approval: Tier | null; warnings: string[] }[];
   skipped: { line: number; model_ref: string | null; name: string | null; reason: string; problem?: boolean }[];
@@ -67,6 +74,12 @@ export const modelsApi = {
   score: (id: string, body: { scores: number[]; scored_by: string; score_note: string }) => send<Changed>("PUT", `/models/${id}/scores`, body),
   decide: (id: string, body: { action: "approve" | "change"; tier?: Tier; decided_by: string; reason: string; seen: { score: number; tier: Tier } }) => send<Changed>("POST", `/models/${id}/tier-decision`, body),
   switchTest: (id: string, body: Record<string, unknown>) => send<Changed>("POST", `/models/${id}/switch-tests`, body),
+  switch: (id: string, body: Record<string, unknown>) => send<Changed>("POST", `/models/${id}/switch`, body),
+  saveGateway: (id: string, body: { url: string; fallback_url: string; new_key?: boolean }) => send<Changed & { key: string | null }>("PUT", `/models/${id}/gateway`, body),
+  removeGateway: (id: string) => request<Changed>(`${API}/models/${id}/gateway`, { method: "DELETE" }),
+  reviews: () => request<{ today: string; reviews: Review[] }>(`${API}/reviews`),
+  asOf: (date: string) => request<AsOf>(`${API}/as-of?date=${date}`),
+  downloadAsOf: (date: string) => download(`${API}/as-of?date=${date}&file=xlsx`, "GET", `model-inventory-as-of-${date}.xlsx`),
   gaps: () => request<{ today: string; gaps: Gap[]; totals: GapTotals; statuses: string[]; rbi: Lists["rbi"] }>(`${API}/gaps`),
   updateGap: (key: string, body: Partial<Pick<Gap, "status" | "owner" | "due_on" | "missing" | "evidence">>) => send<{ gap: Gap; totals: GapTotals }>("PATCH", `/gaps/${key}`, body),
   saveSettings: (s: Settings) => send<{ settings: Settings }>("PUT", "/settings", s),
@@ -117,4 +130,8 @@ export function previewScore(scores: (number | null)[], factors: Factor[], s: Se
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** "24 Dec 2026" from YYYY-MM-DD, with no time zone in between. */
 export const day = (iso: string | null | undefined) => (iso ? `${Number(iso.slice(8, 10))} ${MON[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}` : "");
+/** A moment in India time: "24 Dec 2026, 3:12 pm". */
+export const stamp = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
+/** A cell that starts with = + - or @ would run as a formula in Excel. */
+export const csvCell = (v: string | null | undefined) => (v && /^[=+\-@\t]/.test(v) ? `'${v}` : v || "");
 export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

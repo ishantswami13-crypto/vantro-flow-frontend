@@ -1,17 +1,17 @@
 "use client";
 
 // One model: its risk tier and who approved it, its record, its switch-off
-// tests and everything that has happened to it. The card on the right lists
+// state and everything that has happened to it. The card on the right lists
 // what is missing and takes you to the field that fills it.
 
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ErrorLine, FieldInput, LoadProblem, ModelsShell, TierTag, groupBy } from "@/components/models/ui";
-import { DecideForm, Scorecard, SwitchTestForm } from "@/components/models/forms";
-import { day, modelsApi, type Detail, type FieldKey } from "@/lib/modelInventory";
-
-type Panel = "score" | "approve" | "change" | "edit" | "test" | null;
+import { DecideForm, Scorecard } from "@/components/models/forms";
+import { History } from "@/components/models/history";
+import { SwitchOff, type Panel } from "@/components/models/switch";
+import { day, modelsApi, stamp, type Detail, type FieldKey } from "@/lib/modelInventory";
 
 export default function ModelPage() {
   const { id } = useParams<{ id: string }>();
@@ -50,6 +50,11 @@ export default function ModelPage() {
 
   return (
     <ModelsShell title={m.name} tabs={false} back={{ href: "/models", label: "Model inventory" }} note={[m.model_ref, m.version && `version ${m.version}`, m.status, m.business_area].filter(Boolean).join(" · ")}>
+      {m.switch && (
+        <div className="mi-card mi-off" role="status">
+          <b>Switched off{m.switch.drill ? " for a drill" : ""} by {m.switch.by} on {stamp(m.switch.at)}.</b> {m.switch.confirmed ? `${m.switch.confirmed.by} confirmed that it stopped.` : "Nobody has confirmed yet that it stopped."}
+        </div>
+      )}
       <div className="mi-two">
         <div className="mi-col">
           <section className="mi-card" aria-labelledby="mi-tier-h">
@@ -90,26 +95,12 @@ export default function ModelPage() {
 
           <Record d={d} editing={panel === "edit"} onEdit={() => setPanel("edit")} onCancel={() => setPanel(null)} onSaved={saved} />
 
-          {!isRule && (
-            <section className="mi-card" aria-labelledby="mi-off-h">
-              <div className="mi-row"><h2 id="mi-off-h" className="mi-h2">Switch-off tests</h2>{panel !== "test" && <button type="button" className="sp-btn" onClick={() => setPanel("test")}>Record a test</button>}</div>
-              <p className="mi-soft" style={{ marginTop: 6 }}>Halvor records these tests. It does not switch a model off for you.</p>
-              {panel === "test" && <SwitchTestForm id={m.id} today={d.today} onSaved={saved} onCancel={() => setPanel(null)} />}
-              {d.tests.length === 0 ? <p className="mi-text" style={{ marginTop: 12 }}>No test on record.</p> : (
-                <ul className="mi-hist">
-                  {d.tests.map((t) => (
-                    <li key={t.id}><b className={t.result === "Pass" ? "mi-check is-good" : "mi-bad"} style={{ fontWeight: 500 }}>{t.result}</b> on {day(t.tested_on)}, by {t.tested_by}{t.minutes_to_stop !== null ? `, stopped in ${t.minutes_to_stop} min` : ""}
-                      {[t.how, t.notes, t.stopped === false && "It did not stop.", t.nothing_calls === false && "Something still called it.", t.fallback_worked === false && "The fallback did not work."].filter(Boolean).map((x) => <div key={x as string} className="mi-soft">{x}</div>)}</li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          )}
+          {!isRule && <SwitchOff d={d} panel={panel} setPanel={setPanel} onSaved={saved} onStale={() => q.refetch()} />}
 
           <History d={d} />
           <div className="mi-row">
             <ErrorLine>{err}</ErrorLine>
-            {!m.decision && d.tests.length === 0 && <Delete onYes={remove} />}
+            {!m.decision && d.tests.length === 0 && !d.events.some((e) => e.kind === "gateway") && !m.switch && <Delete onYes={remove} />}
           </div>
         </div>
 
@@ -192,35 +183,4 @@ function Delete({ onYes }: { onYes: () => void }) {
   const [sure, setSure] = useState(false);
   if (!sure) return <button type="button" className="sp-link" onClick={() => setSure(true)}>Added by mistake? Delete this entry</button>;
   return <span className="flex items-center gap-2 flex-wrap mi-text">Delete it for good? <button type="button" className="sp-btn" onClick={onYes}>Yes, delete</button><button type="button" className="sp-btn" onClick={() => setSure(false)}>Keep it</button></span>;
-}
-
-function History({ d }: { d: Detail }) {
-  const label = (k: string) => (k === "scores" ? "Risk score" : d.lists.fields.find((f) => f.key === k)?.label);
-  const stamp = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
-  const lines = [
-    ...d.decisions.map((t) => ({
-      at: t.created_at, who: t.account_email, extra: `Why: ${t.reason}`,
-      text: t.action === "Changed" ? `${t.decided_by} changed the tier to ${t.tier_after}. The score gave ${t.calc_tier}.` : `${t.decided_by} approved ${t.tier_after}${t.action === "Imported" ? ` on ${day(t.decided_on)}, as recorded in the workbook` : ""}.`,
-    })),
-    ...d.events.map((e) => {
-      const x = e.detail as { changes?: Record<string, unknown>; now?: { score: number; tier: string }; by?: string; result?: string; tested_on?: string; file?: string };
-      const fields = x.changes ? Object.keys(x.changes).map(label).filter(Boolean).join(", ") : "";
-      const text = e.kind === "added" ? "Added to the inventory."
-        : e.kind === "scored" ? `${x.by} scored it ${x.now?.score}, which gives ${x.now?.tier}.`
-        : e.kind === "switch_test" ? `Switch-off test recorded: ${x.result}, ${day(x.tested_on)}.`
-        : e.kind === "imported" ? (x.changes ? `Updated from ${x.file}: ${fields || "no fields"}.` : `Imported from ${x.file}.`)
-        : `Changed: ${fields}.`;
-      return { at: e.created_at, who: e.account_email, text, extra: "" };
-    }),
-  ].sort((a, b) => b.at.localeCompare(a.at));
-  const [all, setAll] = useState(false);
-  return (
-    <section className="mi-card" aria-labelledby="mi-hist-h">
-      <h2 id="mi-hist-h" className="mi-h2">History</h2>
-      <ul className="mi-hist">
-        {(all ? lines : lines.slice(0, 8)).map((l, i) => <li key={i}>{l.text}{l.extra && <div className="mi-soft">{l.extra}</div>}<div className="mi-soft">{stamp(l.at)}{l.who ? `, signed in as ${l.who}` : ""}</div></li>)}
-      </ul>
-      {lines.length > 8 && !all && <button type="button" className="sp-link" onClick={() => setAll(true)}>Show all {lines.length}</button>}
-    </section>
-  );
 }
