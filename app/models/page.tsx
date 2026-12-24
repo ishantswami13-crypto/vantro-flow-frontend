@@ -8,8 +8,8 @@ import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PillSelect, downloadCsv } from "@/components/command/Charts";
-import { DownloadButton, ErrorLine, LoadProblem, ModelsShell, TierTag } from "@/components/models/ui";
-import { count, useOverview, type Model } from "@/lib/modelInventory";
+import { DownloadButton, ErrorLine, LoadProblem, ModelRow, ModelRowHead, ModelsShell } from "@/components/models/ui";
+import { count, csvCell as guard, useOverview } from "@/lib/modelInventory";
 
 export default function ModelsPage() {
   return <Suspense><Inventory /></Suspense>;
@@ -102,32 +102,15 @@ function Inventory() {
 
           <div className="mi-row" style={{ marginBottom: -8 }}>
             <span className="mi-soft" role="status">{filtered ? `${shown.length} of ${count(d.models.length, "entry", "entries")}` : count(d.models.length, "entry", "entries")}{s.rules > 0 && !filtered ? `, of which ${count(s.rules, "is a fixed rule", "are fixed rules")}` : ""}{f.type ? `, ${f.type} only` : ""}{filtered && <> · <button type="button" className="sp-link" onClick={() => { setText(""); router.replace("/models", { scroll: false }); }}>Clear filters</button></>}</span>
-            <button type="button" className="sp-link" onClick={exportCsv}>Download this list (CSV)</button>
+            <span className="flex gap-4 flex-wrap"><Link href="/models/as-of" className="sp-link">See a past date</Link><button type="button" className="sp-link" onClick={exportCsv}>Download this list (CSV)</button></span>
           </div>
           <div className="mi-table">
-            <div className="mi-tr mi-th" aria-hidden="true"><span>Model</span><span className="mi-c-type">Type</span><span>Risk tier</span><span>Status</span><span className="mi-c-owner">Owner</span><span>To do</span></div>
-            {shown.map((m) => <Row key={m.id} m={m} />)}
+            <ModelRowHead />
+            {shown.map((m) => <ModelRow key={m.id} m={m} />)}
             {shown.length === 0 && <div className="mi-empty">No model matches these filters.</div>}
           </div>
         </>
       )}
     </ModelsShell>
-  );
-}
-
-// A cell that starts with = + - or @ would run as a formula in Excel.
-const guard = (v: string | null | undefined) => (v && /^[=+\-@\t]/.test(v) ? `'${v}` : v || "");
-
-function Row({ m }: { m: Model }) {
-  const todo = [m.missing.length ? `${m.missing.length} missing` : "", m.attention.length ? `${m.attention.length} to fix` : ""].filter(Boolean);
-  return (
-    <Link href={`/models/${m.id}`} className="mi-tr">
-      <span className="min-w-0"><span className="mi-name">{m.name}</span><span className="mi-sub">{[m.model_ref, m.business_area].filter(Boolean).join(" · ")}</span></span>
-      <span className="mi-c-type">{m.kind === "Rule" ? "Fixed rule" : m.model_type || "Not set"}</span>
-      <span><TierTag tier={m.tier} approved={m.tier_approved} /></span>
-      <span className="mi-c-status">{m.status}</span>
-      <span className="mi-c-owner truncate">{m.owner || <span className="mi-bad">Not named</span>}</span>
-      <span className="mi-c-todo">{todo.length ? todo.map((t) => <span key={t} style={{ display: "block" }}>{t}</span>) : <span className="mi-check is-good">Complete</span>}</span>
-    </Link>
   );
 }

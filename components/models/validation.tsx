@@ -1,0 +1,133 @@
+"use client";
+
+// Validations and findings of one model. A finished validation is a record and
+// cannot be edited; only when it was reported is added later. Findings stay
+// open until a named person says how they were fixed, or why the risk is taken.
+
+import { useState } from "react";
+import Link from "next/link";
+import { QuickForm, YesNo, type QuickField } from "@/components/models/forms";
+import { Labelled } from "@/components/models/ui";
+import { count, day, modelsApi, type Changed, type Detail, type Finding, type Validation } from "@/lib/modelInventory";
+
+export type TabProps = { d: Detail; onSaved: (r: Changed) => void };
+type Draft = { title: string; severity: string; owner: string; due_on: string };
+const NEW: Draft = { title: "", severity: "Medium", owner: "", due_on: "" };
+
+export function ValidationTab({ d, onSaved }: TabProps) {
+  const [adding, setAdding] = useState(false);
+  const { validations, findings } = d.model.life;
+  return (
+    <>
+      <section className="mi-card" aria-labelledby="mi-val-h">
+        <div className="mi-row"><h2 id="mi-val-h" className="mi-h2">Validations</h2>{!adding && <button type="button" className="sp-go" onClick={() => setAdding(true)}>Record a validation</button>}</div>
+        {adding && <ValidationForm d={d} onSaved={(r) => { setAdding(false); onSaved(r); }} onCancel={() => setAdding(false)} />}
+        {!validations.length && !adding && <p className="mi-text" style={{ marginTop: 10 }}>None on record{d.model.last_validated_on ? `. The inventory says it was last validated on ${day(d.model.last_validated_on)}` : ""}. Record who checked the model, what they found and whether it is fit for use.</p>}
+        <ul className="mi-hist">{validations.map((v) => <ValidationRow key={v.id} v={v} d={d} onSaved={onSaved} />)}</ul>
+      </section>
+      <Findings d={d} findings={findings} onSaved={onSaved} />
+    </>
+  );
+}
+
+function ValidationRow({ v, d, onSaved }: TabProps & { v: Validation }) {
+  const [open, setOpen] = useState(false);
+  const due = plusMonths(v.finished_on, 3);
+  return (
+    <li>
+      <div className="mi-row" style={{ alignItems: "flex-start" }}>
+        <div className="min-w-0" style={{ flex: "1 1 300px" }}>
+          <b className={v.outcome === "Not fit for use" ? "mi-bad" : undefined} style={{ fontWeight: 500 }}>{v.outcome}</b>, {day(v.finished_on)}{v.version && `, version ${v.version}`}
+          <div className="mi-soft">{v.reason}. By {v.validator}{v.independent ? ", independent" : <>, <span className="mi-bad">not independent</span></>}.</div>
+          <p className="mi-text" style={{ marginTop: 6, whiteSpace: "pre-line" }}>{v.summary}</p>
+          {v.evidence && <div className="mi-soft" style={{ marginTop: 4 }}>Evidence: {v.evidence}</div>}
+          <div className="mi-soft" style={{ marginTop: 6 }}>{v.reported_on ? `Reported to ${v.reported_to} on ${day(v.reported_on)}.` : <span className={due < d.today ? "mi-bad" : undefined}>{due < d.today ? `Not reported. It was due by ${day(due)}.` : `Report it to the committee by ${day(due)}.`}</span>}</div>
+        </div>
+        <div className="flex gap-2 flex-wrap">
+          {!v.reported_on && !open && <button type="button" className="sp-btn" onClick={() => setOpen(true)}>Mark as reported</button>}
+          <Link className="sp-btn" href={`/models/${d.model.id}/validations/${v.id}`}>Written report</Link>
+        </div>
+      </div>
+      {open && <QuickForm submit="Save" onCancel={() => setOpen(false)} start={{ reported_on: d.today }} onSubmit={async (b) => onSaved(await modelsApi.reported(v.id, b))}
+        fields={[{ key: "reported_on", label: "Reported on", type: "date", required: true, max: d.today }, { key: "reported_to", label: "Reported to", required: true, hint: "The risk committee, the model risk committee or its delegate." }]} />}
+    </li>
+  );
+}
+
+/** The same date n months on, or the last day of a shorter month. */
+export function plusMonths(iso: string, n: number): string {
+  const [y, m, dd] = iso.split("-").map(Number);
+  const last = new Date(Date.UTC(y, m + n, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1 + n, Math.min(dd, last))).toISOString().slice(0, 10);
+}
+
+function ValidationForm({ d, onSaved, onCancel }: { d: Detail; onSaved: (r: Changed) => void; onCancel: () => void }) {
+  const [independent, setIndependent] = useState<boolean | null>(null);
+  const [list, setList] = useState<Draft[]>([]);
+  const put = (i: number, k: keyof Draft) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setList(list.map((f, j) => (j === i ? { ...f, [k]: e.target.value } : f)));
+  const fields: QuickField[] = [
+    { key: "outcome", label: "Outcome", type: "choice", options: d.lists.outcomes, required: true }, { key: "reason", label: "Why it was validated", type: "choice", options: d.lists.reasons, required: true },
+    { key: "finished_on", label: "Finished on", type: "date", required: true, max: d.today }, { key: "version", label: "Version" }, { key: "validator", label: "Validator", required: true },
+    { key: "evidence", label: "Where the evidence is" }, { key: "summary", label: "What was checked, and the result", type: "long", required: true, wide: true },
+  ];
+  return (
+    <QuickForm fields={fields} start={{ finished_on: d.today, version: d.model.version || "", validator: d.model.validator || "" }} submit="Record the validation" onCancel={onCancel} ready={independent !== null && list.every((f) => f.title.trim())}
+      onSubmit={async (b) => onSaved(await modelsApi.addValidation(d.model.id, { ...b, independent, findings: list }))}>
+      <div style={{ marginTop: 14 }}><YesNo label="Is the validator independent of the people who build, own and use the model?" value={independent} onChange={setIndependent} /></div>
+      <div className="mi-group">
+        <div className="mi-row"><h3 className="mi-h3" style={{ margin: 0 }}>Findings</h3><button type="button" className="sp-btn" onClick={() => setList([...list, { ...NEW }])}>Add a finding</button></div>
+        {!list.length && <p className="mi-soft" style={{ marginTop: 8 }}>Any outcome other than &ldquo;Fit for use&rdquo; needs at least one.</p>}
+        {list.map((f, i) => (
+          <div key={i} className="mi-form mi-item" role="group" aria-label={`Finding ${i + 1}`}>
+            <Labelled label={`Finding ${i + 1}`} required wide>{(id) => <input id={id} value={f.title} maxLength={300} onChange={put(i, "title")} />}</Labelled>
+            <Labelled label="Severity">{(id) => <select id={id} value={f.severity} onChange={put(i, "severity")}>{d.lists.severity.map((s) => <option key={s}>{s}</option>)}</select>}</Labelled>
+            <Labelled label="Owner">{(id) => <input id={id} value={f.owner} maxLength={300} onChange={put(i, "owner")} />}</Labelled>
+            <Labelled label="Fix by">{(id) => <input id={id} type="date" value={f.due_on} onChange={put(i, "due_on")} />}</Labelled>
+            <div style={{ alignSelf: "end" }}><button type="button" className="sp-btn" onClick={() => setList(list.filter((_, j) => j !== i))}>Remove</button></div>
+          </div>
+        ))}
+      </div>
+      <p className="mi-soft" style={{ marginTop: 14 }}>A recorded validation cannot be edited. To correct one, record another.</p>
+    </QuickForm>
+  );
+}
+
+function Findings({ d, findings, onSaved }: TabProps & { findings: Finding[] }) {
+  const [adding, setAdding] = useState(false);
+  const [all, setAll] = useState(false);
+  const open = findings.filter((f) => f.status === "Open"), closed = findings.length - open.length;
+  return (
+    <section className="mi-card" aria-labelledby="mi-find-h">
+      <div className="mi-row"><h2 id="mi-find-h" className="mi-h2">{open.length ? `${count(open.length, "open finding")}` : "No open findings"}</h2>{!adding && <button type="button" className="sp-btn" onClick={() => setAdding(true)}>Raise a finding</button>}</div>
+      {adding && <QuickForm submit="Raise it" onCancel={() => setAdding(false)} start={{ raised_on: d.today }} onSubmit={async (b) => { onSaved(await modelsApi.addFinding(d.model.id, b)); setAdding(false); }} fields={[
+        { key: "title", label: "What is wrong", required: true, wide: true }, { key: "source", label: "Where it came from", type: "choice", options: d.lists.sources.filter((s) => s !== "Validation"), required: true }, { key: "severity", label: "Severity", type: "choice", options: d.lists.severity, required: true },
+        { key: "raised_on", label: "Found on", type: "date", required: true, max: d.today }, { key: "raised_by", label: "Raised by", required: true }, { key: "owner", label: "Who will fix it" }, { key: "due_on", label: "Fix by", type: "date" }, { key: "detail", label: "Details", type: "long", wide: true }]} />}
+      <ul className="mi-hist">{(all ? findings : open).map((f) => <FindingRow key={f.id} f={f} d={d} onSaved={onSaved} />)}</ul>
+      {closed > 0 && <button type="button" className="sp-link" onClick={() => setAll(!all)}>{all ? "Hide closed" : `Show ${closed} closed`}</button>}
+    </section>
+  );
+}
+
+function FindingRow({ f, d, onSaved }: TabProps & { f: Finding }) {
+  const [act, setAct] = useState<"edit" | "Fixed" | "Risk accepted" | "Open" | null>(null);
+  const isOpen = f.status === "Open", late = isOpen && !!f.due_on && f.due_on < d.today;
+  const send = async (b: Record<string, unknown>) => { onSaved(await modelsApi.updateFinding(f.id, b)); setAct(null); };
+  const why = { Fixed: ["How it was fixed, and where the evidence is", "Close as fixed"], "Risk accepted": ["Why the risk is acceptable", "Accept the risk"], Open: ["Why it is open again", "Open it again"] } as const;
+  return (
+    <li>
+      <div className="mi-row" style={{ alignItems: "flex-start" }}>
+        <div className="min-w-0" style={{ flex: "1 1 300px" }}>
+          <b style={{ fontWeight: 500 }}>{f.title}</b>
+          <div className="mi-soft"><span className={f.severity === "High" ? "mi-bad" : undefined}>{f.severity}</span> · {f.source}, {day(f.raised_on)}, by {f.raised_by}</div>
+          {f.detail && <p className="mi-text" style={{ marginTop: 4, whiteSpace: "pre-line" }}>{f.detail}</p>}
+          {isOpen ? <div className="mi-soft" style={{ marginTop: 4 }}>{f.owner || <span className="mi-bad">No owner</span>} · {f.due_on ? <span className={late ? "mi-bad" : undefined}>{late ? `was due ${day(f.due_on)}` : `due ${day(f.due_on)}`}</span> : <span className="mi-bad">No due date</span>}</div>
+            : <div className="mi-soft" style={{ marginTop: 4 }}>{f.status} by {f.closed_by} on {day(f.closed_on)}. {f.closing_note}</div>}
+        </div>
+        {!act && <div className="flex gap-2 flex-wrap">{isOpen ? <><button type="button" className="sp-btn" onClick={() => setAct("edit")}>Edit</button><button type="button" className="sp-btn" onClick={() => setAct("Risk accepted")}>Accept risk</button><button type="button" className="sp-btn" onClick={() => setAct("Fixed")}>Fixed</button></> : <button type="button" className="sp-btn" onClick={() => setAct("Open")}>Open again</button>}</div>}
+      </div>
+      {act === "edit" && <QuickForm submit="Save" onCancel={() => setAct(null)} start={{ title: f.title, severity: f.severity, owner: f.owner || "", due_on: f.due_on || "", detail: f.detail || "" }} onSubmit={send}
+        fields={[{ key: "title", label: "What is wrong", required: true, wide: true }, { key: "severity", label: "Severity", type: "choice", options: d.lists.severity, required: true }, { key: "owner", label: "Who will fix it" }, { key: "due_on", label: "Fix by", type: "date" }, { key: "detail", label: "Details", type: "long", wide: true }]} />}
+      {act && act !== "edit" && <QuickForm key={act} submit={why[act][1]} onCancel={() => setAct(null)} onSubmit={(b) => send({ ...b, status: act })} fields={[{ key: "closed_by", label: "Who is deciding", required: true }, { key: "closing_note", label: why[act][0], type: "long", required: true }]} />}
+    </li>
+  );
+}

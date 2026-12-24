@@ -7,11 +7,12 @@ import React, { useId, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import DashboardLayout from "@/components/layout/DashboardLayout";
-import { modelsApi, type AnyTier, type Field } from "@/lib/modelInventory";
+import { modelsApi, type AnyTier, type Field, type Model } from "@/lib/modelInventory";
 import "@/app/models/models.css";
 
 const TABS = [
   { href: "/models", label: "Inventory" },
+  { href: "/models/reviews", label: "Reviews" },
   { href: "/models/gaps", label: "RBI gap tracker" },
   { href: "/models/settings", label: "Settings" },
 ];
@@ -107,4 +108,24 @@ export function DownloadButton({ what, children, primary = false, onError }: { w
     try { await (what === "report" ? modelsApi.downloadReport() : modelsApi.downloadTemplate()); } catch (e) { onError((e as Error).message); } finally { setBusy(false); }
   };
   return <button type="button" className={primary ? "sp-go" : "sp-btn"} disabled={busy} onClick={go}>{busy ? "Preparing…" : children}</button>;
+}
+
+export function ModelRowHead() {
+  return <div className="mi-tr mi-th" aria-hidden="true"><span>Model</span><span className="mi-c-type">Type</span><span>Risk tier</span><span>Status</span><span className="mi-c-owner">Owner</span><span>To do</span></div>;
+}
+
+/** One line of the inventory. Without `link` it is a plain line, as on a past date. */
+export function ModelRow({ m, link = true }: { m: Model; link?: boolean }) {
+  const todo = [m.missing.length ? `${m.missing.length} missing` : "", m.attention.length ? `${m.attention.length} to fix` : ""].filter(Boolean);
+  const cells = (
+    <>
+      <span className="min-w-0"><span className="mi-name">{m.name}</span><span className="mi-sub">{[m.model_ref, m.business_area].filter(Boolean).join(" · ")}</span></span>
+      <span className="mi-c-type">{m.kind === "Rule" ? "Fixed rule" : m.model_type || "Not set"}</span>
+      <span><TierTag tier={m.tier} approved={m.tier_approved} /></span>
+      <span className="mi-c-status">{m.status}{m.switch && <span className="mi-bad" style={{ display: "block" }}>Switched off</span>}</span>
+      <span className="mi-c-owner truncate">{m.owner || <span className="mi-bad">Not named</span>}</span>
+      <span className="mi-c-todo">{todo.length ? todo.map((t) => <span key={t} style={{ display: "block" }}>{t}</span>) : <span className="mi-check is-good">Complete</span>}</span>
+    </>
+  );
+  return link ? <Link href={`/models/${m.id}`} className="mi-tr">{cells}</Link> : <div className="mi-tr">{cells}</div>;
 }

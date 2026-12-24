@@ -1,0 +1,116 @@
+"use client";
+
+// Performance checks of one model: upload its scores, compare them with a
+// reference sample. The server reads the file, keeps the results and drops the
+// rows.
+
+import { useRef, useState } from "react";
+import { QuickForm } from "@/components/models/forms";
+import { ErrorLine, Labelled } from "@/components/models/ui";
+import type { TabProps } from "@/components/models/validation";
+import { CHECK_WORD, count, day, modelsApi, type Check } from "@/lib/modelInventory";
+
+const two = (v: number | null) => (v === null ? "–" : v.toFixed(2));
+const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+const tone = (c: Check) => (c.state === "Over" ? "mi-bad" : c.state === "Within" ? "mi-check is-good" : undefined);
+
+export function PerformanceTab({ d, onSaved }: TabProps) {
+  const [adding, setAdding] = useState<"check" | "reference" | null>(null);
+  const checks = d.model.life.checks;
+  const latest = checks.find((c) => !c.is_reference);
+  const ref = checks.find((c) => c.id === latest?.reference_id);
+  const hasRef = checks.some((c) => c.is_reference);
+  return (
+    <section className="mi-card" aria-labelledby="mi-perf-h">
+      <div className="mi-row">
+        <h2 id="mi-perf-h" className="mi-h2">Performance checks</h2>
+        {!adding && <div className="flex gap-2 flex-wrap">{hasRef && <button type="button" className="sp-btn" onClick={() => setAdding("reference")}>New reference</button>}<button type="button" className="sp-go" onClick={() => setAdding(hasRef ? "check" : "reference")}>{hasRef ? "Check new scores" : "Add a reference sample"}</button></div>}
+      </div>
+      {!checks.length && !adding && <p className="mi-text" style={{ marginTop: 10 }}>Upload a CSV of scores to see if the model still sees the same kind of customers and still tells good from bad. Start with a reference, such as the sample it was built on. Halvor keeps the results and not the rows.</p>}
+      {hasRef && !latest && !adding && <p className="mi-text" style={{ marginTop: 10 }}>The reference is ready. Check newer scores against it.</p>}
+      {adding && <CheckForm key={adding} d={d} reference={adding === "reference"} onCancel={() => setAdding(null)} onSaved={(r) => { setAdding(null); onSaved(r); }} />}
+      {latest && (
+        <>
+          <p style={{ marginTop: 14, fontSize: 15 }}><b className={tone(latest)} style={{ fontWeight: 500, fontSize: 15 }}>{CHECK_WORD[latest.state]}</b></p>
+          <p className="mi-soft">{latest.label}, data up to {day(latest.data_to)}, {latest.result.rows.toLocaleString("en-IN")} scores.</p>
+          {latest.result.reasons.map((r) => <p key={r} className="mi-text" style={{ marginTop: 6 }}>{r}</p>)}
+          <dl className="mi-dl mi-three" style={{ marginTop: 18 }}>
+            <div><dt>Shift in scores (PSI)</dt><dd>{two(latest.result.psi)}<span className="mi-soft">, watch from {latest.limits.psiWatch}, limit {latest.limits.psiOver}</span></dd></div>
+            <div><dt>Tells good from bad (Gini)</dt><dd>{two(latest.result.gini)}{ref && <span className="mi-soft">, reference {two(ref.result.gini)}</span>}</dd></div>
+            <div><dt>Widest gap (KS)</dt><dd>{two(latest.result.ks)}{ref && <span className="mi-soft">, reference {two(ref.result.ks)}</span>}</dd></div>
+          </dl>
+          {latest.result.powerNote && <p className="mi-soft" style={{ marginTop: 8 }}>Gini and KS: {latest.result.powerNote}</p>}
+          {ref && <Spread latest={latest} reference={ref} />}
+        </>
+      )}
+      {checks.length > 0 && (
+        <div className="mi-group">
+          <h3 className="mi-h3">All checks</h3>
+          <div className="mi-scroll"><table className="mi-grid">
+            <thead><tr><th>Sample</th><th>Data up to</th><th>Scores</th><th>PSI</th><th>Gini</th><th>KS</th><th>Result</th></tr></thead>
+            <tbody>{checks.map((c) => <tr key={c.id}><td>{c.label}<span className="mi-soft" style={{ display: "block" }}>by {c.run_by}</span></td><td>{day(c.data_to)}</td><td>{c.result.rows.toLocaleString("en-IN")}</td><td>{two(c.result.psi)}</td><td>{two(c.result.gini)}</td><td>{two(c.result.ks)}</td><td className={tone(c)}>{CHECK_WORD[c.state]}</td></tr>)}</tbody>
+          </table></div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Where the scores fall now, next to the reference, over the reference's own bands. */
+function Spread({ latest, reference }: { latest: Check; reference: Check }) {
+  const [at, setAt] = useState<number | null>(null);
+  const a = reference.result.spread, b = latest.result.spread, e = reference.result.edges;
+  const top = Math.max(...a, ...b, 0.01);
+  const num = (v: number) => Number(v.toPrecision(4)).toLocaleString("en-IN");
+  const band = (i: number) => (!e.length ? "All" : i === 0 ? `up to ${num(e[0])}` : i === e.length ? `over ${num(e[i - 1])}` : `${num(e[i - 1])} to ${num(e[i])}`);
+  return (
+    <figure className="mi-spread">
+      <figcaption className="mi-row"><span className="mi-h3" style={{ margin: 0 }}>Share of scores in each band</span><span className="mi-legend"><i className="is-ref" />{reference.label}<i className="is-now" />{latest.label}</span></figcaption>
+      <div className="mi-bars" onMouseLeave={() => setAt(null)}>
+        {a.map((x, i) => (
+          <div key={i} className="mi-band" tabIndex={0} role="img" aria-label={`Scores ${band(i)}: reference ${pct(x)}, latest ${pct(b[i])}`} onMouseEnter={() => setAt(i)} onFocus={() => setAt(i)} onBlur={() => setAt(null)}>
+            <span className="is-ref" style={{ height: `${(x / top) * 100}%` }} /><span className="is-now" style={{ height: `${(b[i] / top) * 100}%` }} />
+          </div>
+        ))}
+      </div>
+      <div className="mi-axis"><span>Lowest scores</span><span>Highest scores</span></div>
+      <p className="mi-soft" aria-hidden="true" style={{ minHeight: 19 }}>{at === null ? "Point at a band to see its numbers." : `Scores ${band(at)}: ${pct(a[at])} in the reference, ${pct(b[at])} now.`}</p>
+    </figure>
+  );
+}
+
+function CheckForm({ d, reference, onSaved, onCancel }: TabProps & { reference: boolean; onCancel: () => void }) {
+  const [file, setFile] = useState<File | null>(null);
+  const [cols, setCols] = useState<string[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const seq = useRef(0);
+  const guess = (list: string[], re: RegExp) => list.find((h) => re.test(h)) || "";
+  const pick = async (f: File | null) => {
+    const n = ++seq.current;
+    setFile(f); setCols(null); setErr(null);
+    if (!f) return;
+    try { const r = await modelsApi.checkColumns(d.model.id, f); if (n === seq.current) setCols(r.headings.filter(Boolean)); } catch (x) { if (n === seq.current) setErr((x as Error).message); }
+  };
+  const SAFER = "A safer customer", RISKIER = "A riskier customer";
+  return (
+    <div className="mi-decide">
+      <Labelled label={reference ? "Reference sample (CSV)" : "New scores (CSV)"} required hint="One row per customer, with a score. Add a column with 1 for those that went bad and 0 for the rest, if you know it. Leave out names, phone numbers and ID numbers: they are not needed. Up to 20 MB.">
+        {(id) => <input id={id} type="file" accept=".csv,.txt,text/csv" style={{ height: "auto" }} onChange={(e) => pick(e.target.files?.[0] || null)} />}
+      </Labelled>
+      <ErrorLine>{err}</ErrorLine>
+      {!cols && <div className="mi-buttons"><button type="button" className="sp-btn" onClick={onCancel}>Cancel</button>{file && !err && <span className="mi-soft" role="status">Reading the headings…</span>}</div>}
+      {cols && file && (
+        <QuickForm submit={reference ? "Save as the reference" : "Run the check"} busyText="Checking…" onCancel={onCancel} start={{ score: guess(cols, /score/i), outcome: guess(cols, /bad|default|outcome|npa/i), psiWatch: "0.1", psiOver: "0.25", giniDrop: "0.1" }}
+          onSubmit={async ({ safer, ...b }) => onSaved(await modelsApi.addCheck(d.model.id, file, { ...b, ...(reference ? { reference: "true", higher_is_safer: String(safer === SAFER) } : {}) }))}
+          fields={[
+            { key: "score", label: "Column with the score", type: "choice", options: cols, required: true }, { key: "outcome", label: "Column with the outcome", type: "choice", options: cols, hint: "Leave it on Choose if there is none. Then only the shift is checked." },
+            { key: "label", label: "Name of this sample", required: true, length: 120, hint: reference ? "For example: build sample, 2024" : "For example: October to December 2026" }, { key: "data_to", label: "Last date in the data", type: "date", required: true, max: d.today }, { key: "run_by", label: "Your name", required: true },
+            ...(reference ? [{ key: "safer", label: "A higher score means", type: "choice" as const, options: [SAFER, RISKIER], required: true }, { key: "psiWatch", label: "Watch from this PSI", required: true }, { key: "psiOver", label: "PSI limit", required: true }, { key: "giniDrop", label: "Largest allowed fall in Gini", required: true, hint: "The starting limits are common practice in credit scoring. The RBI gives none, so use your own policy's." }] : []),
+          ]}>
+          {file.size > 5e6 && <p className="mi-soft" style={{ marginTop: 10 }}>This is a large file, so it can take a few seconds.</p>}
+        </QuickForm>
+      )}
+      {reference && d.model.life.checks.some((c) => c.is_reference) && <p className="mi-soft" style={{ marginTop: 10 }}>New checks will use this reference. {count(d.model.life.checks.length, "older line")} stay{d.model.life.checks.length === 1 ? "s" : ""} as recorded.</p>}
+    </div>
+  );
+}
