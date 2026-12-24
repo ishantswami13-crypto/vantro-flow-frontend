@@ -29,6 +29,10 @@ export const V32_APPS_NAV_ITEMS: PrimaryNavItem[] = [
   { href: "/payables",  label: "Supplier run",  icon: IconBill },
 ];
 
+// Shown first under Apps, only where the server has the model inventory
+// switched on (lib/modelInventory.ts, useModelInventoryOn).
+export const MODELS_NAV_ITEM: PrimaryNavItem = { href: "/models", label: "Model inventory", icon: IconMemory };
+
 // Under Spaces, after the business itself.
 export const V32_SECONDARY_NAV_ITEMS: PrimaryNavItem[] = [
   { href: "/sources", label: "Data sources", icon: IconSources },

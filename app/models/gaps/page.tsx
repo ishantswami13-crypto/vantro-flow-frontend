@@ -1,0 +1,99 @@
+"use client";
+
+// RBI gap tracker: one line per requirement in the guidance, with its
+// paragraph, an owner, a due date, the evidence, and what the inventory shows
+// about it right now.
+
+import { useState } from "react";
+import Link from "next/link";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { DownloadButton, ErrorLine, Labelled, LoadProblem, ModelsShell, groupBy } from "@/components/models/ui";
+import { day, modelsApi, type Gap } from "@/lib/modelInventory";
+
+const open = (g: Gap) => g.status !== "Done" && g.status !== "Not applicable";
+const VIEWS: { key: string; label: string; keep: (g: Gap, today: string) => boolean }[] = [
+  { key: "all", label: "All", keep: () => true },
+  { key: "open", label: "Open", keep: open },
+  { key: "overdue", label: "Overdue", keep: (g, t) => open(g) && !!g.due_on && g.due_on < t },
+  { key: "owner", label: "No owner", keep: (g) => open(g) && !g.owner },
+  { key: "done", label: "Done or not applicable", keep: (g) => !open(g) },
+];
+const tone = (c: string) => (c === "Done" || c === "On time" ? "is-good" : c === "Overdue" || c === "No evidence" || c === "Say why" ? "is-bad" : "");
+
+export default function GapsPage() {
+  const q = useQuery({ queryKey: ["model-inventory-gaps"], queryFn: modelsApi.gaps, retry: 1 });
+  const [view, setView] = useState("all");
+  const [editing, setEditing] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const d = q.data;
+  const v = VIEWS.find((x) => x.key === view)!;
+  const shown = (d?.gaps || []).filter((g) => v.keep(g, d!.today) || g.key === editing);
+
+  return (
+    <ModelsShell title="RBI gap tracker" actions={<DownloadButton what="report" onError={setErr}>Board report (PDF)</DownloadButton>}
+      note={<>Each requirement in the RBI guidance of 3 December 2026, in our words, with its paragraph. {d && <a href={d.rbi.url} target="_blank" rel="noopener noreferrer" className="sp-link" style={{ fontSize: "inherit" }}>Read the original</a>}</>}>
+      <ErrorLine>{err}</ErrorLine>
+      {q.isLoading && <p className="mi-soft" role="status">Loading…</p>}
+      {q.isError && <LoadProblem error={q.error} retry={() => q.refetch()} />}
+      {d && (
+        <>
+          <p className="mi-text">{d.totals.done} of {d.totals.total} done, {d.totals.open} open{d.totals.overdue ? <>, <span className="mi-bad">{d.totals.overdue} overdue</span></> : ""}{d.totals.noOwner ? `, ${d.totals.noOwner} with no owner` : ""}. The guidance gives no start date, so the due dates are yours to set.</p>
+          <div className="mi-pills" role="group" aria-label="Show">{VIEWS.map((x) => <button key={x.key} type="button" aria-pressed={view === x.key} onClick={() => { setView(x.key); setEditing(null); }}>{x.label} {d.gaps.filter((g) => x.keep(g, d.today)).length}</button>)}</div>
+          {groupBy(shown, (g) => g.area).map(([area, gaps]) => (
+            <section key={area} aria-label={area}>
+              <h2 className="mi-h3">{area}</h2>
+              <div className="mi-table">{gaps.map((g) => <Row key={g.key} g={g} statuses={d.statuses} isOpen={editing === g.key} toggle={() => setEditing(editing === g.key ? null : g.key)} />)}</div>
+            </section>
+          ))}
+          {shown.length === 0 && <div className="mi-table"><div className="mi-empty">Nothing here.</div></div>}
+          <p className="mi-soft">This is our short version, not legal advice. Completing it does not by itself make a lender compliant.</p>
+        </>
+      )}
+    </ModelsShell>
+  );
+}
+
+function Row({ g, statuses, isOpen, toggle }: { g: Gap; statuses: string[]; isOpen: boolean; toggle: () => void }) {
+  return (
+    <div className="mi-gap">
+      <button type="button" aria-expanded={isOpen} onClick={toggle}>
+        <span className="mi-para">Para {g.paragraph}</span>
+        <span className="mi-ask">{g.ask}</span>
+        <span className="mi-owner mi-soft">{g.owner || "No owner"}{g.due_on ? <><br />Due {day(g.due_on)}</> : ""}</span>
+        <span className={`mi-check ${tone(g.check)}`}>{g.status === "Not started" ? "Not started" : g.check}</span>
+      </button>
+      {g.live && <p className="mi-gap-live">Your inventory shows: {g.live.filter && g.live.count > 0 ? <Link href={`/models?${new URLSearchParams(g.live.filter)}`} className={g.live.bad ? "mi-bad" : undefined}>{g.live.count} {g.live.text}</Link> : `${g.live.count} ${g.live.text}`}</p>}
+      {isOpen && <Edit g={g} statuses={statuses} done={toggle} />}
+    </div>
+  );
+}
+
+function Edit({ g, statuses, done }: { g: Gap; statuses: string[]; done: () => void }) {
+  const qc = useQueryClient();
+  const [v, setV] = useState({ status: g.status, owner: g.owner || "", due_on: g.due_on || "", missing: g.missing || "", evidence: g.evidence || "" });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true); setErr(null);
+    try {
+      await modelsApi.updateGap(g.key, v);
+      await qc.invalidateQueries({ queryKey: ["model-inventory-gaps"] });
+      qc.invalidateQueries({ queryKey: ["model-inventory"], exact: true });
+      done();
+    } catch (x) { setErr((x as Error).message); setBusy(false); }
+  };
+  const need = v.status === "Done" && !v.evidence.trim() ? "Say where the evidence is, or it will show as No evidence." : v.status === "Not applicable" && !v.missing.trim() ? "Say why it does not apply." : null;
+  return (
+    <form onSubmit={save} className="mi-gap-edit">
+      <div className="mi-form">
+        <Labelled label="Status">{(id) => <select id={id} value={v.status} onChange={(e) => setV({ ...v, status: e.target.value })}>{statuses.map((s) => <option key={s}>{s}</option>)}</select>}</Labelled>
+        <Labelled label="Due date">{(id) => <input id={id} type="date" value={v.due_on} onChange={(e) => setV({ ...v, due_on: e.target.value })} />}</Labelled>
+        <Labelled label="Owner">{(id) => <input id={id} value={v.owner} maxLength={300} onChange={(e) => setV({ ...v, owner: e.target.value })} />}</Labelled>
+        <Labelled label={v.status === "Not applicable" ? "Why it does not apply" : "What is missing today"} wide>{(id) => <textarea id={id} rows={2} value={v.missing} maxLength={4000} onChange={(e) => setV({ ...v, missing: e.target.value })} />}</Labelled>
+        <Labelled label="Where the evidence is" wide hint={need || undefined}>{(id) => <textarea id={id} rows={2} value={v.evidence} maxLength={4000} onChange={(e) => setV({ ...v, evidence: e.target.value })} />}</Labelled>
+      </div>
+      <div className="mi-buttons"><button type="submit" className="sp-go" disabled={busy}>{busy ? "Saving…" : "Save"}</button><button type="button" className="sp-btn" onClick={done}>Cancel</button><ErrorLine>{err}</ErrorLine></div>
+    </form>
+  );
+}

@@ -1,0 +1,120 @@
+// Model inventory for regulated lenders: types and calls for
+// /api/model-inventory (backend lib/routes/modelInventory.js). Tiers, due
+// dates, missing fields and points to fix are worked out on the server.
+
+import { useQuery } from "@tanstack/react-query";
+import { authenticatedFetch, request } from "@/lib/api";
+
+export type Tier = "High" | "Medium" | "Low";
+export type AnyTier = Tier | "Not scored" | "Not needed";
+export type Calc = { score: number; tier: Tier; groups: Record<string, number>; forced: string | null };
+export type TierDecision = {
+  id: string; action: "Approved" | "Changed" | "Imported"; score: number; calc_tier: Tier; tier_before: Tier | null; tier_after: Tier;
+  reason: string; decided_by: string; decided_on: string; account_email: string | null; created_at: string;
+};
+export type FieldKey =
+  | "model_ref" | "name" | "version" | "kind" | "kind_reason" | "status" | "business_area" | "intended_use" | "model_type" | "source" | "vendor" | "vendor_contract"
+  | "customer_facing" | "customers_told" | "owner" | "developer" | "validator" | "approver" | "commissioned_on" | "last_validated_on" | "exception_ends_on" | "decommissioned_on"
+  | "inputs_from" | "feeds_into" | "fallback" | "switch_off_by" | "past_findings";
+export type Model = Record<FieldKey, string | null> & {
+  id: string; model_ref: string; name: string; status: string;
+  scores: number[] | null; scored_by: string | null; scored_on: string | null; score_note: string | null;
+  tier: AnyTier; tier_approved: boolean; calc: Calc | null; decision: TierDecision | null; route: string;
+  next_validation_on: string | null; last_switch_test_on: string | null; next_switch_test_on: string | null; tier_review_due: string | null;
+  missing: string[]; attention: string[]; created_at: string; updated_at: string;
+};
+export type Field = { key: FieldKey; heading: string; label: string; group: string; type: "short" | "long" | "choice" | "date"; max: number; required?: boolean; options?: string[] };
+export type Factor = { group: string; name: string; levels: string[] };
+export type Settings = {
+  months: Record<Tier, { validate: number; switchOff: number }>;
+  weights: { Materiality: number; Complexity: number; Other: number };
+  cutoffs: { High: number; Medium: number };
+  alwaysHigh: { decidesAndHarms: boolean; bigMoneyRegulated: boolean };
+  limits: { overdueValidation: number; exceptions: number; oneVendor: number };
+};
+export type Lists = {
+  status: string[]; types: string[]; tiers: Tier[]; results: string[]; gapStatus: string[]; fields: Field[]; factors: Factor[];
+  missing: string[]; missingField: Record<string, FieldKey | "tier">; checks: string[]; rbi: { title: string; date: string; url: string };
+};
+export type Limit = { key: string; name: string; count: number; of: number; now: number; limit: number; over: boolean; vendor?: string | null };
+export type Summary = { entries: number; models: number; rules: number; live: number; byTier: Record<string, number>; withMissing: number; missingFields: number; withAttention: number; missing: Record<string, number>; attention: Record<string, number>; limits: Limit[] };
+export type GapTotals = { total: number; open: number; done: number; notApplicable: number; overdue: number; noOwner: number; noDueDate: number };
+export type Gap = {
+  key: string; area: string; paragraph: string; ask: string; status: string; owner: string | null; due_on: string | null; missing: string | null; evidence: string | null; check: string;
+  live: { count: number; text: string; bad: boolean; filter: Record<string, string> | null } | null;
+};
+export type SwitchTest = { id: string; tested_on: string; how: string | null; stopped: boolean | null; nothing_calls: boolean | null; fallback_worked: boolean | null; minutes_to_stop: number | null; tested_by: string; result: string; notes: string | null };
+export type ModelEvent = { id: string; kind: string; detail: Record<string, unknown>; account_email: string | null; created_at: string };
+export type Overview = { today: string; models: Model[]; summary: Summary; settings: Settings; defaults: Settings; gapTotals: GapTotals; lists: Lists };
+export type Detail = { model: Model; settings: Settings; decisions: TierDecision[]; tests: SwitchTest[]; events: ModelEvent[]; lists: Lists; today: string };
+export type ImportPreview = {
+  rows: { line: number; model_ref: string; name: string; action: "new" | "update" | "same"; changed: string[]; scored: boolean; approval: Tier | null; warnings: string[] }[];
+  skipped: { line: number; model_ref: string | null; name: string | null; reason: string; problem?: boolean }[];
+  notes: string[]; settings: boolean; gaps: number; tests: number; counts: { new: number; update: number; same: number; skipped: number }; fingerprint?: string; applied?: boolean;
+};
+
+const API = "/api/model-inventory";
+const send = <T,>(method: string, path: string, body: unknown) => request<T>(`${API}${path}`, { method, body: JSON.stringify(body) });
+type Changed = Omit<Detail, "lists" | "today">;
+
+export const modelsApi = {
+  status: () => request<{ enabled: boolean; ready: boolean }>(`${API}/status`),
+  overview: () => request<Overview>(API),
+  get: (id: string) => request<Detail>(`${API}/models/${id}`),
+  create: (body: Partial<Record<FieldKey, string | null>>) => send<Changed>("POST", "/models", body),
+  update: (id: string, body: Partial<Record<FieldKey, string | null>>) => send<Changed>("PATCH", `/models/${id}`, body),
+  remove: (id: string) => request<{ success: boolean }>(`${API}/models/${id}`, { method: "DELETE" }),
+  score: (id: string, body: { scores: number[]; scored_by: string; score_note: string }) => send<Changed>("PUT", `/models/${id}/scores`, body),
+  decide: (id: string, body: { action: "approve" | "change"; tier?: Tier; decided_by: string; reason: string; seen: { score: number; tier: Tier } }) => send<Changed>("POST", `/models/${id}/tier-decision`, body),
+  switchTest: (id: string, body: Record<string, unknown>) => send<Changed>("POST", `/models/${id}/switch-tests`, body),
+  gaps: () => request<{ today: string; gaps: Gap[]; totals: GapTotals; statuses: string[]; rbi: Lists["rbi"] }>(`${API}/gaps`),
+  updateGap: (key: string, body: Partial<Pick<Gap, "status" | "owner" | "due_on" | "missing" | "evidence">>) => send<{ gap: Gap; totals: GapTotals }>("PATCH", `/gaps/${key}`, body),
+  saveSettings: (s: Settings) => send<{ settings: Settings }>("PUT", "/settings", s),
+  async importFile(file: File, fingerprint?: string): Promise<ImportPreview> {
+    const form = new FormData();
+    form.append("file", file);
+    if (fingerprint) form.append("fingerprint", fingerprint);
+    return readJson(await authenticatedFetch(`${API}/import${fingerprint ? "?apply=1" : ""}`, { method: "POST", body: form }));
+  },
+  downloadReport: () => download(`${API}/report`, "POST", "model-risk-report.pdf"),
+  downloadTemplate: () => download(`${API}/template`, "GET", "model-inventory-template.xlsx"),
+};
+
+async function readJson<T>(res: Response): Promise<T> {
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(data?.error || (res.status === 413 ? "The file is too large. The limit is 5 MB." : `Request failed (HTTP ${res.status}).`));
+  return data as T;
+}
+
+async function download(path: string, method: string, fallback: string) {
+  const res = await authenticatedFetch(path, { method });
+  if (!res.ok) await readJson(res);
+  const name = res.headers.get("content-disposition")?.match(/filename="([^"]+)"/)?.[1] || fallback;
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement("a");
+  a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Whether this account's server has the model inventory switched on. */
+export function useModelInventoryOn(): boolean {
+  const q = useQuery({ queryKey: ["model-inventory-status"], queryFn: modelsApi.status, staleTime: Infinity, retry: 1 });
+  return !!q.data?.enabled;
+}
+export const useOverview = () => useQuery({ queryKey: ["model-inventory"], queryFn: modelsApi.overview, staleTime: 15_000, retry: 1 });
+
+/** The same sum as calcScore() on the server, to show the result while scoring. The server's answer is the one that is saved. */
+export function previewScore(scores: (number | null)[], factors: Factor[], s: Settings): { score: number; tier: Tier } | null {
+  if (!scores.length || scores.some((x) => x === null)) return null;
+  const v = scores as number[];
+  const avg = (g: string) => { const l = v.filter((_, i) => factors[i].group === g); return l.reduce((a, b) => a + b, 0) / l.length; };
+  const total = avg("Materiality") * s.weights.Materiality + avg("Complexity") * s.weights.Complexity + avg("Other") * s.weights.Other;
+  const score = Math.round(((total - 1) / 2) * 100 + 1e-9);
+  const high = score >= s.cutoffs.High || (s.alwaysHigh.decidesAndHarms && v[0] === 3 && v[2] === 3) || (s.alwaysHigh.bigMoneyRegulated && v[1] === 3 && v[8] === 3);
+  return { score, tier: high ? "High" : score >= s.cutoffs.Medium ? "Medium" : "Low" };
+}
+
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "24 Dec 2026" from YYYY-MM-DD, with no time zone in between. */
+export const day = (iso: string | null | undefined) => (iso ? `${Number(iso.slice(8, 10))} ${MON[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}` : "");
+export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

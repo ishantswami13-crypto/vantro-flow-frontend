@@ -1,0 +1,133 @@
+"use client";
+
+// Model inventory: every model a lender relies on, its risk tier, what is
+// missing from its record and what needs fixing. Filters live in the address
+// so that the gap tracker can link to exactly the models it is talking about.
+
+import { Suspense, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { PillSelect, downloadCsv } from "@/components/command/Charts";
+import { DownloadButton, ErrorLine, LoadProblem, ModelsShell, TierTag } from "@/components/models/ui";
+import { count, useOverview, type Model } from "@/lib/modelInventory";
+
+export default function ModelsPage() {
+  return <Suspense><Inventory /></Suspense>;
+}
+
+function Inventory() {
+  const q = useOverview();
+  const router = useRouter();
+  const params = useSearchParams();
+  const [text, setText] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  const f = { status: params.get("status") || "", tier: params.get("tier") || "", type: params.get("type") || "", missing: params.get("missing") || "", attention: params.get("attention") || "" };
+  const set = (next: Partial<typeof f>) => {
+    const p = new URLSearchParams(Object.entries({ ...f, ...next }).filter(([, v]) => v));
+    router.replace(p.size ? `/models?${p}` : "/models", { scroll: false });
+  };
+  const d = q.data;
+
+  const shown = useMemo(() => {
+    const words = text.trim().toLowerCase();
+    const wanted = f.attention.split(",").filter(Boolean);
+    return (d?.models || []).filter((m) =>
+      (!f.status || m.status === f.status) && (!f.type || m.model_type === f.type)
+      && (!f.tier || (f.tier === "unapproved" ? !m.tier_approved && m.tier !== "Not scored" : m.tier === f.tier) && m.status !== "Decommissioned")
+      && (!f.missing || (f.missing === "any" ? m.missing.length > 0 : m.missing.includes(f.missing)))
+      && (!f.attention || (f.attention === "any" ? m.attention.length > 0 : m.attention.some((a) => wanted.includes(a))))
+      && (!words || [m.name, m.model_ref, m.owner, m.vendor, m.business_area].some((v) => v?.toLowerCase().includes(words))));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [d, text, params]);
+
+  const exportCsv = () => d && downloadCsv(`model-inventory-${d.today}`, [...d.lists.fields.map((x) => x.heading), "Risk tier", "Tier approved by", "Missing fields", "Points to fix"],
+    shown.map((m) => [...d.lists.fields.map((x) => guard(m[x.key])), m.tier, guard(m.tier_approved ? m.decision?.decided_by : ""), m.missing.join("; "), m.attention.join("; ")]));
+
+  const actions = d && d.models.length > 0 && (
+    <>
+      <DownloadButton what="report" onError={setErr}>Board report (PDF)</DownloadButton>
+      <Link href="/models/import" className="sp-btn">Import</Link>
+      <Link href="/models/new" className="sp-go">Add a model</Link>
+    </>
+  );
+  const s = d?.summary;
+  const filtered = !!(text || f.status || f.tier || f.type || f.missing || f.attention);
+  const stat = (n: number, label: string, on: boolean, next: Partial<typeof f>) => (
+    <button type="button" className="mi-stat" aria-pressed={on} onClick={() => set(on ? { tier: "", missing: "", attention: "" } : { status: "", type: "", tier: "", missing: "", attention: "", ...next })}><b>{n}</b><span>{label}</span></button>
+  );
+
+  return (
+    <ModelsShell title="Model inventory" actions={actions} note="Every model you rely on, how risky it is, who answers for it, and whether you can switch it off.">
+      <ErrorLine>{err}</ErrorLine>
+      {q.isLoading && <p className="mi-soft" role="status">Loading your inventory…</p>}
+      {q.isError && <LoadProblem error={q.error} retry={() => q.refetch()} />}
+
+      {d && d.models.length === 0 && (
+        <section className="mi-card">
+          <h2 className="mi-h2">Start your inventory</h2>
+          <p className="mi-text" style={{ marginTop: 6 }}>Begin with the models that decide who gets a loan, at what price, and who is called about a late payment. Bought models count too, such as credit bureau scores and fraud scores.</p>
+          <div className="mi-start">
+            <div><h3 className="mi-h2" style={{ fontSize: 14 }}>Fill in the workbook</h3><p className="mi-soft">Send it to the teams that own the models. It works in Excel, offline.</p><DownloadButton what="template" onError={setErr}>Download the template</DownloadButton></div>
+            <div><h3 className="mi-h2" style={{ fontSize: 14 }}>Import what you have</h3><p className="mi-soft">A filled-in template, or a CSV. You see every change before it is saved.</p><Link href="/models/import" className="sp-btn">Import a file</Link></div>
+            <div><h3 className="mi-h2" style={{ fontSize: 14 }}>Add one by hand</h3><p className="mi-soft">Only an ID and a name are needed to begin.</p><Link href="/models/new" className="sp-go">Add a model</Link></div>
+          </div>
+        </section>
+      )}
+
+      {d && s && d.models.length > 0 && (
+        <>
+          <div className="mi-stats">
+            {stat(s.byTier.High, "High risk", f.tier === "High", { tier: "High" })}
+            {stat(s.attention["Tier not approved by the risk team"], "Tiers waiting for approval", f.tier === "unapproved", { tier: "unapproved" })}
+            {stat(s.withMissing, `With missing fields (${s.missingFields} in all)`, f.missing === "any", { missing: "any" })}
+            {stat(s.withAttention, "With points to fix", f.attention === "any", { attention: "any" })}
+          </div>
+
+          {s.limits.some((l) => l.over) && (
+            <section className="mi-card" aria-label="Your limits">
+              <h2 className="mi-h2">Over your limits</h2>
+              {s.limits.filter((l) => l.over).map((l) => (
+                <p key={l.key} className="mi-text" style={{ marginTop: 8 }}>{l.name}{l.vendor ? ` (${l.vendor})` : ""}: <b className="mi-bad" style={{ fontWeight: 500 }}>{Math.round(l.now * 100)}%</b>, {l.count} of {l.of}. Your limit is {Math.round(l.limit * 100)}%.</p>
+              ))}
+            </section>
+          )}
+
+          <div className="mi-filters">
+            <input className="mi-search" type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Search name, ID, owner or vendor" aria-label="Search the inventory" />
+            <PillSelect label="Status" value={f.status} onChange={(v) => set({ status: v })} options={[{ value: "", label: "Any status" }, ...d.lists.status.map((v) => ({ value: v, label: v }))]} />
+            <PillSelect label="Risk tier" value={f.tier} onChange={(v) => set({ tier: v })} options={[{ value: "", label: "Any tier" }, ...[...d.lists.tiers, "Not scored"].map((v) => ({ value: v, label: v })), { value: "unapproved", label: "Waiting for approval" }]} />
+            <PillSelect label="Missing field" value={f.missing} onChange={(v) => set({ missing: v })} options={[{ value: "", label: "Missing: any or none" }, { value: "any", label: "Something missing" }, ...d.lists.missing.filter((k) => s.missing[k]).map((k) => ({ value: k, label: `No ${k.toLowerCase()} (${s.missing[k]})` }))]} />
+            <PillSelect label="Point to fix" value={f.attention} onChange={(v) => set({ attention: v })} options={[{ value: "", label: "To fix: any or none" }, { value: "any", label: "Something to fix" }, ...(f.attention.includes(",") ? [{ value: f.attention, label: f.attention.split(",").join(" or ") }] : []), ...d.lists.checks.filter((k) => s.attention[k]).map((k) => ({ value: k, label: `${k} (${s.attention[k]})` }))]} />
+          </div>
+
+          <div className="mi-row" style={{ marginBottom: -8 }}>
+            <span className="mi-soft" role="status">{filtered ? `${shown.length} of ${count(d.models.length, "entry", "entries")}` : count(d.models.length, "entry", "entries")}{s.rules > 0 && !filtered ? `, of which ${count(s.rules, "is a fixed rule", "are fixed rules")}` : ""}{f.type ? `, ${f.type} only` : ""}{filtered && <> · <button type="button" className="sp-link" onClick={() => { setText(""); router.replace("/models", { scroll: false }); }}>Clear filters</button></>}</span>
+            <button type="button" className="sp-link" onClick={exportCsv}>Download this list (CSV)</button>
+          </div>
+          <div className="mi-table">
+            <div className="mi-tr mi-th" aria-hidden="true"><span>Model</span><span className="mi-c-type">Type</span><span>Risk tier</span><span>Status</span><span className="mi-c-owner">Owner</span><span>To do</span></div>
+            {shown.map((m) => <Row key={m.id} m={m} />)}
+            {shown.length === 0 && <div className="mi-empty">No model matches these filters.</div>}
+          </div>
+        </>
+      )}
+    </ModelsShell>
+  );
+}
+
+// A cell that starts with = + - or @ would run as a formula in Excel.
+const guard = (v: string | null | undefined) => (v && /^[=+\-@\t]/.test(v) ? `'${v}` : v || "");
+
+function Row({ m }: { m: Model }) {
+  const todo = [m.missing.length ? `${m.missing.length} missing` : "", m.attention.length ? `${m.attention.length} to fix` : ""].filter(Boolean);
+  return (
+    <Link href={`/models/${m.id}`} className="mi-tr">
+      <span className="min-w-0"><span className="mi-name">{m.name}</span><span className="mi-sub">{[m.model_ref, m.business_area].filter(Boolean).join(" · ")}</span></span>
+      <span className="mi-c-type">{m.kind === "Rule" ? "Fixed rule" : m.model_type || "Not set"}</span>
+      <span><TierTag tier={m.tier} approved={m.tier_approved} /></span>
+      <span className="mi-c-status">{m.status}</span>
+      <span className="mi-c-owner truncate">{m.owner || <span className="mi-bad">Not named</span>}</span>
+      <span className="mi-c-todo">{todo.length ? todo.map((t) => <span key={t} style={{ display: "block" }}>{t}</span>) : <span className="mi-check is-good">Complete</span>}</span>
+    </Link>
+  );
+}

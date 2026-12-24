@@ -10,13 +10,14 @@ import { getUserContext, getGrantedFeatures, ROUTE_TO_FEATURE, type FeatureKey }
 import { CommandPalette, type SearchableRoute } from "./CommandPalette";
 import StarlaneMark from "@/components/brand/StarlaneMark";
 import { IdentityPicker } from "@/components/identity/IdentityPicker";
-import { V32_NAV_ITEMS, V32_APPS_NAV_ITEMS, V32_SECONDARY_NAV_ITEMS, V32_WORKSPACE_NAV_ITEMS, HISTORY_NAV_ITEM, HOME_NAV_ITEM, type PrimaryNavItem } from "@/lib/navigation";
+import { V32_NAV_ITEMS, V32_APPS_NAV_ITEMS, V32_SECONDARY_NAV_ITEMS, V32_WORKSPACE_NAV_ITEMS, HISTORY_NAV_ITEM, HOME_NAV_ITEM, MODELS_NAV_ITEM, type PrimaryNavItem } from "@/lib/navigation";
 import { listThreads, SCAN_THREADS_EVENT, type ScanThread } from "@/lib/scanStore";
 import { useQuery } from "@tanstack/react-query";
 import { decisionsApi } from "@/lib/decisions";
 import { IconBell, IconSearch, IconMore, IconPlus, IconBookmark, IconBookmarkFilled, IconSpaces } from "@/components/v32/icons";
 import { listPins, togglePin, PINS_EVENT, type Pin } from "@/lib/pins";
 import { useActiveEntity } from "@/lib/entities";
+import { useModelInventoryOn } from "@/lib/modelInventory";
 
 // Everything real that sits outside the Version 32 nav lives in the "More"
 // flyout: it is still reachable, but the rail stays as quiet as the design.
@@ -53,6 +54,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
   const [recent, setRecent]               = useState<ScanThread[]>([]);
   const [pins, setPins]                   = useState<Pin[]>([]);
   const spaces                            = useActiveEntity();
+  const appItems                          = useModelInventoryOn() ? [MODELS_NAV_ITEM, ...V32_APPS_NAV_ITEMS] : V32_APPS_NAV_ITEMS;
   const [here, setHere]                   = useState("");
   const accountRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLDivElement>(null);
@@ -159,7 +161,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
     { href: "/intelligence", label: "Intelligence", type: "Page" },
     { href: HOME_NAV_ITEM.href, label: HOME_NAV_ITEM.label, type: "Page" as const },
     ...V32_NAV_ITEMS.map(n => ({ href: n.href, label: n.label, type: "Page" as const })),
-    ...V32_APPS_NAV_ITEMS.map(n => ({ href: n.href, label: n.label, type: "Page" as const })),
+    ...appItems.map(n => ({ href: n.href, label: n.label, type: "Page" as const })),
     { href: HISTORY_NAV_ITEM.href, label: "History", type: "Page" as const },
     ...V32_SECONDARY_NAV_ITEMS.map(n => ({ href: n.href, label: n.label, type: "Page" as const })),
     { href: "/space", label: businessName || "Space", type: "Page" as const },
@@ -281,7 +283,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
 
           <nav aria-label="Apps" className="sb-group flex flex-col" style={{ gap: 1 }}>
             <p className="sb-label">Apps</p>
-            {V32_APPS_NAV_ITEMS.map(n => (
+            {appItems.map(n => (
               <NavRow key={n.href} href={n.href} label={n.label} Icon={n.icon} active={isActive(n.href)} onClick={onClose} />
             ))}
           </nav>
