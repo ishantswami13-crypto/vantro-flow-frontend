@@ -433,6 +433,8 @@
 .hx-feat + .hx-feat { margin-top: calc(120px * var(--s)); }
 .hx-feat-h { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
 .hx-feat-h > p { max-width: calc(520px * var(--s)); font-size: calc(18px * var(--s)); line-height: 1.3; color: var(--fg); padding-left: calc(32px * var(--s)); }
+.hx-ch + .hx-feat, .hx-split-h + .hx-feat { margin-top: calc(72px * var(--s)); }
+.hx-feat[id] { scroll-margin-top: calc(80px * var(--s)); }
 .hx-feat-b { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); margin-top: calc(48px * var(--s)); align-items: end; }
 .hx-feat-b .hx-panel { aspect-ratio: 688 / 516; display: grid; place-items: center; }
 .hx-feat-b .hx-panel > .hx-mock { width: 84%; }
@@ -589,6 +591,19 @@
 .hx-mock .m-rows > div:first-child { border-top: 0; color: var(--m-3); font-size: .9em; }
 .hx-mock .m-rows > div b { color: var(--m-ink); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hx-mock .m-rows .num { text-align: right; font-variant-numeric: tabular-nums; color: var(--m-ink); }
+.hx-mock .m-rows.m-models > div { grid-template-columns: 2fr .8fr 1.5fr 1fr; }
+.hx-mock .m-rows.m-gaps > div { grid-template-columns: 19% minmax(0, 1fr) auto; padding: 9px 0; color: var(--m-2); font-size: 1em; }
+.hx-mock .m-rows.m-hist > div { grid-template-columns: minmax(0, 1fr) auto; }
+.hx-mock .m-gaps b, .hx-mock .m-gaps small { display: block; }
+.hx-mock .m-rows.m-gaps > div b { white-space: normal; }
+.hx-mock .m-gaps small { color: var(--m-3); font-size: .92em; }
+.hx-mock .m-gap, .hx-mock .m-gaps small.m-gap { color: #A2412F; }
+.hx-mock .m-grid.m-kpis { grid-template-columns: repeat(4, 1fr); }
+.hx-mock .m-kpi { display: grid; gap: 4px; align-content: start; }
+.hx-mock .m-kpi small { color: var(--m-3); font-size: .85em; }
+.hx-mock .m-list { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--m-line); color: var(--m-2); }
+.hx-mock .m-list b { font-weight: 600; color: var(--m-ink); }
+.hx-mock.m-paper { border-radius: 2px; }
 .hx-mock .m-meter { display: grid; gap: 6px; }
 .hx-mock .m-meter div { display: grid; grid-template-columns: 34% 1fr 14%; gap: 8px; align-items: center; color: var(--m-2); }
 .hx-mock .m-meter div i { height: 8px; background: #4A4843; width: var(--w); border-radius: 1px; }
@@ -668,6 +683,7 @@ html[data-hx-motion] .in .hx-mock .m-meter i, html[data-hx-motion] .hx-r.in .m-m
   .hx-panel.hero { aspect-ratio: 4 / 3.4; }
   .hx-panel.hero > .hx-mock { width: 94%; }
   .hx-src { grid-template-columns: repeat(2, 1fr); margin-top: 40px; }
+  .hx-src.row { grid-template-columns: repeat(2, 1fr); }
   .hx-src li { height: 64px; }
   .hx-src span { font-size: 18px; }
   .hx-duo-c { aspect-ratio: auto; min-height: 520px; }
@@ -878,3 +894,9 @@ html[data-hx-motion] .hx-r.in .hd-peer { stroke-dashoffset: 0; }
 .hx-contact details summary { font-weight: 500 !important; }
 .hx-contact .hx-c-card a.sl-btn-solid { color: var(--paper); }
 .hx-contact .sl-panel .sl-badge + .sl-reasons { margin-top: 16px; }
+
+/* The status line: what is a draft, said near the top of the page */
+.hx .hx-status { display: grid; grid-template-columns: auto 1fr; gap: calc(12px * var(--s)) calc(32px * var(--s)); align-items: baseline; border-block: 1px solid var(--line); padding: calc(20px * var(--s)) 0; font-size: calc(16px * var(--s)); line-height: 1.4; color: var(--fg2); }
+.hx-status b { font-weight: 500; color: var(--fg); }
+@media (max-width: 760px) { .hx .hx-status { grid-template-columns: 1fr; } .hx-mock .m-grid.m-kpis { grid-template-columns: 1fr 1fr; } .hx-mock .m-rows.m-models > div { grid-template-columns: 1.7fr auto 1.2fr; } .hx-mock .m-rows.m-models > div > :last-child { display: none; } }
+@media (min-width: 761px) { .hx-stories.four { grid-template-columns: 1fr 1fr; } .hx-stories.four .hx-story { aspect-ratio: 16 / 9; } }

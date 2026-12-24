@@ -1,5 +1,8 @@
 import type { TextureTone } from "@/components/marketing/home2/Texture";
 import type { Control, Feat, Stat } from "./Blocks";
+import type { Quote } from "./Interactive";
+import { BoardMock, GapMock, InventoryMock, ModelListMock, TierMock } from "./NbfcMocks";
+import { MODEL_KINDS, NBFC_CONTROLS, NBFC_CONTROLS_BODY, NBFC_FEATS, NBFC_PRINCIPLES } from "./nbfc";
 import { AgentRunMock, CommandCenterMock, DecisionMock, LedgerMock, MemoryMock, PlanMock, QueueMock, ScopeMock, SourcesMock, VaultMock, PhoneMock } from "./Mocks";
 
 // Shared copy for the public site. Claims stay inside what Halvor does today:
@@ -196,9 +199,28 @@ export type Solution = {
   slug: string; kicker: string; title: React.ReactNode; lead: string; description: string; tone: TextureTone; hero: React.ReactNode;
   why: Array<[string, string, string]>; usesTitle: string; uses: Array<{ k: string; title: string; body: string; view: React.ReactNode }>;
   strong: string; soft: string; modules: string[];
+  /** Set on a page whose subject is not the finance product: its own list, feature sections, principles and controls. */
+  own?: { sources: string[][]; feats: Feat[]; quotes: Quote[]; controls: Control[]; controlsBody: string; cta: string };
 };
 
 export const SOLUTIONS: Solution[] = [
+  {
+    slug: "nbfc", kicker: "Halvor for NBFCs", tone: "moss",
+    title: <>Know Every Model<br />You Lend On</>,
+    lead: "Halvor gives NBFCs one list of every model they use, a risk tier a person decides, a tracker for the RBI guidance of 3 December 2026 and a report for the Board.",
+    description: "Model risk for NBFCs: one inventory of every model, risk tiers a person approves, a tracker for the RBI guidance of 3 December 2026, and a Board report.",
+    hero: <InventoryMock />,
+    why: [["log", "One list, not five spreadsheets", "Scorecards, bureau scores, chatbots and forecasts, whoever built them and wherever they are kept."], ["people", "People make the judgement", "The score suggests a risk tier. Your risk team approves or changes it, and says why."], ["eye", "Gaps in plain sight", "Missing owners, late validations and open RBI requirements are counted, not hidden."]],
+    usesTitle: "What Your Risk Team Can Do", uses: [
+      { k: "a", title: "Build the inventory", body: "Import a spreadsheet or add models by hand, and see which fields are missing.", view: <ModelListMock /> },
+      { k: "b", title: "Decide each tier", body: "Score a model, then approve the suggested tier or change it with a reason.", view: <TierMock /> },
+      { k: "c", title: "Close the RBI gaps", body: "Give each of the 35 requirements an owner, a due date and evidence.", view: <GapMock /> },
+      { k: "d", title: "Report to the Board", body: "Download the position as a PDF for the Board committee.", view: <BoardMock /> },
+    ],
+    strong: "Built around the RBI guidance.", soft: "Every requirement in Halvor carries the paragraph it comes from.",
+    modules: [],
+    own: { sources: MODEL_KINDS, feats: NBFC_FEATS, quotes: NBFC_PRINCIPLES, controls: NBFC_CONTROLS, controlsBody: NBFC_CONTROLS_BODY, cta: "See model risk for your NBFC" },
+  },
   {
     slug: "finance-teams", kicker: "Halvor for Finance Teams", tone: "moss",
     title: <>Close Faster on<br />One Record</>,

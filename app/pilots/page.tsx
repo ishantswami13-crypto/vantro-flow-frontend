@@ -5,57 +5,51 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { HxShell, Paint } from "@/components/marketing/hx/Shell";
 import { CenterHead, StatRows } from "@/components/marketing/hx/Blocks";
 import { SourceGrid } from "@/components/marketing/hx/Interactive";
-import { SOLUTIONS } from "@/components/marketing/hx/data";
+import { MODEL_KINDS, NBFC_FEATS } from "@/components/marketing/hx/nbfc";
 
 export const metadata: Metadata = pageMetadata({
   path: "/pilots",
-  title: "Customers",
+  title: "Pilots",
   description:
-    "Halvor runs in private pilots. Who a pilot is for, how one runs, and why there are no customer logos or results on this site yet.",
+    "Halvor is looking for its first NBFC pilots in model risk. Who a pilot is for, how one would run, and why there are no customer logos here yet.",
 });
 
 export const viewport: Viewport = { themeColor: "#0F0E0D" };
 
-// Customers. Halvor is in private pilots, so this page names no customers and
-// shows no results. The story cards are the teams and industries a pilot is
-// built for, each linking to its solution page.
-
-const SOURCES = [
-  ["TallyPrime", "Bank statements", "Excel", "Google Sheets", "CSV", "Stock exports"],
-  ["QuickBooks exports", "Xero exports", "Zoho Books exports", "Promise log", "Credit notes", "Supplier bills"],
-];
+// Pilots. No NBFC uses the model inventory yet, so this page names no customers
+// and shows no results. The cards are the four parts a pilot would try.
 
 const STEPS: Array<[string, string, string]> = [
-  ["Week one", "Connect", "TallyPrime through the desktop bridge, read-only, with a credential you can revoke. Everything else as exports."],
-  ["Day one of use", "First brief", "Halvor builds one record of customers, invoices, payments, promises and stock, and shows what changed."],
-  ["Every working day", "Daily use", "You approve or decline each proposed step. Nothing is sent without your approval, and it is sent once."],
-  ["End of pilot", "Review", "Together we check what Halvor raised against what actually happened in your books."],
+  ["First", "Look", "We walk your team through the made-up lender, from the import to the Board report. You share nothing."],
+  ["Then", "List", "You bring the model list you have, in Excel or CSV. Halvor shows what is missing."],
+  ["With your risk team", "Decide", "You score each model and approve or change its tier, with a reason."],
+  ["At the end", "Report", "You take a Board report from your own records, and tell us whether it earned its place."],
 ];
 
 export default function PilotsPage() {
   return (
     <HxShell>
-      <JsonLd data={breadcrumb("/pilots", "Customers")} />
+      <JsonLd data={breadcrumb("/pilots", "Pilots")} />
       <section className="hx-s pt64" aria-labelledby="cu-h">
         <div className="hx-w">
-          <CenterHead as="h1" size="hx-d2" title={<span id="cu-h">Built With the Businesses in Our Pilots</span>} body="Halvor runs in private pilots. You will not find customer logos or results here yet; we will show them when they are real and the businesses behind them agree." />
-          <SourceGrid sets={SOURCES} className="row hx-r fade" />
-          <div className="hx-stories" id="fit">
-            {SOLUTIONS.map((s, i) => (
-              <Link key={s.slug} href={`/solutions/${s.slug}`} className="hx-story hx-r" style={{ "--d": i % 3 } as React.CSSProperties}>
+          <CenterHead as="h1" size="hx-d2" title={<span id="cu-h">Be the First NBFC to Try It</span>} body="The model inventory is a draft, tested with a made-up lender. We are looking for the first NBFCs to try it with, so there are no logos or results here yet." />
+          <SourceGrid sets={MODEL_KINDS} label="Kinds of model on the list" className="row hx-r fade" />
+          <div className="hx-stories four" id="fit">
+            {NBFC_FEATS.map((s, i) => (
+              <Link key={s.id} href={`/solutions/nbfc#${s.id}`} className="hx-story hx-r" style={{ "--d": i % 3 } as React.CSSProperties}>
                 <Paint id={`story-${i}`} tone={s.tone} seed={i * 7 + 2} />
-                <small>A pilot for {s.kicker.replace("Halvor for ", "")}</small>
+                <small>{s.title}</small>
                 <p>{s.lead}</p>
-                <span>See the solution <i aria-hidden>→</i></span>
+                <span>See how it works <i aria-hidden>→</i></span>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="how" className="hx-s pt128 pb128" aria-label="How a pilot runs">
+      <section id="how" className="hx-s pt128 pb128" aria-label="How a pilot would run">
         <div className="hx-w">
-          <div className="hx-2"><div /><h2 className="hx-h2 hx-r">Four steps, on your own data.</h2></div>
+          <div className="hx-2"><div /><h2 className="hx-h2 hx-r">Four steps, on your own model list.</h2></div>
           <ul className="hx-stats" style={{ marginTop: "calc(64px * var(--s))" }}>
             {STEPS.map(([when, h, b], i) => (
               <li key={h} className="hx-r" style={{ "--d": i } as React.CSSProperties}>
@@ -70,9 +64,9 @@ export default function PilotsPage() {
       <section className="hx-s ink pt128 pb128" aria-label="A good fit">
         <div className="hx-w">
           <StatRows title="A Good Fit for a Pilot" items={[
-            ["You sell on credit", "Days", "Customers pay you days or weeks after the invoice, and late payments decide what you can pay this week."],
-            ["You keep your books in a system", "Any", "TallyPrime, or exports from QuickBooks, Xero, Zoho Books, Excel, CSV, Google Sheets, bank statements and stock reports."],
-            ["Someone will decide", "1", "An owner or finance lead who will approve or decline what Halvor proposes, every working day."],
+            ["You are an NBFC", "Any layer", "The RBI guidance covers the Base, Middle, Upper and Top layers."],
+            ["You use models, built or bought", "1+", "Scorecards, bureau scores, fraud scores, chatbots or forecasts. A rough list in a spreadsheet is enough to start."],
+            ["Someone will decide", "1", "A person on the risk side who will approve or change each tier and say why."],
           ]} />
           <div className="hx-acts hx-r" style={{ marginTop: 48 }}>
             <Link href="/access" className="hx-btn">Request a Pilot</Link>

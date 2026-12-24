@@ -14,7 +14,20 @@ export function CommandCenterVideo() {
   );
 }
 
-// The homepage launch film (62 seconds, rendered from
+// The homepage film (47 seconds): model risk at an NBFC. The piano recordings
+// are CC BY 3.0, so the credit in the caption has to stay.
+export function ModelRiskFilm() {
+  return (
+    <FilmPlayer
+      src="/film/model-risk"
+      duration={47}
+      label="Halvor, model risk for NBFCs, a 47 second film with music: one red domino, a model nobody listed, starts a line of stone dominoes falling. Scattered blocks stand up in rows as Halvor lists every model. A person changes a risk tier and says why, the RBI gaps are tracked by paragraph, and a report goes to the Board. A stone H stops the fall."
+      caption="A draft product, shown with a made-up lender. Piano: Salamander Grand Piano by Alexander Holm, CC BY 3.0"
+    />
+  );
+}
+
+// The earlier launch film (62 seconds, rendered from
 // scripts/film/introducing.html), a moving paper collage: the home, the agents,
 // giving an agent the close, its sources, what it found and produced, and the CFO approval.
 export function IntroducingFilm() {

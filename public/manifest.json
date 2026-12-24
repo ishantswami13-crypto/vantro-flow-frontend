@@ -1,7 +1,7 @@
 {
   "name": "Halvor by Fortheon",
   "short_name": "Halvor",
-  "description": "Agents for finance teams that show their work.",
+  "description": "Model risk for NBFCs.",
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",

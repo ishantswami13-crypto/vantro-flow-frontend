@@ -145,17 +145,17 @@ export default function RequestAccessPage() {
   const aria = (k: string) => ({ "aria-invalid": Boolean(errors[k]), "aria-describedby": errors[k] ? `e-${k}` : undefined, id: `f-${k}` });
 
   return (
-    <ContactShell title={<>See Halvor Run<br />On Your Books.</>} lead="Halvor is onboarding a small number of finance teams and owners at a time. Tell us about your company, the systems you run and what you want to change. It takes about three minutes.">
+    <ContactShell title={<>See Every Model<br />On One List.</>} lead="We are looking for the first NBFCs to try model risk in Halvor. It is a draft, and you will see it on a made-up lender first. Tell us about your company and what you need. It takes about three minutes.">
       <div>
         <span className="sl-eyebrow">Request a pilot · Step {step + 1} of 3</span>
         <h2 className="sl-h2" tabIndex={-1} ref={headingRef}>
           {step === 0 && "Tell us about your company."}
-          {step === 1 && "Connect your software."}
+          {step === 1 && "Where do your models live?"}
           {step === 2 && "What should Halvor improve?"}
         </h2>
         <p className="sl-p" style={{ marginTop: 12 }}>
           {step === 0 && "Who you are and where your company works."}
-          {step === 1 && "Pick every app your business runs on. Halvor links the live ones with one sign-in, read-only, and nothing changes without your approval."}
+          {step === 1 && "Pick the software you use, or type where your model list is kept today, such as Excel. Nothing is connected by this form."}
           {step === 2 && "Be specific — the more concrete the problem, the better we can tell whether Halvor will help."}
         </p>
 
@@ -192,8 +192,8 @@ export default function RequestAccessPage() {
                 <div className="sl-field"><label htmlFor="f-website">Website <span className="sl-hint">(optional)</span></label><input className="sl-input" inputMode="url" autoComplete="url" placeholder="example.com" value={v.website} onChange={(e) => set("website", e.target.value)} {...aria("website")} />{err("website")}</div>
               </div>
               <div className="sl-row2">
-                <div className="sl-field"><label htmlFor="f-role">Your role</label><input className="sl-input" autoComplete="organization-title" placeholder="Owner, CFO, Operations head…" value={v.role} onChange={(e) => set("role", e.target.value)} {...aria("role")} />{err("role")}</div>
-                <div className="sl-field"><label htmlFor="f-industry">Industry</label><input className="sl-input" placeholder="Distribution, manufacturing, retail…" value={v.industry} onChange={(e) => set("industry", e.target.value)} {...aria("industry")} />{err("industry")}</div>
+                <div className="sl-field"><label htmlFor="f-role">Your role</label><input className="sl-input" autoComplete="organization-title" placeholder="Chief risk officer, Head of model risk…" value={v.role} onChange={(e) => set("role", e.target.value)} {...aria("role")} />{err("role")}</div>
+                <div className="sl-field"><label htmlFor="f-industry">Industry</label><input className="sl-input" placeholder="NBFC, housing finance, microfinance…" value={v.industry} onChange={(e) => set("industry", e.target.value)} {...aria("industry")} />{err("industry")}</div>
               </div>
               <div className="sl-row2">
                 <div className="sl-field">
@@ -244,8 +244,8 @@ export default function RequestAccessPage() {
               </fieldset>
               <div className="sl-field">
                 <label htmlFor="f-otherSystems">Any other apps? <span className="sl-hint">(optional)</span></label>
-                <input className="sl-input" placeholder="e.g. Marg ERP, Busy, an in-house system" value={v.otherSystems} onChange={(e) => set("otherSystems", e.target.value)} {...aria("otherSystems")} />
-                <p className="hx-sw-note">Anything not live yet goes on our connector build list, and we tell you before your pilot starts.</p>
+                <input className="sl-input" placeholder="e.g. an Excel model list, a loan system, a vendor scorecard" value={v.otherSystems} onChange={(e) => set("otherSystems", e.target.value)} {...aria("otherSystems")} />
+                <p className="hx-sw-note">Models reach Halvor by import or by hand today. There is no connection to loan systems yet.</p>
                 {err("otherSystems")}
               </div>
             </>
@@ -254,13 +254,13 @@ export default function RequestAccessPage() {
           {step === 2 && (
             <>
               <div className="sl-field">
-                <label htmlFor="f-problem">What is the biggest operational or financial decision you struggle with today?</label>
-                <textarea className="sl-textarea" placeholder="e.g. We don't know which customers will actually pay this month, so we can't plan supplier payments." value={v.problem} onChange={(e) => set("problem", e.target.value)} {...aria("problem")} />
+                <label htmlFor="f-problem">What is hardest about managing your models today?</label>
+                <textarea className="sl-textarea" placeholder="e.g. Our models are in five spreadsheets and nobody can say how many have been validated." value={v.problem} onChange={(e) => set("problem", e.target.value)} {...aria("problem")} />
                 {err("problem")}
               </div>
               <div className="sl-field">
                 <label htmlFor="f-desiredOutcome">What would a good outcome look like in 60 days?</label>
-                <textarea className="sl-textarea" style={{ minHeight: 84 }} placeholder="e.g. Receivables older than 30 days cut in half without losing key customers." value={v.desiredOutcome} onChange={(e) => set("desiredOutcome", e.target.value)} {...aria("desiredOutcome")} />
+                <textarea className="sl-textarea" style={{ minHeight: 84 }} placeholder="e.g. Every model listed, with an owner and an approved risk tier, ready for the Board committee." value={v.desiredOutcome} onChange={(e) => set("desiredOutcome", e.target.value)} {...aria("desiredOutcome")} />
                 {err("desiredOutcome")}
               </div>
               <div className="sl-field">
