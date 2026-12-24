@@ -8,7 +8,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { QuickForm, YesNo, type QuickField } from "@/components/models/forms";
 import { Labelled } from "@/components/models/ui";
-import { count, day, modelsApi, type Changed, type Detail, type Finding, type Validation } from "@/lib/modelInventory";
+import { can, count, day, modelsApi, type Changed, type Detail, type Finding, type Validation } from "@/lib/modelInventory";
 
 export type TabProps = { d: Detail; onSaved: (r: Changed) => void };
 type Draft = { title: string; severity: string; owner: string; due_on: string };
@@ -44,7 +44,7 @@ function ValidationRow({ v, d, onSaved }: TabProps & { v: Validation }) {
           <div className="mi-soft" style={{ marginTop: 6 }}>{v.reported_on ? `Reported to ${v.reported_to} on ${day(v.reported_on)}.` : <span className={due < d.today ? "mi-bad" : undefined}>{due < d.today ? `Not reported. It was due by ${day(due)}.` : `Report it to the committee by ${day(due)}.`}</span>}</div>
         </div>
         <div className="flex gap-2 flex-wrap">
-          {!v.reported_on && !open && <button type="button" className="sp-btn" onClick={() => setOpen(true)}>Mark as reported</button>}
+          {!v.reported_on && !open && can(d.access, "Approver") && <button type="button" className="sp-btn" onClick={() => setOpen(true)}>Mark as reported</button>}
           <Link className="sp-btn" href={`/models/${d.model.id}/validations/${v.id}`}>Written report</Link>
         </div>
       </div>
@@ -123,7 +123,7 @@ function FindingRow({ f, d, onSaved }: TabProps & { f: Finding }) {
           {isOpen ? <div className="mi-soft" style={{ marginTop: 4 }}>{f.owner || <span className="mi-bad">No owner</span>} · {f.due_on ? <span className={late ? "mi-bad" : undefined}>{late ? `was due ${day(f.due_on)}` : `due ${day(f.due_on)}`}</span> : <span className="mi-bad">No due date</span>}</div>
             : <div className="mi-soft" style={{ marginTop: 4 }}>{f.status} by {f.closed_by} on {day(f.closed_on)}. {f.closing_note}</div>}
         </div>
-        {!act && <div className="flex gap-2 flex-wrap">{isOpen ? <><button type="button" className="sp-btn" onClick={() => setAct("edit")}>Edit</button><button type="button" className="sp-btn" onClick={() => setAct("Risk accepted")}>Accept risk</button><button type="button" className="sp-btn" onClick={() => setAct("Fixed")}>Fixed</button></> : <button type="button" className="sp-btn" onClick={() => setAct("Open")}>Open again</button>}</div>}
+        {!act && <div className="flex gap-2 flex-wrap">{isOpen ? <><button type="button" className="sp-btn" onClick={() => setAct("edit")}>Edit</button>{can(d.access, "Approver") && <><button type="button" className="sp-btn" onClick={() => setAct("Risk accepted")}>Accept risk</button><button type="button" className="sp-btn" onClick={() => setAct("Fixed")}>Fixed</button></>}</> : can(d.access, "Approver") && <button type="button" className="sp-btn" onClick={() => setAct("Open")}>Open again</button>}</div>}
       </div>
       {act === "edit" && <QuickForm submit="Save" onCancel={() => setAct(null)} start={{ title: f.title, severity: f.severity, owner: f.owner || "", due_on: f.due_on || "", detail: f.detail || "" }} onSubmit={send}
         fields={[{ key: "title", label: "What is wrong", required: true, wide: true }, { key: "severity", label: "Severity", type: "choice", options: d.lists.severity, required: true }, { key: "owner", label: "Who will fix it" }, { key: "due_on", label: "Fix by", type: "date" }, { key: "detail", label: "Details", type: "long", wide: true }]} />}

@@ -38,7 +38,7 @@ export default function ValidationReportPage() {
           <div className="mi-form">
             <Labelled label="Your name" required hint="It goes under each section that you write or accept.">{(f) => <input id={f} value={by} maxLength={300} onChange={(e) => name(e.target.value)} />}</Labelled>
           </div>
-          <p className="mi-soft" style={{ marginTop: 14 }}>{left ? `${count(left, "section")} not written yet. The PDF leaves ${left === 1 ? "it" : "them"} out.` : "Every section is written."} {r.ai.on ? `AI drafting is on. ${r.ai.model} runs on your own computers, sees only this validation's record, and can be wrong.` : r.ai.available ? <>AI drafting is off. You can turn it on in <Link href="/models/settings" className="sp-link">Settings</Link>.</> : "Write each section by hand."}</p>
+          <p className="mi-soft" style={{ marginTop: 14 }}>{left ? `${count(left, "section")} not written yet. The PDF leaves ${left === 1 ? "it" : "them"} out.` : "Every section is written."} {r.ai.on ? `AI help is on. ${r.ai.model} runs on your own computers, sees only this validation's record, and can be wrong.` : r.ai.available ? <>AI help is off. You can turn it on in <Link href="/models/settings" className="sp-link">Settings</Link>.</> : "Write each section by hand."}</p>
         </section>
         {r.sections.map((s) => <Section key={s.key} s={s} vid={vid} by={by.trim()} aiOn={r.ai.on} onSaved={saved} />)}
       </div>

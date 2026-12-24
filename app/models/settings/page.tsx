@@ -8,7 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ErrorLine, LoadProblem, ModelsShell } from "@/components/models/ui";
 import { QuickForm } from "@/components/models/forms";
 import { OFFLINE } from "@/lib/offline";
-import { modelsApi, stamp, useOverview, type AiState, type Settings, type Tier } from "@/lib/modelInventory";
+import { can, modelsApi, stamp, useOverview, type AiState, type Settings, type Tier } from "@/lib/modelInventory";
 
 const TIERS: Tier[] = ["High", "Medium", "Low"];
 // Shares are typed as whole or decimal percents and stored as fractions.
@@ -24,6 +24,7 @@ export default function ModelSettingsPage() {
   const [err, setErr] = useState<string | null>(null);
   useEffect(() => { if (q.data && !s) setS(structuredClone(q.data.settings)); }, [q.data, s]);
   const edit = (f: (x: Settings) => void) => { const x = structuredClone(s!); f(x); setS(x); setMsg(null); };
+  const admin = can(q.data?.access, "Admin");
   const sum = s ? Math.round((s.weights.Materiality + s.weights.Complexity + s.weights.Other) * 1000) / 10 : 100;
 
   const save = async (e: React.FormEvent) => {
@@ -77,26 +78,27 @@ export default function ModelSettingsPage() {
             </div>
           </section>
           <div className="mi-buttons" style={{ marginTop: 0 }}>
-            <button type="submit" className="sp-go" disabled={busy || sum !== 100}>{busy ? "Saving…" : "Save settings"}</button>
+            <button type="submit" className="sp-go" disabled={busy || sum !== 100 || !admin}>{busy ? "Saving…" : "Save settings"}</button>
             <button type="button" className="sp-btn" onClick={() => { setS(structuredClone(q.data!.defaults)); setMsg("Starting points filled in. Save to use them."); }}>Use the starting points</button>
             <span role="status" className="mi-soft">{msg}</span><ErrorLine>{err}</ErrorLine>
+            {!admin && <span className="mi-soft">Only an Admin can change these.</span>}
           </div>
           <p className="mi-soft">A change here can move a model to another tier. Any tier that moves needs approving again.</p>
         </form>
       )}
       {/* The offline build ships without a model and takes no address for one. */}
-      {q.data && !OFFLINE && <AiSwitch ai={q.data.ai} onSaved={() => qc.invalidateQueries({ queryKey: ["model-inventory"] })} />}
+      {q.data && !OFFLINE && <AiSwitch ai={q.data.ai} admin={admin} onSaved={() => qc.invalidateQueries({ queryKey: ["model-inventory"] })} />}
     </ModelsShell>
   );
 }
 
-/** The lender's own off switch for AI drafting. It starts off. */
-function AiSwitch({ ai, onSaved }: { ai: AiState; onSaved: () => void }) {
+/** The lender's own off switch for the AI helper. It starts off. */
+function AiSwitch({ ai, admin, onSaved }: { ai: AiState; admin: boolean; onSaved: () => void }) {
   const [open, setOpen] = useState(false);
   return (
     <section className="mi-card" aria-labelledby="mi-ai-h" style={{ maxWidth: 820 }}>
-      <div className="mi-row"><h2 id="mi-ai-h" className="mi-h2">AI drafting for validation reports: {ai.on ? "on" : "off"}</h2>{ai.available && !open && <button type="button" className="sp-btn" onClick={() => setOpen(true)}>{ai.on ? "Turn it off" : "Turn it on"}</button>}</div>
-      <p className="mi-text" style={{ marginTop: 10 }}>{ai.available ? `${ai.model}, running on your own computers, can suggest a first draft of each section. A person accepts or rejects every draft, and accepted text stays marked.` : "Not set up on this server. It needs an open model running on your own computers. Your administrator can add its address."}</p>
+      <div className="mi-row"><h2 id="mi-ai-h" className="mi-h2">Halvor&rsquo;s AI helper: {ai.on ? "on" : "off"}</h2>{ai.available && admin && !open && <button type="button" className="sp-btn" onClick={() => setOpen(true)}>{ai.on ? "Turn it off" : "Turn it on"}</button>}</div>
+      <p className="mi-text" style={{ marginTop: 10 }}>{ai.available ? `${ai.model}, running on your own computers, can draft sections of validation reports and read model documents to suggest values for the record. A person accepts or turns down everything. It is on your model list too, under HALVOR-AI.` : "Not set up on this server. It needs an open model running on your own computers. Your administrator can add its address."}</p>
       {ai.last && <p className="mi-soft" style={{ marginTop: 6 }}>Turned {ai.last.is_on ? "on" : "off"} by {ai.last.decided_by} on {stamp(ai.last.created_at)}. Why: {ai.last.reason}</p>}
       {open && <QuickForm submit={ai.on ? "Turn it off" : "Turn it on"} onCancel={() => setOpen(false)} fields={[{ key: "decided_by", label: "Who is deciding", required: true }, { key: "reason", label: "Why", type: "long", required: true }]}
         onSubmit={async (b) => { await modelsApi.switchAi({ on: !ai.on, decided_by: b.decided_by, reason: b.reason }); setOpen(false); onSaved(); }} />}

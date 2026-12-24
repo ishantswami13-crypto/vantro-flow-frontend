@@ -6,7 +6,7 @@
 import { useState } from "react";
 import { QuickForm, type QuickField } from "@/components/models/forms";
 import type { TabProps } from "@/components/models/validation";
-import { day, modelsApi, type ModelChange } from "@/lib/modelInventory";
+import { can, day, modelsApi, type ModelChange } from "@/lib/modelInventory";
 
 const WORD = { Asked: "Waiting for approval", Approved: "Approved, not made yet", Refused: "Refused", Made: "Made", Dropped: "Dropped" };
 
@@ -45,7 +45,7 @@ function Row({ c, d, onSaved }: TabProps & { c: ModelChange }) {
         {!to && (c.status === "Asked" || c.status === "Approved") && (
           <div className="flex gap-2 flex-wrap">
             <button type="button" className="sp-btn" onClick={() => setTo("Dropped")}>Drop</button>
-            {c.status === "Asked" ? <><button type="button" className="sp-btn" onClick={() => setTo("Refused")}>Refuse</button><button type="button" className="sp-go" onClick={() => setTo("Approved")}>Approve</button></> : <button type="button" className="sp-go" onClick={() => setTo("Made")}>Mark as made</button>}
+            {c.status === "Asked" ? can(d.access, "Approver") && <><button type="button" className="sp-btn" onClick={() => setTo("Refused")}>Refuse</button><button type="button" className="sp-go" onClick={() => setTo("Approved")}>Approve</button></> : <button type="button" className="sp-go" onClick={() => setTo("Made")}>Mark as made</button>}
           </div>
         )}
       </div>

@@ -5,9 +5,9 @@
 
 import { useState } from "react";
 import { ErrorLine, Labelled, TierTag } from "@/components/models/ui";
-import { modelsApi, previewScore, type Detail, type Factor, type Model, type Settings, type Tier } from "@/lib/modelInventory";
+import { modelsApi, previewScore, type Detail, type Factor, type Model, type Settings, type Tier, type Changed } from "@/lib/modelInventory";
 
-type Saved = (r: Omit<Detail, "lists" | "today">) => void;
+type Saved = (r: Changed) => void;
 const NAME_KEY = "halvor_scorer_name";
 const lastName = () => { try { return localStorage.getItem(NAME_KEY) || ""; } catch { return ""; } };
 

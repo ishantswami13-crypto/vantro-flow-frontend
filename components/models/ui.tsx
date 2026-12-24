@@ -14,6 +14,8 @@ const TABS = [
   { href: "/models", label: "Inventory" },
   { href: "/models/reviews", label: "Reviews" },
   { href: "/models/gaps", label: "RBI gap tracker" },
+  { href: "/models/readiness", label: "Readiness check" },
+  { href: "/models/team", label: "Team and security" },
   { href: "/models/settings", label: "Settings" },
 ];
 

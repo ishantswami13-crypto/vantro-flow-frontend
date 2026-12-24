@@ -66,6 +66,7 @@ function Inventory() {
         <section className="mi-card">
           <h2 className="mi-h2">Start your inventory</h2>
           <p className="mi-text" style={{ marginTop: 6 }}>Begin with the models that decide who gets a loan, at what price, and who is called about a late payment. Bought models count too, such as credit bureau scores and fraud scores.</p>
+          <p className="mi-soft" style={{ marginTop: 6 }}>Not sure where you stand? <Link href="/models/readiness" className="sp-link">Take the readiness check</Link>. Were you given a code? <Link href="/models/team" className="sp-link">Join your team</Link>.</p>
           <div className="mi-start">
             <div><h3 className="mi-h2" style={{ fontSize: 14 }}>Fill in the workbook</h3><p className="mi-soft">Send it to the teams that own the models. It works in Excel, offline.</p><DownloadButton what="template" onError={setErr}>Download the template</DownloadButton></div>
             <div><h3 className="mi-h2" style={{ fontSize: 14 }}>Import what you have</h3><p className="mi-soft">A filled-in template, or a CSV. You see every change before it is saved.</p><Link href="/models/import" className="sp-btn">Import a file</Link></div>
