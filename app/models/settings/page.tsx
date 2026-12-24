@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ErrorLine, LoadProblem, ModelsShell } from "@/components/models/ui";
 import { QuickForm } from "@/components/models/forms";
+import { OFFLINE } from "@/lib/offline";
 import { modelsApi, stamp, useOverview, type AiState, type Settings, type Tier } from "@/lib/modelInventory";
 
 const TIERS: Tier[] = ["High", "Medium", "Low"];
@@ -83,7 +84,8 @@ export default function ModelSettingsPage() {
           <p className="mi-soft">A change here can move a model to another tier. Any tier that moves needs approving again.</p>
         </form>
       )}
-      {q.data && <AiSwitch ai={q.data.ai} onSaved={() => qc.invalidateQueries({ queryKey: ["model-inventory"] })} />}
+      {/* The offline build ships without a model and takes no address for one. */}
+      {q.data && !OFFLINE && <AiSwitch ai={q.data.ai} onSaved={() => qc.invalidateQueries({ queryKey: ["model-inventory"] })} />}
     </ModelsShell>
   );
 }
