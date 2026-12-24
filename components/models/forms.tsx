@@ -88,6 +88,41 @@ export function DecideForm({ model, action, onSaved, onCancel, onStale }: { mode
   );
 }
 
+export type QuickField = { key: string; label: string; type?: "text" | "long" | "date" | "choice"; options?: readonly string[]; required?: boolean; hint?: string; wide?: boolean; max?: string; length?: number };
+
+/** A short form drawn from a list of fields. It stays open, with what was typed, when saving fails. */
+export function QuickForm({ fields, start = {}, submit, busyText = "Saving…", onSubmit, onCancel, ready = true, children }: {
+  fields: QuickField[]; start?: Record<string, string>; submit: string; busyText?: string; onSubmit: (v: Record<string, string>) => Promise<void>; onCancel: () => void; ready?: boolean; children?: React.ReactNode;
+}) {
+  const [v, setV] = useState<Record<string, string>>(() => Object.fromEntries(fields.map((f) => [f.key, start[f.key] || ""])));
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const whole = fields.every((f) => !f.required || v[f.key].trim());
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true); setErr(null);
+    try { await onSubmit(v); } catch (x) { setErr((x as Error).message); setBusy(false); }
+  };
+  return (
+    <form onSubmit={save} className="mi-decide">
+      <div className="mi-form">
+        {fields.map((f) => (
+          <Labelled key={f.key} label={f.label} required={f.required} hint={f.hint} wide={f.wide}>
+            {(id) => {
+              const put = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setV({ ...v, [f.key]: e.target.value });
+              if (f.type === "choice") return <select id={id} value={v[f.key]} onChange={put}><option value="">Choose</option>{f.options!.map((o) => <option key={o} value={o}>{o}</option>)}</select>;
+              if (f.type === "long") return <textarea id={id} rows={2} value={v[f.key]} maxLength={4000} onChange={put} />;
+              return <input id={id} type={f.type || "text"} max={f.max} maxLength={f.type === "date" ? undefined : f.length || 300} value={v[f.key]} onChange={put} />;
+            }}
+          </Labelled>
+        ))}
+      </div>
+      {children}
+      <div className="mi-buttons"><button type="submit" className="sp-go" disabled={busy || !whole || !ready}>{busy ? busyText : submit}</button><button type="button" className="sp-btn" onClick={onCancel}>Cancel</button><ErrorLine>{err}</ErrorLine></div>
+    </form>
+  );
+}
+
 export const ASKS = [["stopped", "Did the model stop?"], ["nothing_calls", "Is nothing still calling it?"], ["fallback_worked", "Did the fallback work?"]] as const;
 
 export function YesNo({ label, value, onChange }: { label: string; value: boolean | null; onChange: (b: boolean) => void }) {

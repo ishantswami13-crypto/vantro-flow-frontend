@@ -22,8 +22,24 @@ export type Model = Record<FieldKey, string | null> & {
   scores: number[] | null; scored_by: string | null; scored_on: string | null; score_note: string | null;
   tier: AnyTier; tier_approved: boolean; calc: Calc | null; decision: TierDecision | null; route: string;
   next_validation_on: string | null; last_switch_test_on: string | null; next_switch_test_on: string | null; tier_review_due: string | null;
-  switch: SwitchedOff | null; missing: string[]; attention: string[]; created_at: string; updated_at: string;
+  switch: SwitchedOff | null; signals: { open: number; overdue: number; waiting: number; check: { state: CheckState; data_to: string } | null } | null; missing: string[]; attention: string[]; created_at: string; updated_at: string;
 };
+export type CheckState = "Reference" | "Within" | "Watch" | "Over";
+export type Validation = { id: string; reason: string; version: string | null; finished_on: string; validator: string; independent: boolean; outcome: "Fit for use" | "Fit with conditions" | "Not fit for use"; summary: string; evidence: string | null; reported_on: string | null; reported_to: string | null };
+export type Finding = { id: string; validation_id: string | null; source: string; severity: "High" | "Medium" | "Low"; title: string; detail: string | null; raised_on: string; raised_by: string; owner: string | null; due_on: string | null; status: "Open" | "Fixed" | "Risk accepted"; closed_on: string | null; closed_by: string | null; closing_note: string | null };
+export type ModelChange = { id: string; size: "Small" | "Big"; what: string; why: string; asked_by: string; asked_on: string; status: "Asked" | "Approved" | "Refused" | "Made" | "Dropped"; decided_by: string | null; decided_on: string | null; decision_reason: string | null; made_on: string | null; made_by: string | null; version_before: string | null; version_after: string | null };
+export type Check = {
+  id: string; is_reference: boolean; reference_id: string | null; label: string; data_to: string; higher_is_safer: boolean; run_by: string; state: CheckState; created_at: string;
+  limits: { psiWatch: number; psiOver: number; giniDrop: number };
+  result: { rows: number; blank: number; edges: number[]; spread: number[]; known: number; bads: number; gini: number | null; ks: number | null; powerNote: string | null; psi: number | null; giniChange: number | null; reasons: string[] };
+};
+export type Life = { validations: Validation[]; findings: Finding[]; changes: ModelChange[]; checks: Check[] };
+export type AiState = { available: boolean; model: string | null; on: boolean; last: { is_on: boolean; decided_by: string; reason: string; created_at: string } | null };
+export type ReportSection = {
+  key: string; title: string; written: { body: string; written_by: string; on: string; ai: string | null } | null;
+  draft: { id: string; body: string; model_name: string; odd_numbers: string[]; asked_by: string; created_at: string } | null;
+};
+export type WrittenReport = { model: { id: string; name: string; model_ref: string }; validation: Validation; findings: Finding[]; check: Check | null; ai: AiState; sections: ReportSection[] };
 export type Field = { key: FieldKey; heading: string; label: string; group: string; type: "short" | "long" | "choice" | "date"; max: number; required?: boolean; options?: string[] };
 export type Factor = { group: string; name: string; levels: string[] };
 export type Settings = {
@@ -35,7 +51,7 @@ export type Settings = {
 };
 export type Lists = {
   status: string[]; types: string[]; tiers: Tier[]; results: string[]; gapStatus: string[]; fields: Field[]; factors: Factor[];
-  missing: string[]; missingField: Record<string, FieldKey | "tier">; checks: string[]; rbi: { title: string; date: string; url: string };
+  reasons: string[]; outcomes: string[]; sources: string[]; severity: string[]; missing: string[]; missingField: Record<string, FieldKey | "tier">; checks: string[]; rbi: { title: string; date: string; url: string };
 };
 export type Limit = { key: string; name: string; count: number; of: number; now: number; limit: number; over: boolean; vendor?: string | null };
 export type Summary = { entries: number; models: number; rules: number; live: number; byTier: Record<string, number>; withMissing: number; missingFields: number; withAttention: number; missing: Record<string, number>; attention: Record<string, number>; limits: Limit[] };
@@ -50,10 +66,10 @@ export type SwitchAction = { action: "off" | "confirmed" | "on"; drill: boolean;
 type GatewayCount = { n: number; last_at: string } | null;
 /** Calls to this model that pass through Halvor. `counts.passed` is since the switch-off when the model is off, else the last 7 days. */
 export type Gateway = { available: boolean; path: string; set: { url: string; fallback_url: string | null; key_hint: string } | null; counts: { passed: GatewayCount; blocked: GatewayCount; fallback: GatewayCount } };
-export type Review = { what: string; due_on: string | null; days: number | null; state: "Never done" | "Overdue" | "Due"; who: string | null; model_id: string | null; model_ref: string | null; name: string; tier: AnyTier | null; gap_key: string | null };
+export type Review = { what: string; due_on: string | null; days: number | null; state: "Never done" | "No date" | "Overdue" | "Due"; who: string | null; model_id: string | null; model_ref: string | null; name: string; tier: AnyTier | null; gap_key: string | null };
 export type AsOf = { today: string; date: string; first: string | null; models: Model[] };
-export type Overview = { today: string; models: Model[]; summary: Summary; settings: Settings; defaults: Settings; gapTotals: GapTotals; lists: Lists };
-export type Detail = { model: Model; settings: Settings; decisions: TierDecision[]; tests: SwitchTest[]; events: ModelEvent[]; switches: SwitchAction[]; gateway: Gateway; lists: Lists; today: string };
+export type Overview = { today: string; models: Model[]; summary: Summary; settings: Settings; defaults: Settings; ai: AiState; gapTotals: GapTotals; lists: Lists };
+export type Detail = { model: Model & { life: Life }; settings: Settings; decisions: TierDecision[]; tests: SwitchTest[]; events: ModelEvent[]; switches: SwitchAction[]; gateway: Gateway; lists: Lists; today: string };
 export type ImportPreview = {
   rows: { line: number; model_ref: string; name: string; action: "new" | "update" | "same"; changed: string[]; scored: boolean; approval: Tier | null; warnings: string[] }[];
   skipped: { line: number; model_ref: string | null; name: string | null; reason: string; problem?: boolean }[];
@@ -62,7 +78,8 @@ export type ImportPreview = {
 
 const API = "/api/model-inventory";
 const send = <T,>(method: string, path: string, body: unknown) => request<T>(`${API}${path}`, { method, body: JSON.stringify(body) });
-type Changed = Omit<Detail, "lists" | "today">;
+export type Changed = Omit<Detail, "lists" | "today">;
+type Body = Record<string, unknown>;
 
 export const modelsApi = {
   status: () => request<{ enabled: boolean; ready: boolean }>(`${API}/status`),
@@ -80,6 +97,20 @@ export const modelsApi = {
   reviews: () => request<{ today: string; reviews: Review[] }>(`${API}/reviews`),
   asOf: (date: string) => request<AsOf>(`${API}/as-of?date=${date}`),
   downloadAsOf: (date: string) => download(`${API}/as-of?date=${date}&file=xlsx`, "GET", `model-inventory-as-of-${date}.xlsx`),
+  addValidation: (id: string, body: Body) => send<Changed>("POST", `/models/${id}/validations`, body),
+  reported: (id: string, body: Body) => send<Changed>("POST", `/validations/${id}/reported`, body),
+  addFinding: (id: string, body: Body) => send<Changed>("POST", `/models/${id}/findings`, body),
+  updateFinding: (id: string, body: Body) => send<Changed>("PATCH", `/findings/${id}`, body),
+  askChange: (id: string, body: Body) => send<Changed>("POST", `/models/${id}/changes`, body),
+  stepChange: (id: string, body: Body) => send<Changed>("POST", `/changes/${id}/step`, body),
+  checkColumns: (id: string, file: File) => upload<{ headings: string[] }>(`/models/${id}/checks?columns=1`, file, {}),
+  addCheck: (id: string, file: File, fields: Record<string, string>) => upload<Changed>(`/models/${id}/checks`, file, fields),
+  report: (validationId: string) => request<WrittenReport>(`${API}/validations/${validationId}`),
+  saveSection: (validationId: string, body: { section: string; body: string; written_by: string; draft_id?: string }) => send<WrittenReport>("PUT", `/validations/${validationId}/sections`, body),
+  askDraft: (validationId: string, body: { section: string; asked_by: string }) => send<WrittenReport>("POST", `/validations/${validationId}/drafts`, body),
+  rejectDraft: (draftId: string, body: { decided_by: string }) => send<WrittenReport>("POST", `/drafts/${draftId}/reject`, body),
+  downloadValidation: (validationId: string) => download(`${API}/validations/${validationId}/pdf`, "GET", "validation-report.pdf"),
+  switchAi: (body: { on: boolean; decided_by: string; reason: string }) => send<{ ai: AiState }>("POST", "/ai-switch", body),
   gaps: () => request<{ today: string; gaps: Gap[]; totals: GapTotals; statuses: string[]; rbi: Lists["rbi"] }>(`${API}/gaps`),
   updateGap: (key: string, body: Partial<Pick<Gap, "status" | "owner" | "due_on" | "missing" | "evidence">>) => send<{ gap: Gap; totals: GapTotals }>("PATCH", `/gaps/${key}`, body),
   saveSettings: (s: Settings) => send<{ settings: Settings }>("PUT", "/settings", s),
@@ -93,9 +124,16 @@ export const modelsApi = {
   downloadTemplate: () => download(`${API}/template`, "GET", "model-inventory-template.xlsx"),
 };
 
-async function readJson<T>(res: Response): Promise<T> {
+async function upload<T>(path: string, file: File, fields: Record<string, string>): Promise<T> {
+  const form = new FormData();
+  form.append("file", file);
+  for (const [k, v] of Object.entries(fields)) form.append(k, v);
+  return readJson<T>(await authenticatedFetch(`${API}${path}`, { method: "POST", body: form }), 20);
+}
+
+async function readJson<T>(res: Response, limitMb = 5): Promise<T> {
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(data?.error || (res.status === 413 ? "The file is too large. The limit is 5 MB." : `Request failed (HTTP ${res.status}).`));
+  if (!res.ok) throw new Error(data?.error || (res.status === 413 ? `The file is too large. The limit is ${limitMb} MB.` : `Request failed (HTTP ${res.status}).`));
   return data as T;
 }
 
@@ -135,3 +173,5 @@ export const stamp = (iso: string) => new Date(iso).toLocaleString("en-IN", { da
 /** A cell that starts with = + - or @ would run as a formula in Excel. */
 export const csvCell = (v: string | null | undefined) => (v && /^[=+\-@\t]/.test(v) ? `'${v}` : v || "");
 export const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+/** What the state of a performance check is called on screen. */
+export const CHECK_WORD: Record<CheckState, string> = { Reference: "Reference", Within: "Within its limits", Watch: "Watch", Over: "Outside its limits" };

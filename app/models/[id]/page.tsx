@@ -5,21 +5,31 @@
 // what is missing and takes you to the field that fills it.
 
 import { useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ErrorLine, FieldInput, LoadProblem, ModelsShell, TierTag, groupBy } from "@/components/models/ui";
 import { DecideForm, Scorecard } from "@/components/models/forms";
 import { History } from "@/components/models/history";
+import { ChangesTab } from "@/components/models/changes";
+import { PerformanceTab } from "@/components/models/performance";
+import { ValidationTab } from "@/components/models/validation";
 import { SwitchOff, type Panel } from "@/components/models/switch";
 import { day, modelsApi, stamp, type Detail, type FieldKey } from "@/lib/modelInventory";
+
+const TABS = [["overview", "Overview"], ["validation", "Validation"], ["changes", "Changes"], ["performance", "Performance"], ["switch", "Switch-off"], ["history", "History"]] as const;
+type Tab = (typeof TABS)[number][0];
+// Where each point to fix is put right. The rest are on the overview.
+const FIX_AT: [RegExp, Tab][] = [[/^Switch-off/, "switch"], [/^Change waiting/, "changes"], [/^Performance/, "performance"], [/^(Finding|Validation|Not fit|Not validated)/, "validation"]];
 
 export default function ModelPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
+  const params = useSearchParams();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["model-inventory", id], queryFn: () => modelsApi.get(id), retry: 1 });
   const [panel, setPanel] = useState<Panel>(null);
   const [err, setErr] = useState<string | null>(null);
+  const go = (t: Tab) => { setPanel(null); router.replace(`/models/${id}${t === "overview" ? "" : `?tab=${t}`}`, { scroll: false }); };
   const d = q.data;
   const m = d?.model;
 
@@ -30,8 +40,12 @@ export default function ModelPage() {
     setPanel(null);
   };
   const focus = (elementId: string) => setTimeout(() => { const el = document.getElementById(elementId); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }, 60);
+  const asked = params.get("tab") as Tab;
+  const allowed = m?.kind === "Rule" ? ["changes", "history"] : TABS.map(([t]) => t as string);
+  const tab: Tab = allowed.includes(asked) ? asked : "overview";
   const fill = (item: string) => {
     const key = d!.lists.missingField[item];
+    if (tab !== "overview") go("overview");
     if (key === "tier") { setPanel("score"); focus("mi-score-0-1"); } else { setPanel("edit"); focus(`mi-f-${key}`); }
   };
   const remove = async () => {
@@ -47,6 +61,7 @@ export default function ModelPage() {
     );
   }
   const isRule = m.kind === "Rule";
+  const tabs = TABS.filter(([t]) => !isRule || t === "overview" || t === "changes" || t === "history");
 
   return (
     <ModelsShell title={m.name} tabs={false} back={{ href: "/models", label: "Model inventory" }} note={[m.model_ref, m.version && `version ${m.version}`, m.status, m.business_area].filter(Boolean).join(" · ")}>
@@ -55,8 +70,17 @@ export default function ModelPage() {
           <b>Switched off{m.switch.drill ? " for a drill" : ""} by {m.switch.by} on {stamp(m.switch.at)}.</b> {m.switch.confirmed ? `${m.switch.confirmed.by} confirmed that it stopped.` : "Nobody has confirmed yet that it stopped."}
         </div>
       )}
+      <nav className="mi-tabs" aria-label="This model" style={{ marginTop: 0 }}>
+        {tabs.map(([t, label]) => { const n = t === "validation" ? m.signals?.open : t === "changes" ? m.signals?.waiting : 0; return <button key={t} type="button" aria-current={tab === t ? "page" : undefined} className={`mi-tab ${tab === t ? "is-on" : ""}`} onClick={() => go(t)}>{label}{n ? <span className="mi-count"><span className="sr-only">, </span>{n}<span className="sr-only"> open</span></span> : null}</button>; })}
+      </nav>
       <div className="mi-two">
         <div className="mi-col">
+          {tab === "validation" && <ValidationTab d={d} onSaved={saved} />}
+          {tab === "changes" && <ChangesTab d={d} onSaved={saved} />}
+          {tab === "performance" && <PerformanceTab d={d} onSaved={saved} />}
+          {tab === "switch" && <SwitchOff d={d} panel={panel} setPanel={setPanel} onSaved={saved} onStale={() => q.refetch()} />}
+          {tab === "history" && <History d={d} />}
+          {tab === "overview" && <>
           <section className="mi-card" aria-labelledby="mi-tier-h">
             <div className="mi-row">
               <h2 id="mi-tier-h" className="mi-h2">Risk tier</h2>
@@ -95,16 +119,14 @@ export default function ModelPage() {
 
           <Record d={d} editing={panel === "edit"} onEdit={() => setPanel("edit")} onCancel={() => setPanel(null)} onSaved={saved} />
 
-          {!isRule && <SwitchOff d={d} panel={panel} setPanel={setPanel} onSaved={saved} onStale={() => q.refetch()} />}
-
-          <History d={d} />
           <div className="mi-row">
             <ErrorLine>{err}</ErrorLine>
-            {!m.decision && d.tests.length === 0 && !d.events.some((e) => e.kind === "gateway") && !m.switch && <Delete onYes={remove} />}
+            {!m.decision && d.tests.length === 0 && !d.events.some((e) => e.kind === "gateway") && !m.switch && !Object.values(m.life).some((l) => l.length) && <Delete onYes={remove} />}
           </div>
+          </>}
         </div>
 
-        <aside className="mi-col mi-side">
+        <aside className={`mi-col ${tab === "overview" ? "mi-side" : ""}`}>
           <section className="mi-card">
             <h2 className="mi-h2">{m.missing.length ? `${m.missing.length} missing` : "Nothing missing"}</h2>
             {m.missing.length > 0 ? <ul className="mi-todo" style={{ marginTop: 10 }}>{m.missing.map((x) => <li key={x}><button type="button" onClick={() => fill(x)}>{x}{x === "Next review date" ? " (needs a last validated date and a tier)" : ""}</button></li>)}</ul>
@@ -113,7 +135,7 @@ export default function ModelPage() {
           {m.attention.length > 0 && (
             <section className="mi-card">
               <h2 className="mi-h2">{m.attention.length === 1 ? "1 point to fix" : `${m.attention.length} points to fix`}</h2>
-              <ul className="mi-todo" style={{ marginTop: 10 }}>{m.attention.map((x) => <li key={x}><span>{x}</span></li>)}</ul>
+              <ul className="mi-todo" style={{ marginTop: 10 }}>{m.attention.map((x) => <li key={x}><button type="button" onClick={() => go(FIX_AT.find(([re]) => re.test(x))?.[1] || "overview")}>{x}</button></li>)}</ul>
             </section>
           )}
           <section className="mi-card">

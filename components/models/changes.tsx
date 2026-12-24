@@ -1,0 +1,55 @@
+"use client";
+
+// Changes to one model: asked for, approved or refused, then made. A big
+// change needs a new validation afterwards.
+
+import { useState } from "react";
+import { QuickForm, type QuickField } from "@/components/models/forms";
+import type { TabProps } from "@/components/models/validation";
+import { day, modelsApi, type ModelChange } from "@/lib/modelInventory";
+
+const WORD = { Asked: "Waiting for approval", Approved: "Approved, not made yet", Refused: "Refused", Made: "Made", Dropped: "Dropped" };
+
+export function ChangesTab({ d, onSaved }: TabProps) {
+  const [adding, setAdding] = useState(false);
+  const list = d.model.life.changes;
+  return (
+    <section className="mi-card" aria-labelledby="mi-chg-h">
+      <div className="mi-row"><h2 id="mi-chg-h" className="mi-h2">Changes</h2>{!adding && <button type="button" className="sp-go" onClick={() => setAdding(true)}>Ask for a change</button>}</div>
+      <p className="mi-text" style={{ marginTop: 10 }}>Version now: {d.model.version || "not set"}.</p>
+      {adding && <QuickForm submit="Ask for approval" onCancel={() => setAdding(false)} onSubmit={async (b) => { onSaved(await modelsApi.askChange(d.model.id, b)); setAdding(false); }} fields={[
+        { key: "what", label: "What will change", type: "long", required: true, wide: true }, { key: "why", label: "Why", type: "long", required: true, wide: true },
+        { key: "size", label: "Size", type: "choice", options: ["Small", "Big"], required: true, hint: "Big: new data, a new method, a new use, or different decisions. It must be validated again. Your policy decides the line." }, { key: "asked_by", label: "Who is asking", required: true }]} />}
+      {!list.length && !adding && <p className="mi-soft" style={{ marginTop: 8 }}>No change has been recorded.</p>}
+      <ul className="mi-hist">{list.map((c) => <Row key={c.id} c={c} d={d} onSaved={onSaved} />)}</ul>
+    </section>
+  );
+}
+
+function Row({ c, d, onSaved }: TabProps & { c: ModelChange }) {
+  const [to, setTo] = useState<"Approved" | "Refused" | "Made" | "Dropped" | null>(null);
+  const decide = (label: string): QuickField[] => [{ key: "by", label: "Who is deciding", required: true }, { key: "reason", label, type: "long", required: true }];
+  const form = {
+    Approved: { submit: "Approve", fields: decide("Why, and what was tested") }, Refused: { submit: "Refuse", fields: decide("Why") }, Dropped: { submit: "Drop it", fields: decide("Why") },
+    Made: { submit: "Record it as made", fields: [{ key: "version_after", label: "New version", required: true }, { key: "made_on", label: "Made on", type: "date" as const, required: true, max: d.today }, { key: "by", label: "Made by", required: true }] },
+  };
+  return (
+    <li>
+      <div className="mi-row" style={{ alignItems: "flex-start" }}>
+        <div className="min-w-0" style={{ flex: "1 1 300px" }}>
+          <b style={{ fontWeight: 500 }}>{c.what}</b>
+          <div className="mi-soft">{c.size} · <span className={c.status === "Asked" ? "mi-bad" : undefined}>{WORD[c.status]}</span>{c.made_on && ` on ${day(c.made_on)} by ${c.made_by}, version ${c.version_before || "not set"} to ${c.version_after}`}</div>
+          <div className="mi-soft" style={{ marginTop: 4 }}>Asked by {c.asked_by} on {day(c.asked_on)}: {c.why}</div>
+          {c.decided_by && <div className="mi-soft">{c.status === "Made" ? "Approved" : c.status} by {c.decided_by} on {day(c.decided_on)}: {c.decision_reason}</div>}
+        </div>
+        {!to && (c.status === "Asked" || c.status === "Approved") && (
+          <div className="flex gap-2 flex-wrap">
+            <button type="button" className="sp-btn" onClick={() => setTo("Dropped")}>Drop</button>
+            {c.status === "Asked" ? <><button type="button" className="sp-btn" onClick={() => setTo("Refused")}>Refuse</button><button type="button" className="sp-go" onClick={() => setTo("Approved")}>Approve</button></> : <button type="button" className="sp-go" onClick={() => setTo("Made")}>Mark as made</button>}
+          </div>
+        )}
+      </div>
+      {to && <QuickForm key={to} {...form[to]} start={{ made_on: d.today }} onCancel={() => setTo(null)} onSubmit={async (b) => { onSaved(await modelsApi.stepChange(c.id, { ...b, status: to })); setTo(null); }} />}
+    </li>
+  );
+}

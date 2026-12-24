@@ -4,13 +4,17 @@
 // before and after each change. The server only ever adds lines.
 
 import { useState } from "react";
-import { day, stamp, type Detail, type Factor } from "@/lib/modelInventory";
+import { CHECK_WORD, count, day, stamp, type CheckState, type Detail, type Factor } from "@/lib/modelInventory";
 
+const FINDING_LABEL: Record<string, string> = { title: "Finding", severity: "Severity", detail: "Details", owner: "Owner", due_on: "Due" };
+const CHANGE_STEP: Record<string, string> = { Asked: "asked for", Approved: "approved", Refused: "refused", Made: "made", Dropped: "dropped" };
 type Change = { label: string; from: string; to: string };
 type Line = { at: string; who: string | null; text: string; extra?: string; changes?: Change[] };
 type EventDetail = {
   changes?: Record<string, [unknown, unknown]>; now?: { score?: number; tier?: string; url?: string; fallback_url?: string | null } | null; was?: { score?: number; tier?: string; url?: string } | null;
   points?: [string, number | null, number][]; by?: string; result?: string; tested_on?: string; file?: string; new_key?: boolean;
+  on?: string; to?: string; finished_on?: string; outcome?: string; findings?: number; title?: string; severity?: string; source?: string; why?: string; fields?: Record<string, [unknown, unknown]>;
+  step?: string; size?: string; what?: string; label?: string; state?: string; section?: string; model?: string; from_draft?: boolean;
 };
 
 function lines(d: Detail): Line[] {
@@ -38,6 +42,16 @@ function lines(d: Detail): Line[] {
       case "switch_test": return { ...at, text: `Switch-off test recorded: ${x.result}, ${day(x.tested_on)}.` };
       case "imported": return { ...at, text: x.changes ? `Updated from ${x.file}.` : `Imported from ${x.file}.`, changes: changes(x.changes) };
       case "gateway": return { ...at, text: !x.now ? "Its calls no longer go through Halvor." : !x.was ? `Its calls now go through Halvor, to ${x.now.url}.` : x.was.url !== x.now.url ? `Its calls now go to ${x.now.url}. They went to ${x.was.url}.` : x.new_key ? "A new key was made for its callers. The old one stopped working." : "Its fallback address changed.", extra: x.now?.fallback_url ? `Fallback: ${x.now.fallback_url}` : undefined };
+      case "validated": return { ...at, text: `${x.by} finished a validation on ${day(x.on)}: ${x.outcome}${x.findings ? `, with ${count(x.findings, "finding")}` : ""}.`, changes: changes(x.changes) };
+      case "reported": return { ...at, text: `The validation of ${day(x.finished_on)} was reported to ${x.to} on ${day(x.on)}.` };
+      case "finding": return { ...at, text: `${x.by} raised a finding, ${x.severity}: ${x.title}`, extra: `From: ${x.source}` };
+      case "finding_edited": return { ...at, text: `Finding edited: ${x.title}`, changes: Object.entries(x.fields || {}).map(([k, [a, z]]) => ({ label: FINDING_LABEL[k] || k, from: k === "due_on" ? day(a as string) || "not set" : show("", a), to: k === "due_on" ? day(z as string) || "not set" : show("", z) })) };
+      case "finding_status": return { ...at, text: `${x.by} ${String(x.now) === "Open" ? "opened a finding again" : String(x.now) === "Fixed" ? "closed a finding as fixed" : "accepted the risk of a finding"}: ${x.title}`, extra: `Why: ${x.why}` };
+      case "change": return { ...at, text: `${x.by} ${CHANGE_STEP[x.step!] || x.step} a ${x.size === "Big" ? "big" : "small"} change: ${x.what}`, extra: x.why ? `Why: ${x.why}` : undefined, changes: changes(x.changes) };
+      case "check": return { ...at, text: `${x.by} ran a performance check, "${x.label}": ${CHECK_WORD[x.state as CheckState].toLowerCase()}.` };
+      case "report_section": return { ...at, text: `${x.by} ${x.from_draft ? "accepted an AI draft for" : "wrote"} a section of a validation report.` };
+      case "ai_draft": return { ...at, text: `${x.by} asked the local AI model ${x.model} for a draft of a validation report section.` };
+      case "validation_report": return { ...at, text: "A validation report was downloaded." };
       default: return { ...at, text: "Changed.", changes: changes(x.changes) };
     }
   });
