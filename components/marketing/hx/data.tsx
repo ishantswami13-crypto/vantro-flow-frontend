@@ -207,8 +207,8 @@ export const SOLUTIONS: Solution[] = [
   {
     slug: "nbfc", kicker: "Halvor for NBFCs", tone: "moss",
     title: <>Know Every Model<br />You Lend On</>,
-    lead: "Halvor gives NBFCs one list of every model they use, a risk tier a person decides, a tracker for the RBI guidance of 3 December 2026 and a report for the Board.",
-    description: "Model risk for NBFCs: one inventory of every model, risk tiers a person approves, a tracker for the RBI guidance of 3 December 2026, and a Board report.",
+    lead: "Halvor gives Non-Banking Financial Companies (NBFCs) one list of every model they use, a risk tier a person decides, a tracker for the RBI guidance of 3 December 2026 and a report for the Board.",
+    description: "Model risk for Non-Banking Financial Companies (NBFCs): one inventory of every model, risk tiers a person approves, a tracker for the RBI guidance of 3 December 2026, and a Board report.",
     hero: <InventoryMock />,
     why: [["log", "One list, not five spreadsheets", "Scorecards, bureau scores, chatbots and forecasts, whoever built them and wherever they are kept."], ["people", "People make the judgement", "The score suggests a risk tier. Your risk team approves or changes it, and says why."], ["eye", "Gaps in plain sight", "Missing owners, late validations and open RBI requirements are counted, not hidden."]],
     usesTitle: "What Your Risk Team Can Do", uses: [

@@ -145,7 +145,7 @@ export default function RequestAccessPage() {
   const aria = (k: string) => ({ "aria-invalid": Boolean(errors[k]), "aria-describedby": errors[k] ? `e-${k}` : undefined, id: `f-${k}` });
 
   return (
-    <ContactShell title={<>See Every Model<br />On One List.</>} lead="We are looking for the first NBFCs to try model risk in Halvor. It is a draft, and you will see it on a made-up lender first. Tell us about your company and what you need. It takes about three minutes.">
+    <ContactShell title={<>See Every Model<br />On One List.</>} lead="We are looking for the first Non-Banking Financial Companies (NBFCs) to try model risk in Halvor. It is a draft, and you will see it on a made-up lender first. Tell us about your company and what you need. It takes about three minutes.">
       <div>
         <span className="sl-eyebrow">Request a pilot · Step {step + 1} of 3</span>
         <h2 className="sl-h2" tabIndex={-1} ref={headingRef}>

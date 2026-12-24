@@ -4,7 +4,7 @@ import { JsonLd } from "@/components/marketing/JsonLd";
 import { HxShell } from "@/components/marketing/hx/Shell";
 import { Hero, Panel, Tiles, StackStats, AltRows, ToolLists, Controls, SplitHead } from "@/components/marketing/hx/Blocks";
 import { InventoryMock, GapMock, ModelListMock, TierMock } from "@/components/marketing/hx/NbfcMocks";
-import { NBFC_CONTROLS, NBFC_CONTROLS_BODY, NBFC_FEATS, StatusLine } from "@/components/marketing/hx/nbfc";
+import { NBFC_CONTROLS, NBFC_CONTROLS_BODY, NBFC_FEATS, FeatureGrid, OfflineSection, StatusLine } from "@/components/marketing/hx/nbfc";
 
 export const metadata: Metadata = pageMetadata({
   path: "/platform",
@@ -19,7 +19,7 @@ export default function PlatformPage() {
   return (
     <HxShell>
       <JsonLd data={breadcrumb("/platform", "Platform")} />
-      <Hero kicker="Platform Overview" title={<>One Record<br />for Model Risk</>} lead="The inventory, the risk tiers, the RBI gaps and the Board report all draw on the same entries, so the numbers agree.">
+      <Hero kicker="Platform Overview" title={<>One Record<br />for Model Risk</>} lead="For Non-Banking Financial Companies (NBFCs). The inventory, the risk tiers, the RBI gaps and the Board report all draw on the same entries, so the numbers agree.">
         <Panel id="plat-hero" tone="stone" seed={6} kind="hero"><InventoryMock /></Panel>
       </Hero>
 
@@ -36,6 +36,8 @@ export default function PlatformPage() {
         </div>
       </section>
 
+      <FeatureGrid />
+
       <section className="hx-s alt pt128 pb64" aria-label="By design">
         <div className="hx-w">
           <StackStats title="Built for checking, not trusting" items={[["35", "RBI requirements, each with its paragraph number"], ["11", "questions behind each suggested tier"], ["0", "tiers set without a person"]]} />
@@ -48,6 +50,8 @@ export default function PlatformPage() {
           <AltRows items={NBFC_FEATS.map((f) => ({ title: f.title, body: f.lead, href: `/solutions/nbfc#${f.id}`, tone: f.tone, view: f.view }))} />
         </div>
       </section>
+
+      <OfflineSection />
 
       <section className="hx-s ink pt96 pb160" aria-label="What goes in and comes out">
         <div className="hx-w">

@@ -6,7 +6,7 @@ import { HxShell } from "@/components/marketing/hx/Shell";
 import { Hero, Panel, CenterHead, Controls, Faq, Features, StatRows } from "@/components/marketing/hx/Blocks";
 import { GrowOnScroll, SourceGrid, Quotes } from "@/components/marketing/hx/Interactive";
 import { InventoryMock } from "@/components/marketing/hx/NbfcMocks";
-import { MODEL_KINDS, NBFC_CONTROLS, NBFC_CONTROLS_BODY, NBFC_FACTS, NBFC_FAQ, NBFC_FEATS, NBFC_PRINCIPLES, RBI_URL, StatusLine } from "@/components/marketing/hx/nbfc";
+import { FeatureGrid, MODEL_KINDS, NBFC_CONTROLS, NBFC_CONTROLS_BODY, NBFC_FACTS, NBFC_FAQ, NBFC_FEATS, NBFC_PRINCIPLES, OfflineSection, RBI_URL, StatusLine } from "@/components/marketing/hx/nbfc";
 import { ModelRiskFilm } from "@/components/marketing/site/CommandCenterVideo";
 import { Intro } from "@/components/marketing/motion/Intro";
 import "./ccv.css";
@@ -19,7 +19,7 @@ import "./intro.css";
 // guidance gives none. No customer names, logos or results.
 
 const HOME_DESCRIPTION =
-  "Halvor, from Fortheon, helps NBFCs manage model risk: one list of every model, a risk tier a person decides, a tracker for the RBI guidance of 3 December 2026, and a report for the Board.";
+  "Halvor, from Fortheon, helps Non-Banking Financial Companies (NBFCs) manage model risk: one list of every model, a risk tier a person decides, a tracker for the RBI guidance of 3 December 2026, and a report for the Board.";
 
 export const metadata: Metadata = pageMetadata({
   path: "/",
@@ -53,7 +53,7 @@ export default function HomePage() {
       <Intro />
       <JsonLd data={STRUCTURED} />
       <Hero
-        kicker="Model risk for NBFCs"
+        kicker="Model risk for Non-Banking Financial Companies (NBFCs)"
         title={<>Know Every Model<br />You Lend On</>}
         lead="Halvor gives NBFCs one list of every model they use, a risk tier a person decides, a tracker for the RBI guidance of 3 December 2026 and a report for the Board."
         second={["/#how", "See How It Works"]}
@@ -88,6 +88,8 @@ export default function HomePage() {
         </div>
       </section>
 
+      <FeatureGrid />
+
       <section className="hx-s alt pt128 pb64" aria-label="Principles">
         <div className="hx-w"><Quotes items={NBFC_PRINCIPLES} /></div>
       </section>
@@ -97,6 +99,8 @@ export default function HomePage() {
           <StatRows title="Simple Enough to Check by Hand" items={NBFC_FACTS} />
         </div>
       </section>
+
+      <OfflineSection />
 
       <section className="hx-s ink2 grain pt128 pb128" aria-label="Controls">
         <div className="hx-w"><Controls title="A Record You Can Stand Behind" body={NBFC_CONTROLS_BODY} items={NBFC_CONTROLS} /></div>

@@ -12,7 +12,7 @@ export const SITE = {
   legalName: "Fortheon",
   tagline: "Model risk for NBFCs",
   description:
-    "Halvor helps NBFCs manage model risk: one list of every model, a risk tier a person decides, a tracker for the RBI guidance of 3 December 2026, and a report for the Board.",
+    "Halvor helps Non-Banking Financial Companies (NBFCs) manage model risk: one list of every model, a risk tier a person decides, a tracker for the RBI guidance of 3 December 2026, and a report for the Board.",
   twitter: "@ishantswami13",
   locale: "en_US",
 };

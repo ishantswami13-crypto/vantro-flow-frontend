@@ -32,7 +32,7 @@ export default function PilotsPage() {
       <JsonLd data={breadcrumb("/pilots", "Pilots")} />
       <section className="hx-s pt64" aria-labelledby="cu-h">
         <div className="hx-w">
-          <CenterHead as="h1" size="hx-d2" title={<span id="cu-h">Be the First NBFC to Try It</span>} body="The model inventory is a draft, tested with a made-up lender. We are looking for the first NBFCs to try it with, so there are no logos or results here yet." />
+          <CenterHead as="h1" size="hx-d2" title={<span id="cu-h">Be the First NBFC to Try It</span>} body="The model inventory is a draft, tested with a made-up lender. We are looking for the first Non-Banking Financial Companies (NBFCs) to try it with, so there are no logos or results here yet." />
           <SourceGrid sets={MODEL_KINDS} label="Kinds of model on the list" className="row hx-r fade" />
           <div className="hx-stories four" id="fit">
             {NBFC_FEATS.map((s, i) => (

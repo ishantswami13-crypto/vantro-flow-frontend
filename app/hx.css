@@ -433,7 +433,7 @@
 .hx-feat + .hx-feat { margin-top: calc(120px * var(--s)); }
 .hx-feat-h { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
 .hx-feat-h > p { max-width: calc(520px * var(--s)); font-size: calc(18px * var(--s)); line-height: 1.3; color: var(--fg); padding-left: calc(32px * var(--s)); }
-.hx-ch + .hx-feat, .hx-split-h + .hx-feat { margin-top: calc(72px * var(--s)); }
+.hx-ch + .hx-feat, .hx-ch + .hx-ic, .hx-split-h + .hx-feat { margin-top: calc(72px * var(--s)); }
 .hx-feat[id] { scroll-margin-top: calc(80px * var(--s)); }
 .hx-feat-b { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); margin-top: calc(48px * var(--s)); align-items: end; }
 .hx-feat-b .hx-panel { aspect-ratio: 688 / 516; display: grid; place-items: center; }

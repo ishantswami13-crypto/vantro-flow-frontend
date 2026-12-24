@@ -69,7 +69,7 @@ export default function PricingPage() {
         kicker="Pricing and pilots"
         visual={<Stack3D plates={HERO_PLATES} variant="stairs" label="Four steps rising: apply, bring your list, decide the tiers, then choose." />}
         title={<>Start with a pilot, <em>on your own model list.</em></>}
-        lead="We are looking for the first NBFCs to try model risk in Halvor. It is a draft, tested with a made-up lender. We agree pricing with each lender directly, once you have seen it."
+        lead="We are looking for the first Non-Banking Financial Companies (NBFCs) to try model risk in Halvor. It is a draft, tested with a made-up lender. We agree pricing with each lender directly, once you have seen it."
         index={[["#pilot", "How a pilot would run"], ["#included", "What is included"], ["#faq", "Questions"]]}
       >
         <div className="f-actions">

@@ -27,8 +27,8 @@ export const MENUS: Menu[] = [
     id: "platform",
     label: "Platform",
     cols: [
-      { h: "Overview", links: [l("/platform", "Platform overview"), l("/#how", "How it works"), l("/#faq", "Questions")] },
-      { h: "Parts", links: [l("/solutions/nbfc#inventory", "Model inventory"), l("/solutions/nbfc#tier", "Risk tiers"), l("/solutions/nbfc#gaps", "RBI gap tracker"), l("/solutions/nbfc#board", "Board report")] },
+      { h: "Overview", links: [l("/platform", "Platform overview"), l("/#features", "Every feature"), l("/#how", "How it works")] },
+      { h: "Parts", links: [l("/solutions/nbfc#inventory", "Model inventory"), l("/solutions/nbfc#tier", "Risk tiers"), l("/solutions/nbfc#gaps", "RBI gap tracker"), l("/solutions/nbfc#board", "Board report"), l("/#offline", "Runs offline")] },
     ],
     featured: {
       href: "/solutions/nbfc",

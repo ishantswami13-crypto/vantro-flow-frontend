@@ -123,6 +123,22 @@ export function HistoryMock({ className = "" }: { className?: string }) {
   );
 }
 
+/** The check an administrator runs to see that the offline build is offline. */
+export function OfflineMock({ className = "" }: { className?: string }) {
+  return (
+    <div className={`hx-mock ${className}`} aria-hidden>
+      <div className="m-main">
+        <div className="m-top"><p className="m-title">Offline check</p><span className="m-chip">Your server</span></div>
+        <div className="m-rows m-gaps m-hist">
+          {["No network connection in the container", "Outside addresses cannot be reached", "Outside connections are refused", "No email-sending code in the build"].map((t) => (
+            <div key={t}><b>{t}</b><span className="m-chip ok">Pass</span></div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const GAPS: Array<[para: string, ask: string, owner: string, state: string, tone: Tone]> = [
   ["Para 4", "Confirm that the guidance applies to you", "Company secretary", "Done", "ok"],
   ["Para 7(3)", "Decide what is a model and what is a fixed rule", "Head of model risk", "On time", "info"],

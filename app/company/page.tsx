@@ -40,7 +40,7 @@ export default function CompanyPage() {
   return (
     <HxShell>
       <JsonLd data={breadcrumb("/company", "Company")} />
-      <Hero variant="stack" kicker="Company" title={<>We’re helping lenders answer for every model they use</>} lead="Fortheon is the company. Halvor is our first product. It gives NBFCs one list of their models, and leaves each judgement to a person." cta={null} />
+      <Hero variant="stack" kicker="Company" title={<>We’re helping lenders answer for every model they use</>} lead="Fortheon is the company. Halvor is our first product. It gives Non-Banking Financial Companies (NBFCs) one list of their models, and leaves each judgement to a person." cta={null} />
 
       <section className="hx-s pt64" aria-label="Halvor at a glance">
         <div className="hx-w">

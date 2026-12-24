@@ -13,7 +13,7 @@ import "@/app/hx.css";
 const FONTS = ["newsreader-normal-latin", "hanken-grotesk-normal-latin"];
 
 export const FOOT: Array<{ h: string; links: Array<[string, string]> }> = [
-  { h: "Platform", links: [["/platform", "Overview"], ["/solutions/nbfc#inventory", "Model Inventory"], ["/solutions/nbfc#tier", "Risk Tiers"], ["/solutions/nbfc#gaps", "RBI Gap Tracker"], ["/solutions/nbfc#board", "Board Report"]] },
+  { h: "Platform", links: [["/platform", "Overview"], ["/#features", "Every Feature"], ["/solutions/nbfc#inventory", "Model Inventory"], ["/solutions/nbfc#tier", "Risk Tiers"], ["/solutions/nbfc#gaps", "RBI Gap Tracker"], ["/solutions/nbfc#board", "Board Report"], ["/#offline", "Runs Offline"]] },
   { h: "Solutions", links: [["/solutions/nbfc", "NBFCs"], ["/#faq", "Questions"]] },
   { h: "Company", links: [["/pilots", "Pilots"], ["/security", "Security"], ["/company", "About"], ["/pricing", "Pricing & Pilots"], ["/access", "Request a Demo"]] },
   { h: "Legal", links: [["/legal", "Legal"], ["/privacy", "Privacy Policy"], ["/terms", "Terms"]] },

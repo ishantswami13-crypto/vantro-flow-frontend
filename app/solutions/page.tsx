@@ -66,7 +66,7 @@ export default function SolutionsPage() {
   return (
     <HxShell>
       <JsonLd data={breadcrumb("/solutions", "Solutions")} />
-      <Hero kicker="Solutions" title={<>Model Risk,<br />for Every NBFC Layer</>} lead="The RBI guidance of 3 December 2026 covers NBFCs in the Base, Middle, Upper and Top layers. Halvor gives each person in it their part of the work.">
+      <Hero kicker="Solutions" title={<>Model Risk,<br />for Every NBFC Layer</>} lead="The RBI guidance of 3 December 2026 covers Non-Banking Financial Companies (NBFCs) in the Base, Middle, Upper and Top layers. Halvor gives each person in it their part of the work.">
         <Panel id="sols-hero" tone="moss" seed={4} kind="hero"><GapMock /></Panel>
       </Hero>
       <section className="hx-s pt64" aria-label="Status"><div className="hx-w"><StatusLine /></div></section>
