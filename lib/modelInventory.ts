@@ -44,6 +44,7 @@ export type Access = "Viewer" | "Editor" | "Approver" | "Admin";
 export type Suggestion = { id: string; made_by: string; created_at: string } & (
   | { kind: "field"; payload: { field: FieldKey; value: string }; source: { file: string; quote: string } }
   | { kind: "finding"; payload: { title: string; severity: string; detail: string; owner: string | null }; source: { check_id: string } });
+export type Demo = { on: false } | { on: true; name: string; tour: { title: string; href: string; say: string }[] };
 export type Reading = { found: number; dropped: number; read: number; of: number };
 export type Team = {
   me: { access: Access; member: boolean; email: string | null }; company: string | null; owner: string | null; two_people: boolean; levels: Access[];
@@ -82,7 +83,7 @@ type GatewayCount = { n: number; last_at: string } | null;
 export type Gateway = { available: boolean; path: string; set: { url: string; fallback_url: string | null; key_hint: string } | null; counts: { passed: GatewayCount; blocked: GatewayCount; fallback: GatewayCount } };
 export type Review = { what: string; due_on: string | null; days: number | null; state: "Never done" | "No date" | "Overdue" | "Due"; who: string | null; model_id: string | null; model_ref: string | null; name: string; tier: AnyTier | null; gap_key: string | null };
 export type AsOf = { today: string; date: string; first: string | null; models: Model[] };
-export type Overview = { today: string; models: Model[]; summary: Summary; settings: Settings; defaults: Settings; ai: AiState; access: Access; gapTotals: GapTotals; lists: Lists };
+export type Overview = { today: string; models: Model[]; summary: Summary; settings: Settings; defaults: Settings; ai: AiState; access: Access; demo: boolean; gapTotals: GapTotals; lists: Lists };
 export type Detail = { model: Model & { life: Life }; settings: Settings; decisions: TierDecision[]; tests: SwitchTest[]; events: ModelEvent[]; switches: SwitchAction[]; gateway: Gateway; suggestions: Suggestion[]; two_people: boolean; ai: AiState; access: Access; lists: Lists; today: string };
 export type ImportPreview = {
   rows: { line: number; model_ref: string; name: string; action: "new" | "update" | "same"; changed: string[]; scored: boolean; approval: Tier | null; warnings: string[] }[];
@@ -92,6 +93,13 @@ export type ImportPreview = {
 
 const API = "/api/model-inventory";
 const send = <T,>(method: string, path: string, body: unknown) => request<T>(`${API}${path}`, { method, body: JSON.stringify(body) });
+type Job = { job: string };
+/** A local AI model can need minutes. The server then answers { job }, and this asks again until the work is done. */
+async function slow<T extends object>(first: Promise<T | Job>): Promise<T> {
+  let r = await first;
+  while ("job" in r) r = await request<T | Job>(`${API}/ai-jobs/${r.job}`);
+  return r;
+}
 export type Changed = Omit<Detail, "lists" | "today" | "ai" | "access">;
 type Body = Record<string, unknown>;
 
@@ -121,11 +129,11 @@ export const modelsApi = {
   addCheck: (id: string, file: File, fields: Record<string, string>) => upload<Changed>(`/models/${id}/checks`, file, fields),
   report: (validationId: string) => request<WrittenReport>(`${API}/validations/${validationId}`),
   saveSection: (validationId: string, body: { section: string; body: string; written_by: string; draft_id?: string }) => send<WrittenReport>("PUT", `/validations/${validationId}/sections`, body),
-  askDraft: (validationId: string, body: { section: string; asked_by: string }) => send<WrittenReport>("POST", `/validations/${validationId}/drafts`, body),
+  askDraft: (validationId: string, body: { section: string; asked_by: string }) => slow(send<WrittenReport | Job>("POST", `/validations/${validationId}/drafts`, body)),
   rejectDraft: (draftId: string, body: { decided_by: string }) => send<WrittenReport>("POST", `/drafts/${draftId}/reject`, body),
   downloadValidation: (validationId: string) => download(`${API}/validations/${validationId}/pdf`, "GET", "validation-report.pdf"),
   switchAi: (body: { on: boolean; decided_by: string; reason: string }) => send<{ ai: AiState }>("POST", "/ai-switch", body),
-  readDocument: (id: string, file: File) => upload<Changed & { reading: Reading }>(`/models/${id}/read-document`, file, {}),
+  readDocument: (id: string, file: File) => slow(upload<(Changed & { reading: Reading }) | Job>(`/models/${id}/read-document`, file, {})),
   suggestion: (id: string, body: Body) => send<Changed>("POST", `/suggestions/${id}`, body),
   team: () => request<Team>(`${API}/team`),
   invite: (body: { email: string; access: string }) => send<Team & { code: string; days: number }>("POST", "/team/invites", body),
@@ -149,6 +157,10 @@ export const modelsApi = {
     if (fingerprint) form.append("fingerprint", fingerprint);
     return readJson(await authenticatedFetch(`${API}/import${fingerprint ? "?apply=1" : ""}`, { method: "POST", body: form }));
   },
+  downloadEvidence: () => download(`${API}/evidence`, "POST", "rbi-evidence.pdf"),
+  demo: () => request<Demo>(`${API}/demo`),
+  openDemo: () => send<Demo>("POST", "/demo", {}),
+  leaveDemo: () => request<Demo>(`${API}/demo`, { method: "DELETE" }),
   downloadReport: () => download(`${API}/report`, "POST", "model-risk-report.pdf"),
   downloadTemplate: () => download(`${API}/template`, "GET", "model-inventory-template.xlsx"),
 };

@@ -7,6 +7,7 @@ import React, { useId, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { DemoBar } from "@/components/models/demo";
 import { modelsApi, type AnyTier, type Field, type Model } from "@/lib/modelInventory";
 import "@/app/models/models.css";
 
@@ -24,6 +25,7 @@ export function ModelsShell({ title, note, actions, back, tabs = true, children 
   return (
     <DashboardLayout pageTitle={title}>
       <div className="mi flex flex-col" style={{ gap: 20 }}>
+        <DemoBar />
         <div>
           {back && <Link href={back.href} className="mi-back">← {back.label}</Link>}
           <div className="flex items-start justify-between gap-4 flex-wrap">
@@ -103,11 +105,11 @@ export function groupBy<T>(list: T[], key: (t: T) => string): [string, T[]][] {
 }
 
 /** A button for a download that takes a moment. */
-export function DownloadButton({ what, children, primary = false, onError }: { what: "report" | "template"; children: React.ReactNode; primary?: boolean; onError: (m: string | null) => void }) {
+export function DownloadButton({ what, children, primary = false, onError }: { what: "report" | "template" | "evidence"; children: React.ReactNode; primary?: boolean; onError: (m: string | null) => void }) {
   const [busy, setBusy] = useState(false);
   const go = async () => {
     setBusy(true); onError(null);
-    try { await (what === "report" ? modelsApi.downloadReport() : modelsApi.downloadTemplate()); } catch (e) { onError((e as Error).message); } finally { setBusy(false); }
+    try { await { report: modelsApi.downloadReport, evidence: modelsApi.downloadEvidence, template: modelsApi.downloadTemplate }[what](); } catch (e) { onError((e as Error).message); } finally { setBusy(false); }
   };
   return <button type="button" className={primary ? "sp-go" : "sp-btn"} disabled={busy} onClick={go}>{busy ? "Preparing…" : children}</button>;
 }

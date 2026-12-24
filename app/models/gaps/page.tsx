@@ -30,7 +30,7 @@ export default function GapsPage() {
   const shown = (d?.gaps || []).filter((g) => v.keep(g, d!.today) || g.key === editing);
 
   return (
-    <ModelsShell title="RBI gap tracker" actions={<DownloadButton what="report" onError={setErr}>Board report (PDF)</DownloadButton>}
+    <ModelsShell title="RBI gap tracker" actions={<><DownloadButton what="report" onError={setErr}>Board report (PDF)</DownloadButton><DownloadButton what="evidence" primary onError={setErr}>RBI evidence report (PDF)</DownloadButton></>}
       note={<>Each requirement in the RBI guidance of 3 December 2026, in our words, with its paragraph. {d && <a href={d.rbi.url} target="_blank" rel="noopener noreferrer" className="sp-link" style={{ fontSize: "inherit" }}>Read the original</a>}</>}>
       <ErrorLine>{err}</ErrorLine>
       {q.isLoading && <p className="mi-soft" role="status">Loading…</p>}
