@@ -6,6 +6,7 @@ import { api, type IntelligenceSignal } from "@/lib/api";
 import { getRecents, timeAgo, type RecentEntry } from "@/lib/recents";
 import { IconSearch, IconClock, IconPlus, IconScan, IconWatch, IconMissions, IconSimulate } from "@/components/v32/icons";
 import { Chevron } from "@/components/v32/ui";
+import { inThisBuild } from "@/lib/offline";
 
 export interface SearchableRoute {
   href: string;
@@ -44,7 +45,7 @@ export function CommandPalette({ open, onClose, routes }: CommandPaletteProps) {
     setActiveIndex(0);
     setRecents(getRecents());
     inputRef.current?.focus();
-    if (signals === null) {
+    if (signals === null && inThisBuild("/intelligence")) {
       api.intelligence.signals()
         .then(d => setSignals((d.signals || []).filter(s => s.status === "CANDIDATE" || s.status === "ACTIVE" || s.status === "UPDATED")))
         .catch(() => setSignals([]));
@@ -55,7 +56,7 @@ export function CommandPalette({ open, onClose, routes }: CommandPaletteProps) {
     const q = query.trim().toLowerCase();
     const hit = (s: string) => !q || s.toLowerCase().includes(q);
     const out: Group[] = [];
-    const recentRows = recents.filter(r => hit(r.label)).slice(0, 3)
+    const recentRows = recents.filter(r => inThisBuild(r.href) && hit(r.label)).slice(0, 3)
       .map(r => ({ key: `r:${r.href}`, href: r.href, title: r.label, context: `opened ${timeAgo(r.at)}`, icon: <IconClock {...ICON} /> }));
     if (recentRows.length) out.push({ label: "Recent", rows: recentRows });
     const signalRows = (signals || []).filter(s => hit(s.event_title || "")).slice(0, 4)
@@ -70,7 +71,7 @@ export function CommandPalette({ open, onClose, routes }: CommandPaletteProps) {
       { key: "a:mission", href: "/missions/new", title: "New task", icon: <IconMissions {...ICON} /> },
       { key: "a:sim", href: "/simulate", title: "Scenarios", context: "Run a new what-if", icon: <IconSimulate {...ICON} /> },
       { key: "a:watchlist", href: "/watch", title: "Monitors", context: "What Halvor is watching", icon: <IconWatch {...ICON} /> },
-    ].filter(a => hit(a.title));
+    ].filter(a => inThisBuild(a.href) && hit(a.title));
     if (actions.length) out.push({ label: "Actions", rows: actions });
     return out;
   }, [query, routes, signals, recents]);

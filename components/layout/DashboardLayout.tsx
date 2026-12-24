@@ -13,6 +13,7 @@ import { recordRecent } from "@/lib/recents";
 import { useApplyIdentity } from "@/components/identity/useIdentity";
 import { useRegionSync } from "@/components/providers/RegionSync";
 import Link from "next/link";
+import { OFFLINE } from "@/lib/offline";
 
 
 interface DashboardLayoutProps {
@@ -149,7 +150,7 @@ export default function DashboardLayout({ children, pageTitle, slimRail = false,
 
   // Push notification permission request — show banner once if not yet granted
   useEffect(() => {
-    if (!("Notification" in window)) return;
+    if (OFFLINE || !("Notification" in window)) return; // web push goes through Google or Apple
     if (Notification.permission === "default") {
       // Wait 45 seconds before nudging — let user settle in first
       const t = setTimeout(() => setShowNotifBanner(true), 45000);
@@ -235,7 +236,7 @@ export default function DashboardLayout({ children, pageTitle, slimRail = false,
       </div>
 
       <InstallPrompt />
-      {!isDemo && <PaymentCelebration />}
+      {!isDemo && !OFFLINE && <PaymentCelebration />}
     </div>
   );
 }

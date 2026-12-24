@@ -2,6 +2,7 @@
 
 import { FiMenu } from "react-icons/fi";
 import Link from "next/link";
+import { APP_HOME } from "@/lib/offline";
 
 interface HeaderProps { onMenuToggle: () => void; pageTitle?: string; }
 
@@ -22,7 +23,7 @@ export default function Header({ onMenuToggle, pageTitle }: HeaderProps) {
       >
         <FiMenu size={17} />
       </button>
-      <Link href="/bridge" style={{ fontFamily: "'Newsreader', Georgia, serif", fontSize: 19, color: "#F8F7F4", letterSpacing: "-0.3px" }}>Halvor</Link>
+      <Link href={APP_HOME} style={{ fontFamily: "'Newsreader', Georgia, serif", fontSize: 19, color: "#F8F7F4", letterSpacing: "-0.3px" }}>Halvor</Link>
       {pageTitle && <span className="truncate" style={{ fontSize: 13, color: "#A9A59E" }}>{pageTitle}</span>}
     </header>
   );

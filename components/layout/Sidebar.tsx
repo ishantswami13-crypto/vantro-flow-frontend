@@ -18,6 +18,7 @@ import { IconBell, IconSearch, IconMore, IconPlus, IconBookmark, IconBookmarkFil
 import { listPins, togglePin, PINS_EVENT, type Pin } from "@/lib/pins";
 import { useActiveEntity } from "@/lib/entities";
 import { useModelInventoryOn } from "@/lib/modelInventory";
+import { APP_HOME, OFFLINE, inThisBuild } from "@/lib/offline";
 
 // Everything real that sits outside the Version 32 nav lives in the "More"
 // flyout: it is still reachable, but the rail stays as quiet as the design.
@@ -54,7 +55,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
   const [recent, setRecent]               = useState<ScanThread[]>([]);
   const [pins, setPins]                   = useState<Pin[]>([]);
   const spaces                            = useActiveEntity();
-  const appItems                          = useModelInventoryOn() ? [MODELS_NAV_ITEM, ...V32_APPS_NAV_ITEMS] : V32_APPS_NAV_ITEMS;
+  const appItems                          = (useModelInventoryOn() ? [MODELS_NAV_ITEM, ...V32_APPS_NAV_ITEMS] : V32_APPS_NAV_ITEMS).filter(n => inThisBuild(n.href));
   const [here, setHere]                   = useState("");
   const accountRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLDivElement>(null);
@@ -131,7 +132,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
       setUserName(person || u.business_name || emailName);
       setBusinessName(u.business_name || "");
       setIsAdmin(u.email === "ishantswami13@gmail.com");
-      api.metrics(u.id).then(d => {
+      if (!OFFLINE) api.metrics(u.id).then(d => {
         const count = d.metrics?.pending_invoices;
         if (typeof count === "number") setPendingCount(count);
       }).catch(() => {});
@@ -168,7 +169,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
     { href: "/settings", label: "Settings", type: "Page" as const },
     ...V32_WORKSPACE_NAV_ITEMS.map(n => ({ href: n.href, label: n.label, type: "Page" as const })),
     ...MORE_GROUPS.flatMap(g => g.items.map(i => ({ href: i.href, label: i.label, type: "Page" as const }))),
-  ];
+  ].filter(r => inThisBuild(r.href)) as SearchableRoute[];
 
   function NavRow({ href, label, Icon, active, onClick }: { href: string; label: string; Icon: PrimaryNavItem["icon"]; active: boolean; onClick?: () => void }) {
     return (
@@ -188,7 +189,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
   // Recents, as on the public site's product views: recent conversations
   // first, then the open decisions, so the list shows real work even before
   // the first question. Same cached query as Decisions and Approvals.
-  const openDecisions = useQuery({ queryKey: ["decisions", "active"], queryFn: () => decisionsApi.list("active"), staleTime: 60_000 });
+  const openDecisions = useQuery({ queryKey: ["decisions", "active"], queryFn: () => decisionsApi.list("active"), staleTime: 60_000, enabled: !OFFLINE });
   const recentDecisions = (openDecisions.data?.decisions || [])
     .filter(d => ["OPEN", "NEEDS_INFORMATION", "SELECTED", "APPROVED"].includes(d.status))
     .slice(0, Math.max(0, 3 - recent.length))
@@ -232,13 +233,13 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
       >
         {/* Wordmark, notifications and search, as one quiet row */}
         <div className="flex items-center justify-between shrink-0" style={{ padding: "4px 4px 22px 10px" }}>
-          <Link href="/bridge" onClick={onClose} aria-label="Halvor home" className="sb-mark">
+          <Link href={APP_HOME} onClick={onClose} aria-label="Halvor home" className="sb-mark">
             <span className="sb-mark-full" title="Halvor by Fortheon">Halvor</span>
             <span className="sb-mark-glyph" aria-hidden="true"><StarlaneMark variant="glyph" size={11} /></span>
           </Link>
           <div className="sb-head-icons flex items-center" style={{ gap: 2 }}>
             {/* The dot is the pending follow-up count, so the bell opens them. */}
-            <Link
+            {!OFFLINE && <Link
               href="/decisions"
               onClick={onClose}
               aria-label={pendingCount ? `${pendingCount} pending follow-up${pendingCount === 1 ? "" : "s"}` : "Follow-ups"}
@@ -249,7 +250,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
               {pendingCount !== null && pendingCount > 0 && (
                 <span className="absolute rounded-full" style={{ width: 6, height: 6, top: 6, right: 7, background: "#D9776F" }} />
               )}
-            </Link>
+            </Link>}
             <button onClick={() => setSearchOpen(true)} className="sb-icon-btn" aria-label="Search Halvor (Ctrl+K)" title="Search (Ctrl+K)">
               <IconSearch size={15} />
             </button>
@@ -260,7 +261,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
         </div>
 
         <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0" style={{ margin: "0 -4px", padding: "0 4px" }}>
-          <nav aria-label="Primary" className="flex flex-col" style={{ gap: 1 }}>
+          {!OFFLINE && <nav aria-label="Primary" className="flex flex-col" style={{ gap: 1 }}>
             <Link href="/bridge" onClick={onClose} title={slim ? "New question" : undefined} aria-current={isActive("/bridge") ? "page" : undefined} className={`sb-row sb-new ${isActive("/bridge") ? "is-active" : ""}`}>
               <IconPlus size={16} />
               <span className="flex-1 truncate">New question</span>
@@ -279,7 +280,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
               <IconMore size={16} />
               <span className="flex-1">More</span>
             </button>
-          </nav>
+          </nav>}
 
           <nav aria-label="Apps" className="sb-group flex flex-col" style={{ gap: 1 }}>
             <p className="sb-label">Apps</p>
@@ -309,7 +310,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
             </nav>
           )}
 
-          <nav aria-label="Recent conversations" className="sb-group flex flex-col" style={{ gap: 1 }}>
+          {!OFFLINE && <nav aria-label="Recent conversations" className="sb-group flex flex-col" style={{ gap: 1 }}>
             <p className="sb-label">Recents</p>
             {recent.map(t => {
               const active = pathname === `/scan/${t.id}`;
@@ -346,9 +347,9 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
               );
             })}
             <NavRow href={HISTORY_NAV_ITEM.href} label={HISTORY_NAV_ITEM.label} Icon={HISTORY_NAV_ITEM.icon} active={isActive(HISTORY_NAV_ITEM.href)} onClick={onClose} />
-          </nav>
+          </nav>}
 
-          <nav aria-label="Spaces" className="sb-group flex flex-col" style={{ gap: 1 }}>
+          {!OFFLINE && <nav aria-label="Spaces" className="sb-group flex flex-col" style={{ gap: 1 }}>
             <p className="sb-label">Spaces</p>
             {spaces.entities.length === 0 && businessName && (
               <Link href="/space" onClick={onClose} title={businessName} aria-current={isActive("/space") ? "page" : undefined} className={`sb-row ${isActive("/space") ? "is-active" : ""}`}>
@@ -373,7 +374,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
             {V32_SECONDARY_NAV_ITEMS.map(n => (
               <NavRow key={n.href} href={n.href} label={n.label} Icon={n.icon} active={isActive(n.href)} onClick={onClose} />
             ))}
-          </nav>
+          </nav>}
 
           {moreOpen && (
             <div
@@ -448,7 +449,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
                   { href: "/settings", label: "Settings", Icon: FiSettings },
                   { href: "/settings?tab=profile", label: "Profile", Icon: FiUser },
                   { href: "/settings?tab=preferences", label: "Preferences", Icon: FiSliders },
-                ].map(({ href, label, Icon }) => (
+                ].filter(n => !OFFLINE || n.label === "Settings").map(({ href, label, Icon }) => (
                   <Link key={href} href={href} onClick={onClose} className="sb-row">
                     <Icon size={13} /> {label}
                   </Link>

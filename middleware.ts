@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { APP_HOME, OFFLINE, inThisBuild } from '@/lib/offline';
 
 export const PROTECTED = [
   '/dashboard', '/collections', '/whatsapp', '/dunning', '/forecast',
@@ -17,9 +18,6 @@ export const PROTECTED = [
   '/agents', '/space', '/review', '/sources', '/discover', '/intelligence', '/outreach', '/reconcile', '/spaces', '/payables', '/models',
 ];
 
-// Home of the signed-in product (the V32 Bridge).
-const APP_HOME = '/bridge';
-
 // Older screens that are no longer part of the product. Their pages are kept
 // in the codebase, but every visit is sent to the home page.
 const RETIRED = [
@@ -32,8 +30,20 @@ const RETIRED = [
   '/ca-portal', '/referrals', '/supply-chain-actions',
 ];
 
+// Files the pages themselves load (public/): images, fonts, the PDF reader.
+function isPublicFile(pathname: string) {
+  return pathname.startsWith('/_next') || /\.(svg|png|jpg|jpeg|webp|ico|woff2?|js|json|css|txt|webmanifest)$/.test(pathname) && !pathname.startsWith('/download');
+}
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Offline build: only its own pages exist. Before the static-file rule below,
+  // so /download/latest.json and the like are covered too.
+  if (OFFLINE && !inThisBuild(pathname) && !isPublicFile(pathname)) {
+    const signedIn = Boolean(request.cookies.get('vantro_session')?.value);
+    return NextResponse.redirect(new URL(signedIn ? APP_HOME : '/login', request.url));
+  }
 
   // Always allow static assets
   if (
