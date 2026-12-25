@@ -80,6 +80,8 @@ test("a model: add it, score it and approve its risk tier", async ({ page: p }) 
   await p.getByLabel(/^Why/).fill("Agreed with the score.");
   await p.locator("form").getByRole("button", { name: /^Approve / }).click();
   await expect(p.getByText("Approved by Head of risk")).toBeVisible();
+  const [paper] = await Promise.all([p.waitForEvent("download"), button(p, "Download the approval paper").click()]);
+  expect(paper.suggestedFilename()).toMatch(/^approval-paper-OP-02-.*\.pdf$/);
   await p.goto("/models");
   await expect(p.getByText("Cash collection forecast")).toBeVisible();
   expect(errors).toEqual([]);
