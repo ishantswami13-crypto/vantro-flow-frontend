@@ -13,6 +13,7 @@ import { History } from "@/components/models/history";
 import { ChangesTab } from "@/components/models/changes";
 import { PerformanceTab } from "@/components/models/performance";
 import { SecondScore } from "@/components/models/challenger";
+import { IncidentsTab } from "@/components/models/incidents";
 import { Overrides } from "@/components/models/overrides";
 import { FairnessTab } from "@/components/models/fairness";
 import { FieldSuggestions, FindingSuggestions } from "@/components/models/suggestions";
@@ -20,10 +21,10 @@ import { ValidationTab } from "@/components/models/validation";
 import { SwitchOff, type Panel } from "@/components/models/switch";
 import { can, day, modelsApi, stamp, type Detail, type FieldKey, type Changed } from "@/lib/modelInventory";
 
-const TABS = [["overview", "Overview"], ["validation", "Validation"], ["changes", "Changes"], ["performance", "Performance"], ["fairness", "Fairness"], ["switch", "Switch-off"], ["history", "History"]] as const;
+const TABS = [["overview", "Overview"], ["validation", "Validation"], ["changes", "Changes"], ["performance", "Performance"], ["fairness", "Fairness"], ["incidents", "Incidents"], ["switch", "Switch-off"], ["history", "History"]] as const;
 type Tab = (typeof TABS)[number][0];
 // Where each point to fix is put right. The rest are on the overview.
-const FIX_AT: [RegExp, Tab][] = [[/^Switch-off/, "switch"], [/^Change waiting/, "changes"], [/^Performance/, "performance"], [/^One group/, "fairness"], [/^(Finding|Validation|Not fit|Not validated)/, "validation"]];
+const FIX_AT: [RegExp, Tab][] = [[/^Switch-off/, "switch"], [/^Incident/, "incidents"], [/^Change waiting/, "changes"], [/^Performance/, "performance"], [/^One group/, "fairness"], [/^(Finding|Validation|Not fit|Not validated)/, "validation"]];
 
 export default function ModelPage() {
   const { id } = useParams<{ id: string }>();
@@ -76,7 +77,7 @@ export default function ModelPage() {
         </div>
       )}
       <nav className="mi-tabs" aria-label="This model" style={{ marginTop: 0 }}>
-        {tabs.map(([t, label]) => { const n = t === "validation" ? m.signals?.open : t === "changes" ? m.signals?.waiting : 0; return <button key={t} type="button" aria-current={tab === t ? "page" : undefined} className={`mi-tab ${tab === t ? "is-on" : ""}`} onClick={() => go(t)}>{label}{n ? <span className="mi-count"><span className="sr-only">, </span>{n}<span className="sr-only"> open</span></span> : null}</button>; })}
+        {tabs.map(([t, label]) => { const n = t === "validation" ? m.signals?.open : t === "changes" ? m.signals?.waiting : t === "incidents" ? m.signals?.incidents : 0; return <button key={t} type="button" aria-current={tab === t ? "page" : undefined} className={`mi-tab ${tab === t ? "is-on" : ""}`} onClick={() => go(t)}>{label}{n ? <span className="mi-count"><span className="sr-only">, </span>{n}<span className="sr-only"> open</span></span> : null}</button>; })}
       </nav>
       {!editor && <p className="mi-soft">You can look at this inventory, not change it.</p>}
       <div className="mi-two">
@@ -88,6 +89,7 @@ export default function ModelPage() {
           {tab === "performance" && <SecondScore d={d} onSaved={saved} />}
           {tab === "performance" && <Overrides d={d} onSaved={saved} />}
           {tab === "fairness" && <FairnessTab d={d} onSaved={saved} />}
+          {tab === "incidents" && <IncidentsTab d={d} onSaved={saved} />}
           {tab === "switch" && <SwitchOff d={d} panel={panel} setPanel={setPanel} onSaved={saved} onStale={() => q.refetch()} />}
           {tab === "history" && <History d={d} />}
           {tab === "overview" && <>
