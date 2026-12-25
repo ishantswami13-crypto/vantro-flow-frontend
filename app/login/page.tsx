@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { startPage } from "@/lib/modelInventory";
 import { FiEye, FiEyeOff, FiArrowRight, FiCheck } from "react-icons/fi";
 import { api, saveAuth, type SignIn } from "@/lib/api";
 import { posthog } from "@/lib/posthog";
@@ -60,7 +61,7 @@ export default function LoginPage() {
     posthog.identify(data.user.id, { email: data.user.email, name: data.user.business_name, plan: data.user.plan });
     posthog.capture("user_logged_in");
     if (appState) { setSignedInAs(data.user.email); await openApp(); }
-    else router.push("/bridge");
+    else router.push(await startPage());
   };
 
   useEffect(() => {

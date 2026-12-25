@@ -9,22 +9,12 @@ import { usePathname } from "next/navigation";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { TwoStepCard } from "@/components/auth/TwoStepCard";
 import { DemoBar } from "@/components/models/demo";
-import { day, modelsApi, type AnyTier, type Field, type Model } from "@/lib/modelInventory";
+import { day, modelsApi, useShortMenu, type AnyTier, type Field, type Model } from "@/lib/modelInventory";
+import { MODEL_SECTIONS } from "@/lib/navigation";
 import "@/app/models/models.css";
 
-const TABS = [
-  { href: "/models", label: "Inventory" },
-  { href: "/models/reviews", label: "Reviews" },
-  { href: "/models/vendors", label: "Vendors" },
-  { href: "/models/gaps", label: "RBI gap tracker" },
-  { href: "/models/readiness", label: "Readiness check" },
-  { href: "/models/full-review", label: "Full review" },
-  { href: "/models/team", label: "Team and security" },
-  { href: "/models/settings", label: "Settings" },
-];
-
 export function ModelsShell({ title, note, actions, back, tabs = true, children }: { title: string; note?: React.ReactNode; actions?: React.ReactNode; back?: { href: string; label: string }; tabs?: boolean; children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePathname(), { short } = useShortMenu();
   return (
     <DashboardLayout pageTitle={title}>
       <div className="mi flex flex-col" style={{ gap: 20 }}>
@@ -39,8 +29,8 @@ export function ModelsShell({ title, note, actions, back, tabs = true, children 
             {actions && <div className="flex items-center gap-2 flex-wrap">{actions}</div>}
           </div>
           {tabs && (
-            <nav className="mi-tabs" aria-label="Model inventory">
-              {TABS.map((t) => <Link key={t.href} href={t.href} aria-current={pathname === t.href ? "page" : undefined} className={`mi-tab ${pathname === t.href ? "is-on" : ""}`}>{t.label}</Link>)}
+            <nav className={`mi-tabs ${short ? "is-in-rail" : ""}`} aria-label="Model inventory">
+              {MODEL_SECTIONS.map((t) => <Link key={t.href} href={t.href} aria-current={pathname === t.href ? "page" : undefined} className={`mi-tab ${pathname === t.href ? "is-on" : ""}`}>{t.label}</Link>)}
             </nav>
           )}
         </div>

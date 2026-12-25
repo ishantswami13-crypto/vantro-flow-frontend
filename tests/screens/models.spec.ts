@@ -51,7 +51,7 @@ test("the made-up lender: every tour stop and every tab opens, on a laptop and o
       expect(await tidy(p), `${path} is wider than a ${width} px screen`).toBeLessThanOrEqual(0);
     }
   }
-  await p.getByRole("link", { name: "Full review" }).first().click();
+  await p.getByRole("navigation", { name: "Model inventory" }).getByRole("link", { name: "Full review" }).click();
   await p.getByText("Led by Example reviewer").click();
   await expect(p.getByRole("heading", { name: "For the Board", exact: true })).toBeVisible();
   await saves(p, "Download (PDF)", /^readiness-review-.*\.pdf$/);
@@ -88,6 +88,18 @@ test("a model: add it, score it and approve its risk tier", async ({ page: p }) 
 test("a digital lender: pick models from the list, test one for equal treatment, and follow a vendor", async ({ page: p }) => {
   await signIn(p, USERS.inventory);
   const errors = watch(p);
+  // A lender without invoices starts at the models, with a short menu.
+  await p.waitForURL("**/models");
+  const tool = p.getByRole("link", { name: "Bank matching" });
+  await expect(p.getByRole("link", { name: "RBI gap tracker" }).first()).toBeVisible();
+  await expect(tool).toHaveCount(0);
+  await button(p, /^Account: /).click();
+  await button(p, "Show all tools").click();
+  await expect(tool).toBeVisible();
+  await button(p, /^Account: /).click();
+  await button(p, "Show only model risk").click();
+  await expect(tool).toHaveCount(0);
+
   await p.goto("/models/start");
   await p.getByLabel(/^Loan application score/).check();
   await p.getByLabel(/^Application fraud score/).check();

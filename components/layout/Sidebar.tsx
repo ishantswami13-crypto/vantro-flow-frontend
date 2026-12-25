@@ -3,21 +3,21 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { FiLogOut, FiX, FiUser, FiSliders, FiCommand, FiSettings } from "react-icons/fi";
+import { FiLogOut, FiX, FiUser, FiSliders, FiCommand, FiSettings, FiGrid } from "react-icons/fi";
 import { api, getUser, clearAuth } from "@/lib/api";
 import { getSmartHiddenRoutes } from "@/lib/businessTypes";
 import { getUserContext, getGrantedFeatures, ROUTE_TO_FEATURE, type FeatureKey } from "@/lib/featureGating";
 import { CommandPalette, type SearchableRoute } from "./CommandPalette";
 import StarlaneMark from "@/components/brand/StarlaneMark";
 import { IdentityPicker } from "@/components/identity/IdentityPicker";
-import { V32_NAV_ITEMS, V32_APPS_NAV_ITEMS, V32_SECONDARY_NAV_ITEMS, V32_WORKSPACE_NAV_ITEMS, HISTORY_NAV_ITEM, HOME_NAV_ITEM, MODELS_NAV_ITEM, type PrimaryNavItem } from "@/lib/navigation";
+import { V32_NAV_ITEMS, V32_APPS_NAV_ITEMS, V32_SECONDARY_NAV_ITEMS, V32_WORKSPACE_NAV_ITEMS, HISTORY_NAV_ITEM, HOME_NAV_ITEM, MODELS_NAV_ITEM, MODEL_SECTIONS, type PrimaryNavItem } from "@/lib/navigation";
 import { listThreads, SCAN_THREADS_EVENT, type ScanThread } from "@/lib/scanStore";
 import { useQuery } from "@tanstack/react-query";
 import { decisionsApi } from "@/lib/decisions";
 import { IconBell, IconSearch, IconMore, IconPlus, IconBookmark, IconBookmarkFilled, IconSpaces } from "@/components/v32/icons";
 import { listPins, togglePin, PINS_EVENT, type Pin } from "@/lib/pins";
 import { useActiveEntity } from "@/lib/entities";
-import { useModelInventoryOn } from "@/lib/modelInventory";
+import { useModelInventoryOn, useShortMenu } from "@/lib/modelInventory";
 
 // Everything real that sits outside the Version 32 nav lives in the "More"
 // flyout: it is still reachable, but the rail stays as quiet as the design.
@@ -32,6 +32,8 @@ const MORE_GROUPS: { label: string; items: { href: string; label: string; badge?
     ],
   },
 ];
+// With the short menu, only the model inventory and the account are listed.
+const SHORT_MENU_PAGES = ["/models", "/settings"];
 const MORE_HREFS = new Set([
   ...V32_WORKSPACE_NAV_ITEMS.map(n => n.href),
   ...MORE_GROUPS.flatMap(g => g.items.map(i => i.href)),
@@ -54,7 +56,9 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
   const [recent, setRecent]               = useState<ScanThread[]>([]);
   const [pins, setPins]                   = useState<Pin[]>([]);
   const spaces                            = useActiveEntity();
-  const appItems                          = useModelInventoryOn() ? [MODELS_NAV_ITEM, ...V32_APPS_NAV_ITEMS] : V32_APPS_NAV_ITEMS;
+  const { short, canChange, change }      = useShortMenu();
+  const modelsOn                          = useModelInventoryOn();
+  const appItems                          = short ? MODEL_SECTIONS : modelsOn ? [MODELS_NAV_ITEM, ...V32_APPS_NAV_ITEMS] : V32_APPS_NAV_ITEMS;
   const [here, setHere]                   = useState("");
   const accountRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLDivElement>(null);
@@ -157,7 +161,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
     return featureKey ? grantedFeatures.size > 0 && !grantedFeatures.has(featureKey) : false;
   };
 
-  const searchableRoutes: SearchableRoute[] = [
+  const searchableRoutes: SearchableRoute[] = short ? [...MODEL_SECTIONS, { href: "/models/new", label: "Add a model" }, { href: "/models/import", label: "Import models" }, { href: "/settings", label: "Your account" }].map(n => ({ href: n.href, label: n.href === "/models/settings" ? "Model risk settings" : n.label, type: "Page" as const })) : [
     { href: "/intelligence", label: "Intelligence", type: "Page" },
     { href: HOME_NAV_ITEM.href, label: HOME_NAV_ITEM.label, type: "Page" as const },
     ...V32_NAV_ITEMS.map(n => ({ href: n.href, label: n.label, type: "Page" as const })),
@@ -188,7 +192,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
   // Recents, as on the public site's product views: recent conversations
   // first, then the open decisions, so the list shows real work even before
   // the first question. Same cached query as Decisions and Approvals.
-  const openDecisions = useQuery({ queryKey: ["decisions", "active"], queryFn: () => decisionsApi.list("active"), staleTime: 60_000 });
+  const openDecisions = useQuery({ queryKey: ["decisions", "active"], queryFn: () => decisionsApi.list("active"), staleTime: 60_000, enabled: !short });
   const recentDecisions = (openDecisions.data?.decisions || [])
     .filter(d => ["OPEN", "NEEDS_INFORMATION", "SELECTED", "APPROVED"].includes(d.status))
     .slice(0, Math.max(0, 3 - recent.length))
@@ -213,6 +217,8 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
   const isActive = (href: string) => {
     // Home is the chat: it owns /scan and each conversation; History owns /scan/history.
     if (href === "/bridge") return pathname === "/bridge" || pathname === "/scan" || (pathname.startsWith("/scan/") && pathname !== "/scan/history");
+    // With the short menu, a model's own pages belong to Inventory and the other sections to themselves.
+    if (href === "/models" && short) return pathname === href || (pathname.startsWith("/models/") && !MODEL_SECTIONS.some(s => s.href !== href && (pathname === s.href || pathname.startsWith(s.href + "/"))));
     return pathname === href || pathname.startsWith(href + "/");
   };
 
@@ -232,13 +238,13 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
       >
         {/* Wordmark, notifications and search, as one quiet row */}
         <div className="flex items-center justify-between shrink-0" style={{ padding: "4px 4px 22px 10px" }}>
-          <Link href="/bridge" onClick={onClose} aria-label="Halvor home" className="sb-mark">
+          <Link href={short ? "/models" : "/bridge"} onClick={onClose} aria-label="Halvor home" className="sb-mark">
             <span className="sb-mark-full" title="Halvor by Fortheon">Halvor</span>
             <span className="sb-mark-glyph" aria-hidden="true"><StarlaneMark variant="glyph" size={11} /></span>
           </Link>
           <div className="sb-head-icons flex items-center" style={{ gap: 2 }}>
             {/* The dot is the pending follow-up count, so the bell opens them. */}
-            <Link
+            {!short && <Link
               href="/decisions"
               onClick={onClose}
               aria-label={pendingCount ? `${pendingCount} pending follow-up${pendingCount === 1 ? "" : "s"}` : "Follow-ups"}
@@ -249,7 +255,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
               {pendingCount !== null && pendingCount > 0 && (
                 <span className="absolute rounded-full" style={{ width: 6, height: 6, top: 6, right: 7, background: "#D9776F" }} />
               )}
-            </Link>
+            </Link>}
             <button onClick={() => setSearchOpen(true)} className="sb-icon-btn" aria-label="Search Halvor (Ctrl+K)" title="Search (Ctrl+K)">
               <IconSearch size={15} />
             </button>
@@ -260,7 +266,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
         </div>
 
         <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0" style={{ margin: "0 -4px", padding: "0 4px" }}>
-          <nav aria-label="Primary" className="flex flex-col" style={{ gap: 1 }}>
+          {!short && <nav aria-label="Primary" className="flex flex-col" style={{ gap: 1 }}>
             <Link href="/bridge" onClick={onClose} title={slim ? "New question" : undefined} aria-current={isActive("/bridge") ? "page" : undefined} className={`sb-row sb-new ${isActive("/bridge") ? "is-active" : ""}`}>
               <IconPlus size={16} />
               <span className="flex-1 truncate">New question</span>
@@ -279,10 +285,10 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
               <IconMore size={16} />
               <span className="flex-1">More</span>
             </button>
-          </nav>
+          </nav>}
 
-          <nav aria-label="Apps" className="sb-group flex flex-col" style={{ gap: 1 }}>
-            <p className="sb-label">Apps</p>
+          <nav aria-label={short ? "Model risk" : "Apps"} className="sb-group flex flex-col" style={{ gap: 1 }}>
+            <p className="sb-label">{short ? "Model risk" : "Apps"}</p>
             {appItems.map(n => (
               <NavRow key={n.href} href={n.href} label={n.label} Icon={n.icon} active={isActive(n.href)} onClick={onClose} />
             ))}
@@ -309,7 +315,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
             </nav>
           )}
 
-          <nav aria-label="Recent conversations" className="sb-group flex flex-col" style={{ gap: 1 }}>
+          {!short && <nav aria-label="Recent conversations" className="sb-group flex flex-col" style={{ gap: 1 }}>
             <p className="sb-label">Recents</p>
             {recent.map(t => {
               const active = pathname === `/scan/${t.id}`;
@@ -346,9 +352,9 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
               );
             })}
             <NavRow href={HISTORY_NAV_ITEM.href} label={HISTORY_NAV_ITEM.label} Icon={HISTORY_NAV_ITEM.icon} active={isActive(HISTORY_NAV_ITEM.href)} onClick={onClose} />
-          </nav>
+          </nav>}
 
-          <nav aria-label="Spaces" className="sb-group flex flex-col" style={{ gap: 1 }}>
+          {!short && <nav aria-label="Spaces" className="sb-group flex flex-col" style={{ gap: 1 }}>
             <p className="sb-label">Spaces</p>
             {spaces.entities.length === 0 && businessName && (
               <Link href="/space" onClick={onClose} title={businessName} aria-current={isActive("/space") ? "page" : undefined} className={`sb-row ${isActive("/space") ? "is-active" : ""}`}>
@@ -373,9 +379,9 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
             {V32_SECONDARY_NAV_ITEMS.map(n => (
               <NavRow key={n.href} href={n.href} label={n.label} Icon={n.icon} active={isActive(n.href)} onClick={onClose} />
             ))}
-          </nav>
+          </nav>}
 
-          {moreOpen && (
+          {moreOpen && !short && (
             <div
               ref={moreRef}
               className="sb-flyout fixed z-40 overflow-hidden pop-in"
@@ -453,6 +459,11 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
                     <Icon size={13} /> {label}
                   </Link>
                 ))}
+                {canChange && (
+                  <button onClick={() => { setAccountOpen(false); change(); }} className="sb-row w-full text-left">
+                    <FiGrid size={13} /> {short ? "Show all tools" : "Show only model risk"}
+                  </button>
+                )}
                 <button onClick={() => { setAccountOpen(false); setShortcutsOpen(true); }} className="sb-row w-full text-left">
                   <FiCommand size={13} /> Keyboard shortcuts
                 </button>
@@ -465,7 +476,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
         </div>
       </aside>
 
-      <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} routes={searchableRoutes} />
+      <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} routes={searchableRoutes} only={short ? SHORT_MENU_PAGES : undefined} />
 
       {shortcutsOpen && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center px-4" onClick={() => setShortcutsOpen(false)}>
