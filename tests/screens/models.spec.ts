@@ -83,6 +83,7 @@ test("a model: add it, score it and approve its risk tier", async ({ page: p }) 
   await expect(p.getByText("Approved by Head of risk")).toBeVisible();
   const [paper] = await Promise.all([p.waitForEvent("download"), button(p, "Download the approval paper").click()]);
   expect(paper.suggestedFilename()).toMatch(/^approval-paper-OP-02-.*\.pdf$/);
+  await saves(p, "Download the model document", /^model-document-.*\.docx$/);
   await p.goto("/models");
   await expect(p.getByText("Cash collection forecast")).toBeVisible();
   // The review it is due for, in the person's own calendar.

@@ -157,7 +157,7 @@ export default function ModelPage() {
               <Due label="Next switch-off test" on={m.next_switch_test_on} today={d.today} />
               <Due label="Tier review" on={m.tier_review_due} today={d.today} />
             </dl>
-            {!isRule && m.status !== "Decommissioned" && <Paper id={id} />}
+            {!isRule && <Files id={id} inUse={m.status !== "Decommissioned"} />}
           </section>
         </aside>
       </div>
@@ -165,21 +165,29 @@ export default function ModelPage() {
   );
 }
 
-/** Everything the approvers need about this model, with a decision to sign. */
-function Paper({ id }: { id: string }) {
+/** The two files made from this record: one for those who approve it, one to keep with it. */
+function Files({ id, inUse }: { id: string; inUse: boolean }) {
   const qc = useQueryClient();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const get = async () => {
-    setBusy(true); setErr(null);
-    try { await modelsApi.downloadPaper(id); qc.invalidateQueries({ queryKey: ["model-inventory", id] }); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+  const get = async (key: string, from: () => Promise<unknown>) => {
+    setBusy(key); setErr(null);
+    try { await from(); qc.invalidateQueries({ queryKey: ["model-inventory", id] }); } catch (e) { setErr((e as Error).message); } finally { setBusy(null); }
   };
+  const files = [
+    ...(inUse ? [{ key: "paper", label: "Download the approval paper", from: () => modelsApi.downloadPaper(id), about: "A short PDF for the people who approve it: what they are asked to decide, the facts, and a place to sign." }] : []),
+    { key: "document", label: "Download the model document", from: () => modelsApi.downloadDocument(id), about: "A Word file on how it works, filled in from this record. What only your team knows is marked in yellow." },
+  ];
   return (
-    <div style={{ marginTop: 18 }}>
-      <button type="button" className="sp-btn" disabled={busy} onClick={get}>{busy ? "Making the PDF…" : "Download the approval paper"}</button>
-      <p className="mi-soft" style={{ marginTop: 8 }}>A short PDF for the people who approve it: what they are asked to decide, the facts, and a place to sign.</p>
+    <>
+      {files.map((f) => (
+        <div key={f.key} style={{ marginTop: 18 }}>
+          <button type="button" className="sp-btn" disabled={!!busy} onClick={() => get(f.key, f.from)}>{busy === f.key ? "Making the file…" : f.label}</button>
+          <p className="mi-soft" style={{ marginTop: 8 }}>{f.about}</p>
+        </div>
+      ))}
       <ErrorLine>{err}</ErrorLine>
-    </div>
+    </>
   );
 }
 

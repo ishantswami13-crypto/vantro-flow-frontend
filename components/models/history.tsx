@@ -57,6 +57,7 @@ function lines(d: Detail): Line[] {
       case "report_section": return { ...at, text: `${x.by} ${x.from_draft ? "accepted an AI draft for" : "wrote"} a section of a validation report.` };
       case "ai_draft": return { ...at, text: `${x.by} asked the local AI model ${x.model} for a draft of a validation report section.` };
       case "committee_paper": return { ...at, text: "An approval paper was downloaded." };
+      case "model_document": return { ...at, text: `The model document was downloaded, with ${count(x.found || 0, "part")} left to fill in.` };
       case "validation_report": return { ...at, text: "A validation report was downloaded." };
       default: return { ...at, text: "Changed.", changes: changes(x.changes) };
     }

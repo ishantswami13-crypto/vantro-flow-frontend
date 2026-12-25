@@ -250,6 +250,7 @@ export const modelsApi = {
     return readJson(await authenticatedFetch(`${API}/import${fingerprint ? "?apply=1" : ""}`, { method: "POST", body: form }));
   },
   downloadPaper: (id: string) => download(`${API}/models/${id}/paper`, "POST", "approval-paper.pdf"),
+  downloadDocument: (id: string) => download(`${API}/models/${id}/document`, "POST", "model-document.docx"),
   downloadEvidence: () => download(`${API}/evidence`, "POST", "rbi-evidence.pdf"),
   demo: () => request<Demo>(`${API}/demo`),
   openDemo: () => send<Demo>("POST", "/demo", {}),
