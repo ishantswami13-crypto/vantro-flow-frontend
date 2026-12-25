@@ -137,6 +137,27 @@ test("a digital lender: pick models from the list, test one for equal treatment,
   expect(errors).toEqual([]);
 });
 
+test("the public check: no account, one question at a time, and a result to copy", async ({ page: p, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const errors = watch(p, /font|Content Security Policy/i), calls: string[] = [];
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.goto("/rbi-model-risk-check.html");
+  p.on("request", (r) => calls.push(r.url()));
+  await button(p, "Start").click();
+  for (const x of ["11 to 50", "No", "Yes"]) await button(p, x).click();
+  // No vendors: the vendor questions are left out, so 13 of the 15 remain.
+  await expect(p.getByText("Question 4 of 16")).toBeVisible();
+  for (let i = 0; i < 13; i++) { await button(p, i % 2 ? "No" : "Yes").click(); }
+  await expect(p.getByRole("heading", { name: "7 of 13 are in place" })).toBeVisible();
+  await button(p, "Copy the result").click();
+  await expect(p.getByText("Copied. Paste it into an email.")).toBeVisible();
+  expect(await p.evaluate(() => navigator.clipboard.readText())).toMatch(/^RBI model risk check, [\s\S]*What to do first:\n1\. Name an owner/);
+  expect(await tidy(p)).toBeLessThanOrEqual(0);
+  // Answers stay in the page.
+  expect(calls.filter((u) => !u.includes("/fonts/"))).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
 test("a lost connection shows a message and a way to try again, not a crash", async ({ page: p }) => {
   await signIn(p, USERS.inventory);
   await p.goto("/models");
