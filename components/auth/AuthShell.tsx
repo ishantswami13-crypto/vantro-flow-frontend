@@ -32,7 +32,7 @@ export function AuthShell({
           <div className="sl-auth-col">{children}</div>
         </main>
         <footer className="sl-auth-foot">
-          <span>© {new Date().getFullYear()} Fortheon, Inc.</span>
+          <span>© {new Date().getFullYear()} Fortheon</span>
           {!OFFLINE && <nav aria-label="Legal">
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>

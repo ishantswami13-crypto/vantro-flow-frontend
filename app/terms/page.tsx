@@ -30,7 +30,7 @@ export default function TermsPage() {
             <p>These terms form a binding agreement between you and {LEGAL.entityName}.</p>
 
             <h2>Who operates Fortheon</h2>
-            <p>Fortheon is operated by <strong>{LEGAL.entityName}</strong>, {LEGAL.address}. Fortheon builds AI business automation infrastructure for businesses in many countries.</p>
+            <p>Fortheon is operated by <strong>{LEGAL.entityName}</strong>{LEGAL.address ? `, ${LEGAL.address}` : null}. {LEGAL.address ? null : "The registered company name and address will be added here before launch."}</p>
 
             <h2>What Fortheon does</h2>
             <p>Fortheon is an AI-powered platform for businesses that automates accounts receivable collections, cashflow forecasting, inventory monitoring, and customer follow-ups over email and messaging channels. <strong>Fortheon is a software tool — it does not provide legal, financial, tax or accounting advice.</strong></p>
@@ -71,11 +71,13 @@ export default function TermsPage() {
             <p>We will notify you by email at least 14 days before material changes take effect. Continued use after that date constitutes acceptance.</p>
 
             <h2>Governing law and disputes</h2>
-            <p>These terms are governed by the laws of {LEGAL.governingLaw}, without regard to its conflict-of-laws rules. Disputes shall be subject to the exclusive jurisdiction of {LEGAL.venue}, except where the law of your country gives you the right to bring a claim locally. Before bringing a claim, email <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> and we&apos;ll respond within 10 business days.</p>
+            <p>{LEGAL.governingLaw && LEGAL.venue
+              ? <>These terms are governed by the laws of {LEGAL.governingLaw}, without regard to its conflict-of-laws rules. Disputes shall be subject to the exclusive jurisdiction of {LEGAL.venue}, except where the law of your country gives you the right to bring a claim locally.</>
+              : <>The governing law and courts will be stated here before launch.</>} Before bringing a claim, email <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> and we&apos;ll respond within 10 business days.</p>
 
             <div className="lg-notice">
               <strong>{LEGAL.entityName}</strong><br/>
-              {LEGAL.address} &middot; <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>
+              {LEGAL.address && <>{LEGAL.address} &middot; </>}<a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>
             </div>
             <p className="lg-note">This is a draft template and should be reviewed by a qualified legal professional before paid public launch.</p>
           </div>

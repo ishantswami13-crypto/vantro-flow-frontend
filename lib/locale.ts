@@ -21,7 +21,7 @@ export interface Region {
 
 const STORAGE_KEY = "starlane.region.v1";
 
-// Halvor is a New York company; with nothing known about the business the
+// With nothing known about the business the
 // neutral default is US English and US dollars, in the browser's own timezone.
 function browserTimezone(): string {
   try { return Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York"; } catch { return "America/New_York"; }

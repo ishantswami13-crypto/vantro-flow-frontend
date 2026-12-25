@@ -70,7 +70,7 @@ export function Intro() {
           </span>
           <span className="sl-intro-wm"><StarlaneWordmark height={46} title={null} /></span>
         </div>
-        <p className="sl-intro-tag">Agents that show their work</p>
+        <p className="sl-intro-tag">Model risk for NBFCs</p>
         <span className="sl-intro-skip">Click to skip</span>
       </div>
     </>

@@ -181,12 +181,12 @@ export function AltRows({ items }: { items: AltRow[] }) {
   );
 }
 
-export type Feat = { title: string; lead: string; tone: TextureTone; view: React.ReactNode; points: Array<[string, string]> };
+export type Feat = { id?: string; title: string; lead: string; tone: TextureTone; view: React.ReactNode; points: Array<[string, string]> };
 export function Features({ items }: { items: Feat[] }) {
   return (
     <>
       {items.map((f, i) => (
-        <div key={f.title} className="hx-feat">
+        <div key={f.title} id={f.id} className="hx-feat">
           <div className="hx-feat-h">
             <h2 className="hx-h2 hx-r">{f.title}</h2>
             <p className="hx-r" style={st(1)}>{f.lead}</p>

@@ -29,6 +29,8 @@ const PROTECTION: Array<[string, string, string]> = [
 ];
 
 const FAQ: Array<[string, string]> = [
+  ["Is the model inventory for NBFCs live?", "Not yet. It is a draft, tested with a made-up lender. In it, tier decisions and history can be added to but not edited, and every request is limited to your account."],
+  ["Does Halvor connect to our loan system or run our models?", "No. You import a list or type it in. Halvor does not run your models, change them or make lending decisions."],
   ["Does Halvor change anything in my accounting system?", "No. Connections are read-only. TallyPrime is read through export only, and each bridge device has its own credential, which you can revoke."],
   ["Will Halvor message my customers or suppliers?", "Not unless outbound messaging is enabled for your account, and then only with text a person has approved, sent once."],
   ["Are the figures made up by AI?", "No language model produces the figures. They come from your records, simple calculations and simulations you can inspect, each labelled fact, calculation, assumption or estimate."],
@@ -43,7 +45,7 @@ export default function SecurityPage() {
   return (
     <HxShell>
       <JsonLd data={breadcrumb("/security", "Security and control")} />
-      <Hero variant="stack" kicker="Security" title="For the Numbers That Run Your Business" lead="Halvor keeps your records safe by reading them, never writing to them, and by leaving every decision to a person." cta={["#claims", "What We Do Not Claim"]} />
+      <Hero variant="stack" kicker="Security" title="For the Records Your Board Relies On" lead="Halvor keeps a record of your models and leaves every decision to a person. This page lists the controls that exist, and the ones that do not." cta={["#claims", "What We Do Not Claim"]} />
 
       <section id="controls" className="hx-s pt128 pb128" aria-labelledby="prot-h">
         <div className="hx-w">
@@ -67,7 +69,7 @@ export default function SecurityPage() {
         <div className="hx-w">
           <Faq
             title="Security Is Stated Plainly, Including What Is Absent"
-            body="We would rather lose a deal than imply something exists. Fortheon, the company behind Halvor, does not hold certifications, does not support SSO yet and has no bug bounty programme. Every control listed on this page is in the product today."
+            body="We would rather lose a deal than imply something exists. Fortheon, the company behind Halvor, does not hold certifications, does not support SSO yet and has no bug bounty programme. The model inventory is a draft; the other controls listed on this page are in the product today."
             href="/privacy" cta="Read the Privacy Policy"
             items={FAQ}
           />
@@ -82,7 +84,7 @@ export default function SecurityPage() {
           </div>
           <Cards items={[
             { href: "/company", title: "Software that shows its work: the five rules Halvor is built on", meta: "Company", tone: "night", art: "Five rules the product is built on", tag: "Principles" },
-            { href: "/platform/decisions", title: "Four kinds of figure: fact, calculation, assumption and estimate", meta: "Platform", tone: "moss", art: "Every figure shows its working", tag: "Decisions" },
+            { href: "/solutions/nbfc", title: "Model risk for NBFCs: the list, the tiers, the RBI gaps and the Board report", meta: "NBFCs", tone: "moss", art: "Every model on one list", tag: "NBFCs" },
           ]} />
         </div>
       </section>

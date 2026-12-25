@@ -85,6 +85,21 @@ test("a model: add it, score it and approve its risk tier", async ({ page: p }) 
   expect(errors).toEqual([]);
 });
 
+test("a lost connection shows a message and a way to try again, not a crash", async ({ page: p }) => {
+  await signIn(p, USERS.inventory);
+  await p.goto("/models");
+  await p.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => p.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await p.route(/:3001\/api\/model-inventory$/, (r) => r.abort());
+  await p.reload();
+  await expect(button(p, "Try again")).toBeVisible({ timeout: 30_000 });
+  await expect(p.getByText("Something went wrong")).toHaveCount(0);
+  await p.unroute(/:3001\/api\/model-inventory$/);
+  await button(p, "Try again").click();
+  await expect(p.getByRole("heading", { name: "Model inventory", level: 1 })).toBeVisible();
+  await expect(button(p, "Try again")).toHaveCount(0);
+});
+
 test("a paid review: proposal, plan, documents, interview, tests and judgements", async ({ page: p }) => {
   await signIn(p, USERS.review);
   const errors = watch(p, /status of 400/);
