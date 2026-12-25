@@ -5,9 +5,7 @@
 import { useState } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ErrorLine, LoadProblem, ModelRow, ModelRowHead, ModelsShell } from "@/components/models/ui";
-import { count, day, modelsApi } from "@/lib/modelInventory";
-
-const todayIST = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+import { count, day, modelsApi, todayIST } from "@/lib/modelInventory";
 
 export default function AsOfPage() {
   const today = todayIST();

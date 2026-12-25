@@ -153,10 +153,29 @@ export default function ModelPage() {
               <Due label="Next switch-off test" on={m.next_switch_test_on} today={d.today} />
               <Due label="Tier review" on={m.tier_review_due} today={d.today} />
             </dl>
+            {!isRule && m.status !== "Decommissioned" && <Paper id={id} />}
           </section>
         </aside>
       </div>
     </ModelsShell>
+  );
+}
+
+/** Everything the approvers need about this model, with a decision to sign. */
+function Paper({ id }: { id: string }) {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const get = async () => {
+    setBusy(true); setErr(null);
+    try { await modelsApi.downloadPaper(id); qc.invalidateQueries({ queryKey: ["model-inventory", id] }); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+  };
+  return (
+    <div style={{ marginTop: 18 }}>
+      <button type="button" className="sp-btn" disabled={busy} onClick={get}>{busy ? "Making the PDF…" : "Download the approval paper"}</button>
+      <p className="mi-soft" style={{ marginTop: 8 }}>A short PDF for the people who approve it: what they are asked to decide, the facts, and a place to sign.</p>
+      <ErrorLine>{err}</ErrorLine>
+    </div>
   );
 }
 
