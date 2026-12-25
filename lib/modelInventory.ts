@@ -47,8 +47,8 @@ export type Suggestion = { id: string; made_by: string; created_at: string } & (
 export type Demo = { on: false } | { on: true; name: string; tour: { title: string; href: string; say: string }[] };
 export type Reading = { found: number; dropped: number; read: number; of: number };
 export type Team = {
-  me: { access: Access; member: boolean; email: string | null }; company: string | null; owner: string | null; two_people: boolean; levels: Access[];
-  members: { id: string; email: string; access: Access; joined_at: string }[]; invites: { id: string; email: string; access: Access; expires_at: string }[];
+  me: { access: Access; member: boolean; email: string | null }; company: string | null; owner: string | null; two_people: boolean; two_step: boolean; owner_code_on: boolean; levels: Access[];
+  members: { id: string; email: string; access: Access; joined_at: string; code_on: boolean }[]; invites: { id: string; email: string; access: Access; expires_at: string }[];
   log: { detail: { did: string; email?: string; access?: string; was?: string }; account_email: string | null; created_at: string }[];
 };
 export type Trust = { checked_at: string; seal: { entries: number; hash: string } | null; problems: { problem: "chain" | "missing" | "added" | "changed" | "record"; line_table: string; line_id: string; seq: number | null }[] };
@@ -175,6 +175,7 @@ export const modelsApi = {
   setAccess: (id: string, access: string) => send<Team>("PATCH", `/team/members/${id}`, { access }),
   removeMember: (id: string) => request<Team>(`${API}/team/members/${id}`, { method: "DELETE" }),
   twoPeople: (on: boolean) => send<Team>("PUT", "/team/two-people", { on }),
+  needCode: (on: boolean) => send<Team>("PUT", "/team/two-step", { on }),
   trust: () => request<Trust>(`${API}/trust`),
   checkSeal: (entries: number, hash: string) => send<{ match: boolean; at: string | null }>("POST", "/trust/check", { entries, hash }),
   readiness: () => request<Readiness>(`${API}/readiness`),

@@ -1,4 +1,5 @@
 // The model inventory, from sign-in to a proposal and a review in progress.
+import { createHmac } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { PASSWORD, USERS } from "./accounts";
 
@@ -181,4 +182,93 @@ test("a paid review: proposal, plan, documents, interview, tests and judgements"
   await expect(button(p, "See it filled in, with a made-up lender")).toBeVisible();
   await expect(p.getByText("Loan approval score")).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+/** What an authenticator app would show, for a key as it is printed on the page. */
+function codeFor(key: string, ahead = 0) {
+  const bits = [...key.replace(/\s/g, "")].map((c) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(c).toString(2).padStart(5, "0")).join("");
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000) + ahead));
+  const mac = createHmac("sha1", Buffer.from(bits.match(/.{8}/g)!.map((b) => parseInt(b, 2)))).update(counter).digest();
+  return String((mac.readUInt32BE(mac[19] & 15) & 0x7fffffff) % 1_000_000).padStart(6, "0");
+}
+
+test("the sign-in code: turn it on, sign in with it, make it a rule, and get in without the phone", async ({ page: p, browser }) => {
+  await signIn(p, USERS.code);
+  await p.goto("/models/team");
+  await expect(p.getByRole("heading", { name: "Sign-in code: off" })).toBeVisible();
+  await p.locator("#sign-in-code").getByRole("button", { name: "Turn it on" }).click();
+  await p.getByLabel(/^Your password/).fill(PASSWORD);
+  await button(p, "Continue").click();
+  await expect(p.getByRole("img", { name: /QR code/ })).toBeVisible();
+  const key = await p.locator("#sign-in-code .mi-code").innerText();
+  await p.setViewportSize({ width: 390, height: 844 });
+  expect(await tidy(p)).toBeLessThanOrEqual(0);
+  await p.getByLabel(/^Code that the app shows now/).fill(codeFor(key, -1));
+  await p.locator("#sign-in-code").getByRole("button", { name: "Turn it on" }).click();
+  const kept = p.getByRole("list", { name: "Recovery codes" }).getByRole("listitem");
+  await expect(kept).toHaveCount(10);
+  const recovery = await kept.allInnerTexts();
+  expect(await tidy(p)).toBeLessThanOrEqual(0);
+  await saves(p, "Download them", /^halvor-recovery-codes\.txt$/);
+  await button(p, "I have kept them").click();
+  await expect(p.getByRole("heading", { name: "Sign-in code: on" })).toBeVisible();
+  await expect(p.getByText("10 recovery codes left.")).toBeVisible();
+  await p.locator("section", { hasText: "Everyone needs a sign-in code" }).getByRole("button", { name: "Turn it on" }).click();
+  await expect(p.getByRole("heading", { name: "Everyone needs a sign-in code: on" })).toBeVisible();
+
+  const enter = async (code: string, phone = true) => {
+    const q = await (await browser.newContext()).newPage();
+    await q.addInitScript(() => localStorage.setItem("cookie_consent", "essential"));
+    await q.goto("/login");
+    await q.locator("#email").fill(USERS.code);
+    await button(q, /^Continue$/).click();
+    await q.locator("#password").fill(PASSWORD);
+    await button(q, "Sign in").click();
+    await expect(q.getByLabel("Code", { exact: true })).toBeVisible();
+    if (!phone) await button(q, "I do not have my phone").click();
+    await q.locator("#code").fill(code);
+    await button(q, "Sign in").click();
+    return q;
+  };
+  const wrong = await enter("12345");
+  await expect(wrong.getByText("That code is wrong or was already used.", { exact: false })).toBeVisible();
+  await wrong.goto("/models");
+  await wrong.waitForURL(/\/login/);
+  const app = await enter(codeFor(key));
+  await app.waitForURL((u) => !u.pathname.startsWith("/login"));
+  const lost = await enter(recovery[0], false);
+  await lost.waitForURL((u) => !u.pathname.startsWith("/login"));
+  await lost.goto("/settings");
+  await expect(lost.getByText("9 recovery codes left.")).toBeVisible();
+
+  // Someone who joins a team with that rule first has to turn on their own.
+  await p.setViewportSize({ width: 1440, height: 1000 });
+  await button(p, "Add a person").click();
+  await p.getByLabel(/^Email they sign in with/).fill(USERS.mate);
+  await p.getByLabel(/^What they may do/).selectOption("Editor");
+  await button(p, "Make a code").click();
+  const invitation = await p.locator(".mi-code").first().innerText();
+  const mate = await (await browser.newContext()).newPage();
+  await signIn(mate, USERS.mate);
+  await mate.goto("/models/team");
+  await button(mate, "Join a team").click();
+  await mate.getByLabel(/^Code/).fill(invitation);
+  await button(mate, "Join").click();
+  await expect(mate.getByText("Your team needs a sign-in code from everyone.", { exact: false })).toBeVisible();
+  await button(mate, "Turn it on").click();
+  await mate.getByLabel(/^Your password/).fill(PASSWORD);
+  await button(mate, "Continue").click();
+  await mate.getByLabel(/^Code that the app shows now/).fill(codeFor(await mate.locator("#sign-in-code .mi-code").innerText()));
+  await button(mate, "Turn it on").click();
+  await button(mate, "I have kept them").click();
+  await expect(mate.getByRole("heading", { name: /^Sign-in code/ })).toHaveCount(0);
+  await expect(mate.getByText("Your team needs", { exact: false })).toHaveCount(0);
+
+  await lost.goto("/settings");
+  await button(lost, "Turn it off").click();
+  await lost.getByLabel(/^Your password/).last().fill(PASSWORD);
+  await lost.getByLabel(/^Code from the app/).fill(recovery[1]);
+  await lost.locator("#sign-in-code form").getByRole("button", { name: "Turn it off" }).click();
+  await expect(lost.getByRole("heading", { name: "Sign-in code: off" })).toBeVisible();
 });

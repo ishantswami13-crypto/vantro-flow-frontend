@@ -88,7 +88,7 @@ export function DecideForm({ model, action, onSaved, onCancel, onStale }: { mode
   );
 }
 
-export type QuickField = { key: string; label: string; type?: "text" | "long" | "date" | "choice"; options?: readonly string[]; required?: boolean; hint?: string; wide?: boolean; max?: string; length?: number };
+export type QuickField = { key: string; label: string; type?: "text" | "long" | "date" | "choice" | "password"; /** A one-time code: offered by the phone, not remembered. */ code?: boolean; options?: readonly string[]; required?: boolean; hint?: string; wide?: boolean; max?: string; length?: number };
 
 /** A short form drawn from a list of fields. It stays open, with what was typed, when saving fails. */
 export function QuickForm({ fields, start = {}, submit, busyText = "Saving…", onSubmit, onCancel, ready = true, children }: {
@@ -112,7 +112,7 @@ export function QuickForm({ fields, start = {}, submit, busyText = "Saving…", 
               const put = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setV({ ...v, [f.key]: e.target.value });
               if (f.type === "choice") return <select id={id} value={v[f.key]} onChange={put}><option value="">Choose</option>{f.options!.map((o) => <option key={o} value={o}>{o}</option>)}</select>;
               if (f.type === "long") return <textarea id={id} rows={2} value={v[f.key]} maxLength={4000} onChange={put} />;
-              return <input id={id} type={f.type || "text"} max={f.max} maxLength={f.type === "date" ? undefined : f.length || 300} value={v[f.key]} onChange={put} />;
+              return <input id={id} type={f.type || "text"} autoComplete={f.code ? "one-time-code" : f.type === "password" ? "current-password" : undefined} max={f.max} maxLength={f.type === "date" ? undefined : f.length || 300} value={v[f.key]} onChange={put} />;
             }}
           </Labelled>
         ))}

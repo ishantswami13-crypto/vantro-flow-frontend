@@ -7,12 +7,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { TwoStepCard } from "@/components/auth/TwoStepCard";
 import { QuickForm } from "@/components/models/forms";
 import { ErrorLine, Labelled, LoadProblem, ModelsShell } from "@/components/models/ui";
 import { count, modelsApi, stamp, type Access, type Team, type Trust } from "@/lib/modelInventory";
 
 const MAY: Record<Access, string> = { Viewer: "looks at everything", Editor: "also keeps the record", Approver: "also approves and switches models off", Admin: "also manages settings, the AI switch and the team" };
 const KEY = ["model-inventory", "team"];
+const codeWord = (on: boolean) => (on ? "Sign-in code on" : "No sign-in code yet");
 
 export default function TeamPage() {
   const q = useQuery({ queryKey: KEY, queryFn: modelsApi.team, retry: 1 });
@@ -20,7 +22,7 @@ export default function TeamPage() {
     <ModelsShell title="Team and security" note="Give each person their own sign-in, so the history shows who did what.">
       {q.isLoading && <p className="mi-soft" role="status">Loading…</p>}
       {q.isError && <LoadProblem error={q.error} retry={() => q.refetch()} />}
-      {q.data && <div className="mi-col" style={{ maxWidth: 820 }}><People t={q.data} />{q.data.me.access === "Admin" && <TwoPeople t={q.data} />}<RecordCheck />{q.data.me.access === "Admin" && <Handover />}{!q.data.me.member && !q.data.members.length && <Join />}</div>}
+      {q.data && <div className="mi-col" style={{ maxWidth: 820 }}><People t={q.data} />{q.data.me.access === "Admin" && <TwoPeople t={q.data} />}<TwoStepCard onOn={() => q.refetch()} />{q.data.me.access === "Admin" && <NeedCode t={q.data} />}<RecordCheck />{q.data.me.access === "Admin" && <Handover />}{!q.data.me.member && !q.data.members.length && <Join />}</div>}
     </ModelsShell>
   );
 }
@@ -50,10 +52,10 @@ function People({ t }: { t: Team }) {
       )}
       <dl className="mi-soft" style={{ margin: "14px 0 0" }}>{t.levels.map((l) => <div key={l}><dt style={{ display: "inline", color: "#2B2926" }}>{l}</dt><dd style={{ display: "inline", margin: 0 }}> {MAY[l]}.</dd></div>)}</dl>
       <div className="mi-table" style={{ marginTop: 16 }}>
-        <div className="mi-tr mi-people"><span style={{ overflowWrap: "anywhere" }}>{t.owner}<span className="mi-sub">Owns this inventory</span></span><span>Admin</span><span /></div>
+        <div className="mi-tr mi-people"><span style={{ overflowWrap: "anywhere" }}>{t.owner}<span className="mi-sub">Owns this inventory. {codeWord(t.owner_code_on)}</span></span><span>Admin</span><span /></div>
         {t.members.map((m) => (
           <div key={m.id} className="mi-tr mi-people">
-            <span style={{ overflowWrap: "anywhere" }}>{m.email}<span className="mi-sub">Joined {stamp(m.joined_at)}</span></span>
+            <span style={{ overflowWrap: "anywhere" }}>{m.email}<span className="mi-sub">Joined {stamp(m.joined_at)}. {codeWord(m.code_on)}</span></span>
             <span>{admin ? <select aria-label={`What ${m.email} may do`} value={m.access} disabled={busy} onChange={(e) => run(() => modelsApi.setAccess(m.id, e.target.value))}>{t.levels.map((l) => <option key={l}>{l}</option>)}</select> : m.access}</span>
             <span>{admin && (sure === m.id ? <button type="button" className="sp-btn" disabled={busy} onClick={() => run(() => modelsApi.removeMember(m.id))}>Yes, remove</button> : <button type="button" className="sp-link" onClick={() => setSure(m.id)}>Remove</button>)}</span>
           </div>
@@ -81,6 +83,21 @@ function TwoPeople({ t }: { t: Team }) {
     <section className="mi-card" aria-labelledby="mi-two-h">
       <div className="mi-row"><h2 id="mi-two-h" className="mi-h2">A second person must approve: {t.two_people ? "on" : "off"}</h2><button type="button" className="sp-btn" disabled={busy} onClick={flip}>{t.two_people ? "Turn it off" : "Turn it on"}</button></div>
       <p className="mi-text" style={{ marginTop: 10 }}>When it is on, the sign-in that scored a model cannot approve its tier, and the sign-in that asked for a change cannot approve it.</p>
+      <ErrorLine>{err}</ErrorLine>
+    </section>
+  );
+}
+
+function NeedCode({ t }: { t: Team }) {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const flip = async () => { setBusy(true); setErr(null); try { qc.setQueryData(KEY, await modelsApi.needCode(!t.two_step)); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } };
+  const without = [...(t.owner_code_on ? [] : [t.owner]), ...t.members.filter((m) => !m.code_on).map((m) => m.email)].length;
+  return (
+    <section className="mi-card" aria-labelledby="mi-nc-h">
+      <div className="mi-row"><h2 id="mi-nc-h" className="mi-h2">Everyone needs a sign-in code: {t.two_step ? "on" : "off"}</h2><button type="button" className="sp-btn" disabled={busy} onClick={flip}>{t.two_step ? "Turn it off" : "Turn it on"}</button></div>
+      <p className="mi-text" style={{ marginTop: 10 }}>When it is on, nobody can open this inventory until they have turned on their own sign-in code.{without > 0 && ` ${count(without, "person")} ${without === 1 ? "does" : "do"} not have one yet.`}</p>
       <ErrorLine>{err}</ErrorLine>
     </section>
   );

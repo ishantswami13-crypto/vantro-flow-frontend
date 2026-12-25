@@ -13,13 +13,17 @@ export default function SignIn() {
   const insets = useSafeAreaInsets();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  // Null until the server says that this account also has a sign-in code.
+  const [code, setCode] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
   async function submit() {
     setBusy(true); setErr(null);
-    try { await api.login(email.trim(), password); await refresh(); }
+    try { await api.login(email.trim(), password, code?.trim() || undefined); await refresh(); }
     catch (e) {
+      if (e instanceof ApiError && e.code === 'TWO_STEP_REQUIRED') { setCode(''); return; }
+      if (e instanceof ApiError && e.code === 'TWO_STEP_WRONG') setCode('');
       setErr(e instanceof OfflineError ? 'Halvor cannot be reached. Check your connection.'
         : e instanceof ApiError && e.status === 401 ? 'That email and password do not match.'
           : e instanceof ApiError && e.status === 429 ? 'Too many attempts. Wait a minute and try again.' : (e as Error).message);
@@ -38,8 +42,12 @@ export default function SignIn() {
         <TextInput accessibilityLabel="Work email" style={input} autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="username" value={email} onChangeText={setEmail} />
         <T v="small" style={{ color: c.graphite }}>Password</T>
         <TextInput accessibilityLabel="Password" style={input} secureTextEntry autoComplete="current-password" textContentType="password" value={password} onChangeText={setPassword} onSubmitEditing={() => void submit()} />
+        {code !== null ? <>
+          <T v="small" style={{ color: c.graphite }}>Code from your authenticator app, or a recovery code</T>
+          <TextInput accessibilityLabel="Sign-in code" style={input} autoFocus autoCapitalize="characters" autoCorrect={false} autoComplete="one-time-code" textContentType="oneTimeCode" value={code} onChangeText={setCode} onSubmitEditing={() => void submit()} />
+        </> : null}
         {err ? <T v="error">{err}</T> : null}
-        <Button label="Sign in" busy={busy} disabled={!email || !password} onPress={() => void submit()} />
+        <Button label="Sign in" busy={busy} disabled={!email || !password || code === ''} onPress={() => void submit()} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <Pressable onPress={() => void Linking.openURL(`${WEBSITE}/forgot-password`)}><T v="small">Forgot password</T></Pressable>
           <Pressable onPress={() => void Linking.openURL(`${WEBSITE}/access`)}><T v="small">No account? Get Halvor</T></Pressable>

@@ -6,9 +6,8 @@
 // Halvor ID.
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
-import type { User } from "@/lib/api";
+import type { SignIn } from "@/lib/api";
 
-type Session = { token: string; csrf_token?: string | null; user: User };
 type Providers = { google: { clientId: string } | null; apple: { clientId: string } | null; phone: boolean };
 
 declare global {
@@ -52,7 +51,7 @@ const PhoneIcon = () => (
 // bring the button back; the flow below is unchanged.
 const SHOW_PHONE_SIGN_IN = false;
 
-export function SignInOptions({ onSession, onError, disabled }: { onSession: (s: Session) => void; onError: (msg: string) => void; disabled?: boolean }) {
+export function SignInOptions({ onSession, onError, disabled }: { onSession: (s: SignIn) => void; onError: (msg: string) => void; disabled?: boolean }) {
   const [providers, setProviders] = useState<Providers | null>(null);
   const [busy, setBusy] = useState<"" | "google" | "apple" | "phone">("");
   const [phoneOpen, setPhoneOpen] = useState(false);
