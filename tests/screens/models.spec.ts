@@ -52,7 +52,7 @@ test("the made-up lender: every tour stop and every tab opens, on a laptop and o
   }
   await p.getByRole("link", { name: "Full review" }).first().click();
   await p.getByText("Led by Example reviewer").click();
-  await expect(p.getByRole("heading", { name: "For the Board" })).toBeVisible();
+  await expect(p.getByRole("heading", { name: "For the Board", exact: true })).toBeVisible();
   await saves(p, "Download (PDF)", /^readiness-review-.*\.pdf$/);
   await saves(p, "Download (Word)", /\.docx$/);
   expect(errors).toEqual([]);
@@ -83,13 +83,18 @@ test("a model: add it, score it and approve its risk tier", async ({ page: p }) 
 test("a paid review: proposal, plan, documents, interview, tests and judgements", async ({ page: p }) => {
   await signIn(p, USERS.review);
   const errors = watch(p, /status of 400/);
-  await p.goto("/models/new");
-  await p.getByLabel(/Model ID/).fill("CR-01");
-  await p.getByLabel(/Model name/).fill("Loan approval score");
-  await p.getByLabel("Model, rule or unsure?").selectOption("Model");
-  await p.getByLabel("Status").selectOption("Live");
-  await button(p, "Add to the inventory").click();
-  await expect(p.getByRole("heading", { name: "Loan approval score" })).toBeVisible();
+  // The lender's own list, with its own headings.
+  await p.goto("/models/import");
+  await p.waitForLoadState("networkidle"); // a file chosen before the page is ready is lost
+  const list = "Sr,Name of the model,Stage,Built by,Responsible team\n1,Loan approval score,Active,Inhouse,Credit risk\n2,Old scorecard,Retired,Inhouse,Credit risk\n";
+  await p.locator('input[type="file"]').setInputFiles({ name: "our models.csv", mimeType: "text/csv", buffer: Buffer.from(list) });
+  await expect(p.getByLabel(/^Name of the model/)).toHaveValue("name");
+  await expect(p.getByLabel(/^Responsible team/)).toHaveValue("");
+  await p.getByLabel(/^Responsible team/).selectOption("owner");
+  await button(p, "Check the result").click();
+  await expect(p.getByText('"Active" in Status was read as Live (1 row).')).toBeVisible();
+  await button(p, "Save these changes").click();
+  await expect(p.getByRole("heading", { name: "Import saved" })).toBeVisible();
 
   await p.goto("/models/full-review");
   await button(p, "Write a proposal").click();
@@ -148,6 +153,11 @@ test("a paid review: proposal, plan, documents, interview, tests and judgements"
   await p.getByRole("textbox", { name: "Conclusion for the Board" }).fill("A good start with weak checks.");
   await button(p, "Save the conclusion").click();
   await expect(p.getByText("34 requirements have no judgement yet.")).toBeVisible();
+  await expect(p.getByText("0 of 1 open point answered")).toBeVisible();
+  const [points] = await Promise.all([p.waitForEvent("download"), button(p, "Download the points (Excel)").click()]);
+  await p.getByLabel(/Read their replies/).setInputFiles(await points.path());
+  await expect(p.getByText("There is nothing new in this file.")).toBeVisible();
+  await saves(p, "Download (PowerPoint)", /-draft\.pptx$/);
   await p.setViewportSize({ width: 390, height: 844 });
   for (const part of [/^Documents ?\d/, /^People ?\d/, /^Models to test/, /^Requirements ?\d/]) {
     await button(p, part).click();

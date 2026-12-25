@@ -113,8 +113,12 @@ export type Detail = { model: Model & { life: Life }; settings: Settings; decisi
 export type ImportPreview = {
   rows: { line: number; model_ref: string; name: string; action: "new" | "update" | "same"; changed: string[]; scored: boolean; approval: Tier | null; warnings: string[] }[];
   skipped: { line: number; model_ref: string | null; name: string | null; reason: string; problem?: boolean }[];
-  notes: string[]; settings: boolean; gaps: number; tests: number; counts: { new: number; update: number; same: number; skipped: number }; fingerprint?: string; applied?: boolean;
+  notes: string[]; settings: boolean; gaps: number; tests: number; counts: { new: number; update: number; same: number; skipped: number }; fingerprint?: string; applied?: boolean; unread: string[];
 };
+/** A lender's own list: which column is which, as Halvor guesses it. `map`: field to column. */
+export type OwnSheet = { sheet: string; row: number; lines: number; columns: { col: number; heading: string; sample: string[] }[]; map: Partial<Record<FieldKey, number>> };
+export type ColumnChoice = Pick<OwnSheet, "sheet" | "row" | "map">;
+export type ReplyPreview = { changes: { key: string; paragraph: string; ask: string; set: { owner?: string; due_on?: string; response?: string } }[]; notes: string[]; fingerprint: string };
 
 const API = "/api/model-inventory";
 const send = <T,>(method: string, path: string, body: unknown) => request<T>(`${API}${path}`, { method, body: JSON.stringify(body) });
@@ -181,16 +185,19 @@ export const modelsApi = {
   saveReviewItem: (id: string, kind: string, key: string, body: Body) => send<FullReview>("PUT", `/full-reviews/${id}/items/${kind}/${key}`, body),
   removeReviewItem: (id: string, kind: string, key: string) => request<FullReview>(`${API}/full-reviews/${id}/items/${kind}/${key}`, { method: "DELETE" }),
   reviewFile: (id: string, key: string, file: File) => upload<FullReview>(`/full-reviews/${id}/documents/${key}/file`, file, {}),
+  readReplies: (id: string, file: File) => upload<ReplyPreview>(`/full-reviews/${id}/replies`, file, {}),
+  saveReplies: (id: string, file: File, fingerprint: string) => upload<FullReview>(`/full-reviews/${id}/replies?apply=1`, file, { fingerprint }),
   stepReview: (id: string, body: Body) => send<FullReview>("POST", `/full-reviews/${id}/step`, body),
   applyReview: (id: string) => send<{ changed: number }>("POST", `/full-reviews/${id}/apply`, {}),
   proposal: (body: Body) => download(`${API}/full-reviews/proposal`, "POST", "readiness-review-proposal.docx", body),
-  downloadReview: (id: string, what: "report" | "request" | "policy" | "interviews") => download(`${API}/full-reviews/${id}/${what}`, "GET", { report: "readiness-review.pdf", request: "what-we-need-from-you.docx", policy: "model-risk-policy-draft.docx", interviews: "interview-questions.docx" }[what]),
+  downloadReview: (id: string, what: "report" | "request" | "policy" | "interviews" | "points" | "slides") => download(`${API}/full-reviews/${id}/${what}`, "GET", { report: "readiness-review.pdf", request: "what-we-need-from-you.docx", policy: "model-risk-policy-draft.docx", interviews: "interview-questions.docx", points: "points-for-your-reply.xlsx", slides: "readiness-review-slides.pptx" }[what]),
   gaps: () => request<{ today: string; gaps: Gap[]; totals: GapTotals; statuses: string[]; rbi: Lists["rbi"] }>(`${API}/gaps`),
   updateGap: (key: string, body: Partial<Pick<Gap, "status" | "owner" | "due_on" | "missing" | "evidence">>) => send<{ gap: Gap; totals: GapTotals }>("PATCH", `/gaps/${key}`, body),
   saveSettings: (s: Settings) => send<{ settings: Settings }>("PUT", "/settings", s),
-  async importFile(file: File, fingerprint?: string): Promise<ImportPreview> {
+  async importFile(file: File, fingerprint?: string, columns?: ColumnChoice | "ask"): Promise<ImportPreview | { match: OwnSheet[] }> {
     const form = new FormData();
     form.append("file", file);
+    if (columns) form.append("columns", columns === "ask" ? columns : JSON.stringify(columns));
     if (fingerprint) form.append("fingerprint", fingerprint);
     return readJson(await authenticatedFetch(`${API}/import${fingerprint ? "?apply=1" : ""}`, { method: "POST", body: form }));
   },
