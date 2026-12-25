@@ -124,6 +124,8 @@ export type SwitchAction = { action: "off" | "confirmed" | "on"; drill: boolean;
 type GatewayCount = { n: number; last_at: string } | null;
 /** Calls to this model that pass through Halvor. `counts.passed` is since the switch-off when the model is off, else the last 7 days. */
 export type Gateway = { available: boolean; path: string; set: { url: string; fallback_url: string | null; key_hint: string } | null; counts: { passed: GatewayCount; blocked: GatewayCount; fallback: GatewayCount } };
+/** What one person has to do. `name` is null for work that nobody is named for. `text` is the same list, ready to paste. */
+export type PersonWork = { name: string | null; late: number; text: string; items: { what: string; model: string | null; model_id: string | null; gap_key: string | null; tab: string | null; due_on: string | null; late: boolean; note: string | null }[] };
 export type Review = { what: string; due_on: string | null; days: number | null; state: "Never done" | "No date" | "Overdue" | "Due"; who: string | null; model_id: string | null; model_ref: string | null; name: string; tier: AnyTier | null; gap_key: string | null };
 /** Today's date in India. */
 export const todayIST = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -171,7 +173,7 @@ export const modelsApi = {
   switch: (id: string, body: Record<string, unknown>) => send<Changed>("POST", `/models/${id}/switch`, body),
   saveGateway: (id: string, body: { url: string; fallback_url: string; new_key?: boolean }) => send<Changed & { key: string | null }>("PUT", `/models/${id}/gateway`, body),
   removeGateway: (id: string) => request<Changed>(`${API}/models/${id}/gateway`, { method: "DELETE" }),
-  reviews: () => request<{ today: string; reviews: Review[] }>(`${API}/reviews`),
+  reviews: () => request<{ today: string; reviews: Review[]; people: PersonWork[] }>(`${API}/reviews`),
   compare: (from: string, to: string) => request<Compared>(`${API}/compare?from=${from}&to=${to}`),
   downloadCompare: (from: string, to: string) => download(`${API}/compare?from=${from}&to=${to}&file=pdf`, "GET", `what-changed-${from}-to-${to}.pdf`),
   asOf: (date: string) => request<AsOf>(`${API}/as-of?date=${date}`),

@@ -1,12 +1,14 @@
 "use client";
 
 // Every review with a date, soonest first, and every one that was never done.
+// Or the same work by person, together with the points that have no date.
 
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { saveCalendar } from "@/lib/calendarFile";
 import { downloadCsv } from "@/components/command/Charts";
+import { People } from "@/components/models/people";
 import { LoadProblem, ModelsShell, TierTag } from "@/components/models/ui";
 import { count, csvCell, day, modelsApi, type Review } from "@/lib/modelInventory";
 
@@ -22,6 +24,7 @@ const VIEWS = [
 export default function ReviewsPage() {
   const q = useQuery({ queryKey: ["model-inventory", "reviews"], queryFn: modelsApi.reviews, retry: 1, staleTime: 0 });
   const [view, setView] = useState<string | null>(null);
+  const [byPerson, setByPerson] = useState(false);
   const list = q.data?.reviews || [];
   // Open on what is late. If nothing is, open on everything.
   const now = view || (list.some(late) ? "late" : "all");
@@ -34,11 +37,13 @@ export default function ReviewsPage() {
   })));
 
   return (
-    <ModelsShell title="Reviews" note="Validations, findings, committee reports, tier reviews, switch-off tests, exceptions and RBI actions, by date.">
+    <ModelsShell title="Reviews" note="Validations, findings, committee reports, tier reviews, switch-off tests, exceptions and RBI actions.">
       {q.isLoading && <p className="mi-soft" role="status">Loading…</p>}
       {q.isError && <LoadProblem error={q.error} retry={() => q.refetch()} />}
-      {q.data && list.length === 0 && <div className="mi-card"><p className="mi-text">No review has a date yet. Dates appear here once models are scored and have a last validated date.</p></div>}
-      {list.length > 0 && (
+      {q.data && <div className="mi-seg" role="group" aria-label="Show by">{[false, true].map((b) => <button key={String(b)} type="button" aria-pressed={byPerson === b} onClick={() => setByPerson(b)}>{b ? "By person" : "By date"}</button>)}</div>}
+      {q.data && byPerson && <><p className="mi-soft">What each person has to do now or in the next 30 days. Copy a list and send it yourself: Halvor sends nothing.</p><People people={q.data.people} /></>}
+      {q.data && !byPerson && list.length === 0 && <div className="mi-card"><p className="mi-text">No review has a date yet. Dates appear here once models are scored and have a last validated date.</p></div>}
+      {!byPerson && list.length > 0 && (
         <>
           <div className="mi-row">
             <div className="mi-pills" role="group" aria-label="Which reviews">{VIEWS.map(([k, label, test]) => <button key={k} type="button" aria-pressed={now === k} onClick={() => setView(k)}>{label} {list.filter(test).length}</button>)}</div>

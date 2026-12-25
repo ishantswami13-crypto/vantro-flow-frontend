@@ -92,6 +92,14 @@ test("a model: add it, score it and approve its risk tier", async ({ page: p }) 
   const [dates] = await Promise.all([p.waitForEvent("download"), button(p, "Add coming dates to your calendar").click()]);
   const ics = await readFile((await dates.path())!, "utf8");
   expect(ics).toMatch(/^BEGIN:VCALENDAR\r\n[\s\S]*SUMMARY:Tier review: Cash collection forecast\r\n[\s\S]*END:VCALENDAR\r\n$/);
+  // The same work by person, ready to paste into a message.
+  await button(p, "By person").click();
+  const boss = p.getByRole("region").filter({ has: button(p, "Copy this list") }).first();
+  await expect(boss.getByRole("listitem").first()).toBeVisible();
+  await p.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await boss.getByRole("button", { name: "Copy this list" }).click();
+  await expect(button(p, "Copied")).toBeVisible();
+  expect(await p.evaluate(() => navigator.clipboard.readText())).toMatch(/^Open work on our models for .*\n\n(Late|Open)\n1\. /);
   // And what a committee that met three months ago has missed.
   await p.goto("/models");
   await p.getByRole("link", { name: "What changed" }).click();
