@@ -3,6 +3,7 @@
 // The readiness check: a few questions, a plain result and what to do first.
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ErrorLine, Labelled, LoadProblem, ModelsShell } from "@/components/models/ui";
@@ -17,7 +18,7 @@ export default function ReadinessPage() {
   const d = q.data;
   const shown = view === "new" ? null : d?.checks.find((c) => c.id === view) || d?.checks[0] || null;
   return (
-    <ModelsShell title="Readiness check" note="See where you stand against the RBI's model risk guidance. It takes about five minutes."
+    <ModelsShell title="Readiness check" note={<>See where you stand against the RBI&apos;s model risk guidance. It takes about five minutes. For proof behind every answer, do a <Link href="/models/full-review" className="sp-link" style={{ fontSize: "inherit" }}>full review</Link>.</>}
       actions={shown ? <button type="button" className="sp-btn" onClick={() => setView("new")}>Start a new check</button> : undefined}>
       {q.isLoading && <p className="mi-soft" role="status">Loading…</p>}
       {q.isError && <LoadProblem error={q.error} retry={() => q.refetch()} />}

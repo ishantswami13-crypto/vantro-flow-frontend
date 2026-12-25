@@ -195,3 +195,29 @@ a.mi-tr:hover { background: #F8F7F4; }
 .mi-demo-step { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #EADFC4; }
 .mi-demo-step > :first-child { flex: 1 1 320px; max-width: 720px; }
 .mi-demo-step .mi-text { margin-top: 4px; }
+
+.mi-rev { grid-template-columns: minmax(0, 1fr) 170px 150px 190px; }
+.mi-gap > button.is-doc { grid-template-columns: 44px minmax(0, 1fr) 150px; }
+.mi-gap-edit.is-doc { padding-left: 82px; }
+.mi-set-b { margin: 0; padding: 0; border: 0; min-width: 0; }
+.mi-set-b legend { padding: 0; margin-bottom: 7px; font-size: 12.5px; color: #55524D; }
+.mi-ticks { display: flex; flex-direction: column; gap: 7px; }
+.mi-ticks label { display: flex; gap: 9px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: #2B2926; }
+.mi-ticks input { margin-top: 3px; }
+.mi-test { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 18px; align-items: center; padding: 10px 0; border-top: 1px solid #F0EEEA; font-size: 13.5px; line-height: 1.45; color: #2B2926; }
+.mi-area { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 14px; align-items: center; padding: 5px 0; font-size: 13px; color: #2B2926; }
+.mi-area > div { display: flex; gap: 2px; height: 20px; }
+.mi-area span { display: flex; align-items: center; padding-left: 7px; border-radius: 3px; font-size: 12px; font-weight: 500; color: #191917; }
+.mi-area .r-met, .mi-legend .r-met { background: #2F6B45; color: #FFFFFF; }
+.mi-area .r-partly, .mi-legend .r-partly { background: #D9A441; }
+.mi-area .r-not, .mi-legend .r-not { background: #8E2B22; color: #FFFFFF; }
+.mi-area .r-na, .mi-legend .r-na { background: #CFCBC2; }
+@media (max-width: 760px) {
+  .mi-tr.mi-rev { grid-template-columns: minmax(0, 1fr) auto; }
+  .mi-gap > button.is-doc { grid-template-columns: 34px minmax(0, 1fr) auto; }
+  .mi-gap > button.is-doc > .mi-ask { grid-column: auto; order: 0; }
+  .mi-gap-edit.is-doc { padding-left: 16px; }
+  .mi-test { grid-template-columns: minmax(0, 1fr); }
+  .mi-area { grid-template-columns: 96px minmax(0, 1fr); }
+}
+.mi-plain-area { width: 100%; margin-top: 12px; padding: 10px 12px; border: 1px solid #DCD9D2; border-radius: 6px; background: #FFFFFF; font-size: 13.5px; line-height: 1.55; color: #191917; resize: vertical; }
