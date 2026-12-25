@@ -240,3 +240,31 @@ a.mi-tr:hover { background: #F8F7F4; }
 .mi-guide p { margin-top: 8px; }
 @media (max-width: 980px) { .mi-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .mi-steps { grid-template-columns: minmax(0, 1fr); gap: 8px; } .mi-steps li:not(.is-next):not(.is-late) { display: none; } }
+
+/* Fairness: a bar for each group's approval rate, with the lender's limit marked on it. */
+.mi-rate { display: grid; grid-template-columns: 48px minmax(70px, 1fr); gap: 10px; align-items: center; }
+.mi-rate > i { position: relative; display: block; height: 8px; border-radius: 2px; background: #F1EFE9; }
+.mi-rate > i > i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: #6E6A63; }
+.mi-rate > i > i.is-low { background: #A3392E; }
+.mi-rate u { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #0F0E0D; box-shadow: 0 0 0 1px #FFFFFF; }
+
+.mi-gap > button.mi-vendor { grid-template-columns: minmax(0, 1fr) 160px 130px; font-size: 13px; color: #3F3D39; align-items: center; }
+.mi-vendor-open { padding: 16px 20px 22px; }
+.mi-ask-row { display: grid; grid-template-columns: minmax(0, 1.3fr) 130px 150px minmax(0, 1fr) 72px; gap: 12px; align-items: end; padding: 12px 0; border-top: 1px solid #F0EEEA; }
+.mi-ask-row > .mi-error { grid-column: 1 / -1; }
+.mi-ask-row > :first-child { align-self: center; }
+form.mi-card > .mi-factor:first-child { border-top: 0; padding-top: 0; }
+.mi-pick { padding: 10px 0; border-top: 1px solid #F0EEEA; }
+.mi-pick:first-child { border-top: 0; }
+.mi-pick > label { display: flex; gap: 12px; align-items: flex-start; font-size: 13.5px; cursor: pointer; }
+.mi-pick > label input { width: 16px; height: 16px; margin-top: 2px; accent-color: #0F0E0D; flex: none; }
+.mi-pick b { display: block; font-weight: 500; color: #0F0E0D; }
+.mi-pick .mi-form { margin: 12px 0 6px 28px; }
+@media (max-width: 760px) {
+  .mi-gap > button.mi-vendor { grid-template-columns: minmax(0, 1fr) auto; }
+  .mi-vendor > :first-child { grid-column: 1 / -1; }
+  .mi-vendor-open { padding: 14px 16px 18px; }
+  .mi-ask-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .mi-ask-row > :first-child { grid-column: 1 / -1; }
+  .mi-pick .mi-form.mi-three { margin-left: 0; grid-template-columns: minmax(0, 1fr); }
+}

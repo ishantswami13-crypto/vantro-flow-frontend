@@ -69,10 +69,11 @@ function Inventory() {
           <p className="mi-text" style={{ marginTop: 6 }}>Begin with the models that decide who gets a loan, at what price, and who is called about a late payment. Bought models count too, such as credit bureau scores and fraud scores.</p>
           <p className="mi-soft" style={{ marginTop: 6 }}>Not sure where you stand? <Link href="/models/readiness" className="sp-link">Take the readiness check</Link>. Were you given a code? <Link href="/models/team" className="sp-link">Join your team</Link>.</p>
           <div className="mi-buttons" style={{ marginTop: 12 }}><DemoButton>See it filled in, with a made-up lender</DemoButton></div>
+          <div className="mi-item mi-row"><div style={{ maxWidth: 560 }}><h3 className="mi-h2" style={{ fontSize: 14 }}>Quickest: pick from a list</h3><p className="mi-soft">Twenty models that digital lenders often use. Tick yours, and they are on your list as drafts to confirm.</p></div><Link href="/models/start" className="sp-go">Pick your models</Link></div>
           <div className="mi-start">
             <div><h3 className="mi-h2" style={{ fontSize: 14 }}>Fill in the workbook</h3><p className="mi-soft">Send it to the teams that own the models. It works in Excel, offline.</p><DownloadButton what="template" onError={setErr}>Download the template</DownloadButton></div>
             <div><h3 className="mi-h2" style={{ fontSize: 14 }}>Import what you have</h3><p className="mi-soft">A filled-in template, or a CSV. You see every change before it is saved.</p><Link href="/models/import" className="sp-btn">Import a file</Link></div>
-            <div><h3 className="mi-h2" style={{ fontSize: 14 }}>Add one by hand</h3><p className="mi-soft">Only an ID and a name are needed to begin.</p><Link href="/models/new" className="sp-go">Add a model</Link></div>
+            <div><h3 className="mi-h2" style={{ fontSize: 14 }}>Add one by hand</h3><p className="mi-soft">Only an ID and a name are needed to begin.</p><Link href="/models/new" className="sp-btn">Add a model</Link></div>
           </div>
         </section>
       )}
@@ -105,7 +106,7 @@ function Inventory() {
 
           <div className="mi-row" style={{ marginBottom: -8 }}>
             <span className="mi-soft" role="status">{filtered ? `${shown.length} of ${count(d.models.length, "entry", "entries")}` : count(d.models.length, "entry", "entries")}{s.rules > 0 && !filtered ? `, of which ${count(s.rules, "is a fixed rule", "are fixed rules")}` : ""}{f.type ? `, ${f.type} only` : ""}{filtered && <> · <button type="button" className="sp-link" onClick={() => { setText(""); router.replace("/models", { scroll: false }); }}>Clear filters</button></>}</span>
-            <span className="flex gap-4 flex-wrap"><Link href="/models/as-of" className="sp-link">See a past date</Link><button type="button" className="sp-link" onClick={exportCsv}>Download this list (CSV)</button></span>
+            <span className="flex gap-4 flex-wrap"><Link href="/models/as-of" className="sp-link">See a past date</Link><button type="button" className="sp-link" onClick={exportCsv}>Download this list (CSV)</button><DownloadButton what="partner" plain onError={setErr}>Summary for investors and partners (PDF)</DownloadButton></span>
           </div>
           <div className="mi-table">
             <ModelRowHead />

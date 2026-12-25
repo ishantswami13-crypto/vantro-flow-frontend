@@ -44,7 +44,7 @@ test("the made-up lender: every tour stop and every tab opens, on a laptop and o
   }
   for (const width of [1440, 390]) {
     await p.setViewportSize({ width, height: 900 });
-    for (const path of ["/models", "/models/reviews", "/models/gaps", "/models/readiness", "/models/full-review", "/models/team", "/models/settings"]) {
+    for (const path of ["/models", "/models/reviews", "/models/vendors", "/models/start", "/models/gaps", "/models/readiness", "/models/full-review", "/models/team", "/models/settings"]) {
       await p.goto(path);
       await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(p.getByText("Loading…")).toHaveCount(0);
@@ -82,6 +82,46 @@ test("a model: add it, score it and approve its risk tier", async ({ page: p }) 
   await expect(p.getByText("Approved by Head of risk")).toBeVisible();
   await p.goto("/models");
   await expect(p.getByText("Cash collection forecast")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("a digital lender: pick models from the list, test one for equal treatment, and follow a vendor", async ({ page: p }) => {
+  await signIn(p, USERS.inventory);
+  const errors = watch(p);
+  await p.goto("/models/start");
+  await p.getByLabel(/^Loan application score/).check();
+  await p.getByLabel(/^Application fraud score/).check();
+  await p.getByRole("group", { name: "Application fraud score" }).getByLabel("Company it comes from").fill("Example Scores");
+  await button(p, "Add to the inventory").click();
+  await expect(p.getByRole("heading", { name: "2 models added" })).toBeVisible();
+  await p.getByRole("link", { name: "See the inventory" }).click();
+  await saves(p, "Summary for investors and partners (PDF)", /^model-risk-summary-.*\.pdf$/);
+
+  await p.getByRole("link", { name: /^Loan application score/ }).click();
+  await button(p, "Fairness").click();
+  await button(p, "Compare groups").click();
+  const rows = [["Women", 400, 120], ["Men", 400, 260]].flatMap(([g, n, a]) => Array.from({ length: n as number }, (_, i) => `${i < (a as number) ? 1 : 0},${g}`));
+  await p.locator('input[type="file"]').setInputFiles({ name: "decisions.csv", mimeType: "text/csv", buffer: Buffer.from(`approved,gender\n${rows.join("\n")}`) });
+  await expect(p.getByLabel(/^Column with the group/)).toHaveValue("gender");
+  await p.getByLabel(/^What the groups are/).fill("Gender");
+  await p.getByLabel(/^Name of this sample/).fill("Last quarter");
+  await p.getByLabel(/^Last date in the data/).fill("2026-01-31");
+  await p.getByLabel(/^Your name/).fill("Example analyst");
+  await button(p, "Compare the groups").click();
+  const result = p.getByRole("region", { name: "Gender" });
+  await expect(result.getByText("One group is approved much less often")).toBeVisible();
+  await expect(result.getByText(/^Women: 30% approved, against 65% for Men/)).toBeVisible();
+
+  await p.goto("/models/vendors");
+  await p.getByRole("button", { name: /^Example Scores/ }).click();
+  await button(p, "Keep track of what it sends").click();
+  const item = p.getByRole("group", { name: "Latest independent validation" });
+  await item.getByLabel("Status").selectOption("Refused");
+  await button(p, "Save").click();
+  await expect(p.getByText(/It will not send: latest independent validation/)).toBeVisible();
+  await saves(p, "Questions to send (Word)", /^questions-for-example-scores\.docx$/);
+  await p.setViewportSize({ width: 390, height: 844 });
+  expect(await tidy(p)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });
 
