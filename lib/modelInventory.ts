@@ -75,10 +75,10 @@ export type FullReviews = {
   total: number; company: string; today: string; due: string; days: number; access: Access; proposal: boolean;
 };
 export type FullReview = {
-  review: { id: string; company: string; lead: string; started_on: string; due_on: string; conclusion: string | null; stage: ReviewStage; sent_back: string | null; mine: boolean };
+  review: { id: string; company: string; lead: string; started_on: string; due_on: string; days_off: string[]; conclusion: string | null; stage: ReviewStage; sent_back: string | null; mine: boolean };
   final: { checkedBy: string; second: boolean; on: string; seal: { line: number; hash: string } | null } | null;
   snapshot: { on: string; conclusion: string | null; counts: ReviewCounts & { total: number }; areas: (ReviewCounts & { area: string })[]; requirements: Judgement[]; plan: string[]; documents: ReviewDoc[]; people: ReviewPerson[]; sample: ReviewSample[] };
-  left: { part: ReviewPart; text: string }[]; shown?: string[]; models: { id: string; name: string; model_ref: string; tier: AnyTier }[]; suggested: string[]; access: Access; today: string;
+  left: { part: ReviewPart; text: string }[]; shown?: string[]; models: { id: string; name: string; model_ref: string; tier: AnyTier }[]; suggested: string[]; access: Access; proposal: boolean; today: string;
   lists: { ratings: Rating[]; basis: string[]; when: { key: string; say: string }[]; docStatus: string[]; testResult: string[]; tests: { key: string; paragraph: string; ask: string }[]; roles: string[]; docGaps: Record<string, string[]>;
     guide: Record<string, { look: string[]; met: string; gap: string; action: string; when: string }>; questions: { role: string; questions: { ask: string; about: string[] }[] }[] };
   /** Only while the review is not final. */
@@ -200,7 +200,8 @@ export const modelsApi = {
   downloadErasure: (id: string) => download(`${API}/handover/erasures/${id}/pdf`, "GET", "record-of-deletion.pdf"),
   assurance: (body: Body) => download(`${API}/full-reviews/assurance`, "POST", "answers-for-it-and-legal.docx", body),
   proposal: (body: Body) => download(`${API}/full-reviews/proposal`, "POST", "readiness-review-proposal.docx", body),
-  downloadReview: (id: string, what: "report" | "request" | "policy" | "interviews" | "points" | "slides") => download(`${API}/full-reviews/${id}/${what}`, "GET", { report: "readiness-review.pdf", request: "what-we-need-from-you.docx", policy: "model-risk-policy-draft.docx", interviews: "interview-questions.docx", points: "points-for-your-reply.xlsx", slides: "readiness-review-slides.pptx" }[what]),
+  deliveryNote: (id: string, body: Body) => download(`${API}/full-reviews/${id}/delivery`, "POST", "delivery-note.docx", body),
+  downloadReview: (id: string, what: "progress" | "report" | "request" | "policy" | "interviews" | "points" | "slides") => download(`${API}/full-reviews/${id}/${what}`, "GET", { progress: "progress-note.docx", report: "readiness-review.pdf", request: "what-we-need-from-you.docx", policy: "model-risk-policy-draft.docx", interviews: "interview-questions.docx", points: "points-for-your-reply.xlsx", slides: "readiness-review-slides.pptx" }[what]),
   gaps: () => request<{ today: string; gaps: Gap[]; totals: GapTotals; statuses: string[]; rbi: Lists["rbi"] }>(`${API}/gaps`),
   updateGap: (key: string, body: Partial<Pick<Gap, "status" | "owner" | "due_on" | "missing" | "evidence">>) => send<{ gap: Gap; totals: GapTotals }>("PATCH", `/gaps/${key}`, body),
   saveSettings: (s: Settings) => send<{ settings: Settings }>("PUT", "/settings", s),
