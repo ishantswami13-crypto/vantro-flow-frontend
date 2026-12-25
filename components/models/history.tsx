@@ -4,7 +4,7 @@
 // before and after each change. The server only ever adds lines.
 
 import { useState } from "react";
-import { CHECK_WORD, FAIR_WORD, SECOND_WORD, count, day, stamp, type CheckState, type Detail, type Factor } from "@/lib/modelInventory";
+import { CHECK_WORD, FAIR_WORD, OVERRIDE_WORD, SECOND_WORD, count, day, stamp, type CheckState, type Detail, type Factor } from "@/lib/modelInventory";
 
 const FINDING_LABEL: Record<string, string> = { title: "Finding", severity: "Severity", detail: "Details", owner: "Owner", due_on: "Due" };
 const CHANGE_STEP: Record<string, string> = { Asked: "asked for", Approved: "approved", Refused: "refused", Made: "made", Dropped: "dropped" };
@@ -51,6 +51,7 @@ function lines(d: Detail): Line[] {
       case "check": return { ...at, text: `${x.by} ran a performance check, "${x.label}": ${CHECK_WORD[x.state as CheckState].toLowerCase()}.` };
       case "fairness": return { ...at, text: `${x.by} compared approvals by ${x.attribute?.toLowerCase()}, "${x.label}": ${FAIR_WORD[x.state as CheckState].toLowerCase()}.` };
       case "challenge": return { ...at, text: `${x.by} compared it with a second score, ${x.other}, "${x.label}": ${SECOND_WORD[x.state as CheckState].toLowerCase()}.` };
+      case "overrides": return { ...at, text: `${x.by} counted the decisions against it, "${x.label}": ${OVERRIDE_WORD[x.state as CheckState].toLowerCase()}.` };
       case "document_read": return { ...at, text: `The local AI model ${x.model} read ${x.file} and suggested ${count(x.found || 0, "value")}.` };
       case "suggestion": return { ...at, text: x.accepted ? `${x.by} accepted a suggestion from ${x.file}.` : `${x.by} turned down a suggestion: ${field(x.what!)?.label || x.what}.`, changes: changes(x.changes) };
       case "report_section": return { ...at, text: `${x.by} ${x.from_draft ? "accepted an AI draft for" : "wrote"} a section of a validation report.` };
