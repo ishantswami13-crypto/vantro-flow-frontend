@@ -176,6 +176,8 @@ test("a lost connection shows a message and a way to try again, not a crash", as
   await signIn(p, USERS.inventory);
   await p.goto("/models");
   await p.evaluate(() => navigator.serviceWorker.ready);
+  // The first page can load just before the worker starts; the next one always has it.
+  await p.reload();
   await expect.poll(() => p.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await p.route(/:3001\/api\/model-inventory$/, (r) => r.abort());
   await p.reload();
