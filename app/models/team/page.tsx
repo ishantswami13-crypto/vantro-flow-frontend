@@ -108,7 +108,7 @@ const WHAT: Record<Trust["problems"][number]["problem"], string> = {
 };
 const TABLE: Record<string, string> = {
   mi_tier_decisions: "tier decisions", mi_events: "history", mi_switch_actions: "switch-offs", mi_switch_tests: "switch-off tests", mi_model_versions: "model versions", mi_lifecycle_versions: "versions of validations, findings, changes and checks", mi_report_sections: "validation reports",
-  mi_ai_drafts: "AI drafts", mi_ai_draft_decisions: "decisions on AI drafts", mi_ai_switch: "the AI switch", mi_suggestions: "suggestions", mi_suggestion_decisions: "decisions on suggestions", mi_readiness: "readiness checks", mi_models: "models", mi_validations: "validations", mi_findings: "findings", mi_changes: "changes", mi_checks: "performance checks",
+  mi_ai_drafts: "AI drafts", mi_ai_draft_decisions: "decisions on AI drafts", mi_ai_switch: "the AI switch", mi_suggestions: "suggestions", mi_suggestion_decisions: "decisions on suggestions", mi_readiness: "readiness checks", mi_models: "models", mi_validations: "validations", mi_findings: "findings", mi_changes: "changes", mi_checks: "performance checks", mi_incidents: "incidents", mi_incident_steps: "steps on incidents",
 };
 
 function RecordCheck() {

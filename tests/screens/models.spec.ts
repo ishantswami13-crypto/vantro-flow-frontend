@@ -174,6 +174,37 @@ test("a digital lender: pick models from the list, test one for equal treatment,
   await expect(against.getByRole("row", { name: /^Income proof seen 50 0/ })).toBeVisible();
   if (process.env.SHOT) { await p.screenshot({ path: process.env.SHOT, fullPage: true }); }
 
+  // Something goes wrong with it: written down, stopped, closed with a cause and a finding.
+  await button(p, "Incidents").click();
+  await button(p, "Record an incident").click();
+  await p.getByLabel(/^What happened/).fill("Income was read as zero");
+  await p.getByLabel(/^What kind it was/).selectOption("Wrong results");
+  await p.getByLabel(/^Severity/).selectOption("High");
+  await p.getByLabel(/^Reported by/).fill("Example analyst");
+  await button(p, "Record it").click();
+  const wrong = p.getByRole("article", { name: "Income was read as zero" });
+  await expect(wrong.getByText(/customers affected: not known/)).toBeVisible();
+  await expect(p.getByRole("button", { name: "Incident not closed" })).toBeVisible();
+  await button(p, "It has stopped").click();
+  await p.getByLabel(/^How it was stopped/).fill("Staff decided by hand");
+  await p.getByLabel(/^Your name/).fill("Example analyst");
+  await button(p, "Record that it stopped").click();
+  await expect(wrong.getByText(/Staff decided by hand/)).toBeVisible();
+  await expect(button(p, "It has stopped")).toHaveCount(0);
+  await button(p, "Close it").click();
+  await p.getByLabel(/^The cause/).fill("A field was renamed");
+  await p.getByLabel(/^What was put right/).fill("All were scored again");
+  await p.getByLabel(/^Customers affected/).fill("1200");
+  await p.getByLabel(/^Your name/).fill("Example head");
+  await p.getByLabel(/^What must still change/).fill("Check field names every night");
+  await button(p, "Close the incident").click();
+  await expect(p.getByRole("heading", { name: "No open incidents" })).toBeVisible();
+  await button(p, "Show 1 closed").click();
+  await expect(wrong.getByText(/1,200 customers affected/)).toBeVisible();
+  if (process.env.SHOT) { await p.screenshot({ path: process.env.SHOT.replace(".png", "-incident.png"), fullPage: true }); }
+  await p.getByRole("button", { name: /^Validation/ }).first().click();
+  await expect(p.getByText("Check field names every night")).toBeVisible();
+
   await p.goto("/models/vendors");
   await p.getByRole("button", { name: /^Example Scores/ }).click();
   await button(p, "Keep track of what it sends").click();

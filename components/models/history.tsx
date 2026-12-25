@@ -52,6 +52,8 @@ function lines(d: Detail): Line[] {
       case "fairness": return { ...at, text: `${x.by} compared approvals by ${x.attribute?.toLowerCase()}, "${x.label}": ${FAIR_WORD[x.state as CheckState].toLowerCase()}.` };
       case "challenge": return { ...at, text: `${x.by} compared it with a second score, ${x.other}, "${x.label}": ${SECOND_WORD[x.state as CheckState].toLowerCase()}.` };
       case "overrides": return { ...at, text: `${x.by} counted the decisions against it, "${x.label}": ${OVERRIDE_WORD[x.state as CheckState].toLowerCase()}.` };
+      case "incident": return { ...at, text: `${x.by} recorded an incident, ${x.severity}: ${x.title}` };
+      case "incident_step": return { ...at, text: `${x.by} ${x.step === "Closed" ? "closed an incident" : x.step === "Stopped" ? "recorded that an incident had stopped" : "added an update to an incident"}: ${x.title}`, extra: x.step === "Closed" ? `Cause: ${x.why}` : x.why };
       case "document_read": return { ...at, text: `The local AI model ${x.model} read ${x.file} and suggested ${count(x.found || 0, "value")}.` };
       case "suggestion": return { ...at, text: x.accepted ? `${x.by} accepted a suggestion from ${x.file}.` : `${x.by} turned down a suggestion: ${field(x.what!)?.label || x.what}.`, changes: changes(x.changes) };
       case "report_section": return { ...at, text: `${x.by} ${x.from_draft ? "accepted an AI draft for" : "wrote"} a section of a validation report.` };

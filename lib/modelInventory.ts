@@ -23,7 +23,7 @@ export type Model = Record<FieldKey, string | null> & {
   scores: number[] | null; scored_by: string | null; scored_on: string | null; score_note: string | null;
   tier: AnyTier; tier_approved: boolean; calc: Calc | null; decision: TierDecision | null; route: string;
   next_validation_on: string | null; last_switch_test_on: string | null; next_switch_test_on: string | null; tier_review_due: string | null;
-  builtin: string | null; switch: SwitchedOff | null; signals: { open: number; overdue: number; waiting: number; check: { state: CheckState; data_to: string } | null } | null; missing: string[]; attention: string[]; created_at: string; updated_at: string;
+  builtin: string | null; switch: SwitchedOff | null; signals: { open: number; overdue: number; waiting: number; incidents: number; check: { state: CheckState; data_to: string } | null } | null; missing: string[]; attention: string[]; created_at: string; updated_at: string;
 };
 export type CheckState = "Reference" | "Within" | "Watch" | "Over";
 export type Validation = { id: string; reason: string; version: string | null; finished_on: string; validator: string; independent: boolean; outcome: "Fit for use" | "Fit with conditions" | "Not fit for use"; summary: string; evidence: string | null; reported_on: string | null; reported_to: string | null };
@@ -39,13 +39,15 @@ export type Fairness = { id: string; attribute: string; label: string; data_to: 
 type Power = { gini: number; ks: number };
 export type Challenge = { id: string; other: string; label: string; data_to: string; least_gap: number; run_by: string; state: Exclude<CheckState, "Reference">; created_at: string; result: { rows: number; blank: number; bads: number; mine: Power; other: Power; gap: number; sure: boolean; caught: { share: number; mine: number; other: number }[]; reasons: string[] } };
 export type OverrideReview = { id: string; label: string; data_to: string; most: number; run_by: string; state: Exclude<CheckState, "Reference">; created_at: string; result: { rows: number; referred: number; blank: number; over: number; up: number; down: number; rate: number; up_bad: number | null; usual_bad: number | null; by_reason: { name: string; up: number; down: number }[]; reasons: string[] } };
+export type IncidentStep = { id: number; kind: "Update" | "Stopped" | "Closed"; step_on: string; note: string | null; customers: number | null; cause: string | null; put_right: string | null; done_by: string };
+export type Incident = { id: string; kind: string; severity: string; title: string; detail: string | null; happened_on: string; noticed_on: string; reported_by: string; state: "Open" | "Stopped" | "Closed"; customers_now: number | null; steps: IncidentStep[] };
 export type VendorAnswer = { status: string; on: string; note: string | null };
 export type VendorModel = { id: string; name: string; model_ref: string; tier: AnyTier; status: string; live: boolean };
 /** `id` is null for a company that is only named in the inventory so far. */
 export type Vendor = { id: string | null; key: string; name: string; role: string | null; covers: string[]; contact: string | null; note: string | null; items: Record<string, VendorAnswer>; models: VendorModel[]; live: number; share: number; received: number; points: string[] };
 export type Vendors = { today: string; vendors: Vendor[]; roles: string[]; statuses: string[]; items: { key: string; paragraph: string; name: string }[]; limit: number };
 export type Starter = { list: { key: string; area: string; name: string; use: string; type: string | null; source: string | null; have: boolean }[]; sources: string[] };
-export type Life = { validations: Validation[]; findings: Finding[]; changes: ModelChange[]; checks: Check[]; fairness: Fairness[]; challenges: Challenge[]; overrides: OverrideReview[] };
+export type Life = { validations: Validation[]; findings: Finding[]; changes: ModelChange[]; checks: Check[]; fairness: Fairness[]; challenges: Challenge[]; overrides: OverrideReview[]; incidents: Incident[] };
 export type AiState = { available: boolean; model: string | null; on: boolean; last: { is_on: boolean; decided_by: string; reason: string; created_at: string } | null };
 export type ReportSection = {
   key: string; title: string; written: { body: string; written_by: string; on: string; ai: string | null } | null;
@@ -107,7 +109,7 @@ export type Settings = {
 };
 export type Lists = {
   status: string[]; types: string[]; tiers: Tier[]; results: string[]; gapStatus: string[]; fields: Field[]; factors: Factor[];
-  reasons: string[]; outcomes: string[]; sources: string[]; severity: string[]; missing: string[]; missingField: Record<string, FieldKey | "tier">; checks: string[]; rbi: { title: string; date: string; url: string };
+  reasons: string[]; outcomes: string[]; sources: string[]; severity: string[]; incidents: string[]; missing: string[]; missingField: Record<string, FieldKey | "tier">; checks: string[]; rbi: { title: string; date: string; url: string };
 };
 export type Limit = { key: string; name: string; count: number; of: number; now: number; limit: number; over: boolean; vendor?: string | null };
 export type Summary = { entries: number; models: number; rules: number; live: number; byTier: Record<string, number>; withMissing: number; missingFields: number; withAttention: number; missing: Record<string, number>; attention: Record<string, number>; limits: Limit[] };
@@ -178,6 +180,8 @@ export const modelsApi = {
   reported: (id: string, body: Body) => send<Changed>("POST", `/validations/${id}/reported`, body),
   addFinding: (id: string, body: Body) => send<Changed>("POST", `/models/${id}/findings`, body),
   updateFinding: (id: string, body: Body) => send<Changed>("PATCH", `/findings/${id}`, body),
+  addIncident: (id: string, body: Body) => send<Changed>("POST", `/models/${id}/incidents`, body),
+  addIncidentStep: (id: string, body: Body) => send<Changed>("POST", `/incidents/${id}/steps`, body),
   askChange: (id: string, body: Body) => send<Changed>("POST", `/models/${id}/changes`, body),
   stepChange: (id: string, body: Body) => send<Changed>("POST", `/changes/${id}/step`, body),
   checkColumns: (id: string, file: File) => upload<{ headings: string[] }>(`/models/${id}/checks?columns=1`, file, {}),
