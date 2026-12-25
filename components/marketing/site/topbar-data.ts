@@ -1,6 +1,6 @@
 // Content for the public top bar. Every link points at a real page or a real
-// section id on it. Featured cards pair sources and outcomes Halvor works
-// with today; they are not customer logos.
+// section id on it. The menus lead with model risk for NBFCs; the
+// earlier finance pages still open at their own addresses.
 
 export type MenuLink = { href: string; label: string };
 export type Menu = {
@@ -11,7 +11,7 @@ export type Menu = {
 };
 
 export const PLAIN: MenuLink[] = [
-  { href: "/pilots", label: "Customers" },
+  { href: "/pilots", label: "Pilots" },
   { href: "/security", label: "Security" },
 ];
 
@@ -27,44 +27,42 @@ export const MENUS: Menu[] = [
     id: "platform",
     label: "Platform",
     cols: [
-      { h: "Overview", links: [l("/platform", "Platform overview"), l("/platform#film", "Command Center"), l("/product", "Product guide")] },
-      { h: "How it works", links: [l("/platform#connect", "Connect"), l("/platform#model", "Model"), l("/platform#watch", "Watch"), l("/platform#decide", "Decide"), l("/platform#verify", "Verify")] },
-      { h: "Connections", links: [l("/integrations", "Integrations"), l("/integrations#catalogue", "Integration catalogue"), l("/download", "Desktop bridge")] },
+      { h: "Overview", links: [l("/platform", "Platform overview"), l("/#features", "Every feature"), l("/#how", "How it works")] },
+      { h: "Parts", links: [l("/solutions/nbfc#inventory", "Model inventory"), l("/solutions/nbfc#tier", "Risk tiers"), l("/solutions/nbfc#gaps", "RBI gap tracker"), l("/solutions/nbfc#board", "Board report"), l("/#offline", "Runs offline")] },
     ],
     featured: {
-      href: "/platform#film",
-      title: "One Morning in the Halvor Command Center",
-      blurb: "Invoices reviewed overnight, the evidence behind every figure, and an agent preparing the reminder you approve once.",
-      pairs: [["TallyPrime", "Receivables"], ["Bank statements", "Payments"], ["Stock exports", "Cash at risk"], ["Promises", "Who to call"]],
+      href: "/solutions/nbfc",
+      title: "Every Model on One List",
+      blurb: "A draft you can see today, on a made-up lender with 14 entries.",
+      pairs: [["Loan scorecard", "High"], ["Help chatbot", "High"], ["Call priority", "Medium"], ["Cash forecast", "Low"]],
     },
   },
   {
     id: "solutions",
     label: "Solutions",
     cols: [
-      { h: "Overview", links: [l("/solutions#owners", "For Owners"), l("/solutions#finance", "For Finance Teams"), l("/solutions#collections", "For Collections Teams")] },
-      { h: "Industries", links: [l("/solutions#distribution", "Distribution & Trading"), l("/solutions#manufacturing", "Manufacturing"), l("/solutions#wholesale", "Wholesale & Stockists"), l("/solutions#global", "Exporters & Global Trade")] },
-      { h: "Workflows", links: [l("/solutions#receivables", "Receivables & Collections"), l("/solutions#payables", "Payables & Suppliers"), l("/solutions#stock", "Stock & Cash"), l("/solutions#agents", "Agents & Approvals")] },
+      { h: "Who it is for", links: [l("/solutions/nbfc", "Halvor for NBFCs"), l("/solutions#roles", "Each role")] },
+      { h: "What it covers", links: [l("/solutions#guidance", "The RBI guidance"), l("/solutions#kinds", "Kinds of model")] },
     ],
     featured: {
-      href: "/solutions",
-      title: "A New Operating Record for Finance and the Owner",
-      blurb: "Owners, finance teams and collections staff work from one sourced record, and every action waits for a person.",
-      pairs: [["TallyPrime", "Excel"], ["Bank statements", "Google Sheets"], ["Stock exports", "CSV"], ["Promises", "WhatsApp drafts"]],
+      href: "/solutions#guidance",
+      title: "The RBI Guidance of 3 December 2026",
+      blurb: "It covers NBFCs in every layer. Halvor turns it into 35 pieces of work, each with its paragraph number.",
+      pairs: [["Paragraph 17, 19", "Risk tiers"], ["Paragraph 20 to 22", "Inventory"], ["Paragraph 30", "Validation"], ["Paragraph 43 to 47", "Vendor models"]],
     },
   },
   {
     id: "resources",
     label: "Resources",
     cols: [
-      { h: "Learn", links: [l("/product", "Product guide"), l("/#faq", "Questions owners ask"), l("/pricing#faq", "Pilot questions")] },
+      { h: "Learn", links: [l("/#faq", "Questions risk teams ask"), l("/pricing#faq", "Pilot questions")] },
       { h: "Trust", links: [l("/security#controls", "Controls"), l("/security#claims", "What we do not claim"), l("/security#disclosure", "Report a vulnerability")] },
     ],
     featured: {
-      href: "/security",
-      title: "Read-Only by Design",
-      blurb: "Nothing in your books is created, changed or deleted. See each control, and what Halvor does not claim.",
-      pairs: [["Read-only", "0 writes"], ["Sourced", "Every figure"], ["Approved", "Every message"], ["Scoped", "One business"]],
+      href: "/security#claims",
+      title: "What We Do Not Claim",
+      blurb: "No certifications, no single sign-on yet and no promise that software makes you compliant.",
+      pairs: [["SOC 2", "Not held"], ["ISO 27001", "Not held"], ["SSO", "Not yet"], ["Your judgement", "Needed"]],
     },
   },
   {
@@ -77,8 +75,8 @@ export const MENUS: Menu[] = [
     featured: {
       href: "/company",
       title: "Why We Built Halvor",
-      blurb: "Owners should know who owes them, who broke a promise and what cash is at risk, before the working day starts.",
-      pairs: [["Who owes you", "Today"], ["Broken promises", "This week"], ["Cash at risk", "This month"], ["What to do", "Now"]],
+      blurb: "Lenders run on models that sit in spreadsheets, with vendors and in people’s heads. Someone has to answer for each one.",
+      pairs: [["Which models", "Listed"], ["How risky", "Decided"], ["What is left", "Tracked"], ["The Board", "Told"]],
     },
   },
 ];

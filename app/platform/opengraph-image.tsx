@@ -1,9 +1,9 @@
 import { ogImage, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og";
 
-export const alt = "Halvor product: one model of the business, read every morning";
+export const alt = "Halvor platform: one record for model risk";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
-  return ogImage({ kicker: "Product", title: "One model of the business,", italic: "read every morning." });
+  return ogImage({ kicker: "Platform", title: "One record", italic: "for model risk." });
 }

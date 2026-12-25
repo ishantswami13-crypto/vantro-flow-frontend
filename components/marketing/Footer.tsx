@@ -5,8 +5,8 @@ import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
 // It ends on the wordmark at full measure, cut by the page edge: the last thing
 // a visitor sees is the name.
 const COLS: Array<{ h: string; links: Array<[string, string]> }> = [
-  { h: "Product", links: [["/platform", "Overview"], ["/platform#connect", "Connect"], ["/platform#watch", "Watch"], ["/platform#decide", "Decide"], ["/platform#verify", "Verify"], ["/product", "Product guide"]] },
-  { h: "Platform", links: [["/integrations", "Integrations"], ["/security", "Security and control"], ["/pricing", "Pricing and pilots"]] },
+  { h: "Product", links: [["/platform", "Overview"], ["/solutions/nbfc#inventory", "Model inventory"], ["/solutions/nbfc#tier", "Risk tiers"], ["/solutions/nbfc#gaps", "RBI gap tracker"], ["/solutions/nbfc#board", "Board report"]] },
+  { h: "Platform", links: [["/solutions/nbfc", "Halvor for NBFCs"], ["/security", "Security and control"], ["/pricing", "Pricing and pilots"]] },
   { h: "Company", links: [["/company", "About Fortheon"], ["/access", "Request a pilot"], ["/login", "Sign in"]] },
   { h: "Legal", links: [["/terms", "Terms"], ["/privacy", "Privacy"], ["/security#disclosure", "Report a vulnerability"]] },
 ];
@@ -18,7 +18,7 @@ export function Footer({ tone = "light" }: { tone?: "light" | "dark" }) {
         <div className="sl-footer-grid sl-footer-grid-5">
           <div>
             <Link href="/" aria-label="Halvor home" className="sl-wordmark sl-wordmark-lockup"><StarlaneWordmark height={20} title={null} /></Link>
-            <p className="sl-p" style={{ marginTop: 18, maxWidth: 280 }}>Know what changed in your business, with the evidence, before it costs you.</p>
+            <p className="sl-p" style={{ marginTop: 18, maxWidth: 280 }}>Model risk for NBFCs: every model listed, every tier decided by a person.</p>
           </div>
           {COLS.map((c) => (
             <div key={c.h} className="sl-footer-col">
@@ -28,7 +28,7 @@ export function Footer({ tone = "light" }: { tone?: "light" | "dark" }) {
           ))}
         </div>
         <div className="sl-foot-legal">
-          <span>© {new Date().getFullYear()} Fortheon, Inc.</span>
+          <span>© {new Date().getFullYear()} Fortheon</span>
           <span>Product figures on this site are illustrative, on a fictional company.</span>
         </div>
       </div>
