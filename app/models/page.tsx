@@ -106,7 +106,7 @@ function Inventory() {
 
           <div className="mi-row" style={{ marginBottom: -8 }}>
             <span className="mi-soft" role="status">{filtered ? `${shown.length} of ${count(d.models.length, "entry", "entries")}` : count(d.models.length, "entry", "entries")}{s.rules > 0 && !filtered ? `, of which ${count(s.rules, "is a fixed rule", "are fixed rules")}` : ""}{f.type ? `, ${f.type} only` : ""}{filtered && <> · <button type="button" className="sp-link" onClick={() => { setText(""); router.replace("/models", { scroll: false }); }}>Clear filters</button></>}</span>
-            <span className="flex gap-4 flex-wrap"><Link href="/models/as-of" className="sp-link">See a past date</Link><button type="button" className="sp-link" onClick={exportCsv}>Download this list (CSV)</button><DownloadButton what="partner" plain onError={setErr}>Summary for investors and partners (PDF)</DownloadButton></span>
+            <span className="flex gap-4 flex-wrap"><Link href="/models/compare" className="sp-link">What changed</Link><Link href="/models/as-of" className="sp-link">See a past date</Link><button type="button" className="sp-link" onClick={exportCsv}>Download this list (CSV)</button><DownloadButton what="partner" plain onError={setErr}>Summary for investors and partners (PDF)</DownloadButton></span>
           </div>
           <div className="mi-table">
             <ModelRowHead />

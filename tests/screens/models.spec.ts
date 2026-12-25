@@ -1,4 +1,5 @@
 // The model inventory, from sign-in to a proposal and a review in progress.
+import { readFile } from "node:fs/promises";
 import { createHmac } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { PASSWORD, USERS } from "./accounts";
@@ -44,7 +45,7 @@ test("the made-up lender: every tour stop and every tab opens, on a laptop and o
   }
   for (const width of [1440, 390]) {
     await p.setViewportSize({ width, height: 900 });
-    for (const path of ["/models", "/models/reviews", "/models/vendors", "/models/start", "/models/gaps", "/models/readiness", "/models/full-review", "/models/team", "/models/settings"]) {
+    for (const path of ["/models", "/models/reviews", "/models/vendors", "/models/start", "/models/compare", "/models/gaps", "/models/readiness", "/models/full-review", "/models/team", "/models/settings"]) {
       await p.goto(path);
       await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(p.getByText("Loading…")).toHaveCount(0);
@@ -84,6 +85,17 @@ test("a model: add it, score it and approve its risk tier", async ({ page: p }) 
   expect(paper.suggestedFilename()).toMatch(/^approval-paper-OP-02-.*\.pdf$/);
   await p.goto("/models");
   await expect(p.getByText("Cash collection forecast")).toBeVisible();
+  // The review it is due for, in the person's own calendar.
+  await p.goto("/models/reviews");
+  await p.getByRole("button", { name: /^All / }).click();
+  const [dates] = await Promise.all([p.waitForEvent("download"), button(p, "Add coming dates to your calendar").click()]);
+  const ics = await readFile((await dates.path())!, "utf8");
+  expect(ics).toMatch(/^BEGIN:VCALENDAR\r\n[\s\S]*SUMMARY:Tier review: Cash collection forecast\r\n[\s\S]*END:VCALENDAR\r\n$/);
+  // And what a committee that met three months ago has missed.
+  await p.goto("/models");
+  await p.getByRole("link", { name: "What changed" }).click();
+  await expect(p.getByText("Added to the inventory. Status:")).toBeVisible();
+  await saves(p, "Download (PDF)", /^what-changed-.*\.pdf$/);
   expect(errors).toEqual([]);
 });
 

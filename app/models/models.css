@@ -270,3 +270,15 @@ form.mi-card > .mi-factor:first-child { border-top: 0; padding-top: 0; }
   .mi-ask-row > :first-child { grid-column: 1 / -1; }
   .mi-pick .mi-form.mi-three { margin-left: 0; grid-template-columns: minmax(0, 1fr); }
 }
+
+/* What changed between two dates. */
+.mi-good { color: #2F5D3A; }
+.mi-was { width: 100%; border-collapse: collapse; font-size: 13.5px; color: #3F3D39; }
+.mi-was th { font-weight: 400; text-align: left; padding: 9px 0; }
+.mi-was thead th { font-size: 12px; color: #6E6A63; white-space: nowrap; }
+.mi-was td, .mi-was thead th:not(:first-child) { text-align: right; width: 110px; padding-left: 12px; font-variant-numeric: tabular-nums; }
+.mi-was tbody tr { border-top: 1px solid #F0EEEA; }
+.mi-diff { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 8px 24px; padding: 14px 0; border-top: 1px solid #F0EEEA; font-size: 13.5px; }
+.mi-h2 + .mi-diff { border-top: 0; }
+.mi-diff ul { display: grid; gap: 6px; line-height: 1.5; overflow-wrap: anywhere; }
+@media (max-width: 760px) { .mi-diff { grid-template-columns: minmax(0, 1fr); } .mi-was td, .mi-was thead th:not(:first-child) { width: 86px; } }

@@ -120,6 +120,14 @@ type GatewayCount = { n: number; last_at: string } | null;
 /** Calls to this model that pass through Halvor. `counts.passed` is since the switch-off when the model is off, else the last 7 days. */
 export type Gateway = { available: boolean; path: string; set: { url: string; fallback_url: string | null; key_hint: string } | null; counts: { passed: GatewayCount; blocked: GatewayCount; fallback: GatewayCount } };
 export type Review = { what: string; due_on: string | null; days: number | null; state: "Never done" | "No date" | "Overdue" | "Due"; who: string | null; model_id: string | null; model_ref: string | null; name: string; tier: AnyTier | null; gap_key: string | null };
+/** Today's date in India. */
+export const todayIST = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+
+export type Compared = {
+  today: string; from: string; to: string; first: string | null; same: number;
+  totals: { measure: string; was: number; now: number; better: number }[];
+  models: { id: string; model_ref: string; name: string; tier: string; kind: "New" | "Changed" | "Removed"; lines: { text: string; tone: "good" | "bad" | null }[] }[];
+};
 export type AsOf = { today: string; date: string; first: string | null; models: Model[] };
 export type Overview = { today: string; models: Model[]; summary: Summary; settings: Settings; defaults: Settings; ai: AiState; access: Access; demo: boolean; gapTotals: GapTotals; lists: Lists };
 export type Detail = { model: Model & { life: Life }; settings: Settings; decisions: TierDecision[]; tests: SwitchTest[]; events: ModelEvent[]; switches: SwitchAction[]; gateway: Gateway; suggestions: Suggestion[]; two_people: boolean; ai: AiState; access: Access; lists: Lists; today: string };
@@ -159,6 +167,8 @@ export const modelsApi = {
   saveGateway: (id: string, body: { url: string; fallback_url: string; new_key?: boolean }) => send<Changed & { key: string | null }>("PUT", `/models/${id}/gateway`, body),
   removeGateway: (id: string) => request<Changed>(`${API}/models/${id}/gateway`, { method: "DELETE" }),
   reviews: () => request<{ today: string; reviews: Review[] }>(`${API}/reviews`),
+  compare: (from: string, to: string) => request<Compared>(`${API}/compare?from=${from}&to=${to}`),
+  downloadCompare: (from: string, to: string) => download(`${API}/compare?from=${from}&to=${to}&file=pdf`, "GET", `what-changed-${from}-to-${to}.pdf`),
   asOf: (date: string) => request<AsOf>(`${API}/as-of?date=${date}`),
   downloadAsOf: (date: string) => download(`${API}/as-of?date=${date}&file=xlsx`, "GET", `model-inventory-as-of-${date}.xlsx`),
   addValidation: (id: string, body: Body) => send<Changed>("POST", `/models/${id}/validations`, body),

@@ -5,6 +5,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
+import { saveCalendar } from "@/lib/calendarFile";
 import { downloadCsv } from "@/components/command/Charts";
 import { LoadProblem, ModelsShell, TierTag } from "@/components/models/ui";
 import { count, csvCell, day, modelsApi, type Review } from "@/lib/modelInventory";
@@ -26,6 +27,11 @@ export default function ReviewsPage() {
   const now = view || (list.some(late) ? "late" : "all");
   const shown = list.filter(VIEWS.find(([k]) => k === now)![2]);
   const save = () => downloadCsv(`model-reviews-${q.data!.today}`, ["Due", "State", "Review", "Model ID", "Of", "Risk tier", "Who"], shown.map((r) => [r.due_on || "", r.state, r.what, csvCell(r.model_ref), csvCell(r.name), r.tier || "", csvCell(r.who)]));
+  const ahead = list.filter((r) => r.state === "Due" && r.due_on);
+  const calendar = () => saveCalendar(`model-reviews-${q.data!.today}`, ahead.map((r) => ({
+    id: `${r.model_id || r.gap_key}-${r.what}-${r.name}`.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 180), on: r.due_on!,
+    title: `${r.what}: ${r.name}`, detail: [r.model_ref && `Model ID: ${r.model_ref}`, r.tier && `Risk tier: ${r.tier}`, `Who: ${r.who || "not named"}`, `From Halvor on ${day(q.data!.today)}. If the date moves in Halvor, download the file again.`].filter(Boolean).join("\n"),
+  })));
 
   return (
     <ModelsShell title="Reviews" note="Validations, findings, committee reports, tier reviews, switch-off tests, exceptions and RBI actions, by date.">
@@ -36,7 +42,7 @@ export default function ReviewsPage() {
         <>
           <div className="mi-row">
             <div className="mi-pills" role="group" aria-label="Which reviews">{VIEWS.map(([k, label, test]) => <button key={k} type="button" aria-pressed={now === k} onClick={() => setView(k)}>{label} {list.filter(test).length}</button>)}</div>
-            <button type="button" className="sp-link" onClick={save} disabled={!shown.length}>Download this list (CSV)</button>
+            <span className="flex gap-4 flex-wrap"><button type="button" className="sp-link" onClick={calendar} disabled={!ahead.length}>Add coming dates to your calendar</button><button type="button" className="sp-link" onClick={save} disabled={!shown.length}>Download this list (CSV)</button></span>
           </div>
           <div className="mi-table">
             <div className="mi-tr mi-th mi-due" aria-hidden="true"><span>Review</span><span>Of</span><span className="mi-c-tier">Risk tier</span><span>Who</span><span>Due</span></div>
