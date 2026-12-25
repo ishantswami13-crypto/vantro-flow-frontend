@@ -23,14 +23,18 @@ function Page() {
 
 function All() {
   const q = useQuery({ queryKey: LIST, queryFn: modelsApi.fullReviews, retry: 1 });
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState(false), [offering, setOffering] = useState(false);
   const d = q.data;
   const start = adding || (d && !d.reviews.length);
   return (
     <ModelsShell title="Full review" note="Collect documents, speak to people, test a sample of models and judge all 35 requirements. A second person checks it, and the Board gets a report."
-      actions={d && !start && can(d.access, "Editor") ? <button type="button" className="sp-go" onClick={() => setAdding(true)}>Start a review</button> : undefined}>
+      actions={d && can(d.access, "Editor") ? <>
+        {d.proposal && !offering && <button type="button" className="sp-btn" onClick={() => setOffering(true)}>Write a proposal</button>}
+        {!start && <button type="button" className="sp-go" onClick={() => setAdding(true)}>Start a review</button>}
+      </> : undefined}>
       {q.isLoading && <p className="mi-soft" role="status">Loading…</p>}
       {q.isError && <LoadProblem error={q.error} retry={() => q.refetch()} />}
+      {d && offering && <Proposal d={d} close={() => setOffering(false)} />}
       {d && start && (can(d.access, "Editor") ? <Start d={d} onCancel={d.reviews.length ? () => setAdding(false) : undefined} /> : <p className="mi-text">No review has been started yet.</p>)}
       {d && d.reviews.length > 0 && (
         <div className="mi-table">
@@ -70,6 +74,37 @@ function Start({ d, onCancel }: { d: FullReviews; onCancel?: () => void }) {
       </div>
       <ErrorLine>{err}</ErrorLine>
       <div className="mi-buttons"><button type="submit" className="sp-go" disabled={busy || !f.company.trim() || !f.lead.trim()}>{busy ? "Starting…" : "Start"}</button>{onCancel && <button type="button" className="sp-btn" onClick={onCancel}>Cancel</button>}</div>
+    </form>
+  );
+}
+
+/** For our own team. The server keeps nothing of it. */
+function Proposal({ d, close }: { d: FullReviews; close: () => void }) {
+  const [f, setF] = useState({ company: "", contact: "", seller: "", from: "", fee: "", start: d.today });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const field = (key: keyof typeof f, label: string, o: { required?: boolean; hint?: string; type?: string } = {}) => (
+    <Labelled label={label} hint={o.hint} required={o.required}>{(id) => <input id={id} type={o.type} inputMode={key === "fee" ? "numeric" : undefined} maxLength={300} value={f[key]} onChange={(e) => setF({ ...f, [key]: e.target.value })} />}</Labelled>
+  );
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true); setErr(null);
+    try { await modelsApi.proposal(f); } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
+  };
+  return (
+    <form onSubmit={save} className="mi-card" style={{ maxWidth: 820 }}>
+      <h2 className="mi-h2">Write a proposal</h2>
+      <p className="mi-text" style={{ margin: "6px 0 16px" }}>You get a Word file with the scope, the dates, the fee and what the lender must send. Fill in the yellow parts, and have a lawyer read it before the first one is signed.</p>
+      <div className="mi-form">
+        {field("company", "Lender", { required: true })}
+        {field("contact", "Who it is for")}
+        {field("seller", "Your company", { required: true })}
+        {field("from", "Your name", { required: true })}
+        {field("fee", "Fee in rupees, before GST", { required: true, hint: "Half on signing, half when the report is delivered." })}
+        {field("start", "Start", { type: "date" })}
+      </div>
+      <ErrorLine>{err}</ErrorLine>
+      <div className="mi-buttons"><button type="submit" className="sp-go" disabled={busy || !f.company.trim() || !f.seller.trim() || !f.from.trim() || !f.fee.trim()}>{busy ? "Writing…" : "Download the proposal (Word)"}</button><button type="button" className="sp-btn" onClick={close}>Close</button></div>
     </form>
   );
 }

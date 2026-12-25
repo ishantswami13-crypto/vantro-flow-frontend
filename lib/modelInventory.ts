@@ -68,14 +68,17 @@ export type Judgement = {
 export type ReviewPart = "documents" | "people" | "sample" | "requirements" | "report";
 export type FullReviews = {
   reviews: { id: string; company: string; lead: string; stage: ReviewStage; started_on: string; due_on: string; judged: number; counts: ReviewCounts | null }[];
-  total: number; company: string; today: string; due: string; days: number; access: Access;
+  total: number; company: string; today: string; due: string; days: number; access: Access; proposal: boolean;
 };
 export type FullReview = {
   review: { id: string; company: string; lead: string; started_on: string; due_on: string; conclusion: string | null; stage: ReviewStage; sent_back: string | null; mine: boolean };
   final: { checkedBy: string; second: boolean; on: string; seal: { line: number; hash: string } | null } | null;
   snapshot: { on: string; conclusion: string | null; counts: ReviewCounts & { total: number }; areas: (ReviewCounts & { area: string })[]; requirements: Judgement[]; plan: string[]; documents: ReviewDoc[]; people: ReviewPerson[]; sample: ReviewSample[] };
   left: { part: ReviewPart; text: string }[]; shown?: string[]; models: { id: string; name: string; model_ref: string; tier: AnyTier }[]; suggested: string[]; access: Access; today: string;
-  lists: { ratings: Rating[]; basis: string[]; when: { key: string; say: string }[]; docStatus: string[]; testResult: string[]; tests: { key: string; paragraph: string; ask: string }[]; roles: string[]; docGaps: Record<string, string[]> };
+  lists: { ratings: Rating[]; basis: string[]; when: { key: string; say: string }[]; docStatus: string[]; testResult: string[]; tests: { key: string; paragraph: string; ask: string }[]; roles: string[]; docGaps: Record<string, string[]>;
+    guide: Record<string, { look: string[]; met: string; gap: string; action: string; when: string }>; questions: { role: string; questions: { ask: string; about: string[] }[] }[] };
+  /** Only while the review is not final. */
+  progress?: { day: number; days: number; steps: { key: ReviewPart | "check"; name: string; due_on: string; state: "Done" | "Late" | "To do" }[] };
 };
 export type Field = { key: FieldKey; heading: string; label: string; group: string; type: "short" | "long" | "choice" | "date"; max: number; required?: boolean; options?: string[] };
 export type Factor = { group: string; name: string; levels: string[] };
@@ -180,7 +183,8 @@ export const modelsApi = {
   reviewFile: (id: string, key: string, file: File) => upload<FullReview>(`/full-reviews/${id}/documents/${key}/file`, file, {}),
   stepReview: (id: string, body: Body) => send<FullReview>("POST", `/full-reviews/${id}/step`, body),
   applyReview: (id: string) => send<{ changed: number }>("POST", `/full-reviews/${id}/apply`, {}),
-  downloadReview: (id: string, what: "report" | "request" | "policy") => download(`${API}/full-reviews/${id}/${what}`, "GET", { report: "readiness-review.pdf", request: "what-we-need-from-you.docx", policy: "model-risk-policy-draft.docx" }[what]),
+  proposal: (body: Body) => download(`${API}/full-reviews/proposal`, "POST", "readiness-review-proposal.docx", body),
+  downloadReview: (id: string, what: "report" | "request" | "policy" | "interviews") => download(`${API}/full-reviews/${id}/${what}`, "GET", { report: "readiness-review.pdf", request: "what-we-need-from-you.docx", policy: "model-risk-policy-draft.docx", interviews: "interview-questions.docx" }[what]),
   gaps: () => request<{ today: string; gaps: Gap[]; totals: GapTotals; statuses: string[]; rbi: Lists["rbi"] }>(`${API}/gaps`),
   updateGap: (key: string, body: Partial<Pick<Gap, "status" | "owner" | "due_on" | "missing" | "evidence">>) => send<{ gap: Gap; totals: GapTotals }>("PATCH", `/gaps/${key}`, body),
   saveSettings: (s: Settings) => send<{ settings: Settings }>("PUT", "/settings", s),
@@ -211,8 +215,8 @@ async function readJson<T>(res: Response, limitMb = 5): Promise<T> {
   return data as T;
 }
 
-async function download(path: string, method: string, fallback: string) {
-  const res = await authenticatedFetch(path, { method });
+async function download(path: string, method: string, fallback: string, body?: Body) {
+  const res = await authenticatedFetch(path, { method, ...(body && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }) });
   if (!res.ok) await readJson(res);
   const name = res.headers.get("content-disposition")?.match(/filename="([^"]+)"/)?.[1] || fallback;
   const url = URL.createObjectURL(await res.blob());

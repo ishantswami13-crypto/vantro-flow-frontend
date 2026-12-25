@@ -39,6 +39,7 @@ export function WorkingReview({ d, put }: Props) {
   return (
     <>
       {d.review.sent_back && <div className="mi-card mi-off"><b>Sent back.</b> {d.review.sent_back}</div>}
+      {d.progress && <Progress p={d.progress} d={d} go={setPart} />}
       <div className="mi-pills" role="group" aria-label="Parts of the review">{PARTS.map((p) => <button key={p.key} type="button" aria-pressed={part === p.key} onClick={() => setPart(p.key)}>{p.label}{done[p.key] && <span className="mi-count">{done[p.key]}</span>}</button>)}</div>
       {d.review.stage === "Checking" && part !== "report" && <p className="mi-soft">This review is being checked, so it cannot be changed now.</p>}
       {part === "documents" && <Documents d={d} put={put} />}
@@ -51,6 +52,20 @@ export function WorkingReview({ d, put }: Props) {
 }
 
 const editable = (d: FullReview) => d.review.stage === "Open" && can(d.access, "Editor");
+
+function Progress({ p, d, go }: { p: NonNullable<FullReview["progress"]>; d: FullReview; go: (x: ReviewPart) => void }) {
+  const late = p.steps.filter((x) => x.state === "Late").length, next = p.steps.find((x) => x.state !== "Done");
+  const head = d.review.started_on > d.today ? `Starts ${day(d.review.started_on)}` : p.day > p.days ? `${count(p.day - p.days, "working day")} over` : p.day ? `Working day ${p.day} of ${p.days}` : "Started today";
+  return (
+    <section className="mi-card" aria-labelledby="mi-pr-h">
+      <div className="mi-row"><h2 id="mi-pr-h" className="mi-h2">{head}</h2><span className={late ? "mi-check is-bad" : "mi-soft"}>{late ? `${count(late, "step")} late` : next ? "On time" : ""}</span></div>
+      <ol className="mi-steps">{p.steps.map((x) => (
+        <li key={x.key} className={x.state === "Late" ? "is-late" : x.state === "Done" ? "is-done" : x === next ? "is-next" : ""}>
+          <button type="button" onClick={() => go(x.key === "check" ? "report" : x.key)}><b>{x.state === "To do" ? `By ${day(x.due_on)}` : x.state === "Late" ? `Late, was due ${day(x.due_on)}` : "Done"}</b>{x.name}</button>
+        </li>))}</ol>
+    </section>
+  );
+}
 
 // ---- documents ------------------------------------------------------------
 function Documents({ d, put }: Props) {
@@ -113,12 +128,15 @@ function People({ d, put }: Props) {
   const [edit, setEdit] = useState<string | null>(null);
   const met = new Set(d.snapshot.people.map((p) => p.job.toLowerCase())), missing = d.lists.roles.filter((r) => !met.has(r.toLowerCase()));
   const done = (r: FullReview) => { put(r); setEdit(null); };
+  const { busy, err, run } = useRun();
   return (
     <>
       <div className="mi-row">
         <p className="mi-text" style={{ maxWidth: 700 }}>{missing.length ? <>Still to consider: {missing.join(", ")}.</> : "You have spoken to every role on the list."}</p>
-        {editable(d) && edit === null && <button type="button" className="sp-btn" onClick={() => setEdit("new")}>Add a person</button>}
+        <div className="mi-buttons" style={{ marginTop: 0 }}><button type="button" className="sp-btn" disabled={!!busy} onClick={() => run("ask", () => modelsApi.downloadReview(d.review.id, "interviews"))}>{busy ? "Preparing…" : "Questions to ask (Word)"}</button>
+          {editable(d) && edit === null && <button type="button" className="sp-btn" onClick={() => setEdit("new")}>Add a person</button>}</div>
       </div>
+      <ErrorLine>{err}</ErrorLine>
       {edit === "new" && <PersonForm d={d} put={done} cancel={() => setEdit(null)} />}
       {d.snapshot.people.map((p) => edit === p.key ? <PersonForm key={p.key} p={p} d={d} put={done} cancel={() => setEdit(null)} /> : (
         <section key={p.key} className="mi-card">
@@ -133,12 +151,14 @@ function People({ d, put }: Props) {
 function PersonForm({ p, d, put, cancel }: Props & { p?: ReviewPerson; cancel: () => void }) {
   const [f, setF] = useState({ name: p?.name || "", job: p?.job || "", on: p?.on || d.today, said: p?.said || "" });
   const { busy, err, run } = useRun();
+  const ask = d.lists.questions.find((x) => x.role.toLowerCase() === f.job.trim().toLowerCase());
   return (
     <form className="mi-card" onSubmit={(e) => { e.preventDefault(); run("save", async () => put(await modelsApi.saveReviewItem(d.review.id, "person", p?.key || "new", f))); }}>
       <div className="mi-form mi-three">
         <Labelled label="Name" required>{(id) => <input id={id} maxLength={200} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />}</Labelled>
         <Labelled label="Role" required>{(id) => <><input id={id} list={`${id}-l`} maxLength={200} value={f.job} onChange={(e) => setF({ ...f, job: e.target.value })} /><datalist id={`${id}-l`}>{d.lists.roles.map((r) => <option key={r} value={r} />)}</datalist></>}</Labelled>
         <Labelled label="Date" required>{(id) => <input id={id} type="date" max={d.today} value={f.on} onChange={(e) => setF({ ...f, on: e.target.value })} />}</Labelled>
+        {ask && <div className="mi-field is-wide mi-hint"><b>Ask</b><ul>{ask.questions.map((q) => <li key={q.ask}>{q.ask}</li>)}</ul></div>}
         <Area label="What you learned" required value={f.said} onChange={(said) => setF({ ...f, said })} hint="This goes into the report, next to the name." />
       </div>
       <ErrorLine>{err}</ErrorLine>
@@ -219,6 +239,7 @@ function Requirements({ d, put }: Props) {
             </button>
             {open === r.key && <div className="mi-gap-edit">
               <Record r={r} />
+              {d.review.stage !== "Final" && <div className="mi-hint" style={{ marginBottom: 16 }}><b>Look at</b><ul>{d.lists.guide[r.key].look.map((x) => <li key={x}>{x}</li>)}</ul><p><b>Enough for &quot;Met&quot;:</b> {d.lists.guide[r.key].met}</p></div>}
               {editable(d) ? <JudgeForm r={r} d={d} put={put} next={() => next(r.key)} /> : <Judged r={r} />}
             </div>}
           </div>
@@ -250,6 +271,7 @@ function JudgeForm({ r, d, put, next }: Props & { r: Judgement; next: () => void
   const flip = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   const got = d.snapshot.documents.filter((x) => x.status === "Received"), fits = (x: ReviewDoc) => !!d.lists.docGaps[x.key]?.includes(r.key);
   const docs = [...got.filter(fits), ...got.filter((x) => !fits(x))];
+  const guide = d.lists.guide[r.key];
   const na = f.rating === "Not applicable", fix = f.rating === "Partly met" || f.rating === "Not met";
   const save = (then?: () => void) => run("save", async () => { put(await modelsApi.saveReviewItem(d.review.id, "requirement", r.key, f)); then?.(); });
   return (
@@ -265,6 +287,7 @@ function JudgeForm({ r, d, put, next }: Props & { r: Judgement; next: () => void
       )}
       {fix && (
         <>
+          {!f.gap && !f.action && <div className="mi-field is-wide"><div><button type="button" className="sp-btn" onClick={() => set({ gap: guide.gap, action: guide.action, when: f.when || guide.when })}>Start from suggested wording</button></div><span className="mi-soft">Change it to what you found at this lender.</span></div>}
           <Area label="What is missing" required value={f.gap} onChange={(gap) => set({ gap })} />
           <Area label="What to do" required value={f.action} onChange={(action) => set({ action })} />
           <div className="mi-field is-wide"><span className="mi-soft">How soon (needed)</span><div className="mi-seg" role="group" aria-label="How soon">{d.lists.when.map((w) => <button key={w.key} type="button" aria-pressed={f.when === w.key} onClick={() => set({ when: w.key })}>{w.key}, {w.say}</button>)}</div></div>

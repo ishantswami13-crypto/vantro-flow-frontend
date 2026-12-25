@@ -221,3 +221,18 @@ a.mi-tr:hover { background: #F8F7F4; }
   .mi-area { grid-template-columns: 96px minmax(0, 1fr); }
 }
 .mi-plain-area { width: 100%; margin-top: 12px; padding: 10px 12px; border: 1px solid #DCD9D2; border-radius: 6px; background: #FFFFFF; font-size: 13.5px; line-height: 1.55; color: #191917; resize: vertical; }
+
+.mi-steps { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.mi-steps button { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 10px 0 0; border-top: 3px solid #DCD9D2; font-size: 12.5px; line-height: 1.45; color: #55524D; }
+.mi-steps button:hover { color: #191917; }
+.mi-steps b { display: block; font-weight: 500; color: #191917; }
+.mi-steps .is-done button { border-color: #2F6B45; }
+.mi-steps .is-next button { border-color: #191917; }
+.mi-steps .is-late button { border-color: #A3392E; }
+.mi-steps .is-late b { color: #A3392E; }
+.mi-hint { padding: 12px 14px; border-radius: 6px; background: #F8F7F4; font-size: 13px; line-height: 1.5; color: #3F3D39; }
+.mi-hint b { font-weight: 500; color: #191917; }
+.mi-hint ul { margin: 4px 0 0; padding-left: 18px; list-style: disc; }
+.mi-hint p { margin-top: 8px; }
+@media (max-width: 980px) { .mi-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .mi-steps { grid-template-columns: minmax(0, 1fr); gap: 8px; } .mi-steps li:not(.is-next):not(.is-late) { display: none; } }
