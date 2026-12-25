@@ -16,6 +16,7 @@ const TABS = [
   { href: "/models/reviews", label: "Reviews" },
   { href: "/models/gaps", label: "RBI gap tracker" },
   { href: "/models/readiness", label: "Readiness check" },
+  { href: "/models/full-review", label: "Full review" },
   { href: "/models/team", label: "Team and security" },
   { href: "/models/settings", label: "Settings" },
 ];
@@ -54,7 +55,9 @@ export function TierTag({ tier, approved, big = false }: { tier: AnyTier; approv
 }
 
 export function ErrorLine({ children }: { children: React.ReactNode }) {
-  return children ? <p role="alert" className="mi-error">{children}</p> : null;
+  // A refusal already says what to do. Only an unexpected failure needs the ID to look it up.
+  const text = typeof children === "string" && !/went wrong|failed/i.test(children) ? children.replace(/\s*\(Error ID:[^)]*\)\s*$/, "") : children;
+  return text ? <p role="alert" className="mi-error">{text}</p> : null;
 }
 
 export function LoadProblem({ error, retry }: { error: unknown; retry: () => void }) {

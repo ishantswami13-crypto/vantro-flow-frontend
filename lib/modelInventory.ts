@@ -55,6 +55,28 @@ export type Trust = { checked_at: string; seal: { entries: number; hash: string 
 export type ReadinessRow = { key: string; area: string; ask: string; answer: string; todo: string; paragraphs: string };
 export type ReadinessCheck = { id: string; company: string; answered_by: string; on: string; answers: Record<string, string>; result: { rows: ReadinessRow[]; first: ReadinessRow[]; counts: { yes: number; partly: number; no: number; unsure: number; total: number } } };
 export type Readiness = { company: string; who: { key: string; ask: string; options: string[] }[]; questions: { key: string; area: string; only?: string; ask: string }[]; answers: string[]; rbi: Lists["rbi"]; checks: ReadinessCheck[] };
+export type Rating = "Met" | "Partly met" | "Not met" | "Not applicable";
+export type ReviewStage = "Open" | "Checking" | "Final";
+export type ReviewCounts = Record<Rating | "Not judged", number>;
+export type ReviewDoc = { key: string; no: string; name: string; status: string; on?: string | null; note?: string | null; file?: { name: string; sha256: string } | null };
+export type ReviewPerson = { key: string; name: string; job: string; on: string; said: string };
+export type ReviewSample = { id: string; name: string; model_ref: string; tier: AnyTier; note: string | null; results: Record<string, string> };
+export type Judgement = {
+  key: string; area: string; paragraph: string; ask: string; rating: Rating | null; before: Rating | null; refs: string[]; record: { lines: string[]; open: { text: string; n: number }[] };
+  seen?: string; gap?: string; action?: string; when?: string; owner?: string | null; due_on?: string | null; response?: string | null; basis?: string[]; docs?: string[];
+};
+export type ReviewPart = "documents" | "people" | "sample" | "requirements" | "report";
+export type FullReviews = {
+  reviews: { id: string; company: string; lead: string; stage: ReviewStage; started_on: string; due_on: string; judged: number; counts: ReviewCounts | null }[];
+  total: number; company: string; today: string; due: string; days: number; access: Access;
+};
+export type FullReview = {
+  review: { id: string; company: string; lead: string; started_on: string; due_on: string; conclusion: string | null; stage: ReviewStage; sent_back: string | null; mine: boolean };
+  final: { checkedBy: string; second: boolean; on: string; seal: { line: number; hash: string } | null } | null;
+  snapshot: { on: string; conclusion: string | null; counts: ReviewCounts & { total: number }; areas: (ReviewCounts & { area: string })[]; requirements: Judgement[]; plan: string[]; documents: ReviewDoc[]; people: ReviewPerson[]; sample: ReviewSample[] };
+  left: { part: ReviewPart; text: string }[]; shown?: string[]; models: { id: string; name: string; model_ref: string; tier: AnyTier }[]; suggested: string[]; access: Access; today: string;
+  lists: { ratings: Rating[]; basis: string[]; when: { key: string; say: string }[]; docStatus: string[]; testResult: string[]; tests: { key: string; paragraph: string; ask: string }[]; roles: string[]; docGaps: Record<string, string[]> };
+};
 export type Field = { key: FieldKey; heading: string; label: string; group: string; type: "short" | "long" | "choice" | "date"; max: number; required?: boolean; options?: string[] };
 export type Factor = { group: string; name: string; levels: string[] };
 export type Settings = {
@@ -148,6 +170,17 @@ export const modelsApi = {
   saveReadiness: (body: { company: string; answered_by: string; answers: Record<string, string> }) => send<ReadinessCheck>("POST", "/readiness", body),
   downloadReadiness: (id: string) => download(`${API}/readiness/${id}/pdf`, "GET", "readiness-check.pdf"),
   applyReadiness: (id: string) => send<{ changed: number }>("POST", `/readiness/${id}/apply`, {}),
+  fullReviews: () => request<FullReviews>(`${API}/full-reviews`),
+  startReview: (body: Body) => send<FullReview>("POST", "/full-reviews", body),
+  fullReview: (id: string) => request<FullReview>(`${API}/full-reviews/${id}`),
+  updateReview: (id: string, body: Body) => send<FullReview>("PATCH", `/full-reviews/${id}`, body),
+  deleteReview: (id: string) => request<{ success: boolean }>(`${API}/full-reviews/${id}`, { method: "DELETE" }),
+  saveReviewItem: (id: string, kind: string, key: string, body: Body) => send<FullReview>("PUT", `/full-reviews/${id}/items/${kind}/${key}`, body),
+  removeReviewItem: (id: string, kind: string, key: string) => request<FullReview>(`${API}/full-reviews/${id}/items/${kind}/${key}`, { method: "DELETE" }),
+  reviewFile: (id: string, key: string, file: File) => upload<FullReview>(`/full-reviews/${id}/documents/${key}/file`, file, {}),
+  stepReview: (id: string, body: Body) => send<FullReview>("POST", `/full-reviews/${id}/step`, body),
+  applyReview: (id: string) => send<{ changed: number }>("POST", `/full-reviews/${id}/apply`, {}),
+  downloadReview: (id: string, what: "report" | "request" | "policy") => download(`${API}/full-reviews/${id}/${what}`, "GET", { report: "readiness-review.pdf", request: "what-we-need-from-you.docx", policy: "model-risk-policy-draft.docx" }[what]),
   gaps: () => request<{ today: string; gaps: Gap[]; totals: GapTotals; statuses: string[]; rbi: Lists["rbi"] }>(`${API}/gaps`),
   updateGap: (key: string, body: Partial<Pick<Gap, "status" | "owner" | "due_on" | "missing" | "evidence">>) => send<{ gap: Gap; totals: GapTotals }>("PATCH", `/gaps/${key}`, body),
   saveSettings: (s: Settings) => send<{ settings: Settings }>("PUT", "/settings", s),
