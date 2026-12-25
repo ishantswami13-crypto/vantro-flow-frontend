@@ -66,6 +66,10 @@ export type Judgement = {
   seen?: string; gap?: string; action?: string; when?: string; owner?: string | null; due_on?: string | null; response?: string | null; basis?: string[]; docs?: string[];
 };
 export type ReviewPart = "documents" | "people" | "sample" | "requirements" | "report";
+export type Handover = {
+  company: string; two_people: boolean; copy: { at: string; by: string | null; mine: boolean; sha256: string; current: boolean } | null;
+  erasures: { id: string; company: string; by: string; at: string }[];
+};
 export type FullReviews = {
   reviews: { id: string; company: string; lead: string; stage: ReviewStage; started_on: string; due_on: string; judged: number; counts: ReviewCounts | null }[];
   total: number; company: string; today: string; due: string; days: number; access: Access; proposal: boolean;
@@ -189,6 +193,11 @@ export const modelsApi = {
   saveReplies: (id: string, file: File, fingerprint: string) => upload<FullReview>(`/full-reviews/${id}/replies?apply=1`, file, { fingerprint }),
   stepReview: (id: string, body: Body) => send<FullReview>("POST", `/full-reviews/${id}/step`, body),
   applyReview: (id: string) => send<{ changed: number }>("POST", `/full-reviews/${id}/apply`, {}),
+  handover: () => request<Handover>(`${API}/handover`),
+  copyAll: () => download(`${API}/handover/copy`, "POST", "model-inventory-copy.zip"),
+  eraseAll: (body: Body) => download(`${API}/handover/erase`, "POST", "record-of-deletion.pdf", body),
+  downloadErasure: (id: string) => download(`${API}/handover/erasures/${id}/pdf`, "GET", "record-of-deletion.pdf"),
+  assurance: (body: Body) => download(`${API}/full-reviews/assurance`, "POST", "answers-for-it-and-legal.docx", body),
   proposal: (body: Body) => download(`${API}/full-reviews/proposal`, "POST", "readiness-review-proposal.docx", body),
   downloadReview: (id: string, what: "report" | "request" | "policy" | "interviews" | "points" | "slides") => download(`${API}/full-reviews/${id}/${what}`, "GET", { report: "readiness-review.pdf", request: "what-we-need-from-you.docx", policy: "model-risk-policy-draft.docx", interviews: "interview-questions.docx", points: "points-for-your-reply.xlsx", slides: "readiness-review-slides.pptx" }[what]),
   gaps: () => request<{ today: string; gaps: Gap[]; totals: GapTotals; statuses: string[]; rbi: Lists["rbi"] }>(`${API}/gaps`),

@@ -86,6 +86,8 @@ function Proposal({ d, close }: { d: FullReviews; close: () => void }) {
   const field = (key: keyof typeof f, label: string, o: { required?: boolean; hint?: string; type?: string } = {}) => (
     <Labelled label={label} hint={o.hint} required={o.required}>{(id) => <input id={id} type={o.type} inputMode={key === "fee" ? "numeric" : undefined} maxLength={300} value={f[key]} onChange={(e) => setF({ ...f, [key]: e.target.value })} />}</Labelled>
   );
+  const answers = async () => { setBusy(true); setErr(null); try { await modelsApi.assurance({ company: f.company, seller: f.seller, from: f.from }); } catch (x) { setErr((x as Error).message); } finally { setBusy(false); } };
+  const named = f.company.trim() && f.seller.trim() && f.from.trim();
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true); setErr(null);
@@ -94,7 +96,7 @@ function Proposal({ d, close }: { d: FullReviews; close: () => void }) {
   return (
     <form onSubmit={save} className="mi-card" style={{ maxWidth: 820 }}>
       <h2 className="mi-h2">Write a proposal</h2>
-      <p className="mi-text" style={{ margin: "6px 0 16px" }}>You get a Word file with the scope, the dates, the fee and what the lender must send. Fill in the yellow parts, and have a lawyer read it before the first one is signed.</p>
+      <p className="mi-text" style={{ margin: "6px 0 16px" }}>You get a Word file with the scope, the dates, the fee and what the lender must send. Fill in the yellow parts, and have a lawyer read it before the first one is signed. The second file answers what their IT, legal and purchase teams usually ask, and says plainly what is not in place yet.</p>
       <div className="mi-form">
         {field("company", "Lender", { required: true })}
         {field("contact", "Who it is for")}
@@ -104,7 +106,7 @@ function Proposal({ d, close }: { d: FullReviews; close: () => void }) {
         {field("start", "Start", { type: "date" })}
       </div>
       <ErrorLine>{err}</ErrorLine>
-      <div className="mi-buttons"><button type="submit" className="sp-go" disabled={busy || !f.company.trim() || !f.seller.trim() || !f.from.trim() || !f.fee.trim()}>{busy ? "Writing…" : "Download the proposal (Word)"}</button><button type="button" className="sp-btn" onClick={close}>Close</button></div>
+      <div className="mi-buttons"><button type="submit" className="sp-go" disabled={busy || !named || !f.fee.trim()}>{busy ? "Writing…" : "Download the proposal (Word)"}</button><button type="button" className="sp-btn" disabled={busy || !named} onClick={answers}>Download the answers (Word)</button><button type="button" className="sp-btn" onClick={close}>Close</button></div>
     </form>
   );
 }

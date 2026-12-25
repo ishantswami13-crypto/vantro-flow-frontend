@@ -106,6 +106,7 @@ test("a paid review: proposal, plan, documents, interview, tests and judgements"
   await expect(p.getByText("Give the fee in whole rupees.")).toBeVisible();
   await p.getByLabel("Fee in rupees").fill("1,50,000");
   await saves(p, "Download the proposal (Word)", /proposal\.docx$/);
+  await saves(p, "Download the answers (Word)", /^answers-.*\.docx$/);
   await button(p, "Close").click();
 
   await p.getByLabel("Who leads the review").fill("Example lead");
@@ -163,5 +164,21 @@ test("a paid review: proposal, plan, documents, interview, tests and judgements"
     await button(p, part).click();
     expect(await tidy(p), String(part)).toBeLessThanOrEqual(0);
   }
+
+  // The end of the work: a copy of everything, then its deletion.
+  await p.goto("/models/team");
+  await expect(button(p, "Delete everything from Halvor")).toHaveCount(0);
+  await saves(p, "Download everything", /^model-inventory-copy-.*\.zip$/);
+  await button(p, "Delete everything from Halvor").click();
+  await p.getByLabel("Your name").fill("Example lead");
+  await expect(button(p, "Delete everything")).toBeDisabled();
+  await p.getByLabel(/^Type /).fill("Example Finance Limited");
+  expect(await tidy(p), "the form to delete everything").toBeLessThanOrEqual(0);
+  await saves(p, "Delete everything", /^record-of-deletion\.pdf$/);
+  await expect(p.getByText("Everything was deleted.")).toBeVisible();
+  await saves(p, "Download the record (PDF)", /^record-of-deletion\.pdf$/);
+  await p.goto("/models");
+  await expect(button(p, "See it filled in, with a made-up lender")).toBeVisible();
+  await expect(p.getByText("Loan approval score")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
