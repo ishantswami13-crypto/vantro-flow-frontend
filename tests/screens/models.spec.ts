@@ -265,7 +265,7 @@ function codeFor(key: string, ahead = 0) {
 test("the sign-in code: turn it on, sign in with it, make it a rule, and get in without the phone", async ({ page: p, browser }) => {
   await signIn(p, USERS.code);
   await p.goto("/models/team");
-  await expect(p.getByRole("heading", { name: "Sign-in code: off" })).toBeVisible();
+  await expect(p.getByRole("heading", { name: "Sign-in code: off", exact: true })).toBeVisible();
   await p.locator("#sign-in-code").getByRole("button", { name: "Turn it on" }).click();
   await p.getByLabel(/^Your password/).fill(PASSWORD);
   await button(p, "Continue").click();
@@ -281,7 +281,7 @@ test("the sign-in code: turn it on, sign in with it, make it a rule, and get in 
   expect(await tidy(p)).toBeLessThanOrEqual(0);
   await saves(p, "Download them", /^halvor-recovery-codes\.txt$/);
   await button(p, "I have kept them").click();
-  await expect(p.getByRole("heading", { name: "Sign-in code: on" })).toBeVisible();
+  await expect(p.getByRole("heading", { name: "Sign-in code: on", exact: true })).toBeVisible();
   await expect(p.getByText("10 recovery codes left.")).toBeVisible();
   await p.locator("section", { hasText: "Everyone needs a sign-in code" }).getByRole("button", { name: "Turn it on" }).click();
   await expect(p.getByRole("heading", { name: "Everyone needs a sign-in code: on" })).toBeVisible();
@@ -339,5 +339,5 @@ test("the sign-in code: turn it on, sign in with it, make it a rule, and get in 
   await lost.getByLabel(/^Your password/).last().fill(PASSWORD);
   await lost.getByLabel(/^Code from the app/).fill(recovery[1]);
   await lost.locator("#sign-in-code form").getByRole("button", { name: "Turn it off" }).click();
-  await expect(lost.getByRole("heading", { name: "Sign-in code: off" })).toBeVisible();
+  await expect(lost.getByRole("heading", { name: "Sign-in code: off", exact: true })).toBeVisible();
 });
