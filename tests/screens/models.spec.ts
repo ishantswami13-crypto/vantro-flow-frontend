@@ -158,7 +158,20 @@ test("a digital lender: pick models from the list, test one for equal treatment,
   const second = p.getByRole("region", { name: "Application fraud score against Our own scorecard" });
   await expect(second.getByText("The second score does better")).toBeVisible();
   await expect(second.getByRole("row", { name: /^Bad loans in the riskiest 20%/ })).toBeVisible();
-  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT, fullPage: true });
+
+  // How often staff decided against it: 80 of 1,000, with a short list of reasons.
+  await button(p, "Count the decisions").click();
+  const said = Array.from({ length: 1000 }, (_, i) => (i < 50 ? `0,1,Income proof seen,${i % 5 ? 0 : 1}` : i < 80 ? "1,0,Policy," : i < 700 ? `1,1,,${i % 20 ? 0 : 1}` : "0,0,,"));
+  await p.locator('input[type="file"]').setInputFiles({ name: "said.csv", mimeType: "text/csv", buffer: Buffer.from(`model_said,final_decision,reason,went_bad\n${said.join("\n")}`) });
+  await expect(p.getByLabel(/^Column with the final decision/)).toHaveValue("final_decision");
+  await p.getByLabel(/^Name of this sample/).fill("Last quarter");
+  await p.getByLabel(/^Last date in the data/).fill("2026-01-31");
+  await p.getByLabel(/^Your name/).fill("Example analyst");
+  await button(p, "Count them").click();
+  const against = p.getByRole("region", { name: "Decisions against the model, Last quarter" });
+  await expect(against.getByText(/^People decided against the model in 80 of 1,000 decisions, 8%/)).toBeVisible();
+  await expect(against.getByRole("row", { name: /^Income proof seen 50 0/ })).toBeVisible();
+  if (process.env.SHOT) { await p.screenshot({ path: process.env.SHOT, fullPage: true }); }
 
   await p.goto("/models/vendors");
   await p.getByRole("button", { name: /^Example Scores/ }).click();

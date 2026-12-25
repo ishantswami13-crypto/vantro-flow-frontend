@@ -38,13 +38,14 @@ export type FairGroup = { name: string; n: number; approved: number; rate: numbe
 export type Fairness = { id: string; attribute: string; label: string; data_to: string; least_ratio: number; run_by: string; state: Exclude<CheckState, "Reference">; created_at: string; result: { rows: number; blank: number; top: string; groups: FairGroup[]; reasons: string[] } };
 type Power = { gini: number; ks: number };
 export type Challenge = { id: string; other: string; label: string; data_to: string; least_gap: number; run_by: string; state: Exclude<CheckState, "Reference">; created_at: string; result: { rows: number; blank: number; bads: number; mine: Power; other: Power; gap: number; sure: boolean; caught: { share: number; mine: number; other: number }[]; reasons: string[] } };
+export type OverrideReview = { id: string; label: string; data_to: string; most: number; run_by: string; state: Exclude<CheckState, "Reference">; created_at: string; result: { rows: number; referred: number; blank: number; over: number; up: number; down: number; rate: number; up_bad: number | null; usual_bad: number | null; by_reason: { name: string; up: number; down: number }[]; reasons: string[] } };
 export type VendorAnswer = { status: string; on: string; note: string | null };
 export type VendorModel = { id: string; name: string; model_ref: string; tier: AnyTier; status: string; live: boolean };
 /** `id` is null for a company that is only named in the inventory so far. */
 export type Vendor = { id: string | null; key: string; name: string; role: string | null; covers: string[]; contact: string | null; note: string | null; items: Record<string, VendorAnswer>; models: VendorModel[]; live: number; share: number; received: number; points: string[] };
 export type Vendors = { today: string; vendors: Vendor[]; roles: string[]; statuses: string[]; items: { key: string; paragraph: string; name: string }[]; limit: number };
 export type Starter = { list: { key: string; area: string; name: string; use: string; type: string | null; source: string | null; have: boolean }[]; sources: string[] };
-export type Life = { validations: Validation[]; findings: Finding[]; changes: ModelChange[]; checks: Check[]; fairness: Fairness[]; challenges: Challenge[] };
+export type Life = { validations: Validation[]; findings: Finding[]; changes: ModelChange[]; checks: Check[]; fairness: Fairness[]; challenges: Challenge[]; overrides: OverrideReview[] };
 export type AiState = { available: boolean; model: string | null; on: boolean; last: { is_on: boolean; decided_by: string; reason: string; created_at: string } | null };
 export type ReportSection = {
   key: string; title: string; written: { body: string; written_by: string; on: string; ai: string | null } | null;
@@ -54,7 +55,7 @@ export type WrittenReport = { model: { id: string; name: string; model_ref: stri
 export type Access = "Viewer" | "Editor" | "Approver" | "Admin";
 export type Suggestion = { id: string; made_by: string; created_at: string } & (
   | { kind: "field"; payload: { field: FieldKey; value: string }; source: { file: string; quote: string } }
-  | { kind: "finding"; payload: { title: string; severity: string; detail: string; owner: string | null }; source: { check_id?: string; fairness_id?: string; challenge_id?: string } });
+  | { kind: "finding"; payload: { title: string; severity: string; detail: string; owner: string | null }; source: { check_id?: string; fairness_id?: string; challenge_id?: string; override_id?: string } });
 export type Demo = { on: false } | { on: true; name: string; tour: { title: string; href: string; say: string }[] };
 export type Reading = { found: number; dropped: number; read: number; of: number };
 export type Team = {
@@ -185,6 +186,8 @@ export const modelsApi = {
   addFairness: (id: string, file: File, fields: Record<string, string>) => upload<Changed>(`/models/${id}/fairness`, file, fields),
   secondColumns: (id: string, file: File) => upload<{ headings: string[] }>(`/models/${id}/challenges?columns=1`, file, {}),
   addSecond: (id: string, file: File, fields: Record<string, string>) => upload<Changed>(`/models/${id}/challenges`, file, fields),
+  overrideColumns: (id: string, file: File) => upload<{ headings: string[] }>(`/models/${id}/overrides?columns=1`, file, {}),
+  addOverrides: (id: string, file: File, fields: Record<string, string>) => upload<Changed>(`/models/${id}/overrides`, file, fields),
   vendors: () => request<Vendors>(`${API}/vendors`),
   addVendor: (body: Body) => send<Vendors & { id: string }>("POST", "/vendors", body),
   updateVendor: (id: string, body: Body) => send<Vendors>("PATCH", `/vendors/${id}`, body),
@@ -333,6 +336,7 @@ const LEVELS: Access[] = ["Viewer", "Editor", "Approver", "Admin"];
 export const can = (have: Access | undefined, need: Access) => LEVELS.indexOf(have || "Viewer") >= LEVELS.indexOf(need);
 /** What the result of a test for unequal treatment is called on screen. */
 export const SECOND_WORD: Record<CheckState, string> = { Reference: "", Within: "The second score is not better", Watch: "The second score may be better", Over: "The second score does better" };
+export const OVERRIDE_WORD: Record<CheckState, string> = { Reference: "", Within: "Within your limit", Watch: "Worth a look", Over: "People often decide against it" };
 export const FAIR_WORD: Record<CheckState, string> = { Reference: "", Within: "No large gap", Watch: "A gap that could be chance", Over: "One group is approved much less often" };
 /** What the state of a performance check is called on screen. */
 export const CHECK_WORD: Record<CheckState, string> = { Reference: "Reference", Within: "Within its limits", Watch: "Watch", Over: "Outside its limits" };
