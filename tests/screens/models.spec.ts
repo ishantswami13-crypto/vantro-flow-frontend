@@ -56,6 +56,10 @@ test("the made-up lender: every tour stop and every tab opens, on a laptop and o
   await expect(p.getByRole("heading", { name: "For the Board", exact: true })).toBeVisible();
   await saves(p, "Download (PDF)", /^readiness-review-.*\.pdf$/);
   await saves(p, "Download (Word)", /\.docx$/);
+  await p.getByLabel(/^Your company/).fill("Example seller");
+  await p.getByLabel(/^Your name/).fill("Example person");
+  expect(await tidy(p)).toBeLessThanOrEqual(0);
+  await saves(p, "Download the delivery note (Word)", /^delivery-note\.docx$/);
   expect(errors).toEqual([]);
 });
 
@@ -115,6 +119,16 @@ test("a paid review: proposal, plan, documents, interview, tests and judgements"
   await expect(p.getByRole("heading", { name: "Started today" })).toBeVisible();
   await expect(p.getByText("On time")).toBeVisible();
   await saves(p, "Download the request (Word)", /\.docx$/);
+  await saves(p, "Progress note for the lender (Word)", /^progress-note.*\.docx$/);
+  // A day off that falls inside the review moves the report date.
+  const before = await p.getByRole("listitem").filter({ hasText: "Checked by a second person" }).innerText();
+  await button(p, "Change the dates").click();
+  const weekday = new Date(Date.now() + 86400000 * 2);
+  while (weekday.getUTCDay() % 6 === 0 || /-(01-26|08-15|10-02)T/.test(weekday.toISOString())) weekday.setUTCDate(weekday.getUTCDate() + 1);
+  await p.getByLabel("Days off").fill(weekday.toISOString().slice(0, 10));
+  await button(p, "Add the day").click();
+  await button(p, "Save the dates").click();
+  await expect(p.getByRole("listitem").filter({ hasText: "Checked by a second person" })).not.toHaveText(before);
   await p.getByText("Model risk policy, with the Board minute").click();
   await p.locator('input[type="file"]').setInputFiles({ name: "policy.pdf", mimeType: "application/pdf", buffer: Buffer.from("policy") });
   await expect(p.getByText(/fingerprint [0-9a-f]{64}/)).toBeVisible();

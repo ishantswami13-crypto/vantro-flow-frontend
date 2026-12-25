@@ -9,7 +9,7 @@ import { usePathname } from "next/navigation";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { TwoStepCard } from "@/components/auth/TwoStepCard";
 import { DemoBar } from "@/components/models/demo";
-import { modelsApi, type AnyTier, type Field, type Model } from "@/lib/modelInventory";
+import { day, modelsApi, type AnyTier, type Field, type Model } from "@/lib/modelInventory";
 import "@/app/models/models.css";
 
 const TABS = [
@@ -83,6 +83,20 @@ export function Labelled({ label, hint, required, wide, children }: { label: str
 }
 
 /** One inventory field, drawn from the server's own list of fields. */
+/** A state's own holidays, picked one at a time. The server already leaves out weekends and the three national holidays. */
+export function DaysOff({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+  const [next, setNext] = useState("");
+  return (
+    <Labelled label="Days off" hint="Weekends, 26 January, 15 August and 2 October are already left out. Add any other public holiday." wide>{(id) => (
+      <div className="mi-filters" style={{ margin: 0 }}>
+        <input id={id} type="date" style={{ maxWidth: 200 }} value={next} onChange={(e) => setNext(e.target.value)} />
+        <button type="button" className="sp-btn" disabled={!next || value.length >= 30} onClick={() => { onChange([...new Set([...value, next])].sort()); setNext(""); }}>Add the day</button>
+        {value.map((d) => <button key={d} type="button" className="sp-link" aria-label={`Remove ${day(d)}`} onClick={() => onChange(value.filter((x) => x !== d))}>{day(d)} ×</button>)}
+      </div>
+    )}</Labelled>
+  );
+}
+
 export function FieldInput({ field, value, onChange, idPrefix = "mi-f-" }: { field: Field; value: string; onChange: (v: string) => void; idPrefix?: string }) {
   const id = `${idPrefix}${field.key}`;
   const common = { id, value, "aria-required": field.required || undefined };

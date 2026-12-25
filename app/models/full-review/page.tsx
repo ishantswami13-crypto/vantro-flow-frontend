@@ -6,7 +6,7 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ErrorLine, Labelled, LoadProblem, ModelsShell } from "@/components/models/ui";
+import { DaysOff, ErrorLine, Labelled, LoadProblem, ModelsShell } from "@/components/models/ui";
 import { FinalReview, WorkingReview } from "@/components/models/review";
 import { can, count, day, modelsApi, type FullReview, type FullReviews } from "@/lib/modelInventory";
 
@@ -55,7 +55,7 @@ function All() {
 
 function Start({ d, onCancel }: { d: FullReviews; onCancel?: () => void }) {
   const router = useRouter(), qc = useQueryClient();
-  const [f, setF] = useState({ company: d.company, lead: "", started_on: d.today, due_on: "" });
+  const [f, setF] = useState({ company: d.company, lead: "", started_on: d.today, due_on: "", days_off: [] as string[] });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const save = async (e: React.FormEvent) => {
@@ -70,7 +70,8 @@ function Start({ d, onCancel }: { d: FullReviews; onCancel?: () => void }) {
         <Labelled label="Company" required>{(id) => <input id={id} value={f.company} maxLength={300} onChange={(e) => setF({ ...f, company: e.target.value })} />}</Labelled>
         <Labelled label="Who leads the review" required>{(id) => <input id={id} value={f.lead} maxLength={200} onChange={(e) => setF({ ...f, lead: e.target.value })} />}</Labelled>
         <Labelled label="Start">{(id) => <input id={id} type="date" value={f.started_on} onChange={(e) => setF({ ...f, started_on: e.target.value })} />}</Labelled>
-        <Labelled label="Report date" hint={`Leave empty for ${count(d.days, "working day")} after the start. Public holidays are not counted out.`}>{(id) => <input id={id} type="date" value={f.due_on} onChange={(e) => setF({ ...f, due_on: e.target.value })} />}</Labelled>
+        <Labelled label="Report date" hint={`Leave empty for ${count(d.days, "working day")} after the start.`}>{(id) => <input id={id} type="date" value={f.due_on} onChange={(e) => setF({ ...f, due_on: e.target.value })} />}</Labelled>
+        <DaysOff value={f.days_off} onChange={(days_off) => setF({ ...f, days_off })} />
       </div>
       <ErrorLine>{err}</ErrorLine>
       <div className="mi-buttons"><button type="submit" className="sp-go" disabled={busy || !f.company.trim() || !f.lead.trim()}>{busy ? "Starting…" : "Start"}</button>{onCancel && <button type="button" className="sp-btn" onClick={onCancel}>Cancel</button>}</div>
@@ -81,6 +82,7 @@ function Start({ d, onCancel }: { d: FullReviews; onCancel?: () => void }) {
 /** For our own team. The server keeps nothing of it. */
 function Proposal({ d, close }: { d: FullReviews; close: () => void }) {
   const [f, setF] = useState({ company: "", contact: "", seller: "", from: "", fee: "", start: d.today });
+  const [off, setOff] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const field = (key: keyof typeof f, label: string, o: { required?: boolean; hint?: string; type?: string } = {}) => (
@@ -91,7 +93,7 @@ function Proposal({ d, close }: { d: FullReviews; close: () => void }) {
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true); setErr(null);
-    try { await modelsApi.proposal(f); } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
+    try { await modelsApi.proposal({ ...f, days_off: off }); } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
   };
   return (
     <form onSubmit={save} className="mi-card" style={{ maxWidth: 820 }}>
@@ -104,6 +106,7 @@ function Proposal({ d, close }: { d: FullReviews; close: () => void }) {
         {field("from", "Your name", { required: true })}
         {field("fee", "Fee in rupees, before GST", { required: true, hint: "Half on signing, half when the report is delivered." })}
         {field("start", "Start", { type: "date" })}
+        <DaysOff value={off} onChange={setOff} />
       </div>
       <ErrorLine>{err}</ErrorLine>
       <div className="mi-buttons"><button type="submit" className="sp-go" disabled={busy || !named || !f.fee.trim()}>{busy ? "Writing…" : "Download the proposal (Word)"}</button><button type="button" className="sp-btn" disabled={busy || !named} onClick={answers}>Download the answers (Word)</button><button type="button" className="sp-btn" onClick={close}>Close</button></div>

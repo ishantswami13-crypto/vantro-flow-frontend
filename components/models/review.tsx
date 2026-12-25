@@ -6,7 +6,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { ErrorLine, Labelled, TierTag } from "@/components/models/ui";
+import { DaysOff, ErrorLine, Labelled, TierTag } from "@/components/models/ui";
 import { can, count, day, modelsApi, type FullReview, type Judgement, type Rating, type ReviewDoc, type ReviewPart, type ReviewPerson, type ReviewSample, type ReplyPreview } from "@/lib/modelInventory";
 
 type Props = { d: FullReview; put: (r: FullReview) => void };
@@ -39,7 +39,7 @@ export function WorkingReview({ d, put }: Props) {
   return (
     <>
       {d.review.sent_back && <div className="mi-card mi-off"><b>Sent back.</b> {d.review.sent_back}</div>}
-      {d.progress && <Progress p={d.progress} d={d} go={setPart} />}
+      {d.progress && <Progress p={d.progress} d={d} put={put} go={setPart} />}
       <div className="mi-pills" role="group" aria-label="Parts of the review">{PARTS.map((p) => <button key={p.key} type="button" aria-pressed={part === p.key} onClick={() => setPart(p.key)}>{p.label}{done[p.key] && <span className="mi-count">{done[p.key]}</span>}</button>)}</div>
       {d.review.stage === "Checking" && part !== "report" && <p className="mi-soft">This review is being checked, so it cannot be changed now.</p>}
       {part === "documents" && <Documents d={d} put={put} />}
@@ -53,7 +53,9 @@ export function WorkingReview({ d, put }: Props) {
 
 const editable = (d: FullReview) => d.review.stage === "Open" && can(d.access, "Editor");
 
-function Progress({ p, d, go }: { p: NonNullable<FullReview["progress"]>; d: FullReview; go: (x: ReviewPart) => void }) {
+function Progress({ p, d, put, go }: Props & { p: NonNullable<FullReview["progress"]>; go: (x: ReviewPart) => void }) {
+  const [dates, setDates] = useState(false);
+  const { busy, err, run } = useRun();
   const late = p.steps.filter((x) => x.state === "Late").length, next = p.steps.find((x) => x.state !== "Done");
   const head = d.review.started_on > d.today ? `Starts ${day(d.review.started_on)}` : p.day > p.days ? `${count(p.day - p.days, "working day")} over` : p.day ? `Working day ${p.day} of ${p.days}` : "Started today";
   return (
@@ -63,7 +65,31 @@ function Progress({ p, d, go }: { p: NonNullable<FullReview["progress"]>; d: Ful
         <li key={x.key} className={x.state === "Late" ? "is-late" : x.state === "Done" ? "is-done" : x === next ? "is-next" : ""}>
           <button type="button" onClick={() => go(x.key === "check" ? "report" : x.key)}><b>{x.state === "To do" ? `By ${day(x.due_on)}` : x.state === "Late" ? `Late, was due ${day(x.due_on)}` : "Done"}</b>{x.name}</button>
         </li>))}</ol>
+      {dates ? <Dates d={d} put={(r) => { put(r); setDates(false); }} cancel={() => setDates(false)} /> : (
+        <div className="mi-buttons">
+          <button type="button" className="sp-btn" disabled={!!busy} onClick={() => run("note", () => modelsApi.downloadReview(d.review.id, "progress"))}>{busy ? "Preparing…" : "Progress note for the lender (Word)"}</button>
+          {editable(d) && <button type="button" className="sp-link" onClick={() => setDates(true)}>Change the dates</button>}
+        </div>
+      )}
+      <ErrorLine>{err}</ErrorLine>
     </section>
+  );
+}
+
+function Dates({ d, put, cancel }: Props & { cancel: () => void }) {
+  const [due, setDue] = useState(d.review.due_on), [off, setOff] = useState(d.review.days_off);
+  const { busy, err, run } = useRun();
+  // Only a date changed by hand is sent. Otherwise the server moves it by the days off.
+  const save = () => run("save", async () => put(await modelsApi.updateReview(d.review.id, { days_off: off, ...(due !== d.review.due_on ? { due_on: due } : {}) })));
+  return (
+    <div style={{ marginTop: 16 }}>
+      <div className="mi-form">
+        <Labelled label="Report date" hint="Moves by itself when you change the days off.">{(id) => <input id={id} type="date" min={d.review.started_on} value={due} onChange={(e) => setDue(e.target.value)} />}</Labelled>
+        <DaysOff value={off} onChange={setOff} />
+      </div>
+      <ErrorLine>{err}</ErrorLine>
+      <div className="mi-buttons"><button type="button" className="sp-go" disabled={!!busy || !due} onClick={save}>{busy ? "Saving…" : "Save the dates"}</button><button type="button" className="sp-btn" onClick={cancel}>Cancel</button></div>
+    </div>
   );
 }
 
@@ -393,6 +419,24 @@ function Replies({ d, put }: Props) {
   );
 }
 
+/** For our own team, on the day the report is handed over. The server keeps nothing of it. */
+function Delivery({ id }: { id: string }) {
+  const [seller, setSeller] = useState(""), [from, setFrom] = useState("");
+  const { busy, err, run } = useRun();
+  return (
+    <form className="mi-card" aria-labelledby="mi-del-h" onSubmit={(e) => { e.preventDefault(); run("note", () => modelsApi.deliveryNote(id, { seller, from })); }}>
+      <h2 id="mi-del-h" className="mi-h2">Hand it over</h2>
+      <p className="mi-text" style={{ margin: "6px 0 14px" }}>A note for the lender to sign: what they received, and that a fee due on delivery counts from that date.</p>
+      <div className="mi-form">
+        <Labelled label="Your company" required>{(x) => <input id={x} maxLength={300} value={seller} onChange={(e) => setSeller(e.target.value)} />}</Labelled>
+        <Labelled label="Your name" required>{(x) => <input id={x} maxLength={300} value={from} onChange={(e) => setFrom(e.target.value)} />}</Labelled>
+      </div>
+      <ErrorLine>{err}</ErrorLine>
+      <div className="mi-buttons"><button type="submit" className="sp-btn" disabled={!!busy || !seller.trim() || !from.trim()}>{busy ? "Writing…" : "Download the delivery note (Word)"}</button></div>
+    </form>
+  );
+}
+
 // ---- final ----------------------------------------------------------------
 const BARS: [Rating, string][] = [["Met", "r-met"], ["Partly met", "r-partly"], ["Not met", "r-not"], ["Not applicable", "r-na"]];
 
@@ -407,6 +451,7 @@ export function FinalReview({ d }: { d: FullReview }) {
       <div className="mi-stats">{BARS.map(([k]) => <div key={k} className="mi-stat" style={{ cursor: "default" }}><b>{s.counts[k]}</b><span>{k}</span></div>)}</div>
       <section className="mi-card" aria-labelledby="mi-fc-h"><h2 id="mi-fc-h" className="mi-h2">For the Board</h2><p className="mi-text" style={{ marginTop: 10, whiteSpace: "pre-line", maxWidth: 820 }}>{s.conclusion}</p></section>
       <Files id={d.review.id} />
+      {d.proposal && can(d.access, "Editor") && <Delivery id={d.review.id} />}
       <section className="mi-card" aria-labelledby="mi-fa-h">
         <div className="mi-row" style={{ marginBottom: 12 }}><h2 id="mi-fa-h" className="mi-h2">By area</h2><span className="mi-legend">{BARS.map(([k, c], i) => <span key={k} className="mi-legend" style={{ marginLeft: i ? 8 : 0 }}><i className={c} />{k}</span>)}</span></div>
         {s.areas.map((a) => <div key={a.area} className="mi-area"><span style={{ padding: 0, fontSize: 13, fontWeight: 400 }}>{a.area}</span><div>{BARS.filter(([k]) => a[k]).map(([k, c]) => <span key={k} className={c} style={{ flex: a[k] }} aria-label={`${a[k]} ${k.toLowerCase()}`}>{a[k]}</span>)}</div></div>)}
