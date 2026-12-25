@@ -138,6 +138,28 @@ test("a digital lender: pick models from the list, test one for equal treatment,
   await expect(result.getByText("One group is approved much less often")).toBeVisible();
   await expect(result.getByText(/^Women: 30% approved, against 65% for Men/)).toBeVisible();
 
+  // The bought score next to the lender's own, on 1,000 made-up loans.
+  await p.goto("/models");
+  await p.getByRole("link", { name: /^Application fraud score/ }).click();
+  await button(p, "Performance").click();
+  await button(p, "Compare two scores").click();
+  const loans = Array.from({ length: 1000 }, (_, i) => { const bad = i % 5 === 0; return `${600 + ((i * 37) % 100) - (bad ? 12 : 0)},${600 + ((i * 53) % 100) - (bad ? 55 : 0)},${bad ? 1 : 0}`; });
+  await p.locator('input[type="file"]').setInputFiles({ name: "loans.csv", mimeType: "text/csv", buffer: Buffer.from(`vendor_score,own_score,went_bad\n${loans.join("\n")}`) });
+  await p.getByLabel(/^Column with this model's score/).selectOption("vendor_score");
+  await p.getByLabel(/^Column with the second score/).selectOption("own_score");
+  await p.getByLabel(/^In this model, a higher/).selectOption("A safer customer");
+  await p.getByLabel(/^In the second score, a higher/).selectOption("A safer customer");
+  await expect(p.getByLabel(/^Column with the outcome/)).toHaveValue("went_bad");
+  await p.getByLabel(/^Name of the second score/).fill("Our own scorecard");
+  await p.getByLabel(/^Name of this sample/).fill("Loans of 2025");
+  await p.getByLabel(/^Last date in the data/).fill("2026-01-31");
+  await p.getByLabel(/^Your name/).fill("Example analyst");
+  await button(p, "Compare the scores").click();
+  const second = p.getByRole("region", { name: "Application fraud score against Our own scorecard" });
+  await expect(second.getByText("The second score does better")).toBeVisible();
+  await expect(second.getByRole("row", { name: /^Bad loans in the riskiest 20%/ })).toBeVisible();
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT, fullPage: true });
+
   await p.goto("/models/vendors");
   await p.getByRole("button", { name: /^Example Scores/ }).click();
   await button(p, "Keep track of what it sends").click();

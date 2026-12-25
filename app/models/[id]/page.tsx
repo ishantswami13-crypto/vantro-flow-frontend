@@ -12,6 +12,7 @@ import { DecideForm, Scorecard } from "@/components/models/forms";
 import { History } from "@/components/models/history";
 import { ChangesTab } from "@/components/models/changes";
 import { PerformanceTab } from "@/components/models/performance";
+import { SecondScore } from "@/components/models/challenger";
 import { FairnessTab } from "@/components/models/fairness";
 import { FieldSuggestions, FindingSuggestions } from "@/components/models/suggestions";
 import { ValidationTab } from "@/components/models/validation";
@@ -83,6 +84,7 @@ export default function ModelPage() {
           {tab === "validation" && <ValidationTab d={d} onSaved={saved} />}
           {tab === "changes" && <ChangesTab d={d} onSaved={saved} />}
           {tab === "performance" && <PerformanceTab d={d} onSaved={saved} />}
+          {tab === "performance" && <SecondScore d={d} onSaved={saved} />}
           {tab === "fairness" && <FairnessTab d={d} onSaved={saved} />}
           {tab === "switch" && <SwitchOff d={d} panel={panel} setPanel={setPanel} onSaved={saved} onStale={() => q.refetch()} />}
           {tab === "history" && <History d={d} />}
