@@ -272,12 +272,26 @@ async function signInCall<T>(path: string, body?: unknown): Promise<T> {
 }
 
 // ─── Auth ────────────────────────────────────────────────
+export type WebSession = { needs_code?: undefined; token: string; csrf_token?: string | null; user: User };
+/** The first step went through: either a session, or a sign-in code is needed too. */
+export type SignIn = WebSession | { needs_code: true; challenge: string };
+export type TwoStep = { available: boolean; on: boolean; since: string | null; recovery_left: number; needs_password: boolean };
+
 export const api = {
   auth: {
     signup: (body: { email: string; phone: string; business_name: string; password: string }) =>
       request<{ token: string; csrf_token?: string | null; user: User }>('/api/auth/signup', { method: 'POST', body: JSON.stringify(body) }),
     login: (body: { email: string; password: string }) =>
-      request<{ token: string; csrf_token?: string | null; user: User }>('/api/auth/login', { method: 'POST', body: JSON.stringify(body) }),
+      signInCall<SignIn>('/api/auth/login', body),
+    // The second step, for an account that has a sign-in code.
+    verifyCode: (challenge: string, code: string) => signInCall<WebSession>('/api/auth/two-step/verify', { challenge, code }),
+    twoStep: {
+      get: () => request<TwoStep>('/api/auth/two-step'),
+      start: (password?: string) => request<{ key: string; link: string }>('/api/auth/two-step/start', { method: 'POST', body: JSON.stringify({ password }) }),
+      confirm: (code: string) => request<TwoStep & { recovery_codes: string[] }>('/api/auth/two-step/confirm', { method: 'POST', body: JSON.stringify({ code }) }),
+      recoveryCodes: (code: string) => request<TwoStep & { recovery_codes: string[] }>('/api/auth/two-step/recovery-codes', { method: 'POST', body: JSON.stringify({ code }) }),
+      off: (body: { password?: string; code: string }) => request<TwoStep>('/api/auth/two-step/off', { method: 'POST', body: JSON.stringify(body) }),
+    },
     // csrf_token is a secondary self-heal path (see the X-CSRF-Token
     // response-header mirror in request() above, which fires on every
     // authenticated call, not just this one) — kept here too since this
@@ -288,10 +302,10 @@ export const api = {
     // bounce the person off the sign-in page.
     providers: () => signInCall<{ google: { clientId: string } | null; apple: { clientId: string } | null; phone: boolean }>('/api/auth/providers'),
     oauth: (provider: 'google' | 'apple', body: { credential: string; name?: string }) =>
-      signInCall<{ token: string; csrf_token?: string | null; user: User }>(`/api/auth/oauth/${provider}`, body),
+      signInCall<SignIn>(`/api/auth/oauth/${provider}`, body),
     phoneStart: (phone: string) => signInCall<{ success: boolean; message: string }>('/api/auth/phone/start', { phone }),
     phoneVerify: (phone: string, code: string) =>
-      signInCall<{ token: string; csrf_token?: string | null; user: User }>('/api/auth/phone/verify', { phone, code }),
+      signInCall<SignIn>('/api/auth/phone/verify', { phone, code }),
     // A single-use code the desktop app trades for its own session.
     desktopHandoff: (state: string) => signInCall<{ code: string }>('/api/auth/desktop/handoff', { state }),
     // The desktop app's own window signing in to the website: trades the

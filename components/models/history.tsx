@@ -1,0 +1,94 @@
+"use client";
+
+// Everything that has happened to one model, newest first, with the value
+// before and after each change. The server only ever adds lines.
+
+import { useState } from "react";
+import { CHECK_WORD, FAIR_WORD, OVERRIDE_WORD, SECOND_WORD, count, day, stamp, type CheckState, type Detail, type Factor } from "@/lib/modelInventory";
+
+const FINDING_LABEL: Record<string, string> = { title: "Finding", severity: "Severity", detail: "Details", owner: "Owner", due_on: "Due" };
+const CHANGE_STEP: Record<string, string> = { Asked: "asked for", Approved: "approved", Refused: "refused", Made: "made", Dropped: "dropped" };
+type Change = { label: string; from: string; to: string };
+type Line = { at: string; who: string | null; text: string; extra?: string; changes?: Change[] };
+type EventDetail = {
+  changes?: Record<string, [unknown, unknown]>; now?: { score?: number; tier?: string; url?: string; fallback_url?: string | null } | null; was?: { score?: number; tier?: string; url?: string } | null;
+  points?: [string, number | null, number][]; by?: string; result?: string; tested_on?: string; file?: string; new_key?: boolean;
+  on?: string; to?: string; finished_on?: string; outcome?: string; findings?: number; title?: string; severity?: string; source?: string; why?: string; fields?: Record<string, [unknown, unknown]>;
+  step?: string; size?: string; what?: string; label?: string; state?: string; attribute?: string; other?: string; accepted?: boolean; made_by?: string; found?: number; section?: string; model?: string; from_draft?: boolean;
+};
+
+function lines(d: Detail): Line[] {
+  const field = (k: string) => d.lists.fields.find((f) => f.key === k);
+  const show = (k: string, v: unknown) => (v === null || v === undefined || v === "" ? "not set" : field(k)?.type === "date" || k === "scored_on" ? day(String(v)) : String(v));
+  // The eleven points, by name, when a file brought new ones.
+  const points = (factors: Factor[], [a, z]: [unknown, unknown]) => factors.map((f, i) => ({ label: f.name, from: show("", (a as number[] | null)?.[i]), to: show("", (z as number[] | null)?.[i]) })).filter((c) => c.from !== c.to);
+  const OTHER: Record<string, string> = { scored_by: "Scored by", scored_on: "Scored on", score_note: "Why these scores" };
+  const changes = (c: EventDetail["changes"]): Change[] => Object.entries(c || {}).flatMap(([k, v]) => (k === "scores" ? points(d.lists.factors, v) : [{ label: field(k)?.label || OTHER[k] || k, from: show(k, v[0]), to: show(k, v[1]) }]));
+
+  const decisions: Line[] = d.decisions.map((t) => ({
+    at: t.created_at, who: t.account_email, extra: `Why: ${t.reason}`,
+    text: t.action === "Changed" ? `${t.decided_by} changed the tier to ${t.tier_after}. The score gave ${t.calc_tier}.` : `${t.decided_by} approved ${t.tier_after}${t.action === "Imported" ? ` on ${day(t.decided_on)}, as recorded in the workbook` : ""}.`,
+  }));
+  const switches: Line[] = d.switches.map((s) => ({
+    at: s.created_at, who: s.account_email, extra: s.action === "confirmed" ? s.reason : `Why: ${s.reason}`,
+    text: s.action === "off" ? `${s.decided_by} switched it off${s.drill ? " for a drill" : ""}.` : s.action === "on" ? `${s.decided_by} switched it on again.` : `${s.decided_by} confirmed that it had stopped, that nothing still called it and that the fallback was working.`,
+  }));
+  const events: Line[] = d.events.map((e) => {
+    const x = e.detail as EventDetail;
+    const at = { at: e.created_at, who: e.account_email };
+    switch (e.kind) {
+      case "added": return { ...at, text: "Added to the inventory." };
+      case "scored": return { ...at, text: `${x.by} scored it ${x.now?.score}, which gives ${x.now?.tier}.${x.was ? ` It was ${x.was.score}, ${x.was.tier}.` : ""}`, changes: x.was ? x.points?.map(([label, a, z]) => ({ label, from: String(a), to: String(z) })) : undefined };
+      case "switch_test": return { ...at, text: `Switch-off test recorded: ${x.result}, ${day(x.tested_on)}.` };
+      case "imported": return { ...at, text: x.changes ? `Updated from ${x.file}.` : `Imported from ${x.file}.`, changes: changes(x.changes) };
+      case "gateway": return { ...at, text: !x.now ? "Its calls no longer go through Halvor." : !x.was ? `Its calls now go through Halvor, to ${x.now.url}.` : x.was.url !== x.now.url ? `Its calls now go to ${x.now.url}. They went to ${x.was.url}.` : x.new_key ? "A new key was made for its callers. The old one stopped working." : "Its fallback address changed.", extra: x.now?.fallback_url ? `Fallback: ${x.now.fallback_url}` : undefined };
+      case "validated": return { ...at, text: `${x.by} finished a validation on ${day(x.on)}: ${x.outcome}${x.findings ? `, with ${count(x.findings, "finding")}` : ""}.`, changes: changes(x.changes) };
+      case "reported": return { ...at, text: `The validation of ${day(x.finished_on)} was reported to ${x.to} on ${day(x.on)}.` };
+      case "finding": return { ...at, text: `${x.by} raised a finding, ${x.severity}: ${x.title}`, extra: `From: ${x.source}` };
+      case "finding_edited": return { ...at, text: `Finding edited: ${x.title}`, changes: Object.entries(x.fields || {}).map(([k, [a, z]]) => ({ label: FINDING_LABEL[k] || k, from: k === "due_on" ? day(a as string) || "not set" : show("", a), to: k === "due_on" ? day(z as string) || "not set" : show("", z) })) };
+      case "finding_status": return { ...at, text: `${x.by} ${String(x.now) === "Open" ? "opened a finding again" : String(x.now) === "Fixed" ? "closed a finding as fixed" : "accepted the risk of a finding"}: ${x.title}`, extra: `Why: ${x.why}` };
+      case "change": return { ...at, text: `${x.by} ${CHANGE_STEP[x.step!] || x.step} a ${x.size === "Big" ? "big" : "small"} change: ${x.what}`, extra: x.why ? `Why: ${x.why}` : undefined, changes: changes(x.changes) };
+      case "check": return { ...at, text: `${x.by} ran a performance check, "${x.label}": ${CHECK_WORD[x.state as CheckState].toLowerCase()}.` };
+      case "fairness": return { ...at, text: `${x.by} compared approvals by ${x.attribute?.toLowerCase()}, "${x.label}": ${FAIR_WORD[x.state as CheckState].toLowerCase()}.` };
+      case "challenge": return { ...at, text: `${x.by} compared it with a second score, ${x.other}, "${x.label}": ${SECOND_WORD[x.state as CheckState].toLowerCase()}.` };
+      case "overrides": return { ...at, text: `${x.by} counted the decisions against it, "${x.label}": ${OVERRIDE_WORD[x.state as CheckState].toLowerCase()}.` };
+      case "incident": return { ...at, text: `${x.by} recorded an incident, ${x.severity}: ${x.title}` };
+      case "incident_step": return { ...at, text: `${x.by} ${x.step === "Closed" ? "closed an incident" : x.step === "Stopped" ? "recorded that an incident had stopped" : "added an update to an incident"}: ${x.title}`, extra: x.step === "Closed" ? `Cause: ${x.why}` : x.why };
+      case "document_read": return { ...at, text: `The local AI model ${x.model} read ${x.file} and suggested ${count(x.found || 0, "value")}.` };
+      case "suggestion": return { ...at, text: x.accepted ? `${x.by} accepted a suggestion from ${x.file}.` : `${x.by} turned down a suggestion: ${field(x.what!)?.label || x.what}.`, changes: changes(x.changes) };
+      case "report_section": return { ...at, text: `${x.by} ${x.from_draft ? "accepted an AI draft for" : "wrote"} a section of a validation report.` };
+      case "ai_draft": return { ...at, text: `${x.by} asked the local AI model ${x.model} for a draft of a validation report section.` };
+      case "committee_paper": return { ...at, text: "An approval paper was downloaded." };
+      case "model_document": return { ...at, text: `The model document was downloaded, with ${count(x.found || 0, "part")} left to fill in.` };
+      case "validation_report": return { ...at, text: "A validation report was downloaded." };
+      default: return { ...at, text: "Changed.", changes: changes(x.changes) };
+    }
+  });
+  return [...decisions, ...switches, ...events].sort((a, b) => b.at.localeCompare(a.at));
+}
+
+export function History({ d }: { d: Detail }) {
+  const [all, setAll] = useState(false);
+  const list = lines(d);
+  return (
+    <section className="mi-card" aria-labelledby="mi-hist-h">
+      <h2 id="mi-hist-h" className="mi-h2">History</h2>
+      <p className="mi-soft" style={{ marginTop: 6 }}>Lines are only ever added. Nobody can edit one in Halvor.</p>
+      <ul className="mi-hist">
+        {(all ? list : list.slice(0, 8)).map((l, i) => (
+          <li key={i}>
+            {l.text}
+            {l.extra && <div className="mi-soft">{l.extra}</div>}
+            {!!l.changes?.length && (
+              <div className="mi-change">
+                {l.changes.map((c) => <div key={c.label} style={{ display: "contents" }}><span>{c.label}</span><span><span className="sr-only">from </span><del>{c.from}</del> to <ins>{c.to}</ins></span></div>)}
+              </div>
+            )}
+            <div className="mi-soft" style={{ marginTop: 4 }}>{stamp(l.at)}{l.who ? `, signed in as ${l.who}` : ""}</div>
+          </li>
+        ))}
+      </ul>
+      {list.length > 8 && !all && <button type="button" className="sp-link" onClick={() => setAll(true)}>Show all {list.length}</button>}
+    </section>
+  );
+}

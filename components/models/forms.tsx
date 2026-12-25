@@ -1,0 +1,160 @@
+"use client";
+
+// The three things people do to a model: score it, approve or change its tier,
+// and record a switch-off test.
+
+import { useState } from "react";
+import { ErrorLine, Labelled, TierTag } from "@/components/models/ui";
+import { modelsApi, previewScore, type Detail, type Factor, type Model, type Settings, type Tier, type Changed } from "@/lib/modelInventory";
+
+type Saved = (r: Changed) => void;
+const NAME_KEY = "halvor_scorer_name";
+const lastName = () => { try { return localStorage.getItem(NAME_KEY) || ""; } catch { return ""; } };
+
+export function Scorecard({ model, factors, settings, onSaved, onCancel }: { model: Model; factors: Factor[]; settings: Settings; onSaved: Saved; onCancel: () => void }) {
+  const [scores, setScores] = useState<(number | null)[]>(() => model.scores || factors.map(() => null));
+  const [by, setBy] = useState(lastName);
+  const [note, setNote] = useState(model.score_note || "");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const left = scores.filter((s) => s === null).length;
+  const now = previewScore(scores, factors, settings);
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (left) return;
+    setBusy(true); setErr(null);
+    try { localStorage.setItem(NAME_KEY, by.trim()); } catch { /* storage off */ }
+    try { onSaved(await modelsApi.score(model.id, { scores: scores as number[], scored_by: by, score_note: note })); } catch (x) { setErr((x as Error).message); setBusy(false); }
+  };
+  return (
+    <form onSubmit={save} className="mi-decide">
+      <p className="mi-text" style={{ marginBottom: 14 }}>Choose what fits best. If you are between two, take the higher one.</p>
+      {factors.map((f, i) => (
+        <div key={f.name}>
+          {(i === 0 || factors[i - 1].group !== f.group) && <h3 className="mi-h3" style={{ margin: "14px 0 10px" }}>{f.group}, {Math.round(settings.weights[f.group as keyof Settings["weights"]] * 100)}% of the score</h3>}
+          <fieldset className="mi-factor">
+            <legend>{f.name}</legend>
+            <div className="mi-levels">
+              {f.levels.map((t, k) => (
+                <label key={t} className="mi-level"><input id={`mi-score-${i}-${k + 1}`} type="radio" name={`mi-score-${i}`} checked={scores[i] === k + 1} onChange={() => setScores(scores.map((s, j) => (j === i ? k + 1 : s)))} /><b>{k + 1}</b><span>{t}</span></label>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+      ))}
+      <div className="mi-form" style={{ marginTop: 10 }}>
+        <Labelled label="Scored by" required>{(id) => <input id={id} value={by} maxLength={300} onChange={(e) => setBy(e.target.value)} />}</Labelled>
+        <Labelled label="Why these scores">{(id) => <textarea id={id} rows={1} value={note} maxLength={4000} onChange={(e) => setNote(e.target.value)} />}</Labelled>
+      </div>
+      <div className="mi-scorebar">
+        <div className="flex items-center gap-3" role="status">{now ? <><span className="mi-score">{now.score}</span><TierTag tier={now.tier} approved={false} /></> : <span className="mi-soft">{left} of {factors.length} still to choose</span>}</div>
+        <ErrorLine>{err}</ErrorLine>
+        <div className="flex gap-2"><button type="button" className="sp-btn" onClick={onCancel}>Cancel</button><button type="submit" className="sp-go" disabled={busy || left > 0 || !by.trim()}>{busy ? "Saving…" : "Save the score"}</button></div>
+      </div>
+    </form>
+  );
+}
+
+export function DecideForm({ model, action, onSaved, onCancel, onStale }: { model: Model; action: "approve" | "change"; onSaved: Saved; onCancel: () => void; onStale: () => void }) {
+  const calc = model.calc!;
+  const [tier, setTier] = useState<Tier | null>(null);
+  const [by, setBy] = useState("");
+  const [why, setWhy] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const ready = by.trim() && why.trim() && (action === "approve" || tier);
+  const samePerson = !!by.trim() && by.trim().toLowerCase() === (model.scored_by || "").trim().toLowerCase();
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true); setErr(null);
+    try { onSaved(await modelsApi.decide(model.id, { action, tier: tier || undefined, decided_by: by, reason: why, seen: { score: calc.score, tier: calc.tier } })); } catch (x) {
+      setErr((x as Error).message); setBusy(false);
+      if ((x as { status?: number }).status === 409) onStale();
+    }
+  };
+  return (
+    <form onSubmit={save} className="mi-decide">
+      <p className="mi-text" style={{ marginBottom: 14 }}>{action === "approve" ? `You are approving ${calc.tier}, from a score of ${calc.score}.` : `The score gives ${calc.tier}. Choose the tier that should count instead.`}</p>
+      {action === "change" && <div className="mi-seg" role="group" aria-label="New tier" style={{ marginBottom: 14 }}>{(["High", "Medium", "Low"] as Tier[]).filter((t) => t !== calc.tier).map((t) => <button key={t} type="button" aria-pressed={tier === t} onClick={() => setTier(t)}>{t}</button>)}</div>}
+      <div className="mi-form">
+        <Labelled label="Who is deciding" required hint={samePerson ? "The same person scored this model. A second person makes the approval stronger." : "The person with the authority, not the person typing."}>{(id) => <input id={id} value={by} maxLength={300} autoFocus onChange={(e) => setBy(e.target.value)} />}</Labelled>
+        <Labelled label="Why" required hint="This goes in the tier history and the Board report.">{(id) => <textarea id={id} rows={2} value={why} maxLength={4000} onChange={(e) => setWhy(e.target.value)} />}</Labelled>
+      </div>
+      <div className="mi-buttons"><button type="submit" className="sp-go" disabled={busy || !ready}>{busy ? "Saving…" : action === "approve" ? `Approve ${calc.tier}` : tier ? `Change to ${tier}` : "Change the tier"}</button><button type="button" className="sp-btn" onClick={onCancel}>Cancel</button><ErrorLine>{err}</ErrorLine></div>
+      <p className="mi-soft" style={{ marginTop: 10 }}>A decision cannot be edited later. To correct one, decide again.</p>
+    </form>
+  );
+}
+
+export type QuickField = { key: string; label: string; type?: "text" | "long" | "date" | "choice" | "password"; /** A one-time code: offered by the phone, not remembered. */ code?: boolean; options?: readonly string[]; required?: boolean; hint?: string; wide?: boolean; max?: string; length?: number };
+
+/** A short form drawn from a list of fields. It stays open, with what was typed, when saving fails. */
+export function QuickForm({ fields, start = {}, submit, busyText = "Saving…", onSubmit, onCancel, ready = true, children }: {
+  fields: QuickField[]; start?: Record<string, string>; submit: string; busyText?: string; onSubmit: (v: Record<string, string>) => Promise<void>; onCancel: () => void; ready?: boolean; children?: React.ReactNode;
+}) {
+  const [v, setV] = useState<Record<string, string>>(() => Object.fromEntries(fields.map((f) => [f.key, start[f.key] || ""])));
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const whole = fields.every((f) => !f.required || v[f.key].trim());
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true); setErr(null);
+    try { await onSubmit(v); } catch (x) { setErr((x as Error).message); setBusy(false); }
+  };
+  return (
+    <form onSubmit={save} className="mi-decide">
+      <div className="mi-form">
+        {fields.map((f) => (
+          <Labelled key={f.key} label={f.label} required={f.required} hint={f.hint} wide={f.wide}>
+            {(id) => {
+              const put = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setV({ ...v, [f.key]: e.target.value });
+              if (f.type === "choice") return <select id={id} value={v[f.key]} onChange={put}><option value="">Choose</option>{f.options!.map((o) => <option key={o} value={o}>{o}</option>)}</select>;
+              if (f.type === "long") return <textarea id={id} rows={2} value={v[f.key]} maxLength={4000} onChange={put} />;
+              return <input id={id} type={f.type || "text"} autoComplete={f.code ? "one-time-code" : f.type === "password" ? "current-password" : undefined} max={f.max} maxLength={f.type === "date" ? undefined : f.length || 300} value={v[f.key]} onChange={put} />;
+            }}
+          </Labelled>
+        ))}
+      </div>
+      {children}
+      <div className="mi-buttons"><button type="submit" className="sp-go" disabled={busy || !whole || !ready}>{busy ? busyText : submit}</button><button type="button" className="sp-btn" onClick={onCancel}>Cancel</button><ErrorLine>{err}</ErrorLine></div>
+    </form>
+  );
+}
+
+export const ASKS = [["stopped", "Did the model stop?"], ["nothing_calls", "Is nothing still calling it?"], ["fallback_worked", "Did the fallback work?"]] as const;
+
+export function YesNo({ label, value, onChange }: { label: string; value: boolean | null; onChange: (b: boolean) => void }) {
+  return <div className="mi-field" role="group" aria-label={label}><span className="mi-text">{label}</span><div className="mi-seg">{[true, false].map((b) => <button key={String(b)} type="button" aria-pressed={value === b} onClick={() => onChange(b)}>{b ? "Yes" : "No"}</button>)}</div></div>;
+}
+
+export function SwitchTestForm({ id: modelId, today, onSaved, onCancel }: { id: string; today: string; onSaved: Saved; onCancel: () => void }) {
+  const [v, setV] = useState({ tested_on: today, tested_by: "", how: "", minutes_to_stop: "", notes: "" });
+  const [yn, setYn] = useState<Record<string, boolean | null>>({ stopped: null, nothing_calls: null, fallback_worked: null });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const answers = ASKS.map(([k]) => yn[k]);
+  // The result follows from the three answers, so it cannot disagree with them.
+  const result = answers.some((a) => a === null) ? null : answers.every(Boolean) ? "Pass" : yn.stopped ? "Partly" : "Fail";
+  const set = (k: keyof typeof v) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setV({ ...v, [k]: e.target.value });
+
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true); setErr(null);
+    try { onSaved(await modelsApi.switchTest(modelId, { ...v, ...yn, result })); } catch (x) { setErr((x as Error).message); setBusy(false); }
+  };
+  return (
+    <form onSubmit={save} className="mi-decide">
+      <div className="mi-form">
+        {ASKS.map(([k, label]) => <YesNo key={k} label={label} value={yn[k]} onChange={(b) => setYn({ ...yn, [k]: b })} />)}
+        <Labelled label="Minutes to stop">{(id) => <input id={id} type="number" min={0} step="0.1" value={v.minutes_to_stop} onChange={set("minutes_to_stop")} />}</Labelled>
+        <Labelled label="Date of the test" required>{(id) => <input id={id} type="date" max={today} value={v.tested_on} onChange={set("tested_on")} />}</Labelled>
+        <Labelled label="Tested by" required>{(id) => <input id={id} value={v.tested_by} maxLength={300} onChange={set("tested_by")} />}</Labelled>
+        <Labelled label="How it was tested" wide>{(id) => <textarea id={id} rows={2} value={v.how} maxLength={4000} onChange={set("how")} />}</Labelled>
+        <Labelled label="Notes, and where the evidence is" wide>{(id) => <textarea id={id} rows={2} value={v.notes} maxLength={4000} onChange={set("notes")} />}</Labelled>
+      </div>
+      <div className="mi-buttons"><button type="submit" className="sp-go" disabled={busy || !result || !v.tested_by.trim() || !v.tested_on}>{busy ? "Saving…" : result ? `Record as ${result}` : "Record the test"}</button><button type="button" className="sp-btn" onClick={onCancel}>Cancel</button><ErrorLine>{err}</ErrorLine></div>
+    </form>
+  );
+}

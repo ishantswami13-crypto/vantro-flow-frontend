@@ -1,7 +1,7 @@
 import Link from "next/link";
 import StarlaneMark from "@/components/brand/StarlaneMark";
 import { Texture } from "@/components/marketing/home2/Texture";
-import { DecisionMock } from "@/components/marketing/hx/Mocks";
+import { TierMock } from "@/components/marketing/hx/NbfcMocks";
 import "@/app/hx.css";
 import "@/app/auth.css";
 
@@ -42,9 +42,9 @@ export function AuthShell({
       <aside className="sl-auth-r" aria-hidden>
         <Texture id="auth-paint" tone="moss" seed={5} />
         <div className="sl-auth-r-in">
-          <DecisionMock className="sl-auth-mock" />
+          <TierMock className="sl-auth-mock" />
           <blockquote>
-            <p>Agents prepare the work. A person approves it, and the approval is recorded.</p>
+            <p>Halvor suggests a risk tier. A person decides, and the reason is kept.</p>
             <footer>Halvor principle</footer>
           </blockquote>
         </div>
