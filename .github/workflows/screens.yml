@@ -7,8 +7,8 @@ name: Screens
 on:
   push:
     branches: ["main"]
+  # Any base: a pull request stacked on another one is tested too.
   pull_request:
-    branches: ["main"]
 
 permissions:
   contents: read
