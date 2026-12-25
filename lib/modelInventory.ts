@@ -47,8 +47,8 @@ export type Suggestion = { id: string; made_by: string; created_at: string } & (
 export type Demo = { on: false } | { on: true; name: string; tour: { title: string; href: string; say: string }[] };
 export type Reading = { found: number; dropped: number; read: number; of: number };
 export type Team = {
-  me: { access: Access; member: boolean; email: string | null }; company: string | null; owner: string | null; two_people: boolean; levels: Access[];
-  members: { id: string; email: string; access: Access; joined_at: string }[]; invites: { id: string; email: string; access: Access; expires_at: string }[];
+  me: { access: Access; member: boolean; email: string | null }; company: string | null; owner: string | null; two_people: boolean; two_step: boolean; owner_code_on: boolean; levels: Access[];
+  members: { id: string; email: string; access: Access; joined_at: string; code_on: boolean }[]; invites: { id: string; email: string; access: Access; expires_at: string }[];
   log: { detail: { did: string; email?: string; access?: string; was?: string }; account_email: string | null; created_at: string }[];
 };
 export type Trust = { checked_at: string; seal: { entries: number; hash: string } | null; problems: { problem: "chain" | "missing" | "added" | "changed" | "record"; line_table: string; line_id: string; seq: number | null }[] };
@@ -66,16 +66,23 @@ export type Judgement = {
   seen?: string; gap?: string; action?: string; when?: string; owner?: string | null; due_on?: string | null; response?: string | null; basis?: string[]; docs?: string[];
 };
 export type ReviewPart = "documents" | "people" | "sample" | "requirements" | "report";
+export type Handover = {
+  company: string; two_people: boolean; copy: { at: string; by: string | null; mine: boolean; sha256: string; current: boolean } | null;
+  erasures: { id: string; company: string; by: string; at: string }[];
+};
 export type FullReviews = {
   reviews: { id: string; company: string; lead: string; stage: ReviewStage; started_on: string; due_on: string; judged: number; counts: ReviewCounts | null }[];
-  total: number; company: string; today: string; due: string; days: number; access: Access;
+  total: number; company: string; today: string; due: string; days: number; access: Access; proposal: boolean;
 };
 export type FullReview = {
   review: { id: string; company: string; lead: string; started_on: string; due_on: string; conclusion: string | null; stage: ReviewStage; sent_back: string | null; mine: boolean };
   final: { checkedBy: string; second: boolean; on: string; seal: { line: number; hash: string } | null } | null;
   snapshot: { on: string; conclusion: string | null; counts: ReviewCounts & { total: number }; areas: (ReviewCounts & { area: string })[]; requirements: Judgement[]; plan: string[]; documents: ReviewDoc[]; people: ReviewPerson[]; sample: ReviewSample[] };
   left: { part: ReviewPart; text: string }[]; shown?: string[]; models: { id: string; name: string; model_ref: string; tier: AnyTier }[]; suggested: string[]; access: Access; today: string;
-  lists: { ratings: Rating[]; basis: string[]; when: { key: string; say: string }[]; docStatus: string[]; testResult: string[]; tests: { key: string; paragraph: string; ask: string }[]; roles: string[]; docGaps: Record<string, string[]> };
+  lists: { ratings: Rating[]; basis: string[]; when: { key: string; say: string }[]; docStatus: string[]; testResult: string[]; tests: { key: string; paragraph: string; ask: string }[]; roles: string[]; docGaps: Record<string, string[]>;
+    guide: Record<string, { look: string[]; met: string; gap: string; action: string; when: string }>; questions: { role: string; questions: { ask: string; about: string[] }[] }[] };
+  /** Only while the review is not final. */
+  progress?: { day: number; days: number; steps: { key: ReviewPart | "check"; name: string; due_on: string; state: "Done" | "Late" | "To do" }[] };
 };
 export type Field = { key: FieldKey; heading: string; label: string; group: string; type: "short" | "long" | "choice" | "date"; max: number; required?: boolean; options?: string[] };
 export type Factor = { group: string; name: string; levels: string[] };
@@ -110,8 +117,12 @@ export type Detail = { model: Model & { life: Life }; settings: Settings; decisi
 export type ImportPreview = {
   rows: { line: number; model_ref: string; name: string; action: "new" | "update" | "same"; changed: string[]; scored: boolean; approval: Tier | null; warnings: string[] }[];
   skipped: { line: number; model_ref: string | null; name: string | null; reason: string; problem?: boolean }[];
-  notes: string[]; settings: boolean; gaps: number; tests: number; counts: { new: number; update: number; same: number; skipped: number }; fingerprint?: string; applied?: boolean;
+  notes: string[]; settings: boolean; gaps: number; tests: number; counts: { new: number; update: number; same: number; skipped: number }; fingerprint?: string; applied?: boolean; unread: string[];
 };
+/** A lender's own list: which column is which, as Halvor guesses it. `map`: field to column. */
+export type OwnSheet = { sheet: string; row: number; lines: number; columns: { col: number; heading: string; sample: string[] }[]; map: Partial<Record<FieldKey, number>> };
+export type ColumnChoice = Pick<OwnSheet, "sheet" | "row" | "map">;
+export type ReplyPreview = { changes: { key: string; paragraph: string; ask: string; set: { owner?: string; due_on?: string; response?: string } }[]; notes: string[]; fingerprint: string };
 
 const API = "/api/model-inventory";
 const send = <T,>(method: string, path: string, body: unknown) => request<T>(`${API}${path}`, { method, body: JSON.stringify(body) });
@@ -164,6 +175,7 @@ export const modelsApi = {
   setAccess: (id: string, access: string) => send<Team>("PATCH", `/team/members/${id}`, { access }),
   removeMember: (id: string) => request<Team>(`${API}/team/members/${id}`, { method: "DELETE" }),
   twoPeople: (on: boolean) => send<Team>("PUT", "/team/two-people", { on }),
+  needCode: (on: boolean) => send<Team>("PUT", "/team/two-step", { on }),
   trust: () => request<Trust>(`${API}/trust`),
   checkSeal: (entries: number, hash: string) => send<{ match: boolean; at: string | null }>("POST", "/trust/check", { entries, hash }),
   readiness: () => request<Readiness>(`${API}/readiness`),
@@ -178,15 +190,24 @@ export const modelsApi = {
   saveReviewItem: (id: string, kind: string, key: string, body: Body) => send<FullReview>("PUT", `/full-reviews/${id}/items/${kind}/${key}`, body),
   removeReviewItem: (id: string, kind: string, key: string) => request<FullReview>(`${API}/full-reviews/${id}/items/${kind}/${key}`, { method: "DELETE" }),
   reviewFile: (id: string, key: string, file: File) => upload<FullReview>(`/full-reviews/${id}/documents/${key}/file`, file, {}),
+  readReplies: (id: string, file: File) => upload<ReplyPreview>(`/full-reviews/${id}/replies`, file, {}),
+  saveReplies: (id: string, file: File, fingerprint: string) => upload<FullReview>(`/full-reviews/${id}/replies?apply=1`, file, { fingerprint }),
   stepReview: (id: string, body: Body) => send<FullReview>("POST", `/full-reviews/${id}/step`, body),
   applyReview: (id: string) => send<{ changed: number }>("POST", `/full-reviews/${id}/apply`, {}),
-  downloadReview: (id: string, what: "report" | "request" | "policy") => download(`${API}/full-reviews/${id}/${what}`, "GET", { report: "readiness-review.pdf", request: "what-we-need-from-you.docx", policy: "model-risk-policy-draft.docx" }[what]),
+  handover: () => request<Handover>(`${API}/handover`),
+  copyAll: () => download(`${API}/handover/copy`, "POST", "model-inventory-copy.zip"),
+  eraseAll: (body: Body) => download(`${API}/handover/erase`, "POST", "record-of-deletion.pdf", body),
+  downloadErasure: (id: string) => download(`${API}/handover/erasures/${id}/pdf`, "GET", "record-of-deletion.pdf"),
+  assurance: (body: Body) => download(`${API}/full-reviews/assurance`, "POST", "answers-for-it-and-legal.docx", body),
+  proposal: (body: Body) => download(`${API}/full-reviews/proposal`, "POST", "readiness-review-proposal.docx", body),
+  downloadReview: (id: string, what: "report" | "request" | "policy" | "interviews" | "points" | "slides") => download(`${API}/full-reviews/${id}/${what}`, "GET", { report: "readiness-review.pdf", request: "what-we-need-from-you.docx", policy: "model-risk-policy-draft.docx", interviews: "interview-questions.docx", points: "points-for-your-reply.xlsx", slides: "readiness-review-slides.pptx" }[what]),
   gaps: () => request<{ today: string; gaps: Gap[]; totals: GapTotals; statuses: string[]; rbi: Lists["rbi"] }>(`${API}/gaps`),
   updateGap: (key: string, body: Partial<Pick<Gap, "status" | "owner" | "due_on" | "missing" | "evidence">>) => send<{ gap: Gap; totals: GapTotals }>("PATCH", `/gaps/${key}`, body),
   saveSettings: (s: Settings) => send<{ settings: Settings }>("PUT", "/settings", s),
-  async importFile(file: File, fingerprint?: string): Promise<ImportPreview> {
+  async importFile(file: File, fingerprint?: string, columns?: ColumnChoice | "ask"): Promise<ImportPreview | { match: OwnSheet[] }> {
     const form = new FormData();
     form.append("file", file);
+    if (columns) form.append("columns", columns === "ask" ? columns : JSON.stringify(columns));
     if (fingerprint) form.append("fingerprint", fingerprint);
     return readJson(await authenticatedFetch(`${API}/import${fingerprint ? "?apply=1" : ""}`, { method: "POST", body: form }));
   },
@@ -211,8 +232,8 @@ async function readJson<T>(res: Response, limitMb = 5): Promise<T> {
   return data as T;
 }
 
-async function download(path: string, method: string, fallback: string) {
-  const res = await authenticatedFetch(path, { method });
+async function download(path: string, method: string, fallback: string, body?: Body) {
+  const res = await authenticatedFetch(path, { method, ...(body && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }) });
   if (!res.ok) await readJson(res);
   const name = res.headers.get("content-disposition")?.match(/filename="([^"]+)"/)?.[1] || fallback;
   const url = URL.createObjectURL(await res.blob());

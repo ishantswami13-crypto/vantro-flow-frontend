@@ -1,0 +1,274 @@
+// The model inventory, from sign-in to a proposal and a review in progress.
+import { createHmac } from "node:crypto";
+import { expect, test, type Page } from "@playwright/test";
+import { PASSWORD, USERS } from "./accounts";
+
+const button = (p: Page, name: string | RegExp) => p.getByRole("button", { name, exact: typeof name === "string" });
+const tidy = (p: Page) => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+
+/** Collects what the browser itself complains about. `allow` names an answer the test asks for on purpose. */
+function watch(p: Page, allow?: RegExp) {
+  const seen: string[] = [];
+  p.on("console", (m) => { if (m.type() === "error" && !allow?.test(m.text())) seen.push(m.text()); });
+  p.on("pageerror", (e) => seen.push(e.message));
+  return seen;
+}
+
+async function signIn(p: Page, email: string) {
+  await p.addInitScript(() => localStorage.setItem("cookie_consent", "essential"));
+  await p.goto("/login");
+  await p.locator("#email").fill(email);
+  await button(p, /^Continue$/).click();
+  await p.locator('input[type="password"]').fill(PASSWORD);
+  await p.locator('button[type="submit"]').click();
+  await p.waitForURL((u) => !u.pathname.startsWith("/login"));
+}
+
+async function saves(p: Page, name: string | RegExp, file: RegExp) {
+  const [d] = await Promise.all([p.waitForEvent("download"), button(p, name).first().click()]);
+  expect(d.suggestedFilename()).toMatch(file);
+}
+
+test("the made-up lender: every tour stop and every tab opens, on a laptop and on a phone", async ({ page: p }) => {
+  await signIn(p, USERS.demo);
+  const errors = watch(p);
+  await p.goto("/models");
+  await button(p, "See it filled in, with a made-up lender").click();
+  await expect(p.getByRole("heading", { name: /^1\. / })).toBeVisible();
+  await expect(p.getByText("Application fraud score").first()).toBeVisible();
+  for (let stop = 2; ; stop++) {
+    await button(p, "Next").click();
+    await expect(p.getByRole("heading", { name: new RegExp(`^${stop}\\. `) })).toBeVisible();
+    await expect(p.getByRole("status").filter({ hasText: "Loading" })).toHaveCount(0);
+    if (!(await button(p, "Next").count())) { expect(stop).toBeGreaterThan(5); break; }
+  }
+  for (const width of [1440, 390]) {
+    await p.setViewportSize({ width, height: 900 });
+    for (const path of ["/models", "/models/reviews", "/models/gaps", "/models/readiness", "/models/full-review", "/models/team", "/models/settings"]) {
+      await p.goto(path);
+      await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(p.getByText("Loading…")).toHaveCount(0);
+      expect(await tidy(p), `${path} is wider than a ${width} px screen`).toBeLessThanOrEqual(0);
+    }
+  }
+  await p.getByRole("link", { name: "Full review" }).first().click();
+  await p.getByText("Led by Example reviewer").click();
+  await expect(p.getByRole("heading", { name: "For the Board", exact: true })).toBeVisible();
+  await saves(p, "Download (PDF)", /^readiness-review-.*\.pdf$/);
+  await saves(p, "Download (Word)", /\.docx$/);
+  expect(errors).toEqual([]);
+});
+
+test("a model: add it, score it and approve its risk tier", async ({ page: p }) => {
+  await signIn(p, USERS.inventory);
+  const errors = watch(p);
+  await p.goto("/models/new");
+  await p.getByLabel(/Model ID/).fill("OP-02");
+  await p.getByLabel(/Model name/).fill("Cash collection forecast");
+  await p.getByLabel("Model, rule or unsure?").selectOption("Model");
+  await button(p, "Add to the inventory").click();
+  await button(p, "Score this model").click();
+  for (let i = 0; i < 11; i++) await p.locator(`label:has(#mi-score-${i}-${i % 2 ? 2 : 1})`).click();
+  await p.getByLabel("Scored by").fill("Model risk manager");
+  await button(p, "Save the score").click();
+  await button(p, /^Approve /).click();
+  await p.getByLabel("Who is deciding").fill("Head of risk");
+  await p.getByLabel(/^Why/).fill("Agreed with the score.");
+  await p.locator("form").getByRole("button", { name: /^Approve / }).click();
+  await expect(p.getByText("Approved by Head of risk")).toBeVisible();
+  await p.goto("/models");
+  await expect(p.getByText("Cash collection forecast")).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("a paid review: proposal, plan, documents, interview, tests and judgements", async ({ page: p }) => {
+  await signIn(p, USERS.review);
+  const errors = watch(p, /status of 400/);
+  // The lender's own list, with its own headings.
+  await p.goto("/models/import");
+  await p.waitForLoadState("networkidle"); // a file chosen before the page is ready is lost
+  const list = "Sr,Name of the model,Stage,Built by,Responsible team\n1,Loan approval score,Active,Inhouse,Credit risk\n2,Old scorecard,Retired,Inhouse,Credit risk\n";
+  await p.locator('input[type="file"]').setInputFiles({ name: "our models.csv", mimeType: "text/csv", buffer: Buffer.from(list) });
+  await expect(p.getByLabel(/^Name of the model/)).toHaveValue("name");
+  await expect(p.getByLabel(/^Responsible team/)).toHaveValue("");
+  await p.getByLabel(/^Responsible team/).selectOption("owner");
+  await button(p, "Check the result").click();
+  await expect(p.getByText('"Active" in Status was read as Live (1 row).')).toBeVisible();
+  await button(p, "Save these changes").click();
+  await expect(p.getByRole("heading", { name: "Import saved" })).toBeVisible();
+
+  await p.goto("/models/full-review");
+  await button(p, "Write a proposal").click();
+  await p.getByLabel("Lender").fill("Example Finance Limited");
+  await p.getByLabel("Your company").fill("Example seller");
+  await p.getByLabel("Your name").fill("Example person");
+  await p.getByLabel("Fee in rupees").fill("free");
+  await button(p, "Download the proposal (Word)").click();
+  await expect(p.getByText("Give the fee in whole rupees.")).toBeVisible();
+  await p.getByLabel("Fee in rupees").fill("1,50,000");
+  await saves(p, "Download the proposal (Word)", /proposal\.docx$/);
+  await saves(p, "Download the answers (Word)", /^answers-.*\.docx$/);
+  await button(p, "Close").click();
+
+  await p.getByLabel("Who leads the review").fill("Example lead");
+  await button(p, "Start").click();
+  await expect(p.getByRole("heading", { name: "Started today" })).toBeVisible();
+  await expect(p.getByText("On time")).toBeVisible();
+  await saves(p, "Download the request (Word)", /\.docx$/);
+  await p.getByText("Model risk policy, with the Board minute").click();
+  await p.locator('input[type="file"]').setInputFiles({ name: "policy.pdf", mimeType: "application/pdf", buffer: Buffer.from("policy") });
+  await expect(p.getByText(/fingerprint [0-9a-f]{64}/)).toBeVisible();
+
+  await button(p, /^People ?\d/).click();
+  await saves(p, "Questions to ask (Word)", /interview-questions\.docx$/);
+  await button(p, "Add a person").click();
+  await p.getByLabel("Name (needed)").fill("Person A");
+  await p.getByLabel("Role (needed)").fill("Chief risk officer");
+  await expect(p.getByText("Which model worries you most, and why?")).toBeVisible();
+  await p.getByLabel("What you learned (needed)").fill("There is no single list.");
+  await button(p, "Save").click();
+  await expect(p.getByRole("heading", { name: "Person A, Chief risk officer" })).toBeVisible();
+
+  await button(p, /^Models to test/).click();
+  await button(p, /^Add the/).click();
+  const card = p.getByRole("region", { name: "Loan approval score" });
+  await expect(card).toBeVisible();
+  for (const pass of await card.getByRole("button", { name: "Pass", exact: true }).all()) await pass.click();
+  await card.getByRole("button", { name: "Save" }).click();
+  await expect(card.getByText("All tests answered", { exact: true })).toBeVisible();
+
+  await button(p, /^Requirements ?\d/).click();
+  await p.getByText("Have the Board approve a model risk policy").click();
+  await expect(p.getByText("Enough for")).toBeVisible();
+  await button(p, "Met").click();
+  await p.getByLabel("What you saw (needed)").fill("Minute 14 of the Board.");
+  await p.getByLabel("Interview").check();
+  await button(p, "Save").click();
+  await expect(p.getByText(/What people say is not enough/)).toBeVisible();
+  await button(p, "Not met").click();
+  await button(p, "Start from suggested wording").click();
+  await expect(p.getByLabel("What to do (needed)")).toHaveValue(/Board meeting/);
+  await button(p, "Save").click();
+  await expect(button(p, /^Requirements ?1\/35/)).toBeVisible();
+
+  await button(p, /^Report/).last().click();
+  await p.getByRole("textbox", { name: "Conclusion for the Board" }).fill("A good start with weak checks.");
+  await button(p, "Save the conclusion").click();
+  await expect(p.getByText("34 requirements have no judgement yet.")).toBeVisible();
+  await expect(p.getByText("0 of 1 open point answered")).toBeVisible();
+  const [points] = await Promise.all([p.waitForEvent("download"), button(p, "Download the points (Excel)").click()]);
+  await p.getByLabel(/Read their replies/).setInputFiles(await points.path());
+  await expect(p.getByText("There is nothing new in this file.")).toBeVisible();
+  await saves(p, "Download (PowerPoint)", /-draft\.pptx$/);
+  await p.setViewportSize({ width: 390, height: 844 });
+  for (const part of [/^Documents ?\d/, /^People ?\d/, /^Models to test/, /^Requirements ?\d/]) {
+    await button(p, part).click();
+    expect(await tidy(p), String(part)).toBeLessThanOrEqual(0);
+  }
+
+  // The end of the work: a copy of everything, then its deletion.
+  await p.goto("/models/team");
+  await expect(button(p, "Delete everything from Halvor")).toHaveCount(0);
+  await saves(p, "Download everything", /^model-inventory-copy-.*\.zip$/);
+  await button(p, "Delete everything from Halvor").click();
+  await p.getByLabel("Your name").fill("Example lead");
+  await expect(button(p, "Delete everything")).toBeDisabled();
+  await p.getByLabel(/^Type /).fill("Example Finance Limited");
+  expect(await tidy(p), "the form to delete everything").toBeLessThanOrEqual(0);
+  await saves(p, "Delete everything", /^record-of-deletion\.pdf$/);
+  await expect(p.getByText("Everything was deleted.")).toBeVisible();
+  await saves(p, "Download the record (PDF)", /^record-of-deletion\.pdf$/);
+  await p.goto("/models");
+  await expect(button(p, "See it filled in, with a made-up lender")).toBeVisible();
+  await expect(p.getByText("Loan approval score")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+/** What an authenticator app would show, for a key as it is printed on the page. */
+function codeFor(key: string, ahead = 0) {
+  const bits = [...key.replace(/\s/g, "")].map((c) => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".indexOf(c).toString(2).padStart(5, "0")).join("");
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000) + ahead));
+  const mac = createHmac("sha1", Buffer.from(bits.match(/.{8}/g)!.map((b) => parseInt(b, 2)))).update(counter).digest();
+  return String((mac.readUInt32BE(mac[19] & 15) & 0x7fffffff) % 1_000_000).padStart(6, "0");
+}
+
+test("the sign-in code: turn it on, sign in with it, make it a rule, and get in without the phone", async ({ page: p, browser }) => {
+  await signIn(p, USERS.code);
+  await p.goto("/models/team");
+  await expect(p.getByRole("heading", { name: "Sign-in code: off" })).toBeVisible();
+  await p.locator("#sign-in-code").getByRole("button", { name: "Turn it on" }).click();
+  await p.getByLabel(/^Your password/).fill(PASSWORD);
+  await button(p, "Continue").click();
+  await expect(p.getByRole("img", { name: /QR code/ })).toBeVisible();
+  const key = await p.locator("#sign-in-code .mi-code").innerText();
+  await p.setViewportSize({ width: 390, height: 844 });
+  expect(await tidy(p)).toBeLessThanOrEqual(0);
+  await p.getByLabel(/^Code that the app shows now/).fill(codeFor(key, -1));
+  await p.locator("#sign-in-code").getByRole("button", { name: "Turn it on" }).click();
+  const kept = p.getByRole("list", { name: "Recovery codes" }).getByRole("listitem");
+  await expect(kept).toHaveCount(10);
+  const recovery = await kept.allInnerTexts();
+  expect(await tidy(p)).toBeLessThanOrEqual(0);
+  await saves(p, "Download them", /^halvor-recovery-codes\.txt$/);
+  await button(p, "I have kept them").click();
+  await expect(p.getByRole("heading", { name: "Sign-in code: on" })).toBeVisible();
+  await expect(p.getByText("10 recovery codes left.")).toBeVisible();
+  await p.locator("section", { hasText: "Everyone needs a sign-in code" }).getByRole("button", { name: "Turn it on" }).click();
+  await expect(p.getByRole("heading", { name: "Everyone needs a sign-in code: on" })).toBeVisible();
+
+  const enter = async (code: string, phone = true) => {
+    const q = await (await browser.newContext()).newPage();
+    await q.addInitScript(() => localStorage.setItem("cookie_consent", "essential"));
+    await q.goto("/login");
+    await q.locator("#email").fill(USERS.code);
+    await button(q, /^Continue$/).click();
+    await q.locator("#password").fill(PASSWORD);
+    await button(q, "Sign in").click();
+    await expect(q.getByLabel("Code", { exact: true })).toBeVisible();
+    if (!phone) await button(q, "I do not have my phone").click();
+    await q.locator("#code").fill(code);
+    await button(q, "Sign in").click();
+    return q;
+  };
+  const wrong = await enter("12345");
+  await expect(wrong.getByText("That code is wrong or was already used.", { exact: false })).toBeVisible();
+  await wrong.goto("/models");
+  await wrong.waitForURL(/\/login/);
+  const app = await enter(codeFor(key));
+  await app.waitForURL((u) => !u.pathname.startsWith("/login"));
+  const lost = await enter(recovery[0], false);
+  await lost.waitForURL((u) => !u.pathname.startsWith("/login"));
+  await lost.goto("/settings");
+  await expect(lost.getByText("9 recovery codes left.")).toBeVisible();
+
+  // Someone who joins a team with that rule first has to turn on their own.
+  await p.setViewportSize({ width: 1440, height: 1000 });
+  await button(p, "Add a person").click();
+  await p.getByLabel(/^Email they sign in with/).fill(USERS.mate);
+  await p.getByLabel(/^What they may do/).selectOption("Editor");
+  await button(p, "Make a code").click();
+  const invitation = await p.locator(".mi-code").first().innerText();
+  const mate = await (await browser.newContext()).newPage();
+  await signIn(mate, USERS.mate);
+  await mate.goto("/models/team");
+  await button(mate, "Join a team").click();
+  await mate.getByLabel(/^Code/).fill(invitation);
+  await button(mate, "Join").click();
+  await expect(mate.getByText("Your team needs a sign-in code from everyone.", { exact: false })).toBeVisible();
+  await button(mate, "Turn it on").click();
+  await mate.getByLabel(/^Your password/).fill(PASSWORD);
+  await button(mate, "Continue").click();
+  await mate.getByLabel(/^Code that the app shows now/).fill(codeFor(await mate.locator("#sign-in-code .mi-code").innerText()));
+  await button(mate, "Turn it on").click();
+  await button(mate, "I have kept them").click();
+  await expect(mate.getByRole("heading", { name: /^Sign-in code/ })).toHaveCount(0);
+  await expect(mate.getByText("Your team needs", { exact: false })).toHaveCount(0);
+
+  await lost.goto("/settings");
+  await button(lost, "Turn it off").click();
+  await lost.getByLabel(/^Your password/).last().fill(PASSWORD);
+  await lost.getByLabel(/^Code from the app/).fill(recovery[1]);
+  await lost.locator("#sign-in-code form").getByRole("button", { name: "Turn it off" }).click();
+  await expect(lost.getByRole("heading", { name: "Sign-in code: off" })).toBeVisible();
+});

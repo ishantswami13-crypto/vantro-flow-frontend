@@ -7,6 +7,7 @@ import React, { useId, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { TwoStepCard } from "@/components/auth/TwoStepCard";
 import { DemoBar } from "@/components/models/demo";
 import { modelsApi, type AnyTier, type Field, type Model } from "@/lib/modelInventory";
 import "@/app/models/models.css";
@@ -61,6 +62,7 @@ export function ErrorLine({ children }: { children: React.ReactNode }) {
 }
 
 export function LoadProblem({ error, retry }: { error: unknown; retry: () => void }) {
+  if ((error as { code?: string })?.code === "NEEDS_TWO_STEP") return <div style={{ maxWidth: 820 }}><TwoStepCard needed onOn={retry} /></div>;
   return (
     <div className="mi-card" role="alert">
       <p className="mi-text">{(error as Error)?.message?.replace(/\s*\(ref.*$/i, "") || "This page could not load."}</p>

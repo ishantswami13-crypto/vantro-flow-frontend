@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { ErrorLine, Labelled, TierTag } from "@/components/models/ui";
-import { can, count, day, modelsApi, type FullReview, type Judgement, type Rating, type ReviewDoc, type ReviewPart, type ReviewPerson, type ReviewSample } from "@/lib/modelInventory";
+import { can, count, day, modelsApi, type FullReview, type Judgement, type Rating, type ReviewDoc, type ReviewPart, type ReviewPerson, type ReviewSample, type ReplyPreview } from "@/lib/modelInventory";
 
 type Props = { d: FullReview; put: (r: FullReview) => void };
 
@@ -39,6 +39,7 @@ export function WorkingReview({ d, put }: Props) {
   return (
     <>
       {d.review.sent_back && <div className="mi-card mi-off"><b>Sent back.</b> {d.review.sent_back}</div>}
+      {d.progress && <Progress p={d.progress} d={d} go={setPart} />}
       <div className="mi-pills" role="group" aria-label="Parts of the review">{PARTS.map((p) => <button key={p.key} type="button" aria-pressed={part === p.key} onClick={() => setPart(p.key)}>{p.label}{done[p.key] && <span className="mi-count">{done[p.key]}</span>}</button>)}</div>
       {d.review.stage === "Checking" && part !== "report" && <p className="mi-soft">This review is being checked, so it cannot be changed now.</p>}
       {part === "documents" && <Documents d={d} put={put} />}
@@ -51,6 +52,20 @@ export function WorkingReview({ d, put }: Props) {
 }
 
 const editable = (d: FullReview) => d.review.stage === "Open" && can(d.access, "Editor");
+
+function Progress({ p, d, go }: { p: NonNullable<FullReview["progress"]>; d: FullReview; go: (x: ReviewPart) => void }) {
+  const late = p.steps.filter((x) => x.state === "Late").length, next = p.steps.find((x) => x.state !== "Done");
+  const head = d.review.started_on > d.today ? `Starts ${day(d.review.started_on)}` : p.day > p.days ? `${count(p.day - p.days, "working day")} over` : p.day ? `Working day ${p.day} of ${p.days}` : "Started today";
+  return (
+    <section className="mi-card" aria-labelledby="mi-pr-h">
+      <div className="mi-row"><h2 id="mi-pr-h" className="mi-h2">{head}</h2><span className={late ? "mi-check is-bad" : "mi-soft"}>{late ? `${count(late, "step")} late` : next ? "On time" : ""}</span></div>
+      <ol className="mi-steps">{p.steps.map((x) => (
+        <li key={x.key} className={x.state === "Late" ? "is-late" : x.state === "Done" ? "is-done" : x === next ? "is-next" : ""}>
+          <button type="button" onClick={() => go(x.key === "check" ? "report" : x.key)}><b>{x.state === "To do" ? `By ${day(x.due_on)}` : x.state === "Late" ? `Late, was due ${day(x.due_on)}` : "Done"}</b>{x.name}</button>
+        </li>))}</ol>
+    </section>
+  );
+}
 
 // ---- documents ------------------------------------------------------------
 function Documents({ d, put }: Props) {
@@ -113,12 +128,15 @@ function People({ d, put }: Props) {
   const [edit, setEdit] = useState<string | null>(null);
   const met = new Set(d.snapshot.people.map((p) => p.job.toLowerCase())), missing = d.lists.roles.filter((r) => !met.has(r.toLowerCase()));
   const done = (r: FullReview) => { put(r); setEdit(null); };
+  const { busy, err, run } = useRun();
   return (
     <>
       <div className="mi-row">
         <p className="mi-text" style={{ maxWidth: 700 }}>{missing.length ? <>Still to consider: {missing.join(", ")}.</> : "You have spoken to every role on the list."}</p>
-        {editable(d) && edit === null && <button type="button" className="sp-btn" onClick={() => setEdit("new")}>Add a person</button>}
+        <div className="mi-buttons" style={{ marginTop: 0 }}><button type="button" className="sp-btn" disabled={!!busy} onClick={() => run("ask", () => modelsApi.downloadReview(d.review.id, "interviews"))}>{busy ? "Preparing…" : "Questions to ask (Word)"}</button>
+          {editable(d) && edit === null && <button type="button" className="sp-btn" onClick={() => setEdit("new")}>Add a person</button>}</div>
       </div>
+      <ErrorLine>{err}</ErrorLine>
       {edit === "new" && <PersonForm d={d} put={done} cancel={() => setEdit(null)} />}
       {d.snapshot.people.map((p) => edit === p.key ? <PersonForm key={p.key} p={p} d={d} put={done} cancel={() => setEdit(null)} /> : (
         <section key={p.key} className="mi-card">
@@ -133,12 +151,14 @@ function People({ d, put }: Props) {
 function PersonForm({ p, d, put, cancel }: Props & { p?: ReviewPerson; cancel: () => void }) {
   const [f, setF] = useState({ name: p?.name || "", job: p?.job || "", on: p?.on || d.today, said: p?.said || "" });
   const { busy, err, run } = useRun();
+  const ask = d.lists.questions.find((x) => x.role.toLowerCase() === f.job.trim().toLowerCase());
   return (
     <form className="mi-card" onSubmit={(e) => { e.preventDefault(); run("save", async () => put(await modelsApi.saveReviewItem(d.review.id, "person", p?.key || "new", f))); }}>
       <div className="mi-form mi-three">
         <Labelled label="Name" required>{(id) => <input id={id} maxLength={200} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />}</Labelled>
         <Labelled label="Role" required>{(id) => <><input id={id} list={`${id}-l`} maxLength={200} value={f.job} onChange={(e) => setF({ ...f, job: e.target.value })} /><datalist id={`${id}-l`}>{d.lists.roles.map((r) => <option key={r} value={r} />)}</datalist></>}</Labelled>
         <Labelled label="Date" required>{(id) => <input id={id} type="date" max={d.today} value={f.on} onChange={(e) => setF({ ...f, on: e.target.value })} />}</Labelled>
+        {ask && <div className="mi-field is-wide mi-guide"><b>Ask</b><ul>{ask.questions.map((q) => <li key={q.ask}>{q.ask}</li>)}</ul></div>}
         <Area label="What you learned" required value={f.said} onChange={(said) => setF({ ...f, said })} hint="This goes into the report, next to the name." />
       </div>
       <ErrorLine>{err}</ErrorLine>
@@ -219,6 +239,7 @@ function Requirements({ d, put }: Props) {
             </button>
             {open === r.key && <div className="mi-gap-edit">
               <Record r={r} />
+              {d.review.stage !== "Final" && <div className="mi-guide" style={{ marginBottom: 16 }}><b>Look at</b><ul>{d.lists.guide[r.key].look.map((x) => <li key={x}>{x}</li>)}</ul><p><b>Enough for &quot;Met&quot;:</b> {d.lists.guide[r.key].met}</p></div>}
               {editable(d) ? <JudgeForm r={r} d={d} put={put} next={() => next(r.key)} /> : <Judged r={r} />}
             </div>}
           </div>
@@ -250,6 +271,7 @@ function JudgeForm({ r, d, put, next }: Props & { r: Judgement; next: () => void
   const flip = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   const got = d.snapshot.documents.filter((x) => x.status === "Received"), fits = (x: ReviewDoc) => !!d.lists.docGaps[x.key]?.includes(r.key);
   const docs = [...got.filter(fits), ...got.filter((x) => !fits(x))];
+  const guide = d.lists.guide[r.key];
   const na = f.rating === "Not applicable", fix = f.rating === "Partly met" || f.rating === "Not met";
   const save = (then?: () => void) => run("save", async () => { put(await modelsApi.saveReviewItem(d.review.id, "requirement", r.key, f)); then?.(); });
   return (
@@ -265,6 +287,7 @@ function JudgeForm({ r, d, put, next }: Props & { r: Judgement; next: () => void
       )}
       {fix && (
         <>
+          {!f.gap && !f.action && <div className="mi-field is-wide"><div><button type="button" className="sp-btn" onClick={() => set({ gap: guide.gap, action: guide.action, when: f.when || guide.when })}>Start from suggested wording</button></div><span className="mi-soft">Change it to what you found at this lender.</span></div>}
           <Area label="What is missing" required value={f.gap} onChange={(gap) => set({ gap })} />
           <Area label="What to do" required value={f.action} onChange={(action) => set({ action })} />
           <div className="mi-field is-wide"><span className="mi-soft">How soon (needed)</span><div className="mi-seg" role="group" aria-label="How soon">{d.lists.when.map((w) => <button key={w.key} type="button" aria-pressed={f.when === w.key} onClick={() => set({ when: w.key })}>{w.key}, {w.say}</button>)}</div></div>
@@ -298,6 +321,7 @@ function Report({ d, put, go }: Props & { go: (p: ReviewPart) => void }) {
         <section className="mi-card" aria-labelledby="mi-left-h"><h2 id="mi-left-h" className="mi-h2">Before it can be closed</h2>
           <ul className="mi-todo" style={{ marginTop: 8 }}>{d.left.map((l) => <li key={l.text}>{l.part === "report" ? <span>{l.text}</span> : <button type="button" onClick={() => go(l.part)}>{l.text}</button>}</li>)}</ul></section>
       )}
+      {d.snapshot.plan.length > 0 && <Replies d={d} put={put} />}
       <Files id={id} draft />
       {checking ? (approver ? (
         <section className="mi-card" aria-labelledby="mi-chk-h"><h2 id="mi-chk-h" className="mi-h2">Check it</h2>
@@ -330,7 +354,41 @@ function Files({ id, draft = false }: { id: string; draft?: boolean }) {
     <section className="mi-start" style={{ marginTop: 0, gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }} aria-label="Files">
       <div><h2 className="mi-h2">{draft ? "Draft report" : "The report"}</h2><p className="mi-text">A page for the Board, every finding, the plan, and the proof behind each judgement.</p><button type="button" className={draft ? "sp-btn" : "sp-go"} disabled={!!busy} onClick={() => run("report", () => modelsApi.downloadReview(id, "report"))}>{busy === "report" ? "Preparing…" : "Download (PDF)"}</button></div>
       <div><h2 className="mi-h2">Draft model risk policy</h2><p className="mi-text">Made from your own tiers and limits. Fill in the yellow parts and have legal check it.</p><button type="button" className="sp-btn" disabled={!!busy} onClick={() => run("policy", () => modelsApi.downloadReview(id, "policy"))}>{busy === "policy" ? "Preparing…" : "Download (Word)"}</button></div>
+      <div><h2 className="mi-h2">Slides for the Board</h2><p className="mi-text">The result, the plan and what the Board must decide. You can edit every slide.</p><button type="button" className="sp-btn" disabled={!!busy} onClick={() => run("slides", () => modelsApi.downloadReview(id, "slides"))}>{busy === "slides" ? "Preparing…" : "Download (PowerPoint)"}</button></div>
       <ErrorLine>{err}</ErrorLine>
+    </section>
+  );
+}
+
+/** The lender sees each open point before the report is final, and answers in Excel. */
+function Replies({ d, put }: Props) {
+  const { busy, err, run } = useRun();
+  const [file, setFile] = useState<File | null>(null), [p, setP] = useState<ReplyPreview | null>(null), [saved, setSaved] = useState(0);
+  const by = new Map(d.snapshot.requirements.map((r) => [r.key, r])), points = d.snapshot.plan.map((k) => by.get(k)!), answered = points.filter((r) => r.response).length, id = d.review.id;
+  const read = (f: File) => run("read", async () => { setSaved(0); setP(null); setFile(f); setP(await modelsApi.readReplies(id, f)); });
+  return (
+    <section className="mi-card" aria-labelledby="mi-rep-h">
+      <div className="mi-row"><h2 id="mi-rep-h" className="mi-h2">The lender&apos;s replies</h2><span className="mi-soft">{answered} of {count(points.length, "open point")} answered</span></div>
+      <p className="mi-text" style={{ marginTop: 6 }}>Send the open points before you close the review. The lender fills in an owner, a date and a reply for each, and you read the same file back here.</p>
+      <div className="mi-buttons">
+        <button type="button" className="sp-btn" disabled={!!busy} onClick={() => run("points", () => modelsApi.downloadReview(id, "points"))}>{busy === "points" ? "Preparing…" : "Download the points (Excel)"}</button>
+        {editable(d) && <label className="sp-btn" style={{ cursor: "pointer" }}>{busy === "read" ? "Reading…" : "Read their replies"}<input type="file" accept=".xlsx" className="sr-only" disabled={!!busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) read(f); }} /></label>}
+      </div>
+      <ErrorLine>{err}</ErrorLine>
+      {saved > 0 && <p className="mi-soft" role="status" style={{ marginTop: 10 }}>Saved the replies to {count(saved, "point")}.</p>}
+      {p && file && (
+        <div style={{ marginTop: 14 }}>
+          <p className="mi-text"><b style={{ fontWeight: 500 }}>{p.changes.length ? `${count(p.changes.length, "point")} will change. Nothing is saved yet.` : "There is nothing new in this file."}</b></p>
+          <ul className="mi-hist">
+            {p.changes.map((c) => <li key={c.key}>Paragraph {c.paragraph}: {[c.set.owner && `owner ${c.set.owner}`, c.set.due_on && `by ${day(c.set.due_on)}`, c.set.response && `"${c.set.response}"`].filter(Boolean).join(", ")}</li>)}
+            {p.notes.map((n) => <li key={n} className="mi-bad">{n}</li>)}
+          </ul>
+          <div className="mi-buttons">
+            {p.changes.length > 0 && <button type="button" className="sp-go" disabled={!!busy} onClick={() => run("save", async () => { put(await modelsApi.saveReplies(id, file, p.fingerprint)); setSaved(p.changes.length); setP(null); })}>{busy === "save" ? "Saving…" : "Save the replies"}</button>}
+            <button type="button" className="sp-btn" disabled={!!busy} onClick={() => setP(null)}>{p.changes.length ? "Cancel" : "Close"}</button>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

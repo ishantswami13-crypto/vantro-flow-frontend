@@ -1,6 +1,7 @@
 "use client";
 
 import { IdentityAvatar } from "@/components/identity/IdentityAvatar";
+import { TwoStepCard } from "@/components/auth/TwoStepCard";
 import { IdentityPicker } from "@/components/identity/IdentityPicker";
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
@@ -290,6 +291,7 @@ function SettingsPageInner() {
 
             {/* ── Profile ──────────────────────────────────── */}
             {tab === "profile" && (
+              <>
               <Card>
                 <h3 className="text-sm font-semibold text-primary mb-5">User Profile</h3>
                 <form onSubmit={handleProfileSave} className="space-y-4 max-w-lg">
@@ -321,6 +323,8 @@ function SettingsPageInner() {
                   </button>
                 </div>
               </Card>
+              <div className="mi"><TwoStepCard /></div>
+              </>
             )}
 
             {/* ── Business ──────────────────────────────────── */}

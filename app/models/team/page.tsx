@@ -1,18 +1,21 @@
 "use client";
 
 // Who works in this inventory and what each may do, the second person rule,
-// and the check that nobody changed the history behind Halvor's back.
+// the check that nobody changed the history behind Halvor's back, and the end:
+// a copy of everything, then its deletion.
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { TwoStepCard } from "@/components/auth/TwoStepCard";
 import { QuickForm } from "@/components/models/forms";
-import { ErrorLine, LoadProblem, ModelsShell } from "@/components/models/ui";
+import { ErrorLine, Labelled, LoadProblem, ModelsShell } from "@/components/models/ui";
 import { OFFLINE } from "@/lib/offline";
 import { count, modelsApi, stamp, type Access, type Team, type Trust } from "@/lib/modelInventory";
 
 const MAY: Record<Access, string> = { Viewer: "looks at everything", Editor: "also keeps the record", Approver: "also approves and switches models off", Admin: "also manages settings, the AI switch and the team" };
 const KEY = ["model-inventory", "team"];
+const codeWord = (on: boolean) => (on ? "Sign-in code on" : "No sign-in code yet");
 
 export default function TeamPage() {
   const q = useQuery({ queryKey: KEY, queryFn: modelsApi.team, retry: 1 });
@@ -20,7 +23,7 @@ export default function TeamPage() {
     <ModelsShell title="Team and security" note="Give each person their own sign-in, so the history shows who did what.">
       {q.isLoading && <p className="mi-soft" role="status">Loading…</p>}
       {q.isError && <LoadProblem error={q.error} retry={() => q.refetch()} />}
-      {q.data && <div className="mi-col" style={{ maxWidth: 820 }}><People t={q.data} />{q.data.me.access === "Admin" && <TwoPeople t={q.data} />}<RecordCheck />{!q.data.me.member && !q.data.members.length && <Join />}</div>}
+      {q.data && <div className="mi-col" style={{ maxWidth: 820 }}><People t={q.data} />{q.data.me.access === "Admin" && <TwoPeople t={q.data} />}<TwoStepCard onOn={() => q.refetch()} />{q.data.me.access === "Admin" && <NeedCode t={q.data} />}<RecordCheck />{q.data.me.access === "Admin" && <Handover />}{!q.data.me.member && !q.data.members.length && <Join />}</div>}
     </ModelsShell>
   );
 }
@@ -50,10 +53,10 @@ function People({ t }: { t: Team }) {
       )}
       <dl className="mi-soft" style={{ margin: "14px 0 0" }}>{t.levels.map((l) => <div key={l}><dt style={{ display: "inline", color: "#2B2926" }}>{l}</dt><dd style={{ display: "inline", margin: 0 }}> {MAY[l]}.</dd></div>)}</dl>
       <div className="mi-table" style={{ marginTop: 16 }}>
-        <div className="mi-tr mi-people"><span style={{ overflowWrap: "anywhere" }}>{t.owner}<span className="mi-sub">Owns this inventory</span></span><span>Admin</span><span /></div>
+        <div className="mi-tr mi-people"><span style={{ overflowWrap: "anywhere" }}>{t.owner}<span className="mi-sub">Owns this inventory. {codeWord(t.owner_code_on)}</span></span><span>Admin</span><span /></div>
         {t.members.map((m) => (
           <div key={m.id} className="mi-tr mi-people">
-            <span style={{ overflowWrap: "anywhere" }}>{m.email}<span className="mi-sub">Joined {stamp(m.joined_at)}</span></span>
+            <span style={{ overflowWrap: "anywhere" }}>{m.email}<span className="mi-sub">Joined {stamp(m.joined_at)}. {codeWord(m.code_on)}</span></span>
             <span>{admin ? <select aria-label={`What ${m.email} may do`} value={m.access} disabled={busy} onChange={(e) => run(() => modelsApi.setAccess(m.id, e.target.value))}>{t.levels.map((l) => <option key={l}>{l}</option>)}</select> : m.access}</span>
             <span>{admin && (sure === m.id ? <button type="button" className="sp-btn" disabled={busy} onClick={() => run(() => modelsApi.removeMember(m.id))}>Yes, remove</button> : <button type="button" className="sp-link" onClick={() => setSure(m.id)}>Remove</button>)}</span>
           </div>
@@ -81,6 +84,21 @@ function TwoPeople({ t }: { t: Team }) {
     <section className="mi-card" aria-labelledby="mi-two-h">
       <div className="mi-row"><h2 id="mi-two-h" className="mi-h2">A second person must approve: {t.two_people ? "on" : "off"}</h2><button type="button" className="sp-btn" disabled={busy} onClick={flip}>{t.two_people ? "Turn it off" : "Turn it on"}</button></div>
       <p className="mi-text" style={{ marginTop: 10 }}>When it is on, the sign-in that scored a model cannot approve its tier, and the sign-in that asked for a change cannot approve it.</p>
+      <ErrorLine>{err}</ErrorLine>
+    </section>
+  );
+}
+
+function NeedCode({ t }: { t: Team }) {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const flip = async () => { setBusy(true); setErr(null); try { qc.setQueryData(KEY, await modelsApi.needCode(!t.two_step)); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } };
+  const without = [...(t.owner_code_on ? [] : [t.owner]), ...t.members.filter((m) => !m.code_on).map((m) => m.email)].length;
+  return (
+    <section className="mi-card" aria-labelledby="mi-nc-h">
+      <div className="mi-row"><h2 id="mi-nc-h" className="mi-h2">Everyone needs a sign-in code: {t.two_step ? "on" : "off"}</h2><button type="button" className="sp-btn" disabled={busy} onClick={flip}>{t.two_step ? "Turn it off" : "Turn it on"}</button></div>
+      <p className="mi-text" style={{ marginTop: 10 }}>When it is on, nobody can open this inventory until they have turned on their own sign-in code.{without > 0 && ` ${count(without, "person")} ${without === 1 ? "does" : "do"} not have one yet.`}</p>
       <ErrorLine>{err}</ErrorLine>
     </section>
   );
@@ -123,6 +141,49 @@ function RecordCheck() {
         {answer && <p className="mi-text" style={{ marginTop: 10 }} role="status">{answer}</p>}
       </div>
       <p className="mi-soft" style={{ marginTop: 12 }}>Someone with full control of the database could rebuild every fingerprint. Keep the Board reports somewhere else, so an old seal can prove it.</p>
+    </section>
+  );
+}
+
+function Handover() {
+  const qc = useQueryClient();
+  const key = ["model-inventory", "handover"];
+  const q = useQuery({ queryKey: key, queryFn: modelsApi.handover, retry: 1 });
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState({ confirm: "", erased_by: "", elsewhere: "" });
+  const [busy, setBusy] = useState<"copy" | "erase" | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [gone, setGone] = useState(false);
+  const d = q.data, copy = d?.copy;
+  const run = async (what: "copy" | "erase", fn: () => Promise<unknown>) => {
+    setBusy(what); setErr(null);
+    try {
+      await fn();
+      if (what === "erase") { setOpen(false); setGone(true); setF({ confirm: "", erased_by: "", elsewhere: "" }); await qc.invalidateQueries({ queryKey: ["model-inventory"] }); } else await q.refetch();
+    } catch (e) { setErr((e as Error).message); } finally { setBusy(null); }
+  };
+  const second = !!d?.two_people && !!copy?.mine;
+  return (
+    <section className="mi-card" aria-labelledby="mi-end-h">
+      <div className="mi-row"><h2 id="mi-end-h" className="mi-h2">When the work ends</h2><button type="button" className="sp-btn" disabled={!!busy || !d} onClick={() => run("copy", modelsApi.copyAll)}>{busy === "copy" ? "Making the copy…" : "Download everything"}</button></div>
+      <p className="mi-text" style={{ marginTop: 10 }}>You get one file with the inventory in Excel, every report, and every record. After that you can delete it all from Halvor and get a record of the deletion.</p>
+      {q.isError && <ErrorLine>{(q.error as Error).message}</ErrorLine>}
+      {copy && <p className={copy.current ? "mi-check is-good" : "mi-soft"} style={{ marginTop: 12 }} role="status">{copy.current ? `The copy of ${stamp(copy.at)} holds everything.` : `Something changed after the copy of ${stamp(copy.at)}. Download it again before you delete.`}</p>}
+      {gone && <p className="mi-check is-good" style={{ marginTop: 12 }} role="status">Everything was deleted. Keep the record that was just downloaded.</p>}
+      {copy?.current && !open && (second ? <p className="mi-soft" style={{ marginTop: 10 }}>A second person must approve here, so another Admin has to delete it.</p> : <button type="button" className="sp-link" style={{ marginTop: 10 }} onClick={() => { setErr(null); setOpen(true); }}>Delete everything from Halvor</button>)}
+      {open && copy?.current && !second && d && (
+        <form className="mi-decide" onSubmit={(e) => { e.preventDefault(); void run("erase", () => modelsApi.eraseAll(f)); }}>
+          <p className="mi-text" style={{ marginBottom: 12 }}>This deletes every model, review, report and line of history of {d.company}, and removes everyone from the team. It cannot be undone. Database backups keep the data until they run out.</p>
+          <div className="mi-form">
+            <Labelled label="Your name" required>{(id) => <input id={id} value={f.erased_by} maxLength={200} onChange={(e) => setF({ ...f, erased_by: e.target.value })} />}</Labelled>
+            <Labelled label={`Type ${d.company}`} required>{(id) => <input id={id} value={f.confirm} autoComplete="off" onChange={(e) => setF({ ...f, confirm: e.target.value })} />}</Labelled>
+            <Labelled wide label="Copies outside Halvor" hint="Say what was done with files on laptops and in email, and when the backups run out. It is printed on the record.">{(id) => <textarea id={id} rows={2} value={f.elsewhere} maxLength={2000} onChange={(e) => setF({ ...f, elsewhere: e.target.value })} />}</Labelled>
+          </div>
+          <div className="mi-buttons"><button type="submit" className="sp-go" disabled={!!busy || !f.erased_by.trim() || f.confirm.trim().toLowerCase() !== d.company.toLowerCase()}>{busy === "erase" ? "Deleting…" : "Delete everything"}</button><button type="button" className="sp-btn" onClick={() => setOpen(false)}>Cancel</button></div>
+        </form>
+      )}
+      <ErrorLine>{err}</ErrorLine>
+      {!!d?.erasures.length && <div className="mi-group"><h3 className="mi-h3" style={{ margin: 0 }}>Records of deletion</h3><ul className="mi-hist" style={{ marginTop: 6 }}>{d.erasures.map((x) => <li key={x.id}>{x.company}, deleted by {x.by}<div className="mi-soft">{x.at}</div><button type="button" className="sp-link" onClick={() => { setErr(null); modelsApi.downloadErasure(x.id).catch((e) => setErr((e as Error).message)); }}>Download the record (PDF)</button></li>)}</ul></div>}
     </section>
   );
 }
