@@ -28,6 +28,7 @@ function useSwitchDemo() {
       qc.removeQueries({ predicate: (x) => x.queryKey[0] === "model-inventory-gaps" || (x.queryKey[0] === "model-inventory" && x.queryKey.length > 1) });
       qc.resetQueries({ queryKey: ["model-inventory"], exact: true });
       qc.setQueryData(KEY, d);
+      qc.invalidateQueries({ queryKey: ["model-inventory-status"] });
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   return { busy, err, run };

@@ -3,10 +3,11 @@
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { startPage } from "@/lib/modelInventory";
 import { FiEye, FiEyeOff, FiArrowRight, FiCheck } from "react-icons/fi";
 import { api, saveAuth, type SignIn } from "@/lib/api";
 import { posthog } from "@/lib/posthog";
-import { APP_HOME, OFFLINE } from "@/lib/offline";
+import { OFFLINE } from "@/lib/offline";
 import { SignInOptions } from "@/components/auth/SignInOptions";
 import { AuthShell, AuthHead, AuthError, Spinner } from "@/components/auth/AuthShell";
 
@@ -61,7 +62,7 @@ export default function LoginPage() {
     posthog.identify(data.user.id, { email: data.user.email, name: data.user.business_name, plan: data.user.plan });
     posthog.capture("user_logged_in");
     if (appState) { setSignedInAs(data.user.email); await openApp(); }
-    else router.push(APP_HOME);
+    else router.push(await startPage());
   };
 
   useEffect(() => {

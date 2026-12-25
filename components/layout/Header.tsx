@@ -2,7 +2,7 @@
 
 import { FiMenu } from "react-icons/fi";
 import Link from "next/link";
-import { APP_HOME } from "@/lib/offline";
+import { useShortMenu } from "@/lib/modelInventory";
 
 interface HeaderProps { onMenuToggle: () => void; pageTitle?: string; }
 
@@ -10,6 +10,7 @@ interface HeaderProps { onMenuToggle: () => void; pageTitle?: string; }
 // and small tablets this slim strip carries the menu button that opens the
 // sidebar drawer, the wordmark and the page name; on desktop it is hidden.
 export default function Header({ onMenuToggle, pageTitle }: HeaderProps) {
+  const { short } = useShortMenu();
   return (
     <header
       className="lg:hidden relative flex items-center gap-3 px-4 shrink-0 z-10"
@@ -23,7 +24,7 @@ export default function Header({ onMenuToggle, pageTitle }: HeaderProps) {
       >
         <FiMenu size={17} />
       </button>
-      <Link href={APP_HOME} style={{ fontFamily: "'Newsreader', Georgia, serif", fontSize: 19, color: "#F8F7F4", letterSpacing: "-0.3px" }}>Halvor</Link>
+      <Link href={short ? "/models" : "/bridge"} style={{ fontFamily: "'Newsreader', Georgia, serif", fontSize: 19, color: "#F8F7F4", letterSpacing: "-0.3px" }}>Halvor</Link>
       {pageTitle && <span className="truncate" style={{ fontSize: 13, color: "#A9A59E" }}>{pageTitle}</span>}
     </header>
   );

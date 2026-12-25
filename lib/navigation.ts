@@ -33,6 +33,19 @@ export const V32_APPS_NAV_ITEMS: PrimaryNavItem[] = [
 // switched on (lib/modelInventory.ts, useModelInventoryOn).
 export const MODELS_NAV_ITEM: PrimaryNavItem = { href: "/models", label: "Model inventory", icon: IconMemory };
 
+// The sections of the model inventory: tabs on its pages, and the whole rail
+// with the short menu (lib/modelInventory.ts, useShortMenu).
+export const MODEL_SECTIONS: PrimaryNavItem[] = [
+  { href: "/models",             label: "Inventory",         icon: IconMemory },
+  { href: "/models/reviews",     label: "Reviews",           icon: IconWatch },
+  { href: "/models/vendors",     label: "Vendors",           icon: IconSources },
+  { href: "/models/gaps",        label: "RBI gap tracker",   icon: IconDecision },
+  { href: "/models/readiness",   label: "Readiness check",   icon: IconDiscover },
+  { href: "/models/full-review", label: "Full review",       icon: IconPrepared },
+  { href: "/models/team",        label: "Team and security", icon: IconAgents },
+  { href: "/models/settings",    label: "Settings",          icon: IconControl },
+];
+
 // Under Spaces, after the business itself.
 export const V32_SECONDARY_NAV_ITEMS: PrimaryNavItem[] = [
   { href: "/sources", label: "Data sources", icon: IconSources },

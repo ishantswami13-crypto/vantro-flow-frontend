@@ -51,7 +51,7 @@ test("the made-up lender: every tour stop and every tab opens, on a laptop and o
       expect(await tidy(p), `${path} is wider than a ${width} px screen`).toBeLessThanOrEqual(0);
     }
   }
-  await p.getByRole("link", { name: "Full review" }).first().click();
+  await p.getByRole("navigation", { name: "Model inventory" }).getByRole("link", { name: "Full review" }).click();
   await p.getByText("Led by Example reviewer").click();
   await expect(p.getByRole("heading", { name: "For the Board", exact: true })).toBeVisible();
   await saves(p, "Download (PDF)", /^readiness-review-.*\.pdf$/);
@@ -88,6 +88,18 @@ test("a model: add it, score it and approve its risk tier", async ({ page: p }) 
 test("a digital lender: pick models from the list, test one for equal treatment, and follow a vendor", async ({ page: p }) => {
   await signIn(p, USERS.inventory);
   const errors = watch(p);
+  // A lender without invoices starts at the models, with a short menu.
+  await p.waitForURL("**/models");
+  const tool = p.getByRole("link", { name: "Bank matching" });
+  await expect(p.getByRole("link", { name: "RBI gap tracker" }).first()).toBeVisible();
+  await expect(tool).toHaveCount(0);
+  await button(p, /^Account: /).click();
+  await button(p, "Show all tools").click();
+  await expect(tool).toBeVisible();
+  await button(p, /^Account: /).click();
+  await button(p, "Show only model risk").click();
+  await expect(tool).toHaveCount(0);
+
   await p.goto("/models/start");
   await p.getByLabel(/^Loan application score/).check();
   await p.getByLabel(/^Application fraud score/).check();
@@ -122,6 +134,27 @@ test("a digital lender: pick models from the list, test one for equal treatment,
   await saves(p, "Questions to send (Word)", /^questions-for-example-scores\.docx$/);
   await p.setViewportSize({ width: 390, height: 844 });
   expect(await tidy(p)).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});
+
+test("the public check: no account, one question at a time, and a result to copy", async ({ page: p, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const errors = watch(p, /font|Content Security Policy/i), calls: string[] = [];
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.goto("/rbi-model-risk-check.html");
+  p.on("request", (r) => calls.push(r.url()));
+  await button(p, "Start").click();
+  for (const x of ["11 to 50", "No", "Yes"]) await button(p, x).click();
+  // No vendors: the vendor questions are left out, so 13 of the 15 remain.
+  await expect(p.getByText("Question 4 of 16")).toBeVisible();
+  for (let i = 0; i < 13; i++) { await button(p, i % 2 ? "No" : "Yes").click(); }
+  await expect(p.getByRole("heading", { name: "7 of 13 are in place" })).toBeVisible();
+  await button(p, "Copy the result").click();
+  await expect(p.getByText("Copied. Paste it into an email.")).toBeVisible();
+  expect(await p.evaluate(() => navigator.clipboard.readText())).toMatch(/^RBI model risk check, [\s\S]*What to do first:\n1\. Name an owner/);
+  expect(await tidy(p)).toBeLessThanOrEqual(0);
+  // Answers stay in the page.
+  expect(calls.filter((u) => !u.includes("/fonts/"))).toEqual([]);
   expect(errors).toEqual([]);
 });
 
@@ -265,7 +298,7 @@ function codeFor(key: string, ahead = 0) {
 test("the sign-in code: turn it on, sign in with it, make it a rule, and get in without the phone", async ({ page: p, browser }) => {
   await signIn(p, USERS.code);
   await p.goto("/models/team");
-  await expect(p.getByRole("heading", { name: "Sign-in code: off" })).toBeVisible();
+  await expect(p.getByRole("heading", { name: "Sign-in code: off", exact: true })).toBeVisible();
   await p.locator("#sign-in-code").getByRole("button", { name: "Turn it on" }).click();
   await p.getByLabel(/^Your password/).fill(PASSWORD);
   await button(p, "Continue").click();
@@ -281,7 +314,7 @@ test("the sign-in code: turn it on, sign in with it, make it a rule, and get in 
   expect(await tidy(p)).toBeLessThanOrEqual(0);
   await saves(p, "Download them", /^halvor-recovery-codes\.txt$/);
   await button(p, "I have kept them").click();
-  await expect(p.getByRole("heading", { name: "Sign-in code: on" })).toBeVisible();
+  await expect(p.getByRole("heading", { name: "Sign-in code: on", exact: true })).toBeVisible();
   await expect(p.getByText("10 recovery codes left.")).toBeVisible();
   await p.locator("section", { hasText: "Everyone needs a sign-in code" }).getByRole("button", { name: "Turn it on" }).click();
   await expect(p.getByRole("heading", { name: "Everyone needs a sign-in code: on" })).toBeVisible();
@@ -339,5 +372,5 @@ test("the sign-in code: turn it on, sign in with it, make it a rule, and get in 
   await lost.getByLabel(/^Your password/).last().fill(PASSWORD);
   await lost.getByLabel(/^Code from the app/).fill(recovery[1]);
   await lost.locator("#sign-in-code form").getByRole("button", { name: "Turn it off" }).click();
-  await expect(lost.getByRole("heading", { name: "Sign-in code: off" })).toBeVisible();
+  await expect(lost.getByRole("heading", { name: "Sign-in code: off", exact: true })).toBeVisible();
 });
