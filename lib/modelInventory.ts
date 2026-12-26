@@ -156,6 +156,9 @@ export type ImportPreview = {
 export type OwnSheet = { sheet: string; row: number; lines: number; columns: { col: number; heading: string; sample: string[] }[]; map: Partial<Record<FieldKey, number>> };
 export type ColumnChoice = Pick<OwnSheet, "sheet" | "row" | "map">;
 export type ReplyPreview = { changes: { key: string; paragraph: string; ask: string; set: { owner?: string; due_on?: string; response?: string } }[]; notes: string[]; fingerprint: string };
+/** One line of what the AI finder saw. `model_id`: already on the list. `removed_before`: someone deleted it from the list. */
+export type FoundAi = { id: string; name: string; type: string | null; service: string; system: string | null; sure: "Likely" | "Possible"; why: string; models: string[]; evidence: { where: string; what: string }[]; more: number; model_id: string | null; removed_before: boolean };
+export type Found = { made_on: string | null; found: FoundAi[]; looked_at: { folders: string[]; files: number; logs: number; not_read: number }; problems: string[]; cannot: string[] };
 
 const API = "/api/model-inventory";
 const send = <T,>(method: string, path: string, body: unknown) => request<T>(`${API}${path}`, { method, body: JSON.stringify(body) });
@@ -268,6 +271,9 @@ export const modelsApi = {
     if (fingerprint) form.append("fingerprint", fingerprint);
     return readJson(await authenticatedFetch(`${API}/import${fingerprint ? "?apply=1" : ""}`, { method: "POST", body: form }));
   },
+  downloadFinder: () => download(`${API}/finder/script`, "GET", "ai_finder.py"),
+  readFound: (file: File) => sendFound<Found>(file),
+  addFound: (file: File, picks: string[]) => sendFound<{ added: number; already: number }>(file, picks),
   downloadPaper: (id: string) => download(`${API}/models/${id}/paper`, "POST", "approval-paper.pdf"),
   downloadDocument: (id: string) => download(`${API}/models/${id}/document`, "POST", "model-document.docx"),
   downloadEvidence: () => download(`${API}/evidence`, "POST", "rbi-evidence.pdf"),
@@ -283,6 +289,13 @@ async function upload<T>(path: string, file: File, fields: Record<string, string
   form.append("file", file);
   for (const [k, v] of Object.entries(fields)) form.append(k, v);
   return readJson<T>(await authenticatedFetch(`${API}${path}`, { method: "POST", body: form }), 20);
+}
+
+async function sendFound<T>(file: File, picks?: string[]): Promise<T> {
+  const form = new FormData();
+  form.append("file", file);
+  if (picks) form.append("picks", JSON.stringify(picks));
+  return readJson<T>(await authenticatedFetch(`${API}/finder`, { method: "POST", body: form }));
 }
 
 async function readJson<T>(res: Response, limitMb = 5): Promise<T> {

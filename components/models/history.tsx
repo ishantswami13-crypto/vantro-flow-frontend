@@ -14,7 +14,7 @@ type EventDetail = {
   changes?: Record<string, [unknown, unknown]>; now?: { score?: number; tier?: string; url?: string; fallback_url?: string | null } | null; was?: { score?: number; tier?: string; url?: string } | null;
   did?: string; points?: [string, number | null, number][]; by?: string; result?: string; tested_on?: string; file?: string; new_key?: boolean;
   on?: string; to?: string; finished_on?: string; outcome?: string; findings?: number; title?: string; severity?: string; source?: string; why?: string; fields?: Record<string, [unknown, unknown]>;
-  step?: string; size?: string; what?: string; label?: string; state?: string; attribute?: string; other?: string; accepted?: boolean; made_by?: string; found?: number; section?: string; model?: string; from_draft?: boolean;
+  step?: string; size?: string; what?: string; label?: string; state?: string; attribute?: string; other?: string; accepted?: boolean; made_by?: string; found?: number; from?: string; found_on?: string | null; sure?: string; evidence?: { where: string; what: string }[]; more?: number; section?: string; model?: string; from_draft?: boolean;
 };
 
 function lines(d: Detail): Line[] {
@@ -37,7 +37,7 @@ function lines(d: Detail): Line[] {
     const x = e.detail as EventDetail;
     const at = { at: e.created_at, who: e.account_email };
     switch (e.kind) {
-      case "added": return { ...at, text: "Added to the inventory." };
+      case "added": return x.from === "AI finder" ? { ...at, text: `Added from the AI finder${x.found_on ? `, which ran on ${day(x.found_on)}` : ""}. It was marked ${x.sure?.toLowerCase()}.`, extra: `${x.why} ${(x.evidence || []).map((e) => `${e.where}, ${e.what}`).join("; ")}${x.more ? `; and ${x.more} more` : ""}` } : { ...at, text: "Added to the inventory." };
       case "scored": return { ...at, text: `${x.by} scored it ${x.now?.score}, which gives ${x.now?.tier}.${x.was ? ` It was ${x.was.score}, ${x.was.tier}.` : ""}`, changes: x.was ? x.points?.map(([label, a, z]) => ({ label, from: String(a), to: String(z) })) : undefined };
       case "switch_test": return { ...at, text: `Switch-off test recorded: ${x.result}, ${day(x.tested_on)}.` };
       case "imported": return { ...at, text: x.changes ? `Updated from ${x.file}.` : `Imported from ${x.file}.`, changes: changes(x.changes) };

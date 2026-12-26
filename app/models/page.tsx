@@ -47,6 +47,7 @@ function Inventory() {
   const actions = d && d.models.length > 0 && (
     <>
       <DownloadButton what="report" onError={setErr}>Board report (PDF)</DownloadButton>
+      <Link href="/models/finder" className="sp-btn">Find AI</Link>
       <Link href="/models/import" className="sp-btn">Import</Link>
       <Link href="/models/new" className="sp-go">Add a model</Link>
     </>
@@ -70,6 +71,7 @@ function Inventory() {
           <p className="mi-soft" style={{ marginTop: 6 }}>Not sure where you stand? <Link href="/models/readiness" className="sp-link">Take the readiness check</Link>. Were you given a code? <Link href="/models/team" className="sp-link">Join your team</Link>.</p>
           <div className="mi-buttons" style={{ marginTop: 12 }}><DemoButton>See it filled in, with a made-up lender</DemoButton></div>
           <div className="mi-item mi-row"><div style={{ maxWidth: 560 }}><h3 className="mi-h2" style={{ fontSize: 14 }}>Quickest: pick from a list</h3><p className="mi-soft">Twenty models that digital lenders often use. Tick yours, and they are on your list as drafts to confirm.</p></div><Link href="/models/start" className="sp-go">Pick your models</Link></div>
+          <div className="mi-item mi-row"><div style={{ maxWidth: 560 }}><h3 className="mi-h2" style={{ fontSize: 14 }}>Look for AI in your code and logs</h3><p className="mi-soft">Your IT team runs a small script inside your own network. You choose what goes on the list.</p></div><Link href="/models/finder" className="sp-btn">Find AI</Link></div>
           <div className="mi-start">
             <div><h3 className="mi-h2" style={{ fontSize: 14 }}>Fill in the workbook</h3><p className="mi-soft">Send it to the teams that own the models. It works in Excel, offline.</p><DownloadButton what="template" onError={setErr}>Download the template</DownloadButton></div>
             <div><h3 className="mi-h2" style={{ fontSize: 14 }}>Import what you have</h3><p className="mi-soft">A filled-in template, or a CSV. You see every change before it is saved.</p><Link href="/models/import" className="sp-btn">Import a file</Link></div>
