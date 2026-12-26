@@ -58,7 +58,7 @@ test("the made-up lender: every tour stop and every tab opens, on a laptop and o
   }
   for (const width of [1440, 390]) {
     await p.setViewportSize({ width, height: 900 });
-    for (const path of ["/models", "/models/waiting", "/models/reviews", "/models/vendors", "/models/start", "/models/points", "/models/drills", "/models/compare", "/models/gaps", "/models/readiness", "/models/full-review", "/models/team", "/models/settings", "/models/licence"]) {
+    for (const path of ["/models", "/models/waiting", "/models/reviews", "/models/vendors", "/models/start", "/models/in-use", "/models/scoring", "/models/points", "/models/drills", "/models/compare", "/models/gaps", "/models/readiness", "/models/full-review", "/models/team", "/models/settings", "/models/licence"]) {
       await p.goto(path);
       await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(p.getByText("Loading…")).toHaveCount(0);
@@ -283,11 +283,11 @@ test("a paid review: proposal, plan, documents, interview, tests and judgements"
   // The lender's own list, with its own headings.
   await p.goto("/models/import");
   await p.waitForLoadState("networkidle"); // a file chosen before the page is ready is lost
-  const list = "Sr,Name of the model,Stage,Built by,Responsible team\n1,Loan approval score,Active,Inhouse,Credit risk\n2,Old scorecard,Retired,Inhouse,Credit risk\n";
+  const list = "Sr,Name of the model,Stage,Built by,Desk\n1,Loan approval score,Active,Inhouse,Credit risk\n2,Old scorecard,Retired,Inhouse,Credit risk\n";
   await p.locator('input[type="file"]').setInputFiles({ name: "our models.csv", mimeType: "text/csv", buffer: Buffer.from(list) });
   await expect(p.getByLabel(/^Name of the model/)).toHaveValue("name");
-  await expect(p.getByLabel(/^Responsible team/)).toHaveValue("");
-  await p.getByLabel(/^Responsible team/).selectOption("owner");
+  await expect(p.getByLabel(/^Desk/)).toHaveValue("");
+  await p.getByLabel(/^Desk/).selectOption("owner");
   await button(p, "Check the result").click();
   await expect(p.getByText('"Active" in Status was read as Live (1 row).')).toBeVisible();
   await button(p, "Save these changes").click();
@@ -791,5 +791,84 @@ test("what to do first, one page for the CEO, a score file with codes in it, and
   await expect(p.getByText(/^A bad loan here means: 90 days late/)).toBeVisible();
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace(".png", "-word.png"), fullPage: true });
   await saves(p, "Download (Word)", /^validation-report-.*\.docx$/);
+  expect(errors).toEqual([]);
+});
+
+test("many at once: what already runs, the scores, and one owner for every requirement", async ({ page: p }) => {
+  await signIn(p, USERS.many);
+  const errors = watch(p);
+  await p.goto("/models/start");
+  for (const name of [/^Loan application score/, /^Application fraud score/, /^Credit policy rules/]) await p.getByLabel(name).check();
+  await button(p, "Add to the inventory").click();
+  await p.getByRole("link", { name: "Say which already run" }).click();
+  await expect(p.getByRole("heading", { name: "3 entries to answer" })).toBeVisible();
+  await p.getByRole("group", { name: "Application fraud score: is it in use" }).getByRole("button", { name: "Not yet" }).click();
+  await button(p, "The rest all run today").click();
+  const loan = p.getByRole("listitem").filter({ hasText: "Loan application score" });
+  await loan.getByLabel("In use since").fill("2025-04-01");
+  await loan.getByLabel("Owner").fill("Example owner");
+  await p.getByLabel(/^Your name/).fill("Example analyst");
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace(".png", "-in-use.png"), fullPage: true });
+  await button(p, "Save 3 answers").click();
+  await expect(p.getByText("2 entries now show as live, 1 entry is not in use.")).toBeVisible();
+
+  await p.getByRole("link", { name: "Score the models" }).click();
+  for (let i = 1; i <= 11; i++) {
+    await expect(p.getByText(new RegExp(`^Question ${i} of 11`))).toBeVisible();
+    await p.getByRole("group", { name: /: Loan application score$/ }).getByRole("button").nth(2).click();
+    await p.getByRole("button", { name: /^The rest are 1, / }).click();
+    if (i === 3) {
+      if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace(".png", "-scoring.png"), fullPage: true });
+      // A reload keeps what was chosen.
+      await p.reload();
+      await expect(p.getByRole("group", { name: /: Loan application score$/ }).getByRole("button").nth(2)).toHaveAttribute("aria-pressed", "true");
+      for (let k = 1; k < 3; k++) await button(p, "Next question").click();
+    }
+    await button(p, i === 11 ? "See the result" : "Next question").click();
+  }
+  await expect(p.getByText("100 of 100")).toBeVisible();
+  await button(p, "Save 2 scores").click();
+  await expect(p.getByText(/^2 models scored\. Nothing is left to score\./)).toBeVisible();
+
+  // Each point to fix opens the place that fixes it.
+  await p.goto("/models");
+  await p.getByRole("link", { name: /^Loan application score/ }).click();
+  const fix = (name: string) => p.getByRole("complementary").getByRole("button", { name, exact: true });
+  await fix("No fallback").click();
+  await expect(p.getByLabel("What happens when it is switched off")).toBeFocused();
+  await button(p, "Cancel").click();
+  await fix("Tier not approved by the risk team").click();
+  await expect(p.getByLabel("Who is deciding")).toBeVisible();
+
+  // A finding is made softer only with a name and a reason.
+  await p.getByRole("navigation", { name: "This model" }).getByRole("button", { name: /^Validation/ }).click();
+  await button(p, "Raise a finding").click();
+  await p.getByLabel(/^What is wrong/).fill("Income is not checked");
+  await p.getByLabel(/^Where it came from/).selectOption("Audit");
+  await p.getByLabel(/^Severity/).selectOption("High");
+  await p.getByLabel(/^Raised by/).fill("Internal audit");
+  await button(p, "Raise it").click();
+  await button(p, "Edit").click();
+  await expect(p.getByLabel(/^Why it is less serious/)).toHaveCount(0);
+  await p.getByLabel(/^Severity/).selectOption("Low");
+  await expect(button(p, "Save")).toBeDisabled();
+  await p.getByLabel(/^Why it is less serious/).fill("Only forty loans are touched");
+  await button(p, "Save").click();
+  await expect(button(p, "Save")).toHaveCount(0);
+
+  await p.goto("/models/gaps");
+  await button(p, "Set one owner and date for all without one").click();
+  const all = p.getByRole("region", { name: "One owner and date" });
+  await all.getByLabel(/^Owner/).fill("Example owner");
+  await all.getByLabel(/^Due date/).fill("2031-03-31");
+  await button(p, "Set them").click();
+  await expect(p.getByRole("button", { name: /^No owner 0$/ })).toBeVisible();
+
+  await p.goto("/models/settings");
+  await expect(p.getByText("Nobody has confirmed these numbers yet.")).toBeVisible();
+  await button(p, "Save settings").click();
+  await expect(p.getByText("Nobody has confirmed these numbers yet.")).toHaveCount(0);
+  await p.goto("/models/compare");
+  await expect(p.getByRole("row", { name: /^In numbers/ })).toHaveCSS("text-decoration-line", "none");
   expect(errors).toEqual([]);
 });

@@ -68,7 +68,7 @@ export default function ImportPage() {
           <h2 className="mi-h2">Import saved</h2>
           <p className="mi-text" style={{ marginTop: 6 }}>{parts.join(", ") || "Nothing needed changing"}.{p.missing.length > 0 && ` ${count(p.missing.length, "model")} in your inventory ${p.missing.length === 1 ? "was" : "were"} not in this file. Nothing happened to ${p.missing.length === 1 ? "it" : "them"}.`}</p>
           <p className="mi-soft" style={{ marginTop: 6 }}>The receipt lists every value that was added, changed or left out, and why. It is kept with the fingerprint of your file.</p>
-          <div className="mi-buttons"><Link href="/models" className="sp-go">Open the inventory</Link>{p.import_id && <Receipt id={p.import_id} onError={setErr} />}<button type="button" className="sp-btn" onClick={() => { setP(null); setFile(null); setRows([]); }}>Import another file</button></div>
+          <div className="mi-buttons"><Link href="/models" className="sp-go">Open the inventory</Link><Link href="/models/in-use" className="sp-btn">Say what already runs</Link>{p.import_id && <Receipt id={p.import_id} onError={setErr} />}<button type="button" className="sp-btn" onClick={() => { setP(null); setFile(null); setRows([]); }}>Import another file</button></div>
         </section>
       )}
 
@@ -123,7 +123,7 @@ export default function ImportPage() {
                   <span className="min-w-0">
                     <span className="mi-name">{r.name}</span>
                     <span className="mi-soft">{[r.model_ref, r.sheet || "", r.scored ? "risk score" : "", r.claimed ? `${r.claimed} in your own list` : "", r.approval ? `${r.approval} tier approved in the workbook` : "", r.waits ? "live in the file, waits for an Approver" : ""].filter(Boolean).join(" · ")}</span>
-                    {r.action === "update" && r.changed.map((k) => { const [was, will] = r.was?.[k] || [null, null]; return <span key={k} className="mi-soft" style={{ display: "block", overflowWrap: "anywhere" }}>{label(k)}{r.was?.[k] && <>: <span className="mi-was">{was || "Not set"}</span> → {will || "Not set"}</>}</span>; })}
+                    {r.action === "update" && r.changed.map((k) => { const [was, will] = r.was?.[k] || [null, null]; return <span key={k} className="mi-soft" style={{ display: "block", overflowWrap: "anywhere" }}>{label(k)}{r.was?.[k] && <>: <span className="mi-old">{was || "Not set"}</span> → {will || "Not set"}</>}</span>; })}
                     {r.warnings.map((w) => <span key={w} className="mi-soft mi-bad" style={{ display: "block" }}>{w}</span>)}
                   </span>
                   <span className={r.action === "same" ? "mi-soft" : "mi-check"}>{ACTION[r.action]}</span>

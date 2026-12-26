@@ -93,14 +93,18 @@ export type QuickField = { key: string; label: string; type?: "text" | "long" | 
 export function QuickForm({ fields, start = {}, submit, busyText = "Saving…", onSubmit, onCancel, ready = true, onChange, children }: {
   fields: QuickField[]; start?: Record<string, string>; submit: string; busyText?: string; onSubmit: (v: Record<string, string>) => Promise<void>; onCancel: () => void; ready?: boolean; /** What is in the fields after each change. */ onChange?: (v: Record<string, string>) => void; children?: React.ReactNode;
 }) {
-  const [v, setV] = useState<Record<string, string>>(() => Object.fromEntries(fields.map((f) => [f.key, start[f.key] || (startsAsMe(f.label) ? lastName() : "")])));
+  const first = (f: QuickField) => start[f.key] || (startsAsMe(f.label) ? lastName() : "");
+  const [v, setV] = useState<Record<string, string>>(() => Object.fromEntries(fields.map((f) => [f.key, first(f)])));
+  // A field can join later, when an answer asks for it.
+  const at = (f: QuickField) => v[f.key] ?? first(f);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const whole = fields.every((f) => !f.required || v[f.key].trim());
+  const whole = fields.every((f) => !f.required || at(f).trim());
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true); setErr(null);
-    try { await onSubmit(v); keepName(v[fields.find((f) => isMine(f.label))?.key || ""]); } catch (x) { setErr((x as Error).message); setBusy(false); }
+    const mine = fields.find((f) => isMine(f.label));
+    try { await onSubmit({ ...v, ...Object.fromEntries(fields.map((f) => [f.key, at(f)])) }); keepName(mine && at(mine)); } catch (x) { setErr((x as Error).message); setBusy(false); }
   };
   return (
     <form onSubmit={save} className="mi-decide">
@@ -109,9 +113,9 @@ export function QuickForm({ fields, start = {}, submit, busyText = "Saving…", 
           <Labelled key={f.key} label={f.label} required={f.required} hint={f.hint} wide={f.wide}>
             {(id) => {
               const put = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => { const next = { ...v, [f.key]: e.target.value }; setV(next); onChange?.(next); };
-              if (f.type === "choice") return <select id={id} value={v[f.key]} onChange={put}><option value="">Choose</option>{f.options!.map((o) => <option key={o} value={o}>{o}</option>)}</select>;
-              if (f.type === "long") return <textarea id={id} rows={f.rows || 2} value={v[f.key]} maxLength={f.length || 4000} onChange={put} />;
-              return <input id={id} type={f.type || "text"} autoComplete={f.code ? "one-time-code" : f.type === "password" ? "current-password" : undefined} max={f.max} maxLength={f.type === "date" ? undefined : f.length || 300} value={v[f.key]} onChange={put} />;
+              if (f.type === "choice") return <select id={id} value={at(f)} onChange={put}><option value="">Choose</option>{f.options!.map((o) => <option key={o} value={o}>{o}</option>)}</select>;
+              if (f.type === "long") return <textarea id={id} rows={f.rows || 2} value={at(f)} maxLength={f.length || 4000} onChange={put} />;
+              return <input id={id} type={f.type || "text"} autoComplete={f.code ? "one-time-code" : f.type === "password" ? "current-password" : undefined} max={f.max} list={f.key === "owner" ? "mi-people" : undefined} maxLength={f.type === "date" ? undefined : f.length || 300} value={at(f)} onChange={put} />;
             }}
           </Labelled>
         ))}
@@ -162,12 +166,13 @@ export function SwitchTestForm({ id: modelId, today, onSaved, onCancel }: { id: 
 export const NO_SCORE: QuickField = { key: "no_score", label: "Codes that mean no score", length: 100, hint: "For example: -1, 0. Rows with these are left out and counted. Leave it empty if every number is a score." };
 export const BAD_MEANS: QuickField = { key: "bad_means", label: "What counts as a bad loan", hint: "For example: 90 days late within 12 months. It is printed with the result." };
 
-/** Runs an upload. When Halvor finds numbers that look like codes, a person can say that they are real scores. */
+/** Runs an upload. When Halvor doubts the numbers, a person can say that they are right. */
+const DOUBTS: Record<string, { field: string; say: string }> = { ODD_SCORES: { field: "real_scores", say: "These numbers are real scores. Count them." }, GUESSING: { field: "sure", say: "The column and the direction are right. Save it as it is." } };
 export function useRealScores() {
-  const [asked, setAsked] = useState(false), [real, setReal] = useState(false);
+  const [asked, setAsked] = useState<string[]>([]), [yes, setYes] = useState<string[]>([]);
   const run = async (fn: (extra: Record<string, string>) => Promise<void>) => {
-    try { await fn(real ? { real_scores: "true" } : {}); } catch (x) { if ((x as { code?: string }).code === "ODD_SCORES") setAsked(true); throw x; }
+    try { await fn(Object.fromEntries(yes.map((k) => [DOUBTS[k].field, "true"]))); } catch (x) { const k = (x as { code?: string }).code || ""; if (k in DOUBTS && !asked.includes(k)) setAsked([...asked, k]); throw x; }
   };
-  const ask = asked && <div className="mi-ticks" style={{ marginTop: 14 }}><label><input type="checkbox" checked={real} onChange={(e) => setReal(e.target.checked)} /><span>These numbers are real scores. Count them.</span></label></div>;
+  const ask = asked.length > 0 && <div className="mi-ticks" style={{ marginTop: 14 }}>{asked.map((k) => <label key={k}><input type="checkbox" checked={yes.includes(k)} onChange={(e) => setYes(e.target.checked ? [...yes, k] : yes.filter((x) => x !== k))} /><span>{DOUBTS[k].say}</span></label>)}</div>;
   return { run, ask };
 }

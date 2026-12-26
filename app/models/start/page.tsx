@@ -39,8 +39,8 @@ export default function StartPage() {
       {done !== null && (
         <section className="mi-card" role="status" style={{ maxWidth: 860 }}>
           <h2 className="mi-h2">{count(done, "model")} added</h2>
-          <p className="mi-text" style={{ marginTop: 8 }}>Each one is marked &quot;To confirm&quot;. Next, open a model, set its status, decide if it is a model or a rule, and score its risk.</p>
-          <div className="mi-buttons"><Link href="/models" className="sp-go">See the inventory</Link><Link href="/models/new" className="sp-btn">Add one that was not listed</Link></div>
+          <p className="mi-text" style={{ marginTop: 8 }}>Each one is marked &quot;To confirm&quot;. Next, say which of them already run. Then score them, several at once.</p>
+          <div className="mi-buttons"><Link href="/models/in-use" className="sp-go">Say which already run</Link><Link href="/models" className="sp-btn">See the inventory</Link><Link href="/models/new" className="sp-btn">Add one that was not listed</Link></div>
         </section>
       )}
       {access && !can(access, "Editor") && <NeedsLevel access={access} need="Editor" what="add models" />}

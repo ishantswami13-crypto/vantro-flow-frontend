@@ -4,7 +4,7 @@
 // before and after each change. The server only ever adds lines.
 
 import { useState } from "react";
-import { CHECK_WORD, FAIR_WORD, OVERRIDE_WORD, SECOND_WORD, count, day, stamp, type CheckState, type ClaimKey, type Detail, type Factor } from "@/lib/modelInventory";
+import { checkWord, FAIR_WORD, OVERRIDE_WORD, SECOND_WORD, count, day, stamp, type CheckState, type ClaimKey, type Detail, type Factor } from "@/lib/modelInventory";
 
 const FINDING_LABEL: Record<string, string> = { title: "Finding", severity: "Severity", detail: "Details", owner: "Owner", due_on: "Due" };
 const CLAIM_WORD: Record<ClaimKey, string> = { contract: "the clauses of the vendor contract", notice: "what customers are told", fallback: "what takes over when it is off", agent: "what this agent may do", reasons: "the reasons for a refusal" };
@@ -15,7 +15,7 @@ type Line = { at: string; who: string | null; text: string; extra?: string; chan
 type EventDetail = {
   changes?: Record<string, [unknown, unknown]>; now?: { score?: number; tier?: string; url?: string; fallback_url?: string | null } | null; was?: { score?: number; tier?: string; url?: string } | null;
   did?: string; points?: [string, number | null, number][]; by?: string; result?: string; tested_on?: string; file?: string; new_key?: boolean;
-  on?: string; to?: string; finished_on?: string; outcome?: string; findings?: number; runs?: unknown[]; title?: string; severity?: string; source?: string; why?: string; fields?: Record<string, [unknown, unknown]>;
+  on?: string; to?: string; finished_on?: string; outcome?: string; findings?: number; runs?: unknown[]; title?: string; severity?: string; source?: string; why?: string; fields?: Record<string, [unknown, unknown]>; softer?: boolean; gini?: number | null;
   controls?: string | null; committee?: string | null; committee_on?: string | null; same_person?: string[];
   from?: string; handed?: { kind: string; title: string; to: string }[];
   gap_key?: string; claim?: string; suggested?: string; chosen?: string; ends_on?: string | null; open?: string[];
@@ -51,10 +51,10 @@ function lines(d: Detail): Line[] {
       case "validated": return { ...at, text: `${x.by} finished a validation on ${day(x.on)}: ${x.outcome}${x.findings ? `, with ${count(x.findings, "finding")}` : ""}${x.runs?.length ? `${x.findings ? " and" : ", with"} ${count(x.runs.length, "test run")}` : ""}.`, changes: changes(x.changes) };
       case "reported": return { ...at, text: `The validation of ${day(x.finished_on)} was reported to ${x.to} on ${day(x.on)}.` };
       case "finding": return { ...at, text: `${x.by} raised a finding, ${x.severity}: ${x.title}`, extra: `From: ${x.source}` };
-      case "finding_edited": return { ...at, text: `Finding edited: ${x.title}`, changes: Object.entries(x.fields || {}).map(([k, [a, z]]) => ({ label: FINDING_LABEL[k] || k, from: k === "due_on" ? day(a as string) || "not set" : show("", a), to: k === "due_on" ? day(z as string) || "not set" : show("", z) })) };
+      case "finding_edited": return { ...at, text: x.softer ? `${x.by} made a finding less serious, or gave it more time: ${x.title}` : `Finding edited: ${x.title}`, extra: x.why ? `Why: ${x.why}` : undefined, changes: Object.entries(x.fields || {}).map(([k, [a, z]]) => ({ label: FINDING_LABEL[k] || k, from: k === "due_on" ? day(a as string) || "not set" : show("", a), to: k === "due_on" ? day(z as string) || "not set" : show("", z) })) };
       case "finding_status": return { ...at, text: `${x.by} ${String(x.now) === "Open" ? "opened a finding again" : String(x.now) === "Fixed" ? "closed a finding as fixed" : "accepted the risk of a finding"}: ${x.title}`, extra: `Why: ${x.why}` };
       case "change": return { ...at, text: `${x.by} ${CHANGE_STEP[x.step!] || x.step} a ${x.size === "Big" ? "big" : "small"} change: ${x.what}`, extra: x.why ? `Why: ${x.why}` : undefined, changes: changes(x.changes) };
-      case "check": return { ...at, text: `${x.by} ran a performance check, "${x.label}": ${CHECK_WORD[x.state as CheckState].toLowerCase()}.` };
+      case "check": return { ...at, text: `${x.by} ran a performance check, "${x.label}": ${checkWord(x.state as CheckState, x.gini === undefined ? 0 : x.gini).toLowerCase()}.` };
       case "fairness": return { ...at, text: `${x.by} compared approvals by ${x.attribute?.toLowerCase()}, "${x.label}": ${FAIR_WORD[x.state as CheckState].toLowerCase()}.` };
       case "challenge": return { ...at, text: `${x.by} compared it with a second score, ${x.other}, "${x.label}": ${SECOND_WORD[x.state as CheckState].toLowerCase()}.` };
       case "overrides": return { ...at, text: `${x.by} counted the decisions against it, "${x.label}": ${OVERRIDE_WORD[x.state as CheckState].toLowerCase()}.` };

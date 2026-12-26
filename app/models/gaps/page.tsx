@@ -7,10 +7,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { DownloadButton, ErrorLine, Labelled, LoadProblem, ModelsShell, groupBy } from "@/components/models/ui";
+import { QuickForm } from "@/components/models/forms";
+import { DownloadButton, ErrorLine, Labelled, LoadProblem, ModelsShell, SavedNames, groupBy } from "@/components/models/ui";
 import { BehindGap } from "@/components/models/proof";
 import { arrive, partInAddress } from "@/lib/arrive";
-import { count, day, modelsApi, type Gap, type InspectorGroup } from "@/lib/modelInventory";
+import { can, count, day, modelsApi, type Gap, type GapTotals, type InspectorGroup } from "@/lib/modelInventory";
 
 // The server's own answer, the same one that the evidence report prints.
 const open = (g: Gap) => g.state === "Open";
@@ -43,13 +44,15 @@ export default function GapsPage() {
     <ModelsShell title="RBI check" actions={<><DownloadButton what="report" onError={setErr}>Board report (PDF)</DownloadButton><DownloadButton what="evidence" primary onError={setErr}>RBI evidence report (PDF)</DownloadButton></>}
       note={<>Each requirement in the RBI guidance of 3 December 2026, in our words, with its paragraph. {d && <a href={d.rbi.url} target="_blank" rel="noopener noreferrer" className="sp-link" style={{ fontSize: "inherit" }}>Read the original</a>}</>}>
       <ErrorLine>{err}</ErrorLine>
+      <SavedNames />
       {q.isLoading && <p className="mi-soft" role="status">Loading…</p>}
       {q.isError && <LoadProblem error={q.error} retry={() => q.refetch()} />}
       {d && (
         <>
           <p className="mi-text">{d.totals.total - d.totals.open} of {d.totals.total} answered: {d.totals.shown} proved by what is on record, {d.totals.written} only in your team’s own words{d.totals.notApplicable ? `, ${d.totals.notApplicable} not applicable` : ""}. {d.totals.open} still open{d.totals.overdue ? <>, <span className="mi-bad">{d.totals.overdue} overdue</span></> : ""}{d.totals.noOwner ? `, ${d.totals.noOwner} with no owner` : ""}. The guidance gives no start date, so the due dates are yours to set.</p>
           <div className="mi-pills" role="group" aria-label="Show">{VIEWS.filter((x) => x.key !== "clash" || d.totals.clashes > 0).map((x) => <button data-leaves key={x.key} type="button" aria-pressed={view === x.key} onClick={() => { setView(x.key); setEditing(null); }}>{x.label} {d.gaps.filter((g) => x.keep(g, d.today)).length}</button>)}</div>
-          {d.unconfirmed > 0 && <p className="mi-text"><span className="mi-bad">{count(d.unconfirmed, "entry is", "entries are")} not confirmed as live or not.</span> The lines about live models leave {d.unconfirmed === 1 ? "it" : "them"} out. <Link href={`/models?${new URLSearchParams({ status: "To confirm" })}`} className="sp-link" style={{ fontSize: "inherit" }}>Say which are in use</Link></p>}
+          {d.unconfirmed > 0 && <p className="mi-text"><span className="mi-bad">{count(d.unconfirmed, "entry is", "entries are")} not confirmed as live or not.</span> The lines about live models leave {d.unconfirmed === 1 ? "it" : "them"} out. <Link href="/models/in-use" className="sp-link" style={{ fontSize: "inherit" }}>Say which are in use</Link></p>}
+          {can(d.access, "Editor") && (d.totals.noOwner > 0 || d.totals.noDueDate > 0) && <Assign totals={d.totals} />}
           <Inspector groups={d.inspector} />
           {groupBy(shown, (g) => g.area).map(([area, gaps]) => (
             <section key={area} aria-label={area}>
@@ -62,6 +65,20 @@ export default function GapsPage() {
         </>
       )}
     </ModelsShell>
+  );
+}
+
+/** One owner and one date for every open requirement that has none. */
+function Assign({ totals }: { totals: GapTotals }) {
+  const qc = useQueryClient();
+  const [on, setOn] = useState(false);
+  if (!on) return <div><button type="button" className="sp-btn" onClick={() => setOn(true)}>Set one owner and date for all without one</button></div>;
+  return (
+    <section className="mi-card" style={{ maxWidth: 860 }} aria-label="One owner and date">
+      <p className="mi-text">{totals.noOwner} open {totals.noOwner === 1 ? "requirement has" : "requirements have"} no owner, and {totals.noDueDate} no date. What somebody filled in already stays as it is. You can change each one afterwards.</p>
+      <QuickForm submit="Set them" onCancel={() => setOn(false)} fields={[{ key: "owner", label: "Owner" }, { key: "due_on", label: "Due date", type: "date" }]}
+        onSubmit={async (b) => { await modelsApi.assignGaps({ owner: b.owner, due_on: b.due_on }); await qc.invalidateQueries({ queryKey: ["model-inventory-gaps"] }); qc.invalidateQueries({ queryKey: ["model-inventory"] }); setOn(false); }} />
+    </section>
   );
 }
 
@@ -122,7 +139,7 @@ function Edit({ g, statuses, done }: { g: Gap; statuses: string[]; done: () => v
       <div className="mi-form">
         <Labelled label="Status">{(id) => <select id={id} value={v.status} onChange={(e) => setV({ ...v, status: e.target.value })}>{statuses.map((s) => <option key={s}>{s}</option>)}</select>}</Labelled>
         <Labelled label="Due date">{(id) => <input id={id} type="date" value={v.due_on} onChange={(e) => setV({ ...v, due_on: e.target.value })} />}</Labelled>
-        <Labelled label="Owner">{(id) => <input id={id} value={v.owner} maxLength={300} onChange={(e) => setV({ ...v, owner: e.target.value })} />}</Labelled>
+        <Labelled label="Owner">{(id) => <input id={id} value={v.owner} list="mi-people" maxLength={300} onChange={(e) => setV({ ...v, owner: e.target.value })} />}</Labelled>
         <Labelled label={v.status === "Not applicable" ? "Why it does not apply" : "What is missing today"} wide>{(id) => <textarea id={id} rows={2} value={v.missing} maxLength={4000} onChange={(e) => setV({ ...v, missing: e.target.value })} />}</Labelled>
         <Labelled label="Where the evidence is" wide hint={need || undefined}>{(id) => <textarea id={id} rows={2} value={v.evidence} maxLength={4000} onChange={(e) => setV({ ...v, evidence: e.target.value })} />}</Labelled>
       </div>

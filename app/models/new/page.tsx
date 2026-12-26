@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { FormerMember } from "@/components/models/former";
 import { NeedsLevel } from "@/components/models/level";
 import { KindQuestions, emptyKind, signedKind, type KindDraft } from "@/components/models/kindcheck";
-import { ErrorLine, FieldInput, LoadProblem, ModelsShell } from "@/components/models/ui";
+import { ErrorLine, FieldInput, LoadProblem, ModelsShell, SavedNames } from "@/components/models/ui";
 import { can, modelsApi, useOverview, type FieldKey } from "@/lib/modelInventory";
 import { keepName } from "@/lib/myName";
 
@@ -47,6 +47,7 @@ export default function NewModelPage() {
       {q.data && !can(q.data.access, "Editor") && <NeedsLevel access={q.data.access} need="Editor" what="add a model" />}
       {q.data && !gone && can(q.data.access, "Editor") && (
         <form onSubmit={save} className="mi-card" style={{ maxWidth: 860 }}>
+          <SavedNames />
           <div className="mi-form">
             {FIRST.filter((k) => !kind || (k !== "kind" && k !== "kind_reason")).map((k) => { const f = q.data!.lists.fields.find((x) => x.key === k)!; return <FieldInput key={k} field={f} value={v[k] || ""} onChange={(x) => setV({ ...v, [k]: x })} />; })}
           </div>

@@ -207,7 +207,7 @@ export type Compared = {
   models: { id: string; model_ref: string; name: string; tier: string; kind: "New" | "Changed" | "Removed"; lines: { text: string; tone: "good" | "bad" | null }[] }[];
 };
 export type AsOf = { today: string; date: string; first: string | null; models: Model[] };
-export type Overview = { today: string; models: Model[]; summary: Summary; settings: Settings; defaults: Settings; ai: AiState; access: Access; /** In somebody else's inventory, by a code. */ member: boolean; demo: boolean; gapTotals: GapTotals; lists: Lists };
+export type Overview = { today: string; models: Model[]; summary: Summary; settings: Settings; /** False until somebody here saved them: they are only starting values. */ settings_saved: boolean; defaults: Settings; ai: AiState; access: Access; /** In somebody else's inventory, by a code. */ member: boolean; demo: boolean; gapTotals: GapTotals; lists: Lists };
 export type Detail = { model: Model & { life: Life }; settings: Settings; decisions: TierDecision[]; tests: SwitchTest[]; events: ModelEvent[]; switches: SwitchAction[]; gateway: Gateway; suggestions: Suggestion[]; two_people: boolean; ai: AiState; access: Access; lists: Lists; today: string; /** What would still be open if this model were live today. */ open_if_live: Record<string, string[]>; before_live: BeforeLive };
 /** A field a column can fill. The tier in the lender's own list is not a field of the record. */
 export type ImportField = Omit<Field, "key"> & { key: FieldKey | "claimed_tier" };
@@ -229,6 +229,8 @@ export type ColumnChoice = Pick<OwnSheet, "sheet" | "row" | "map"> & { words?: R
 export type MatchAsk = { match: OwnSheet[]; fields: ImportField[]; words: Record<string, Record<string, string>> };
 export type ImportCounts = { new: number; update: number; same: number; skipped: number; warnings: number; missing: number; gaps: number; tests: number };
 export type SavedImport = { id: string; file_name: string; sha256: string; counts: ImportCounts; account_email: string | null; created_at: string };
+/** Whether an entry already runs. Saying so approves nothing. */
+export type InUseRow = { id: string; answer: "yes" | "no" | "gone"; since?: string; validated?: string; owner?: string };
 export type ReplyPreview = { changes: { key: string; paragraph: string; ask: string; set: { owner?: string; due_on?: string; response?: string } }[]; notes: string[]; fingerprint: string };
 
 const API = "/api/model-inventory";
@@ -359,6 +361,9 @@ export const modelsApi = {
   downloadReview: (id: string, what: "progress" | "report" | "request" | "policy" | "interviews" | "points" | "slides") => download(`${API}/full-reviews/${id}/${what}`, "GET", { progress: "progress-note.docx", report: "readiness-review.pdf", request: "what-we-need-from-you.docx", policy: "model-risk-policy-draft.docx", interviews: "interview-questions.docx", points: "points-for-your-reply.xlsx", slides: "readiness-review-slides.pptx" }[what]),
   gaps: () => request<{ today: string; gaps: Gap[]; totals: GapTotals; inspector: InspectorGroup[]; unconfirmed: number; access: Access; statuses: string[]; rbi: Lists["rbi"] }>(`${API}/gaps`),
   updateGap: (key: string, body: Partial<Pick<Gap, "status" | "owner" | "due_on" | "missing" | "evidence">>) => send<{ gap: Gap; totals: GapTotals }>("PATCH", `/gaps/${key}`, body),
+  /** One owner and one date for every open requirement that has none. */
+  assignGaps: (body: { owner: string; due_on: string }) => send<{ changed: number }>("POST", "/gaps/assign", body),
+  sayInUse: (body: { done_by: string; rows: InUseRow[] }) => send<{ live: number; waits: number; other: number }>("POST", "/in-use", body),
   saveSettings: (s: Settings) => send<{ settings: Settings }>("PUT", "/settings", s),
   async importFile(file: File, o: { fingerprint?: string; columns?: ColumnChoice | "ask"; rows?: string[] } = {}): Promise<ImportPreview | MatchAsk> {
     const form = new FormData();
@@ -485,3 +490,13 @@ export const OVERRIDE_WORD: Record<CheckState, string> = { Reference: "", Within
 export const FAIR_WORD: Record<CheckState, string> = { Reference: "", Within: "No large gap", Watch: "A gap that could be chance", Over: "One group is approved much less often" };
 /** What the state of a performance check is called on screen. */
 export const CHECK_WORD: Record<CheckState, string> = { Reference: "Reference", Within: "Within its limits", Watch: "Watch", Over: "Outside its limits" };
+/** Without outcomes, nothing says whether the score tells good from bad. */
+export const checkWord = (state: CheckState, gini: number | null) => (state === "Within" && gini === null ? "Little shift. Ranking not tested" : CHECK_WORD[state]);
+/** Whether a field can apply, given the others. One that holds something always shows. */
+export function applies(key: FieldKey, v: Partial<Record<FieldKey, string | null>>): boolean {
+  if (v[key]) return true;
+  if (key === "vendor" || key === "vendor_contract") return v.source !== "In-house";
+  if (key === "customers_told") return v.customer_facing !== "No" && v.customer_facing !== "Not applicable";
+  if (key === "decommissioned_on") return v.status === "Decommissioned";
+  return true;
+}

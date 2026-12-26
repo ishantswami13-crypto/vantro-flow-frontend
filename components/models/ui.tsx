@@ -11,7 +11,7 @@ import { TwoStepCard } from "@/components/auth/TwoStepCard";
 import { DemoBar } from "@/components/models/demo";
 import { FormerMember } from "@/components/models/former";
 import { UnsavedGuard } from "@/components/models/unsaved";
-import { day, modelsApi, todayIST, useShortMenu, useWaitingCount, type AnyTier, type Field, type Model } from "@/lib/modelInventory";
+import { day, modelsApi, todayIST, useOverview, useShortMenu, useWaitingCount, type AnyTier, type Field, type Model } from "@/lib/modelInventory";
 import { arrive, partInAddress } from "@/lib/arrive";
 import { MODEL_SECTIONS, RBI_SECTIONS, modelSection } from "@/lib/navigation";
 import "@/app/models/models.css";
@@ -83,7 +83,6 @@ export function Labelled({ label, hint, required, wide, children }: { label: str
   );
 }
 
-/** One inventory field, drawn from the server's own list of fields. */
 /** A state's own holidays, picked one at a time. The server already leaves out weekends and the three national holidays. */
 export function DaysOff({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   const [next, setNext] = useState("");
@@ -98,6 +97,15 @@ export function DaysOff({ value, onChange }: { value: string[]; onChange: (v: st
   );
 }
 
+const SAVED: Partial<Record<Field["key"], string>> = { owner: "mi-people", developer: "mi-people", validator: "mi-people", approver: "mi-people", switch_off_by: "mi-people", vendor: "mi-vendors", business_area: "mi-areas" };
+/** Names already on record, offered while typing, so one person or vendor is not written in three ways. */
+export function SavedNames() {
+  const models = useOverview().data?.models || [];
+  const lists = { "mi-people": ["owner", "developer", "validator", "approver", "switch_off_by"], "mi-vendors": ["vendor"], "mi-areas": ["business_area"] } as const;
+  return <>{Object.entries(lists).map(([id, keys]) => <datalist key={id} id={id}>{[...new Set(models.flatMap((m) => keys.map((k) => m[k]).filter((x): x is string => !!x && x !== "Not public")))].sort().map((x) => <option key={x} value={x} />)}</datalist>)}</>;
+}
+
+/** One inventory field, drawn from the server's own list of fields. */
 export function FieldInput({ field, value, onChange, idPrefix = "mi-f-" }: { field: Field; value: string; onChange: (v: string) => void; idPrefix?: string }) {
   const id = `${idPrefix}${field.key}`;
   const common = { id, value, "aria-required": field.required || undefined };
@@ -112,7 +120,7 @@ export function FieldInput({ field, value, onChange, idPrefix = "mi-f-" }: { fie
       ) : field.type === "long" ? (
         <textarea {...common} rows={2} maxLength={field.max} onChange={(e) => onChange(e.target.value)} />
       ) : (
-        <input {...common} type={field.type === "date" ? "date" : "text"} max={field.past ? todayIST() : undefined} maxLength={field.type === "date" ? undefined : field.max} onChange={(e) => onChange(e.target.value)} />
+        <input {...common} type={field.type === "date" ? "date" : "text"} list={SAVED[field.key]} max={field.past ? todayIST() : undefined} maxLength={field.type === "date" ? undefined : field.max} onChange={(e) => onChange(e.target.value)} />
       )}
     </div>
   );

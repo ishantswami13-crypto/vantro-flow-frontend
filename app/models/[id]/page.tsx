@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ErrorLine, FieldInput, LoadProblem, ModelsShell, TierTag, groupBy } from "@/components/models/ui";
+import { ErrorLine, FieldInput, LoadProblem, ModelsShell, SavedNames, TierTag, groupBy } from "@/components/models/ui";
 import { DecideForm, Scorecard } from "@/components/models/forms";
 import { History } from "@/components/models/history";
 import { ChangesTab } from "@/components/models/changes";
@@ -20,13 +20,16 @@ import { FieldSuggestions, FindingSuggestions } from "@/components/models/sugges
 import { GoLive, ProofTab } from "@/components/models/proof";
 import { ModelOrRule } from "@/components/models/kindcheck";
 import { ValidationTab } from "@/components/models/validation";
+import { arrive } from "@/lib/arrive";
 import { SwitchOff, type Panel } from "@/components/models/switch";
-import { can, day, modelsApi, stamp, type Detail, type FieldKey, type Changed } from "@/lib/modelInventory";
+import { applies, can, day, modelsApi, stamp, type Detail, type FieldKey, type Changed } from "@/lib/modelInventory";
 
 const TABS = [["overview", "Overview"], ["validation", "Validation"], ["proof", "Proof"], ["changes", "Changes"], ["performance", "Performance"], ["fairness", "Fairness"], ["incidents", "Incidents"], ["switch", "Switch-off"], ["history", "History"]] as const;
 type Tab = (typeof TABS)[number][0];
-// Where each point to fix is put right. The rest are on the overview.
-const FIX_AT: [RegExp, Tab][] = [[/^Switch-off/, "switch"], [/^Incident/, "incidents"], [/^Change waiting/, "changes"], [/^Performance/, "performance"], [/^One group/, "fairness"], [/^(Finding|Validation|Not fit|Not validated)/, "validation"]];
+// Where each point to fix is put right: a tab, a field of the record, or a part of the overview.
+const FIX_AT: [RegExp, Tab][] = [[/^Switch-off/, "switch"], [/^Incident/, "incidents"], [/^Change waiting/, "changes"], [/^Performance/, "performance"], [/^One group/, "fairness"], [/^(Finding|Validation (missing|overdue|not reported)|Not fit|Not validated|This version)/, "validation"]];
+const FIELD_AT: Record<string, FieldKey> = { "Validator is not independent": "validator", "Validation date is in the future": "last_validated_on", "No fallback": "fallback", "Nobody named to switch it off": "switch_off_by", "Customers not told it is AI": "customers_told", "Vendor contract gap": "vendor_contract" };
+const PART_AT: [RegExp, string][] = [[/^Tier/, "mi-tier-h"], [/^Still to decide/, "mi-kind-h"], [/^(Live|Changed|Waiting|Exception)/, "mi-live-h"]];
 
 export default function ModelPage() {
   const { id } = useParams<{ id: string }>();
@@ -39,6 +42,7 @@ export default function ModelPage() {
   const go = (t: Tab) => { setPanel(null); router.replace(`/models/${id}${t === "overview" ? "" : `?tab=${t}`}`, { scroll: false }); };
   const d = q.data;
   const m = d?.model;
+  const approver = can(d?.access, "Approver");
 
   const saved = (r: Changed) => {
     qc.setQueryData<Detail>(["model-inventory", id], (old) => (old ? { ...old, ...r } : old));
@@ -60,6 +64,14 @@ export default function ModelPage() {
     if (tab !== "overview") go("overview");
     if (key === "tier") { setPanel("score"); focus("mi-score-0-1"); } else { setPanel("edit"); focus(`mi-f-${key}`); }
   };
+  /** From a point to fix to the place that fixes it. */
+  const fix = (point: string) => {
+    const t = FIX_AT.find(([re]) => re.test(point))?.[1], field = FIELD_AT[point], part = PART_AT.find(([re]) => re.test(point))?.[1];
+    if (t) return go(t);
+    if (tab !== "overview") go("overview");
+    if (field) { setPanel("edit"); focus(`mi-f-${field}`); }
+    else if (part) { if (part === "mi-tier-h" && approver && m && !m.tier_approved && m.calc) setPanel("approve"); setTimeout(() => arrive(part), 60); }
+  };
   const remove = async () => {
     setErr(null);
     try { await modelsApi.remove(id); qc.invalidateQueries({ queryKey: ["model-inventory"], exact: true }); router.push("/models"); } catch (e) { setErr((e as Error).message); }
@@ -73,7 +85,7 @@ export default function ModelPage() {
     );
   }
   const isRule = m.kind === "Rule";
-  const approver = can(d.access, "Approver"), editor = can(d.access, "Editor");
+  const editor = can(d.access, "Editor");
   const tabs = TABS.filter(([t]) => !isRule || t === "overview" || t === "changes" || t === "history");
 
   return (
@@ -88,6 +100,7 @@ export default function ModelPage() {
       </nav>
       {!editor && <p className="mi-soft">You can look at this inventory, not change it.</p>}
       <div className="mi-two">
+        <SavedNames />
         <fieldset className="mi-col mi-plain" disabled={!editor}>
           {tab === "validation" && <FindingSuggestions d={d} onSaved={saved} />}
           {tab === "validation" && <ValidationTab d={d} onSaved={saved} />}
@@ -159,7 +172,7 @@ export default function ModelPage() {
           {m.attention.length > 0 && (
             <section className="mi-card">
               <h2 className="mi-h2">{m.attention.length === 1 ? "1 point to fix" : `${m.attention.length} points to fix`}</h2>
-              <ul className="mi-todo" style={{ marginTop: 10 }}>{m.attention.map((x) => <li key={x}><button type="button" data-leaves onClick={() => go(FIX_AT.find(([re]) => re.test(x))?.[1] || "overview")}>{x}</button></li>)}</ul>
+              <ul className="mi-todo" style={{ marginTop: 10 }}>{m.attention.map((x) => <li key={x}><button type="button" data-leaves onClick={() => fix(x)}>{x}</button></li>)}</ul>
             </section>
           )}
           <section className="mi-card">
@@ -251,7 +264,7 @@ function EditRecord({ d, onCancel, onSaved }: { d: Detail; onCancel: () => void;
   return (
     <form onSubmit={save}>
       {groupBy(d.lists.fields, (f) => f.group).map(([g, fields]) => (
-        <div key={g} className="mi-group"><h3 className="mi-h3">{g}</h3><div className="mi-form">{fields.filter((f) => f.key !== "exception_ends_on" || d.model.kind === "Rule").map((f) => <FieldInput key={f.key} field={f.key === "status" ? { ...f, options: f.options!.filter((o) => d.model.kind === "Rule" || !o.startsWith("Live") || o === start.status) } : f} value={v[f.key]} onChange={(x) => setV({ ...v, [f.key]: x })} />)}</div></div>
+        <div key={g} className="mi-group"><h3 className="mi-h3">{g}</h3><div className="mi-form">{fields.filter((f) => (f.key !== "exception_ends_on" || d.model.kind === "Rule") && (applies(f.key, v) || start[f.key])).map((f) => <FieldInput key={f.key} field={f.key === "status" ? { ...f, options: f.options!.filter((o) => d.model.kind === "Rule" || !o.startsWith("Live") || o === start.status) } : f} value={v[f.key]} onChange={(x) => setV({ ...v, [f.key]: x })} />)}</div></div>
       ))}
       {d.model.kind !== "Rule" && <p className="mi-soft" style={{ marginTop: 14 }}>A model goes live, or keeps an exception for longer, only when an Approver decides it under &ldquo;Going live&rdquo;.</p>}
       <div className="mi-scorebar"><ErrorLine>{err}</ErrorLine><div className="flex gap-2" style={{ marginLeft: "auto" }}><button type="button" className="sp-btn" onClick={onCancel}>Cancel</button><button type="submit" className="sp-go" disabled={busy}>{busy ? "Saving…" : "Save"}</button></div></div>

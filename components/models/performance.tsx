@@ -8,7 +8,7 @@ import { useRef, useState } from "react";
 import { BAD_MEANS, NO_SCORE, QuickForm, useRealScores } from "@/components/models/forms";
 import { ErrorLine, Labelled } from "@/components/models/ui";
 import type { TabProps } from "@/components/models/validation";
-import { CHECK_WORD, count, day, modelsApi, type Check } from "@/lib/modelInventory";
+import { checkWord, count, day, modelsApi, type Check } from "@/lib/modelInventory";
 
 const two = (v: number | null) => (v === null ? "–" : v.toFixed(2));
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
@@ -31,7 +31,7 @@ export function PerformanceTab({ d, onSaved }: TabProps) {
       {adding && <CheckForm key={adding} d={d} reference={adding === "reference"} onCancel={() => setAdding(null)} onSaved={(r) => { setAdding(null); onSaved(r); }} />}
       {latest && (
         <>
-          <p style={{ marginTop: 14, fontSize: 15 }}><b className={tone(latest)} style={{ fontWeight: 500, fontSize: 15 }}>{CHECK_WORD[latest.state]}</b></p>
+          <p style={{ marginTop: 14, fontSize: 15 }}><b className={tone(latest)} style={{ fontWeight: 500, fontSize: 15 }}>{checkWord(latest.state, latest.result.gini)}</b></p>
           <p className="mi-soft">{latest.label}, data up to {day(latest.data_to)}, {latest.result.rows.toLocaleString("en-IN")} scores.{latest.result.coded ? ` ${latest.result.coded.toLocaleString("en-IN")} rows with a code for no score were left out.` : ""}</p>
           {latest.result.reasons.map((r) => <p key={r} className="mi-text" style={{ marginTop: 6 }}>{r}</p>)}
           <dl className="mi-dl mi-three" style={{ marginTop: 18 }}>
@@ -48,7 +48,7 @@ export function PerformanceTab({ d, onSaved }: TabProps) {
           <h3 className="mi-h3">All checks</h3>
           <div className="mi-scroll"><table className="mi-grid">
             <thead><tr><th>Sample</th><th>Data up to</th><th>Scores</th><th>PSI</th><th>Gini</th><th>KS</th><th>Result</th></tr></thead>
-            <tbody>{checks.map((c) => <tr key={c.id}><td>{c.label}<span className="mi-soft" style={{ display: "block" }}>by {c.run_by}</span></td><td>{day(c.data_to)}</td><td>{c.result.rows.toLocaleString("en-IN")}</td><td>{two(c.result.psi)}</td><td>{two(c.result.gini)}</td><td>{two(c.result.ks)}</td><td className={tone(c)}>{CHECK_WORD[c.state]}</td></tr>)}</tbody>
+            <tbody>{checks.map((c) => <tr key={c.id}><td>{c.label}<span className="mi-soft" style={{ display: "block" }}>by {c.run_by}</span></td><td>{day(c.data_to)}</td><td>{c.result.rows.toLocaleString("en-IN")}</td><td>{two(c.result.psi)}</td><td>{two(c.result.gini)}</td><td>{two(c.result.ks)}</td><td className={tone(c)}>{checkWord(c.state, c.result.gini)}</td></tr>)}</tbody>
           </table></div>
         </div>
       )}
