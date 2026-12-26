@@ -65,7 +65,7 @@ export type ModelChange = { id: string; size: "Small" | "Big"; what: string; why
 export type Check = {
   id: string; is_reference: boolean; reference_id: string | null; label: string; data_to: string; higher_is_safer: boolean; run_by: string; state: CheckState; created_at: string;
   limits: { psiWatch: number; psiOver: number; giniDrop: number };
-  result: { rows: number; blank: number; edges: number[]; spread: number[]; known: number; bads: number; gini: number | null; ks: number | null; powerNote: string | null; psi: number | null; giniChange: number | null; reasons: string[] };
+  result: { rows: number; blank: number; /** Rows left out because their score is a code for no score. */ coded?: number; /** The range that holds the true Gini 19 times out of 20. */ giniRange?: [number, number] | null; edges: number[]; spread: number[]; known: number; bads: number; gini: number | null; ks: number | null; powerNote: string | null; psi: number | null; giniChange: number | null; reasons: string[] };
 };
 export type FairGroup = { name: string; n: number; approved: number; rate: number | null; ratio: number | null; known: number; bad_rate: number | null; few: boolean; low: boolean };
 export type Fairness = { id: string; attribute: string; label: string; data_to: string; least_ratio: number; run_by: string; state: Exclude<CheckState, "Reference">; created_at: string; result: { rows: number; blank: number; top: string; groups: FairGroup[]; reasons: string[] } };
@@ -96,7 +96,7 @@ export type ReportSection = {
   locked?: boolean;
   draft: { id: string; body: string; model_name: string; odd_numbers: string[]; asked_by: string; created_at: string } | null;
 };
-export type WrittenReport = { model: { id: string; name: string; model_ref: string }; validation: Validation; findings: Finding[]; check: Check | null; ai: AiState; sections: ReportSection[]; /** The test runs tied to it when it was recorded. */ runs: { kind: RunKind; id: string; title: string; state: string; bad: boolean; data_to: string | null; on: string | null }[]; /** Open findings that no validation holds. */ loose: Finding[] };
+export type WrittenReport = { model: { id: string; name: string; model_ref: string }; validation: Validation; findings: Finding[]; check: Check | null; ai: AiState; sections: ReportSection[]; /** The test runs tied to it when it was recorded. */ runs: { kind: RunKind; id: string; title: string; state: string; bad: boolean; data_to: string | null; on: string | null; head: string[]; rows: string[][]; more: { title: string; head: string[]; rows: string[][] }[]; notes: string[] }[]; /** What a reader would expect in the report and does not find. */ lacks: string[]; /** Open findings that no validation holds. */ loose: Finding[] };
 export type RunKind = "check" | "fairness" | "challenge" | "override" | "switch";
 export type Access = "Viewer" | "Editor" | "Approver" | "Admin";
 export type Suggestion = { id: string; made_by: string; created_at: string } & (
@@ -187,6 +187,8 @@ export type WaitingRow = {
   model: { id: string; name: string; model_ref: string; tier: AnyTier; approved: boolean } | null;
 };
 export type Waiting = { today: string; access: Access; two_people: boolean; yours: WaitingRow[]; others: WaitingRow[]; held: string | null };
+/** What to do first, worked out from the record in the same order for everyone. */
+export type NextStep = { key: string; what: string; why: string; who: string | null; models: { id: string; name: string; model_ref: string }[]; more: number; href: string };
 export type SwitchTest = { id: string; tested_on: string; how: string | null; stopped: boolean | null; nothing_calls: boolean | null; fallback_worked: boolean | null; minutes_to_stop: number | null; tested_by: string; result: string; notes: string | null };
 export type ModelEvent = { id: string; kind: string; detail: Record<string, unknown>; account_email: string | null; created_at: string };
 export type SwitchAction = { action: "off" | "confirmed" | "on"; drill: boolean; decided_by: string; reason: string; account_email: string | null; created_at: string };
@@ -311,6 +313,7 @@ export const modelsApi = {
   askDraft: (validationId: string, body: { section: string; asked_by: string }) => slow(send<WrittenReport | Job>("POST", `/validations/${validationId}/drafts`, body)),
   rejectDraft: (draftId: string, body: { decided_by: string }) => send<WrittenReport>("POST", `/drafts/${draftId}/reject`, body),
   downloadValidation: (validationId: string) => download(`${API}/validations/${validationId}/pdf`, "GET", "validation-report.pdf"),
+  downloadValidationWord: (validationId: string) => download(`${API}/validations/${validationId}/word`, "GET", "validation-report.docx"),
   switchAi: (body: { on: boolean; decided_by: string; reason: string }) => send<{ ai: AiState }>("POST", "/ai-switch", body),
   readDocument: (id: string, file: File) => slow(upload<(Changed & { reading: Reading }) | Job>(`/models/${id}/read-document`, file, {})),
   suggestion: (id: string, body: Body) => send<Changed>("POST", `/suggestions/${id}`, body),
@@ -319,7 +322,7 @@ export const modelsApi = {
   cancelInvite: (id: string) => request<Team>(`${API}/team/invites/${id}`, { method: "DELETE" }),
   join: (code: string) => send<{ joined: true }>("POST", "/team/join", { code }),
   startOwn: () => send<{ started: true }>("POST", "/team/start-own", {}),
-  people: () => request<{ people: { id: string; name: string; count: number }[] }>(`${API}/people`),
+  people: () => request<{ people: { id: string; name: string; count: number; /** Not a committee, a team or a vendor. */ person: boolean }[] }>(`${API}/people`),
   holdings: (id: string) => request<Holdings>(`${API}/people/${id}`),
   handOver: (body: Body) => send<HandedOver>("POST", "/people/handover", body),
   accessReviews: () => request<AccessReviews>(`${API}/team/access-reviews`),
@@ -371,6 +374,8 @@ export const modelsApi = {
   waiting: (name: string) => request<Waiting>(`${API}/waiting${name ? `?name=${encodeURIComponent(name)}` : ""}`),
   waitingCount: () => request<{ count: number; late: number }>(`${API}/waiting/count`),
   downloadMeeting: () => download(`${API}/waiting/paper`, "POST", "decisions-for-the-meeting.pdf"),
+  nextSteps: () => request<{ steps: NextStep[]; more: number }>(`${API}/next-steps`),
+  downloadStanding: () => download(`${API}/where-we-stand`, "POST", "where-we-stand.pdf"),
   policy: () => request<PolicyView>(`${API}/policy`),
   savePolicy: (body: Body) => send<PolicyView>("POST", "/policy", body),
   addPolicyFile: (id: string, file: File, fields: Record<string, string>) => upload<PolicyView>(`/policy/${id}/proofs`, file, fields),
@@ -393,7 +398,7 @@ async function upload<T>(path: string, file: File, fields: Record<string, string
 
 async function readJson<T>(res: Response, limitMb = 5): Promise<T> {
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(data?.error || (res.status === 413 ? `The file is too large. The limit is ${limitMb} MB.` : `Request failed (HTTP ${res.status}).`));
+  if (!res.ok) throw Object.assign(new Error(data?.error || (res.status === 413 ? `The file is too large. The limit is ${limitMb} MB.` : `Request failed (HTTP ${res.status}).`)), { code: data?.code as string | undefined });
   return data as T;
 }
 
@@ -460,6 +465,12 @@ export function previewScore(scores: (number | null)[], factors: Factor[], s: Se
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** "24 Dec 2026" from YYYY-MM-DD, with no time zone in between. */
 export const day = (iso: string | null | undefined) => (iso ? `${Number(iso.slice(8, 10))} ${MON[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}` : "");
+/** The same date n months on, or the last day of a shorter month. */
+export function plusMonths(iso: string, n: number): string {
+  const [y, m, dd] = iso.split("-").map(Number);
+  const last = new Date(Date.UTC(y, m + n, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1 + n, Math.min(dd, last))).toISOString().slice(0, 10);
+}
 /** A moment in India time: "24 Dec 2026, 3:12 pm". */
 export const stamp = (iso: string) => new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
 /** A cell that starts with = + - or @ would run as a formula in Excel. */

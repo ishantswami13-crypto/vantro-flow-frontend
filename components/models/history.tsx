@@ -19,7 +19,7 @@ type EventDetail = {
   controls?: string | null; committee?: string | null; committee_on?: string | null; same_person?: string[];
   from?: string; handed?: { kind: string; title: string; to: string }[];
   gap_key?: string; claim?: string; suggested?: string; chosen?: string; ends_on?: string | null; open?: string[];
-  step?: string; size?: string; what?: string; label?: string; state?: string; attribute?: string; other?: string; accepted?: boolean; made_by?: string; found?: number; section?: string; model?: string; from_draft?: boolean;
+  step?: string; size?: string; what?: string; label?: string; state?: string; attribute?: string; other?: string; accepted?: boolean; made_by?: string; found?: number; section?: string; model?: string; from_draft?: boolean; as?: string;
 };
 
 function lines(d: Detail): Line[] {
@@ -72,7 +72,7 @@ function lines(d: Detail): Line[] {
       case "ai_draft": return { ...at, text: `${x.by} asked the local AI model ${x.model} for a draft of a validation report section.` };
       case "committee_paper": return { ...at, text: "An approval paper was downloaded." };
       case "model_document": return { ...at, text: `The model document was downloaded, with ${count(x.found || 0, "part")} left to fill in.` };
-      case "validation_report": return { ...at, text: "A validation report was downloaded." };
+      case "validation_report": return { ...at, text: `The validation report was downloaded${x.as === "Word" ? " as a Word file" : ""}.` };
       case "changed": return { ...at, text: x.same_person ? `The names ${x.same_person.join(", ")} were joined into one, because they are one person.` : "Changed.", changes: changes(x.changes) };
       default: return { ...at, text: "Changed.", changes: changes(x.changes) };
     }

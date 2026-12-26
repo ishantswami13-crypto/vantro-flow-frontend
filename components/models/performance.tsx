@@ -5,7 +5,7 @@
 // rows.
 
 import { useRef, useState } from "react";
-import { QuickForm } from "@/components/models/forms";
+import { BAD_MEANS, NO_SCORE, QuickForm, useRealScores } from "@/components/models/forms";
 import { ErrorLine, Labelled } from "@/components/models/ui";
 import type { TabProps } from "@/components/models/validation";
 import { CHECK_WORD, count, day, modelsApi, type Check } from "@/lib/modelInventory";
@@ -32,11 +32,11 @@ export function PerformanceTab({ d, onSaved }: TabProps) {
       {latest && (
         <>
           <p style={{ marginTop: 14, fontSize: 15 }}><b className={tone(latest)} style={{ fontWeight: 500, fontSize: 15 }}>{CHECK_WORD[latest.state]}</b></p>
-          <p className="mi-soft">{latest.label}, data up to {day(latest.data_to)}, {latest.result.rows.toLocaleString("en-IN")} scores.</p>
+          <p className="mi-soft">{latest.label}, data up to {day(latest.data_to)}, {latest.result.rows.toLocaleString("en-IN")} scores.{latest.result.coded ? ` ${latest.result.coded.toLocaleString("en-IN")} rows with a code for no score were left out.` : ""}</p>
           {latest.result.reasons.map((r) => <p key={r} className="mi-text" style={{ marginTop: 6 }}>{r}</p>)}
           <dl className="mi-dl mi-three" style={{ marginTop: 18 }}>
             <div><dt>Shift in scores (PSI)</dt><dd>{two(latest.result.psi)}<span className="mi-soft">, watch from {latest.limits.psiWatch}, limit {latest.limits.psiOver}</span></dd></div>
-            <div><dt>Tells good from bad (Gini)</dt><dd>{two(latest.result.gini)}{ref && <span className="mi-soft">, reference {two(ref.result.gini)}</span>}</dd></div>
+            <div><dt>Tells good from bad (Gini)</dt><dd>{two(latest.result.gini)}{ref && <span className="mi-soft">, reference {two(ref.result.gini)}</span>}{latest.result.giniRange && <span className="mi-soft" style={{ display: "block" }}>95% range {two(latest.result.giniRange[0])} to {two(latest.result.giniRange[1])}</span>}</dd></div>
             <div><dt>Widest gap (KS)</dt><dd>{two(latest.result.ks)}{ref && <span className="mi-soft">, reference {two(ref.result.ks)}</span>}</dd></div>
           </dl>
           {latest.result.powerNote && <p className="mi-soft" style={{ marginTop: 8 }}>Gini and KS: {latest.result.powerNote}</p>}
@@ -83,7 +83,7 @@ function CheckForm({ d, reference, onSaved, onCancel }: TabProps & { reference: 
   const [file, setFile] = useState<File | null>(null);
   const [cols, setCols] = useState<string[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const seq = useRef(0);
+  const seq = useRef(0), odd = useRealScores();
   const guess = (list: string[], re: RegExp) => list.find((h) => re.test(h)) || "";
   const pick = async (f: File | null) => {
     const n = ++seq.current;
@@ -101,12 +101,13 @@ function CheckForm({ d, reference, onSaved, onCancel }: TabProps & { reference: 
       {!cols && <div className="mi-buttons"><button type="button" className="sp-btn" onClick={onCancel}>Cancel</button>{file && !err && <span className="mi-soft" role="status">Reading the headings…</span>}</div>}
       {cols && file && (
         <QuickForm submit={reference ? "Save as the reference" : "Run the check"} busyText="Checking…" onCancel={onCancel} start={{ score: guess(cols, /score/i), outcome: guess(cols, /bad|default|outcome|npa/i), psiWatch: "0.1", psiOver: "0.25", giniDrop: "0.1" }}
-          onSubmit={async ({ safer, ...b }) => onSaved(await modelsApi.addCheck(d.model.id, file, { ...b, ...(reference ? { reference: "true", higher_is_safer: String(safer === SAFER) } : {}) }))}
+          onSubmit={({ safer, ...b }) => odd.run(async (x) => onSaved(await modelsApi.addCheck(d.model.id, file, { ...b, ...x, ...(reference ? { reference: "true", higher_is_safer: String(safer === SAFER) } : {}) })))}
           fields={[
-            { key: "score", label: "Column with the score", type: "choice", options: cols, required: true }, { key: "outcome", label: "Column with the outcome", type: "choice", options: cols, hint: "Leave it on Choose if there is none. Then only the shift is checked." },
+            { key: "score", label: "Column with the score", type: "choice", options: cols, required: true }, { key: "outcome", label: "Column with the outcome", type: "choice", options: cols, hint: "Leave it on Choose if there is none. Then only the shift is checked." }, NO_SCORE, BAD_MEANS,
             { key: "label", label: "Name of this sample", required: true, length: 120, hint: reference ? "For example: build sample, 2024" : "For example: October to December 2026" }, { key: "data_to", label: "Last date in the data", type: "date", required: true, max: d.today }, { key: "run_by", label: "Your name", required: true },
             ...(reference ? [{ key: "safer", label: "A higher score means", type: "choice" as const, options: [SAFER, RISKIER], required: true }, { key: "psiWatch", label: "Watch from this PSI", required: true }, { key: "psiOver", label: "PSI limit", required: true }, { key: "giniDrop", label: "Largest allowed fall in Gini", required: true, hint: "The starting limits are common practice in credit scoring. The RBI gives none, so use your own policy's." }] : []),
           ]}>
+          {odd.ask}
           {file.size > 5e6 && <p className="mi-soft" style={{ marginTop: 10 }}>This is a large file, so it can take a few seconds.</p>}
         </QuickForm>
       )}

@@ -65,7 +65,8 @@ export function DemoBar() {
       {tour && (
         <div className="mi-demo-step">
           <div role="status"><h2>{at + 1} of {d.tour.length}. {s.title}{/[.?!]$/.test(s.title) ? "" : "."}</h2> <p>{s.say}</p></div>
-          <div className="flex gap-4">
+          <div className="mi-demo-nav flex gap-4">
+            <span className="mi-demo-at" aria-hidden="true">{at + 1} of {d.tour.length}</span>
             {at > 0 && <button type="button" className="sp-link" data-leaves onClick={() => go(at - 1)}>Back</button>}
             {pathname !== s.href.split("?")[0] && <button type="button" className="sp-link" data-leaves onClick={() => go(at)}>Go there</button>}
             {!last && <button ref={next} data-tour-next type="button" className="sp-link" data-leaves onClick={() => go(at + 1)}>Next</button>}

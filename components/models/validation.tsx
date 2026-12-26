@@ -9,7 +9,7 @@ import Link from "next/link";
 import { ProofFiles } from "@/components/models/proof";
 import { QuickForm, YesNo, type QuickField } from "@/components/models/forms";
 import { Labelled } from "@/components/models/ui";
-import { CHECK_WORD, FAIR_WORD, OVERRIDE_WORD, SECOND_WORD, can, count, day, modelsApi, type Changed, type Detail, type Finding, type RunKind, type Validation } from "@/lib/modelInventory";
+import { CHECK_WORD, FAIR_WORD, OVERRIDE_WORD, SECOND_WORD, can, count, day, modelsApi, plusMonths, type Changed, type Detail, type Finding, type RunKind, type Validation } from "@/lib/modelInventory";
 
 export type TabProps = { d: Detail; onSaved: (r: Changed) => void };
 type Draft = { title: string; severity: string; owner: string; due_on: string };
@@ -56,13 +56,6 @@ function ValidationRow({ v, d, onSaved }: TabProps & { v: Validation }) {
   );
 }
 
-/** The same date n months on, or the last day of a shorter month. */
-export function plusMonths(iso: string, n: number): string {
-  const [y, m, dd] = iso.split("-").map(Number);
-  const last = new Date(Date.UTC(y, m + n, 0)).getUTCDate();
-  return new Date(Date.UTC(y, m - 1 + n, Math.min(dd, last))).toISOString().slice(0, 10);
-}
-
 /** Every test run on record that a validation can hold, newest first in each kind. */
 function runsOn(d: Detail): { kind: RunKind; id: string; name: string; note: string; bad: boolean }[] {
   const l = d.model.life, upTo = (iso: string) => `data up to ${day(iso)}`;
@@ -84,13 +77,15 @@ function ValidationForm({ d, onSaved, onCancel }: { d: Detail; onSaved: (r: Chan
   const [attach, setAttach] = useState<string[]>(() => loose.map((f) => f.id));
   const [picked, setPicked] = useState<string[]>([]);
   const put = (i: number, k: keyof Draft) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setList(list.map((f, j) => (j === i ? { ...f, [k]: e.target.value } : f)));
+  // A condition with no owner or date binds nobody, so the server refuses it.
+  const [outcome, setOutcome] = useState(""), tied = outcome === "Fit with conditions";
   const fields: QuickField[] = [
     { key: "outcome", label: "Outcome", type: "choice", options: d.lists.outcomes, required: true }, { key: "reason", label: "Why it was validated", type: "choice", options: d.lists.reasons, required: true },
     { key: "finished_on", label: "Finished on", type: "date", required: true, max: d.today }, { key: "version", label: "Version" }, { key: "validator", label: "Validator", required: true },
     { key: "evidence", label: "Where the evidence is" }, { key: "summary", label: "What was checked, and the result", type: "long", required: true, wide: true },
   ];
   return (
-    <QuickForm fields={fields} start={{ finished_on: d.today, version: d.model.version || "", validator: d.model.validator || "" }} submit="Record the validation" onCancel={onCancel} ready={independent !== null && list.every((f) => f.title.trim())}
+    <QuickForm fields={fields} start={{ finished_on: d.today, version: d.model.version || "", validator: d.model.validator || "" }} submit="Record the validation" onCancel={onCancel} onChange={(v) => setOutcome(v.outcome)} ready={independent !== null && list.every((f) => f.title.trim() && (!tied || (f.owner.trim() && f.due_on)))}
       onSubmit={async (b) => onSaved(await modelsApi.addValidation(d.model.id, { ...b, independent, findings: list, attach: attach.filter((x) => loose.some((f) => f.id === x)), runs: runs.filter((r) => picked.includes(`${r.kind} ${r.id}`)).map(({ kind, id }) => ({ kind, id })) }))}>
       <div style={{ marginTop: 14 }}><YesNo label="Is the validator independent of the people who build, own and use the model?" value={independent} onChange={setIndependent} /></div>
       <div className="mi-group">
@@ -101,12 +96,13 @@ function ValidationForm({ d, onSaved, onCancel }: { d: Detail; onSaved: (r: Chan
           </fieldset>
         )}
         {!list.length && !attach.length && <p className="mi-soft" style={{ marginTop: 8 }}>Any outcome other than &ldquo;Fit for use&rdquo; needs at least one.</p>}
+        {tied && list.length > 0 && <p className="mi-soft" style={{ marginTop: 8 }}>These are the conditions, so each one needs an owner and a date.</p>}
         {list.map((f, i) => (
           <div key={i} className="mi-form mi-item" role="group" aria-label={`Finding ${i + 1}`}>
             <Labelled label={`Finding ${i + 1}`} required wide>{(id) => <input id={id} value={f.title} maxLength={300} onChange={put(i, "title")} />}</Labelled>
             <Labelled label="Severity">{(id) => <select id={id} value={f.severity} onChange={put(i, "severity")}>{d.lists.severity.map((s) => <option key={s}>{s}</option>)}</select>}</Labelled>
-            <Labelled label="Owner">{(id) => <input id={id} value={f.owner} maxLength={300} onChange={put(i, "owner")} />}</Labelled>
-            <Labelled label="Fix by">{(id) => <input id={id} type="date" value={f.due_on} onChange={put(i, "due_on")} />}</Labelled>
+            <Labelled label="Owner" required={tied}>{(id) => <input id={id} value={f.owner} maxLength={300} onChange={put(i, "owner")} />}</Labelled>
+            <Labelled label="Fix by" required={tied}>{(id) => <input id={id} type="date" value={f.due_on} onChange={put(i, "due_on")} />}</Labelled>
             <div style={{ alignSelf: "end" }}><button type="button" className="sp-btn" onClick={() => setList(list.filter((_, j) => j !== i))}>Remove</button></div>
           </div>
         ))}

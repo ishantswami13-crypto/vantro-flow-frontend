@@ -10,7 +10,7 @@ import { QuickForm, type QuickField } from "@/components/models/forms";
 import { ErrorLine, Labelled } from "@/components/models/ui";
 import { AgentLimits } from "@/components/models/agentlimits";
 import { Reasons } from "@/components/models/reasons";
-import { can, count, day, modelsApi, stamp, todayIST, type About, type Access, type Behind, type Changed, type Claim, type ClaimKey, type Detail, type GoLiveStep, type Proof } from "@/lib/modelInventory";
+import { can, count, day, modelsApi, plusMonths, stamp, todayIST, type About, type Access, type Behind, type Changed, type Claim, type ClaimKey, type Detail, type GoLiveStep, type Proof } from "@/lib/modelInventory";
 
 type Props = { d: Detail; onSaved: (r: Changed) => void };
 const TYPES = ".pdf,.xlsx,.xls,.docx,.csv,.txt,.eml,.msg,.png,.jpg,.jpeg,.py,.ipynb,.r,.sas,.sql,.json", LIMIT = 20;
@@ -174,16 +174,17 @@ export function GoLive({ d, onSaved, onStale }: Props & { onStale: () => void })
       </div>
       <div className="mi-text" style={{ marginTop: 10 }}>
         {a ? <><Approval a={a} />{over && <p className="mi-bad" style={{ marginTop: 3 }}>The exception has ended.</p>}</>
-          : live ? <p><span className="mi-bad">Live without approval.</span> The record says it is live, but nobody is named for that decision.</p>
-          : <p>Not live. An Approver decides when it may be.</p>}
+          : live ? <p><span className="mi-bad">Live without approval.</span> The record says it is live, but nobody is named for that decision.{approver && d.two_people && !ask ? " Ask for approval first, or have an Editor ask. Then someone else approves it." : ""}</p>
+          : <p>Not live. An Approver decides when it may be{d.two_people && !ask ? ", once somebody else has asked" : ""}.</p>}
         {changed.length > 0 && a && (
           <div className="mi-behind">
             <p><b style={{ fontWeight: 500 }} className="mi-bad">Changed since it was approved</b></p>
             <div className="mi-change">{changed.map((c) => <div key={c.label} style={{ display: "contents" }}><span>{c.label}</span><span><span className="sr-only">from </span><del>{c.from || "not set"}</del> to <ins>{c.to || "not set"}</ins></span></div>)}</div>
-            <p className="mi-soft" style={{ marginTop: 6 }}>The approval was for the model as it was that day. {approver ? "Look at it again and approve it, or take it out of use." : "Ask an Approver to look at it again."}</p>
+            <p className="mi-soft" style={{ marginTop: 6 }}>The approval was for the model as it was that day. {!approver ? "Ask an Approver to look at it again." : d.two_people && !ask ? "Ask for approval first, or have an Editor ask. Then someone else approves it." : "Look at it again and approve it, or take it out of use."}</p>
           </div>
         )}
         {ask && <p style={{ marginTop: 8 }}>{ask.done_by} asked on {stamp(ask.created_at)} to make it {ask.to_status!.toLowerCase()}{until(ask)}: {stop(ask.reason)}.{ask.record?.controls && ` Controls until then: ${stop(ask.record.controls)}.`}</p>}
+        {ask && approver && d.two_people && <p className="mi-soft" style={{ marginTop: 3 }}>Two people must stand behind it, so whoever asked cannot approve it too.</p>}
         {refused && <p style={{ marginTop: 8 }}>{refused.done_by} refused on {stamp(refused.created_at)}: {refused.reason}</p>}
       </div>
       {!act && !a && (before.tier.length > 0 || before.Live.length > 0) && (
@@ -225,7 +226,7 @@ function LiveForm({ d, step, onSaved, onCancel, onStale }: Props & { step: "ask"
     <QuickForm submit={!approve ? "Ask for approval" : except ? "Approve the exception" : "Approve it to go live"} fields={fields} onSubmit={send} onCancel={onCancel} ready={!blocked && (!except || (ends >= tomorrow && (!approve || !!controls.trim()))) && (!other || less)}>
       <div className="mi-form" style={{ marginTop: 14 }}>
         <div className="mi-field" role="group" aria-label="What it may do"><span className="mi-text">What it may do</span><div className="mi-seg">{["Live", EXCEPTION].map((x) => <button key={x} type="button" aria-pressed={to === x} onClick={() => { setTo(x); setLess(false); }}>{x}</button>)}</div>{!except && before.Live.length > 0 && <span className="mi-hint mi-bad">{before.Live[0]} Until that is put right, only an exception can be approved.</span>}</div>
-        {except && <Labelled label="The exception ends on" required hint="After this day it shows as ended.">{(id) => <input id={id} type="date" min={tomorrow} value={ends} onChange={(e) => setEnds(e.target.value)} />}</Labelled>}
+        {except && <Labelled label="The exception ends on" required hint="At most 12 months from today. After this day it shows as ended.">{(id) => <input id={id} type="date" min={tomorrow} max={plusMonths(d.today, 12)} value={ends} onChange={(e) => setEnds(e.target.value)} />}</Labelled>}
         {except && <Labelled label="Controls until then" required={approve} wide hint="What keeps customers safe while the points below are open, such as a person checking each refusal.">{(id) => <textarea id={id} rows={2} maxLength={4000} value={controls} onChange={(e) => setControls(e.target.value)} />}</Labelled>}
       </div>
       {other && <div className="mi-ticks" style={{ marginTop: 12 }}><label><input type="checkbox" checked={less} onChange={(e) => setLess(e.target.checked)} /><span>{ask!.done_by} asked for {ask!.to_status!.toLowerCase()}{until(ask!)}. I am giving less than that. For more, refuse this request and have the other one asked for.</span></label></div>}

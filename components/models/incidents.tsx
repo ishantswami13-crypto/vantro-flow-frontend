@@ -18,8 +18,9 @@ const NAME: QuickField = { key: "done_by", label: "Your name", required: true };
 
 export function IncidentsTab({ d, onSaved }: TabProps) {
   const [adding, setAdding] = useState(false);
-  const [all, setAll] = useState(false);
   const list = d.model.life.incidents, open = list.filter((i) => i.state !== "Closed"), closed = list.length - open.length;
+  // With nothing open, what happened before is what there is to see.
+  const [asked, setAll] = useState<boolean | null>(null), all = asked ?? !open.length;
   return (
     <section className="mi-card" aria-labelledby="mi-inc-h">
       <div className="mi-row"><h2 id="mi-inc-h" className="mi-h2">{open.length ? count(open.length, "open incident") : "No open incidents"}</h2>{!adding && <button type="button" className={list.length ? "sp-btn" : "sp-go"} onClick={() => setAdding(true)}>Record an incident</button>}</div>

@@ -5,7 +5,7 @@
 // keeps the results and drops the rows.
 
 import { useRef, useState } from "react";
-import { QuickForm } from "@/components/models/forms";
+import { BAD_MEANS, NO_SCORE, QuickForm, useRealScores } from "@/components/models/forms";
 import { ErrorLine, Labelled } from "@/components/models/ui";
 import type { TabProps } from "@/components/models/validation";
 import { SECOND_WORD, day, modelsApi, type Challenge } from "@/lib/modelInventory";
@@ -60,7 +60,7 @@ function SecondForm({ d, onSaved, onCancel }: TabProps & { onCancel: () => void 
   const [file, setFile] = useState<File | null>(null);
   const [cols, setCols] = useState<string[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const seq = useRef(0);
+  const seq = useRef(0), odd = useRealScores();
   const pick = async (f: File | null) => {
     const n = ++seq.current;
     setFile(f); setCols(null); setErr(null);
@@ -78,14 +78,15 @@ function SecondForm({ d, onSaved, onCancel }: TabProps & { onCancel: () => void 
       {!cols && <div className="mi-buttons"><button type="button" className="sp-btn" onClick={onCancel}>Cancel</button>{file && !err && <span className="mi-soft" role="status">Reading the headings…</span>}</div>}
       {cols && file && (
         <QuickForm submit="Compare the scores" busyText="Comparing…" onCancel={onCancel} start={{ score: scores.length === 2 ? "" : scores[0] || "", outcome: cols.find((h) => /bad|default|outcome|npa/i.test(h)) || "", least: "0.05" }}
-          onSubmit={async ({ safer, other_safer, ...b }) => onSaved(await modelsApi.addSecond(d.model.id, file, { ...b, higher_is_safer: String(safer === SAFER), other_higher_is_safer: String(other_safer === SAFER) }))}
+          onSubmit={({ safer, other_safer, ...b }) => odd.run(async (x) => onSaved(await modelsApi.addSecond(d.model.id, file, { ...b, ...x, higher_is_safer: String(safer === SAFER), other_higher_is_safer: String(other_safer === SAFER) })))}
           fields={[
             { key: "score", label: "Column with this model's score", type: "choice", options: cols, required: true }, { key: "safer", label: "In this model, a higher score means", type: "choice", options: [SAFER, RISKIER], required: true },
             { key: "other_score", label: "Column with the second score", type: "choice", options: cols, required: true }, { key: "other_safer", label: "In the second score, a higher score means", type: "choice", options: [SAFER, RISKIER], required: true },
             { key: "outcome", label: "Column with the outcome", type: "choice", options: cols, required: true }, { key: "other", label: "Name of the second score", required: true, length: 80, hint: "For example: Our own scorecard" },
+            NO_SCORE, BAD_MEANS,
             { key: "label", label: "Name of this sample", required: true, length: 120, hint: "For example: Loans given in 2025" }, { key: "data_to", label: "Last date in the data", type: "date", required: true, max: d.today },
             { key: "run_by", label: "Your name", required: true }, { key: "least", label: "Gap in Gini that matters to you", required: true, hint: "0.05 is only a place to start. The RBI gives no number." },
-          ]} />
+          ]}>{odd.ask}</QuickForm>
       )}
     </div>
   );

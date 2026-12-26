@@ -47,9 +47,9 @@ export default function GapsPage() {
       {q.isError && <LoadProblem error={q.error} retry={() => q.refetch()} />}
       {d && (
         <>
-          <p className="mi-text">{d.totals.total - d.totals.open} of {d.totals.total} answered: {d.totals.shown} shown by your records, {d.totals.written} written in by your team{d.totals.notApplicable ? `, ${d.totals.notApplicable} not applicable` : ""}. {d.totals.open} still open{d.totals.overdue ? <>, <span className="mi-bad">{d.totals.overdue} overdue</span></> : ""}{d.totals.noOwner ? `, ${d.totals.noOwner} with no owner` : ""}. The guidance gives no start date, so the due dates are yours to set.</p>
+          <p className="mi-text">{d.totals.total - d.totals.open} of {d.totals.total} answered: {d.totals.shown} proved by what is on record, {d.totals.written} only in your team’s own words{d.totals.notApplicable ? `, ${d.totals.notApplicable} not applicable` : ""}. {d.totals.open} still open{d.totals.overdue ? <>, <span className="mi-bad">{d.totals.overdue} overdue</span></> : ""}{d.totals.noOwner ? `, ${d.totals.noOwner} with no owner` : ""}. The guidance gives no start date, so the due dates are yours to set.</p>
           <div className="mi-pills" role="group" aria-label="Show">{VIEWS.filter((x) => x.key !== "clash" || d.totals.clashes > 0).map((x) => <button data-leaves key={x.key} type="button" aria-pressed={view === x.key} onClick={() => { setView(x.key); setEditing(null); }}>{x.label} {d.gaps.filter((g) => x.keep(g, d.today)).length}</button>)}</div>
-          {d.unconfirmed > 0 && <p className="mi-text"><span className="mi-bad">{count(d.unconfirmed, "entry is", "entries are")} not confirmed as live or not.</span> The lines about live models leave {d.unconfirmed === 1 ? "it" : "them"} out. <Link href={`/models?${new URLSearchParams({ status: "To confirm" })}`} className="sp-link" style={{ fontSize: "inherit" }}>Confirm {d.unconfirmed === 1 ? "it" : "them"}</Link></p>}
+          {d.unconfirmed > 0 && <p className="mi-text"><span className="mi-bad">{count(d.unconfirmed, "entry is", "entries are")} not confirmed as live or not.</span> The lines about live models leave {d.unconfirmed === 1 ? "it" : "them"} out. <Link href={`/models?${new URLSearchParams({ status: "To confirm" })}`} className="sp-link" style={{ fontSize: "inherit" }}>Say which are in use</Link></p>}
           <Inspector groups={d.inspector} />
           {groupBy(shown, (g) => g.area).map(([area, gaps]) => (
             <section key={area} aria-label={area}>
@@ -72,7 +72,7 @@ function Row({ g, statuses, isOpen, toggle }: { g: Gap; statuses: string[]; isOp
         <span className="mi-para">Para {g.paragraph}</span>
         <span className="mi-ask">{g.ask}</span>
         <span className="mi-owner mi-soft">{g.owner || "No owner"}{g.due_on ? <><br />Due {day(g.due_on)}</> : ""}</span>
-        <span className={`mi-check ${tone(g.check)}`}>{g.status === "Not started" ? "Not started" : g.check}</span>
+        <span className={`mi-check ${tone(g.check)}`}>{g.status !== "Not started" ? g.check : g.state === "Shown" ? "On record" : g.lines.length && g.key === "policy" ? "Partly on record" : "Not started"}</span>
       </button>
       {g.live && <p className="mi-gap-live">Your inventory shows: {g.live.filter && g.live.count > 0 ? <Link href={`/models?${new URLSearchParams(g.live.filter)}`} className={g.live.bad ? "mi-bad" : undefined}>{g.live.count} {g.live.text}</Link> : `${g.live.count} ${g.live.text}`}</p>}
       {g.clash && <p className="mi-gap-live mi-bad">{g.against ? "Marked not applicable, but your records show models that it applies to." : "Marked Done, but your records still show points open."} The evidence report says so too.</p>}

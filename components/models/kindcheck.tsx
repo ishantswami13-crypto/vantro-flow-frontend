@@ -88,7 +88,7 @@ export function ModelOrRule({ d, onSaved }: { d: Detail; onSaved: (r: Changed) =
   };
   return (
     <section className="mi-card" aria-labelledby="mi-kind-h">
-      <div className="mi-row"><h2 id="mi-kind-h" className="mi-h2">Model or fixed rule</h2>{!draft && can(d.access, "Editor") && <button type="button" className="sp-btn" onClick={() => setDraft(emptyKind())}>{k ? "Answer again" : `Answer ${questions.length} short questions`}</button>}</div>
+      <div className="mi-row"><h2 id="mi-kind-h" className="mi-h2">Model or fixed rule</h2>{!draft && can(d.access, "Editor") && <button type="button" className="sp-btn" onClick={() => setDraft(emptyKind())}>{k ? "Answer again" : m.kind && m.kind !== "Unsure" ? `Check it with ${questions.length} questions` : `Answer ${questions.length} short questions`}</button>}</div>
       {!draft && (k ? (
         <div style={{ marginTop: 10 }}>
           <p className="mi-text">{k.decided_by} decided on {stamp(k.created_at)} that it is {CALLED[k.chosen]}. {k.chosen !== k.suggested && `The answers pointed to ${CALLED[k.suggested]}.`}</p>

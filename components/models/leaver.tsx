@@ -17,6 +17,7 @@ export function Leaver({ access, onClose }: { access: Access; onClose: () => voi
   const [done, setDone] = useState<HandedOver | null>(null);
   const list = useQuery({ queryKey: ["model-inventory", "people"], queryFn: modelsApi.people, staleTime: 0, retry: 1 });
   const one = useQuery({ queryKey: ["model-inventory", "people", id], queryFn: () => modelsApi.holdings(id), enabled: !!id && !done, staleTime: 0, gcTime: 0, retry: false });
+  const others = list.data?.people.filter((p) => !p.person) || [], choice = (p: { id: string; name: string; count: number }) => <option key={p.id} value={p.id}>{p.name} ({p.count})</option>;
   return (
     <section className="mi-card" aria-labelledby="mi-lv-h">
       <div className="mi-row"><h2 id="mi-lv-h" className="mi-h2">Someone is leaving</h2><button type="button" className="sp-btn" onClick={onClose}>Close</button></div>
@@ -28,7 +29,7 @@ export function Leaver({ access, onClose }: { access: Access; onClose: () => voi
         </div>
       ) : <>
         <p className="mi-text" style={{ margin: "8px 0 14px" }}>Choose a name to see everything it holds, then hand it to others in one step.</p>
-        <Labelled label="Who is leaving">{(f) => <select id={f} data-not-typed style={{ maxWidth: 420 }} value={id} onChange={(e) => setId(e.target.value)}><option value="">Choose a name</option>{list.data?.people.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.count})</option>)}</select>}</Labelled>
+        <Labelled label="Who is leaving" hint={`A name that is not here holds nothing.${can(access, "Admin") ? " Then only their sign-in is left to take away, in the team below." : ""}`}>{(f) => <select id={f} data-not-typed style={{ maxWidth: 420 }} value={id} onChange={(e) => setId(e.target.value)}><option value="">Choose a name</option>{list.data?.people.filter((p) => p.person).map(choice)}{others.length > 0 && <optgroup label="Committees, teams and companies">{others.map(choice)}</optgroup>}</select>}</Labelled>
         {list.data?.people.length === 0 && <p className="mi-soft" style={{ marginTop: 10 }}>Nobody is named on a model or a requirement yet.</p>}
         {(list.isError || one.isError) && <ErrorLine>{((list.error || one.error) as Error).message}</ErrorLine>}
         {one.isFetching && !one.data && <p className="mi-soft" style={{ marginTop: 12 }} role="status">Loading…</p>}
@@ -51,6 +52,9 @@ function HandForm({ h, access, onDone }: { h: Holdings; access: Access; onDone: 
   // Someone may take one kind, and one name may take all the rest.
   const who = (k: string) => (to[k] ?? all).trim();
   const named = h.kinds.filter((k) => who(k.key));
+  // Only a guess from the address, so it warns and does not stop anyone.
+  const words = (s: string) => s.toLowerCase().split(/[^\p{L}]+/u).filter((w) => w.length > 2), taking = team?.members.find((m) => m.id === f.remove)?.email || "", box = words(taking.split("@")[0]);
+  const receiver = taking ? [...new Set(h.kinds.map((k) => who(k.key)).filter(Boolean))].find((x) => words(x).some((w) => box.includes(w)) && !words(h.name).some((w) => box.includes(w))) : undefined;
   // A warning is about the names as they were. Another name is checked again.
   const change = (fn: () => void) => { setWarnings(null); setErr(null); fn(); };
   const save = async (e: React.FormEvent) => {
@@ -91,6 +95,7 @@ function HandForm({ h, access, onDone }: { h: Holdings; access: Access; onDone: 
         <Labelled label="Your name" required>{(id) => <input id={id} value={f.done_by} maxLength={300} onChange={(e) => setF({ ...f, done_by: e.target.value })} />}</Labelled>
         {admin && !!team?.members.length && <Labelled label="Take their sign-in away too" hint="They can no longer open this inventory from that moment.">{(id) => <select id={id} value={f.remove} onChange={(e) => setF({ ...f, remove: e.target.value })}><option value="">Not now</option>{team.members.filter((m) => m.email !== team.me.email).map((m) => <option key={m.id} value={m.id}>{m.email}</option>)}</select>}</Labelled>}
       </div>
+      {receiver && <p className="mi-text mi-bad" style={{ marginTop: 10 }} role="status">{taking} looks like the sign-in of {receiver}, who takes over. Choose the sign-in of {h.name}.</p>}
       {warnings && <div className="mi-behind" role="alert"><p className="mi-error">Someone would check their own work. The guidance asks for a validator who is independent.</p><ul style={{ marginTop: 6 }}>{warnings.map((w) => <li key={w} className="mi-text">{w}</li>)}</ul></div>}
       <div className="mi-buttons"><button type="submit" className="sp-go" disabled={busy || !(named.length || f.remove) || !f.reason.trim() || !f.done_by.trim()}>{busy ? "Handing over…" : warnings ? "Hand over anyway" : "Hand over"}</button><ErrorLine>{err}</ErrorLine></div>
     </form>

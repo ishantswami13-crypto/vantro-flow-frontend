@@ -90,8 +90,8 @@ export function DecideForm({ model, action, onSaved, onCancel, onStale }: { mode
 export type QuickField = { key: string; label: string; type?: "text" | "long" | "date" | "choice" | "password"; /** A one-time code: offered by the phone, not remembered. */ code?: boolean; options?: readonly string[]; required?: boolean; hint?: string; wide?: boolean; max?: string; length?: number; /** Height of a long text. */ rows?: number };
 
 /** A short form drawn from a list of fields. It stays open, with what was typed, when saving fails. */
-export function QuickForm({ fields, start = {}, submit, busyText = "Saving…", onSubmit, onCancel, ready = true, children }: {
-  fields: QuickField[]; start?: Record<string, string>; submit: string; busyText?: string; onSubmit: (v: Record<string, string>) => Promise<void>; onCancel: () => void; ready?: boolean; children?: React.ReactNode;
+export function QuickForm({ fields, start = {}, submit, busyText = "Saving…", onSubmit, onCancel, ready = true, onChange, children }: {
+  fields: QuickField[]; start?: Record<string, string>; submit: string; busyText?: string; onSubmit: (v: Record<string, string>) => Promise<void>; onCancel: () => void; ready?: boolean; /** What is in the fields after each change. */ onChange?: (v: Record<string, string>) => void; children?: React.ReactNode;
 }) {
   const [v, setV] = useState<Record<string, string>>(() => Object.fromEntries(fields.map((f) => [f.key, start[f.key] || (startsAsMe(f.label) ? lastName() : "")])));
   const [busy, setBusy] = useState(false);
@@ -108,7 +108,7 @@ export function QuickForm({ fields, start = {}, submit, busyText = "Saving…", 
         {fields.map((f) => (
           <Labelled key={f.key} label={f.label} required={f.required} hint={f.hint} wide={f.wide}>
             {(id) => {
-              const put = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setV({ ...v, [f.key]: e.target.value });
+              const put = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => { const next = { ...v, [f.key]: e.target.value }; setV(next); onChange?.(next); };
               if (f.type === "choice") return <select id={id} value={v[f.key]} onChange={put}><option value="">Choose</option>{f.options!.map((o) => <option key={o} value={o}>{o}</option>)}</select>;
               if (f.type === "long") return <textarea id={id} rows={f.rows || 2} value={v[f.key]} maxLength={f.length || 4000} onChange={put} />;
               return <input id={id} type={f.type || "text"} autoComplete={f.code ? "one-time-code" : f.type === "password" ? "current-password" : undefined} max={f.max} maxLength={f.type === "date" ? undefined : f.length || 300} value={v[f.key]} onChange={put} />;
@@ -156,4 +156,18 @@ export function SwitchTestForm({ id: modelId, today, onSaved, onCancel }: { id: 
       <div className="mi-buttons"><button type="submit" className="sp-go" disabled={busy || !result || !v.tested_by.trim() || !v.tested_on}>{busy ? "Saving…" : result ? `Record as ${result}` : "Record the test"}</button><button type="button" className="sp-btn" onClick={onCancel}>Cancel</button><ErrorLine>{err}</ErrorLine></div>
     </form>
   );
+}
+
+/** What to ask about a file of scores, the same on every upload. Codes for "no score" would move each result. */
+export const NO_SCORE: QuickField = { key: "no_score", label: "Codes that mean no score", length: 100, hint: "For example: -1, 0. Rows with these are left out and counted. Leave it empty if every number is a score." };
+export const BAD_MEANS: QuickField = { key: "bad_means", label: "What counts as a bad loan", hint: "For example: 90 days late within 12 months. It is printed with the result." };
+
+/** Runs an upload. When Halvor finds numbers that look like codes, a person can say that they are real scores. */
+export function useRealScores() {
+  const [asked, setAsked] = useState(false), [real, setReal] = useState(false);
+  const run = async (fn: (extra: Record<string, string>) => Promise<void>) => {
+    try { await fn(real ? { real_scores: "true" } : {}); } catch (x) { if ((x as { code?: string }).code === "ODD_SCORES") setAsked(true); throw x; }
+  };
+  const ask = asked && <div className="mi-ticks" style={{ marginTop: 14 }}><label><input type="checkbox" checked={real} onChange={(e) => setReal(e.target.checked)} /><span>These numbers are real scores. Count them.</span></label></div>;
+  return { run, ask };
 }

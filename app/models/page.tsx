@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PillSelect, downloadCsv } from "@/components/command/Charts";
 import { DemoButton } from "@/components/models/demo";
+import { FirstSteps } from "@/components/models/first";
 import { DownloadButton, ErrorLine, LoadProblem, ModelRow, ModelRowHead, ModelsShell } from "@/components/models/ui";
 import { can, count, csvCell as guard, useOverview, useWaitingCount, type Model } from "@/lib/modelInventory";
 
@@ -57,7 +58,7 @@ function Inventory() {
       {can(d.access, "Editor") && <Link href="/models/new" className="sp-go">Add a model</Link>}
     </>
   );
-  const s = d?.summary, differ = (d?.models || []).filter(otherTier).length;
+  const s = d?.summary, raw = (d?.models || []).filter((m) => m.status !== "Decommissioned" && m.tier === "Not scored" && m.claimed_tier === "High").length, differ = (d?.models || []).filter(otherTier).length;
   const filtered = !!(text || f.status || f.tier || f.type || f.missing || f.attention || f.own);
   const stat = (n: number, label: string, on: boolean, next: Partial<typeof f>) => (
     <button type="button" className="mi-stat" aria-pressed={on} onClick={() => set(on ? { tier: "", missing: "", attention: "", own: "" } : { status: "", type: "", tier: "", missing: "", attention: "", own: "", ...next })}><b>{n}</b><span>{label}</span></button>
@@ -94,13 +95,15 @@ function Inventory() {
       {d && s && d.models.length > 0 && (
         <>
           <div className="mi-stats">
-            {stat(s.byTier.High, "High risk", f.tier === "High", { tier: "High" })}
+            {stat(s.byTier.High, raw ? `High risk, and ${raw} more by your own list, not scored yet` : "High risk", f.tier === "High", { tier: "High" })}
             {stat(s.attention["Tier not approved by the risk team"], "Tiers waiting for approval", f.tier === "unapproved", { tier: "unapproved" })}
-            {stat(s.withMissing, `With missing fields, rules and retired models included (${s.missingFields} in all)`, f.missing === "any", { missing: "any" })}
+            {stat(s.withMissing, `With something missing, ${count(s.missingFields, "empty field")} in all`, f.missing === "any", { missing: "any" })}
             {stat(s.withAttention, "With points to fix", f.attention === "any", { attention: "any" })}
           </div>
 
           {waits > 0 && <p className="mi-text"><Link href="/models/waiting" className="sp-link" style={{ fontSize: "inherit" }}>{count(waits, "decision or task waits", "decisions and tasks wait")} for you</Link></p>}
+
+          {!filtered && <FirstSteps onError={setErr} />}
 
           {s.limits.some((l) => l.over) && (
             <section className="mi-card" aria-label="Your limits">
