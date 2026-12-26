@@ -4,7 +4,7 @@
 // missing from its record and what needs fixing. Filters live in the address
 // so that the gap tracker can link to exactly the models it is talking about.
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PillSelect, downloadCsv } from "@/components/command/Charts";
@@ -20,7 +20,9 @@ function Inventory() {
   const q = useOverview();
   const router = useRouter();
   const params = useSearchParams();
-  const [text, setText] = useState("");
+  const asked = params.get("q") || "";
+  const [text, setText] = useState(asked);
+  useEffect(() => { if (asked) setText(asked); }, [asked]);
   const [err, setErr] = useState<string | null>(null);
   const f = { status: params.get("status") || "", tier: params.get("tier") || "", type: params.get("type") || "", missing: params.get("missing") || "", attention: params.get("attention") || "" };
   const set = (next: Partial<typeof f>) => {
@@ -30,14 +32,14 @@ function Inventory() {
   const d = q.data;
 
   const shown = useMemo(() => {
-    const words = text.trim().toLowerCase();
+    const words = text.toLowerCase().split(/\s+/).filter(Boolean);
     const wanted = f.attention.split(",").filter(Boolean);
     return (d?.models || []).filter((m) =>
       (!f.status || m.status === f.status) && (!f.type || m.model_type === f.type)
       && (!f.tier || (f.tier === "unapproved" ? !m.tier_approved && m.tier !== "Not scored" : m.tier === f.tier) && m.status !== "Decommissioned")
       && (!f.missing || (f.missing === "any" ? m.missing.length > 0 : m.missing.includes(f.missing)))
       && (!f.attention || (f.attention === "any" ? m.attention.length > 0 : m.attention.some((a) => wanted.includes(a))))
-      && (!words || [m.name, m.model_ref, m.owner, m.vendor, m.business_area].some((v) => v?.toLowerCase().includes(words))));
+      && words.every((w) => [m.name, m.model_ref, m.owner, m.vendor, m.business_area].some((v) => v?.toLowerCase().includes(w))));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [d, text, params]);
 

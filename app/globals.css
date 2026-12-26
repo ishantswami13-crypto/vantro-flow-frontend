@@ -1704,17 +1704,17 @@ button:disabled { cursor: default; }
 
 /* Density: the product view on the public site is drawn for a 1663px-wide
    window and scales with the screen. The app does the same on desktop, so a
-   laptop shows it at the photo's size instead of zoomed in. The shell's
+   laptop shows it a little smaller, but never so small that 12px text drops
+   under 10px. The shell's
    height is divided by the same factor so it still fills the window. */
 @media (min-width: 1024px) {
-  :root { --app-zoom: 0.72; }
+  :root { --app-zoom: 0.86; }
   .hv-app { zoom: var(--app-zoom); height: calc(100vh / var(--app-zoom)) !important; }
 }
-@media (min-width: 1280px) { :root { --app-zoom: 0.78; } }
-@media (min-width: 1366px) { :root { --app-zoom: 0.82; } }
-@media (min-width: 1440px) { :root { --app-zoom: 0.86; } }
-@media (min-width: 1536px) { :root { --app-zoom: 0.92; } }
-@media (min-width: 1680px) { :root { --app-zoom: 1; } }
+@media (min-width: 1280px) { :root { --app-zoom: 0.9; } }
+@media (min-width: 1366px) { :root { --app-zoom: 0.94; } }
+@media (min-width: 1440px) { :root { --app-zoom: 0.96; } }
+@media (min-width: 1536px) { :root { --app-zoom: 1; } }
 
 /* Every page sits on the same frame as the landing product views: the
    canvas runs full width, 46px in from the rail, the serif title at the top

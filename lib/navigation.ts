@@ -46,6 +46,7 @@ export const MODEL_SECTIONS: PrimaryNavItem[] = [
   { href: "/models/full-review", label: "Full review",       icon: IconPrepared },
   { href: "/models/team",        label: "Team and security", icon: IconAgents },
   { href: "/models/settings",    label: "Settings",          icon: IconControl },
+  { href: "/models/licence",     label: "Licence and support", icon: IconBill },
 ];
 
 // Under Spaces, after the business itself.

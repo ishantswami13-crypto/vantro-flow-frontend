@@ -90,16 +90,17 @@ export default function ImportPage() {
           {p.skipped.length > 0 && (
             <section className="mi-card">
               <h2 className="mi-h2">Rows left out</h2>
-              <ul className="mi-hist">{p.skipped.map((s) => <li key={s.line}>Row {s.line}{s.name || s.model_ref ? `, ${s.name || s.model_ref}` : ""}: <span className={s.problem ? "mi-bad" : "mi-soft"}>{s.reason}</span></li>)}</ul>
+              <ul className="mi-hist">{p.skipped.map((s) => <li key={`${s.sheet}-${s.line}`}>{s.sheet ? `${s.sheet}, row` : "Row"} {s.line}{s.name || s.model_ref ? `, ${s.name || s.model_ref}` : ""}: <span className={s.problem ? "mi-bad" : "mi-soft"}>{s.reason}</span></li>)}</ul>
             </section>
           )}
           {p.rows.length > 0 && (
             <div className="mi-table">
               {p.rows.map((r) => (
-                <div key={r.line} className="mi-tr" style={{ gridTemplateColumns: "minmax(0, 1fr) auto" }}>
+                <div key={`${r.sheet}-${r.line}`} className="mi-tr" style={{ gridTemplateColumns: "minmax(0, 1fr) auto" }}>
                   <span className="min-w-0">
                     <span className="mi-name">{r.name}</span>
-                    <span className="mi-soft">{[r.model_ref, r.action === "update" && r.changed.length ? r.changed.map(label).join(", ") : "", r.scored ? "risk score" : "", r.approval ? `${r.approval} tier approved in the workbook` : ""].filter(Boolean).join(" · ")}</span>
+                    <span className="mi-soft">{[r.model_ref, r.sheet || "", r.scored ? "risk score" : "", r.approval ? `${r.approval} tier approved in the workbook` : ""].filter(Boolean).join(" · ")}</span>
+                    {r.action === "update" && r.changed.map((k) => { const [was, will] = r.was?.[k] || [null, null]; return <span key={k} className="mi-soft" style={{ display: "block", overflowWrap: "anywhere" }}>{label(k)}{r.was?.[k] && <>: <span className="mi-was">{was || "Not set"}</span> → {will || "Not set"}</>}</span>; })}
                     {r.warnings.map((w) => <span key={w} className="mi-soft mi-bad" style={{ display: "block" }}>{w}</span>)}
                   </span>
                   <span className={r.action === "same" ? "mi-soft" : "mi-check"}>{ACTION[r.action]}</span>

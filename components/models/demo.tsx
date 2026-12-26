@@ -36,7 +36,7 @@ function useSwitchDemo() {
 
 export function DemoButton({ children = "Open the demo lender" }: { children?: React.ReactNode }) {
   const { busy, err, run } = useSwitchDemo();
-  return <><button type="button" className="sp-btn" disabled={busy} onClick={() => run(modelsApi.openDemo)}>{busy ? "Preparing…" : children}</button><ErrorLine>{err}</ErrorLine></>;
+  return <><button type="button" className="sp-btn" disabled={busy} data-leaves onClick={() => run(modelsApi.openDemo)}>{busy ? "Preparing…" : children}</button><ErrorLine>{err}</ErrorLine></>;
 }
 
 export function DemoBar() {
@@ -50,13 +50,13 @@ export function DemoBar() {
   const go = (n: number) => { setStep(n); keep(n); router.push(d.tour[n].href); };
   return (
     <section className="mi-demo" aria-label="Demo">
-      <div className="mi-demo-top"><span><b>Demo.</b> {d.name} is made up. Your own inventory is safe and hidden for now.</span><button type="button" className="sp-link" disabled={busy} onClick={() => run(modelsApi.leaveDemo)}>{busy ? "Leaving…" : "Leave the demo"}</button></div>
+      <div className="mi-demo-top"><span><b>Demo.</b> {d.name} is made up. Your own inventory is safe and hidden for now.</span><button type="button" className="sp-link" disabled={busy} data-leaves onClick={() => run(modelsApi.leaveDemo)}>{busy ? "Leaving…" : "Leave the demo"}</button></div>
       <div className="mi-demo-step">
         <div role="status"><h2 className="mi-h2">{at + 1}. {s.title}</h2><p className="mi-text">{s.say}</p></div>
         <div className="flex gap-2">
-          {at > 0 && <button type="button" className="sp-btn" onClick={() => go(at - 1)}>Back</button>}
-          <button type="button" className="sp-btn" onClick={() => go(at)}>Show me</button>
-          {at < d.tour.length - 1 && <button type="button" className="sp-go" onClick={() => go(at + 1)}>Next</button>}
+          {at > 0 && <button type="button" className="sp-btn" data-leaves onClick={() => go(at - 1)}>Back</button>}
+          <button type="button" className="sp-btn" data-leaves onClick={() => go(at)}>Show me</button>
+          {at < d.tour.length - 1 && <button type="button" className="sp-go" data-leaves onClick={() => go(at + 1)}>Next</button>}
         </div>
       </div>
       <ErrorLine>{err}</ErrorLine>

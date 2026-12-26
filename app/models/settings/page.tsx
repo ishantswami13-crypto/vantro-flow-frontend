@@ -73,7 +73,7 @@ export default function ModelSettingsPage() {
           <section className="mi-card">
             <h2 className="mi-h2" style={{ marginBottom: 14 }}>Limits for the whole company, as a share of live models</h2>
             <div className="mi-set is-one">
-              <span>With an overdue validation, %</span>{num("Overdue validation limit, percent", toPct(s.limits.overdueValidation), (n) => edit((x) => { x.limits.overdueValidation = fromPct(n); }), 100, 0.1)}
+              <span>With validation missing or overdue, %</span>{num("Missing or overdue validation limit, percent", toPct(s.limits.overdueValidation), (n) => edit((x) => { x.limits.overdueValidation = fromPct(n); }), 100, 0.1)}
               <span>Running with an exception, %</span>{num("Exceptions limit, percent", toPct(s.limits.exceptions), (n) => edit((x) => { x.limits.exceptions = fromPct(n); }), 100, 0.1)}
               <span>Relying on one vendor, %</span>{num("One vendor limit, percent", toPct(s.limits.oneVendor), (n) => edit((x) => { x.limits.oneVendor = fromPct(n); }), 100, 0.1)}
             </div>

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { authenticatedFetch, request } from "@/lib/api";
 import { APP_HOME, OFFLINE } from "@/lib/offline";
+import { saving } from "@/lib/unsaved";
 
 export type Tier = "High" | "Medium" | "Low";
 export type AnyTier = Tier | "Not scored" | "Not needed";
@@ -59,7 +60,9 @@ export type Starter = { list: { key: string; area: string; name: string; use: st
 export type Life = { validations: Validation[]; findings: Finding[]; changes: ModelChange[]; checks: Check[]; fairness: Fairness[]; challenges: Challenge[]; overrides: OverrideReview[]; incidents: Incident[] };
 export type AiState = { available: boolean; model: string | null; on: boolean; last: { is_on: boolean; decided_by: string; reason: string; created_at: string } | null };
 export type ReportSection = {
-  key: string; title: string; written: { body: string; written_by: string; on: string; ai: string | null } | null;
+  key: string; title: string; written: { body: string; written_by: string; account_email?: string | null; on: string; ai: string | null; /** Written or changed after the report went to the committee. */ late?: "changed" | "added" | null } | null;
+  /** Reported, so the text can no longer change. */
+  locked?: boolean;
   draft: { id: string; body: string; model_name: string; odd_numbers: string[]; asked_by: string; created_at: string } | null;
 };
 export type WrittenReport = { model: { id: string; name: string; model_ref: string }; validation: Validation; findings: Finding[]; check: Check | null; ai: AiState; sections: ReportSection[] };
@@ -107,7 +110,7 @@ export type FullReview = {
   /** Only while the review is not final. */
   progress?: { day: number; days: number; steps: { key: ReviewPart | "check"; name: string; due_on: string; state: "Done" | "Late" | "To do" }[] };
 };
-export type Field = { key: FieldKey; heading: string; label: string; group: string; type: "short" | "long" | "choice" | "date"; max: number; required?: boolean; options?: string[] };
+export type Field = { key: FieldKey; heading: string; label: string; group: string; type: "short" | "long" | "choice" | "date"; max: number; required?: boolean; options?: string[]; /** A date that has already happened. */ past?: boolean };
 export type Factor = { group: string; name: string; levels: string[] };
 export type Settings = {
   months: Record<Tier, { validate: number; switchOff: number }>;
@@ -122,9 +125,11 @@ export type Lists = {
 };
 export type Limit = { key: string; name: string; count: number; of: number; now: number; limit: number; over: boolean; vendor?: string | null };
 export type Summary = { entries: number; models: number; rules: number; live: number; byTier: Record<string, number>; withMissing: number; missingFields: number; withAttention: number; missing: Record<string, number>; attention: Record<string, number>; limits: Limit[] };
-export type GapTotals = { total: number; open: number; done: number; notApplicable: number; overdue: number; noOwner: number; noDueDate: number };
+export type GapTotals = { total: number; open: number; done: number; shown: number; written: number; notApplicable: number; clashes: number; overdue: number; noOwner: number; noDueDate: number };
 export type Gap = {
   key: string; area: string; paragraph: string; ask: string; status: string; owner: string | null; due_on: string | null; missing: string | null; evidence: string | null; check: string;
+  /** The same word as in the evidence report. */
+  state: "Shown" | "Written" | "Open" | "Not applicable"; clash: boolean;
   live: { count: number; text: string; bad: boolean; filter: Record<string, string> | null } | null;
 };
 export type SwitchTest = { id: string; tested_on: string; how: string | null; stopped: boolean | null; nothing_calls: boolean | null; fallback_worked: boolean | null; minutes_to_stop: number | null; tested_by: string; result: string; notes: string | null };
@@ -148,8 +153,8 @@ export type AsOf = { today: string; date: string; first: string | null; models: 
 export type Overview = { today: string; models: Model[]; summary: Summary; settings: Settings; defaults: Settings; ai: AiState; access: Access; demo: boolean; gapTotals: GapTotals; lists: Lists };
 export type Detail = { model: Model & { life: Life }; settings: Settings; decisions: TierDecision[]; tests: SwitchTest[]; events: ModelEvent[]; switches: SwitchAction[]; gateway: Gateway; suggestions: Suggestion[]; two_people: boolean; ai: AiState; access: Access; lists: Lists; today: string };
 export type ImportPreview = {
-  rows: { line: number; model_ref: string; name: string; action: "new" | "update" | "same"; changed: string[]; scored: boolean; approval: Tier | null; warnings: string[] }[];
-  skipped: { line: number; model_ref: string | null; name: string | null; reason: string; problem?: boolean }[];
+  rows: { line: number; sheet?: string; was?: Record<string, [string | null, string | null]>; model_ref: string; name: string; action: "new" | "update" | "same"; changed: string[]; scored: boolean; approval: Tier | null; warnings: string[] }[];
+  skipped: { line: number; sheet?: string; model_ref: string | null; name: string | null; reason: string; problem?: boolean }[];
   notes: string[]; settings: boolean; gaps: number; tests: number; counts: { new: number; update: number; same: number; skipped: number }; fingerprint?: string; applied?: boolean; unread: string[];
 };
 /** A lender's own list: which column is which, as Halvor guesses it. `map`: field to column. */
@@ -158,7 +163,11 @@ export type ColumnChoice = Pick<OwnSheet, "sheet" | "row" | "map">;
 export type ReplyPreview = { changes: { key: string; paragraph: string; ask: string; set: { owner?: string; due_on?: string; response?: string } }[]; notes: string[]; fingerprint: string };
 
 const API = "/api/model-inventory";
-const send = <T,>(method: string, path: string, body: unknown) => request<T>(`${API}${path}`, { method, body: JSON.stringify(body) });
+const send = async <T,>(method: string, path: string, body: unknown) => {
+  const kept = saving(), r = await request<T>(`${API}${path}`, { method, body: JSON.stringify(body) });
+  kept();
+  return r;
+};
 type Job = { job: string };
 /** A local AI model can need minutes. The server then answers { job }, and this asks again until the work is done. */
 async function slow<T extends object>(first: Promise<T | Job>): Promise<T> {
@@ -174,7 +183,8 @@ export const modelsApi = {
   overview: () => request<Overview>(API),
   get: (id: string) => request<Detail>(`${API}/models/${id}`),
   create: (body: Partial<Record<FieldKey, string | null>>) => send<Changed>("POST", "/models", body),
-  update: (id: string, body: Partial<Record<FieldKey, string | null>>) => send<Changed>("PATCH", `/models/${id}`, body),
+  /** `was`: what the screen showed, so that nobody else's newer value is replaced unseen. */
+  update: (id: string, body: Partial<Record<FieldKey, string | null>> & { was?: Partial<Record<FieldKey, string>> }) => send<Changed>("PATCH", `/models/${id}`, body),
   remove: (id: string) => request<{ success: boolean }>(`${API}/models/${id}`, { method: "DELETE" }),
   score: (id: string, body: { scores: number[]; scored_by: string; score_note: string }) => send<Changed>("PUT", `/models/${id}/scores`, body),
   decide: (id: string, body: { action: "approve" | "change"; tier?: Tier; decided_by: string; reason: string; seen: { score: number; tier: Tier } }) => send<Changed>("POST", `/models/${id}/tier-decision`, body),

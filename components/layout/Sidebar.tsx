@@ -19,6 +19,7 @@ import { listPins, togglePin, PINS_EVENT, type Pin } from "@/lib/pins";
 import { useActiveEntity } from "@/lib/entities";
 import { useModelInventoryOn, useShortMenu } from "@/lib/modelInventory";
 import { OFFLINE, inThisBuild } from "@/lib/offline";
+import { forgetUnsaved, leaveSafely } from "@/lib/unsaved";
 
 // Everything real that sits outside the Version 32 nav lives in the "More"
 // flyout: it is still reachable, but the rail stays as quiet as the design.
@@ -151,11 +152,12 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
     };
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = () => leaveSafely(() => {
     clearAuth();
     document.cookie = "vantro_token=; path=/; max-age=0";
+    forgetUnsaved();
     window.location.href = "/login";
-  };
+  });
 
   const isRouteLocked = (href: string) => {
     const featureKey = ROUTE_TO_FEATURE[href];
@@ -477,7 +479,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
         </div>
       </aside>
 
-      <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} routes={searchableRoutes} only={short ? SHORT_MENU_PAGES : undefined} />
+      <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} routes={searchableRoutes} only={short ? SHORT_MENU_PAGES : undefined} models={short || modelsOn} />
 
       {shortcutsOpen && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center px-4" onClick={() => setShortcutsOpen(false)}>

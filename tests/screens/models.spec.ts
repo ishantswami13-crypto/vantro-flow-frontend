@@ -45,7 +45,7 @@ test("the made-up lender: every tour stop and every tab opens, on a laptop and o
   }
   for (const width of [1440, 390]) {
     await p.setViewportSize({ width, height: 900 });
-    for (const path of ["/models", "/models/reviews", "/models/vendors", "/models/start", "/models/points", "/models/drills", "/models/compare", "/models/gaps", "/models/readiness", "/models/full-review", "/models/team", "/models/settings"]) {
+    for (const path of ["/models", "/models/reviews", "/models/vendors", "/models/start", "/models/points", "/models/drills", "/models/compare", "/models/gaps", "/models/readiness", "/models/full-review", "/models/team", "/models/settings", "/models/licence"]) {
       await p.goto(path);
       await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(p.getByText("Loading…")).toHaveCount(0);
@@ -502,4 +502,26 @@ test("RBI points and a timed drill: add an AI agent, fill in what is missing, st
   await row.click();
   await expect(row).toContainText("9 of 14 missing");
   expect(errors).toEqual([]);
+});
+
+test("typing that is not saved is never lost without a question, and search finds a model", async ({ page: p }) => {
+  await signIn(p, USERS.demo);
+  await p.goto("/models/new");
+  await p.getByLabel(/^Model ID/).fill("KEEP-1");
+  await p.getByLabel(/^Model name/).fill("Collections call score");
+  const ask = p.getByRole("alertdialog");
+  await p.getByRole("link", { name: /Model inventory/ }).first().click();
+  await expect(ask).toBeVisible();
+  await button(p, "Keep editing").click();
+  await expect(p.getByLabel(/^Model name/)).toHaveValue("Collections call score");
+  await p.goBack();
+  await expect(ask).toBeVisible();
+  await button(p, "Keep editing").click();
+  await expect(p.getByLabel(/^Model name/)).toHaveValue("Collections call score");
+  await p.locator('button[type="submit"]').click();
+  await p.waitForURL(/\/models\/[0-9a-f-]{36}/);
+  await expect(ask).toHaveCount(0);
+  await p.keyboard.press("Control+k");
+  await p.keyboard.type("keep-1 collections");
+  await expect(p.getByRole("option", { name: /Collections call score/ })).toBeVisible();
 });

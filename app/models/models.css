@@ -30,7 +30,7 @@
 .mi-stat b { display: block; font-family: 'Newsreader', Georgia, serif; font-weight: 400; font-size: 32px; line-height: 1; color: #0F0E0D; font-variant-numeric: tabular-nums; }
 .mi-stat span { display: block; margin-top: 10px; font-size: 12.5px; color: #6E6A63; }
 
-.mi-tier { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 5px; font-size: 12px; font-weight: 500; white-space: nowrap; border: 1px solid transparent; }
+.mi-tier { position: relative; display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 5px; font-size: 12px; font-weight: 500; white-space: nowrap; border: 1px solid transparent; }
 .mi-tier.is-high { background: #7A1626; color: #FFFFFF; }
 .mi-tier.is-medium { background: #F3DDB4; color: #5E3E08; }
 .mi-tier.is-low { background: #DCE8DC; color: #2C4F36; }
@@ -306,3 +306,9 @@ form.mi-card > .mi-factor:first-child { border-top: 0; padding-top: 0; }
   .mi-drill-end { text-align: left; }
   .mi-points li { grid-template-columns: 58px minmax(0, 1fr); gap: 10px; }
 }
+
+/* The question before typed work is lost. */
+.mi-ask-back { position: fixed; inset: 0; z-index: 210; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(20, 20, 18, .28); }
+.mi-ask-box { width: min(440px, 100%); padding: 24px 26px; background: #FFFFFF; border: 1px solid #E5E4DF; border-radius: 10px; box-shadow: 0 12px 40px rgba(0, 0, 0, .14); }
+.mi-ask-box .mi-text { margin-top: 8px; }
+.mi-was { color: #77736C; text-decoration: line-through; }
