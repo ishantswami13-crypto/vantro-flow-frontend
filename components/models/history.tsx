@@ -12,7 +12,7 @@ type Change = { label: string; from: string; to: string };
 type Line = { at: string; who: string | null; text: string; extra?: string; changes?: Change[] };
 type EventDetail = {
   changes?: Record<string, [unknown, unknown]>; now?: { score?: number; tier?: string; url?: string; fallback_url?: string | null } | null; was?: { score?: number; tier?: string; url?: string } | null;
-  points?: [string, number | null, number][]; by?: string; result?: string; tested_on?: string; file?: string; new_key?: boolean;
+  did?: string; points?: [string, number | null, number][]; by?: string; result?: string; tested_on?: string; file?: string; new_key?: boolean;
   on?: string; to?: string; finished_on?: string; outcome?: string; findings?: number; title?: string; severity?: string; source?: string; why?: string; fields?: Record<string, [unknown, unknown]>;
   step?: string; size?: string; what?: string; label?: string; state?: string; attribute?: string; other?: string; accepted?: boolean; made_by?: string; found?: number; section?: string; model?: string; from_draft?: boolean;
 };
@@ -52,6 +52,7 @@ function lines(d: Detail): Line[] {
       case "fairness": return { ...at, text: `${x.by} compared approvals by ${x.attribute?.toLowerCase()}, "${x.label}": ${FAIR_WORD[x.state as CheckState].toLowerCase()}.` };
       case "challenge": return { ...at, text: `${x.by} compared it with a second score, ${x.other}, "${x.label}": ${SECOND_WORD[x.state as CheckState].toLowerCase()}.` };
       case "overrides": return { ...at, text: `${x.by} counted the decisions against it, "${x.label}": ${OVERRIDE_WORD[x.state as CheckState].toLowerCase()}.` };
+      case "drill": return { ...at, text: x.did === "cancelled" ? "A switch-off drill was cancelled." : `${x.by} started a switch-off drill.` };
       case "incident": return { ...at, text: `${x.by} recorded an incident, ${x.severity}: ${x.title}` };
       case "incident_step": return { ...at, text: `${x.by} ${x.step === "Closed" ? "closed an incident" : x.step === "Stopped" ? "recorded that an incident had stopped" : "added an update to an incident"}: ${x.title}`, extra: x.step === "Closed" ? `Cause: ${x.why}` : x.why };
       case "document_read": return { ...at, text: `The local AI model ${x.model} read ${x.file} and suggested ${count(x.found || 0, "value")}.` };

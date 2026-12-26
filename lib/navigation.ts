@@ -37,6 +37,8 @@ export const MODELS_NAV_ITEM: PrimaryNavItem = { href: "/models", label: "Model 
 // with the short menu (lib/modelInventory.ts, useShortMenu).
 export const MODEL_SECTIONS: PrimaryNavItem[] = [
   { href: "/models",             label: "Inventory",         icon: IconMemory },
+  { href: "/models/points",      label: "RBI points",        icon: IconDecision },
+  { href: "/models/drills",      label: "Switch-off drills", icon: IconControl },
   { href: "/models/reviews",     label: "Reviews",           icon: IconWatch },
   { href: "/models/vendors",     label: "Vendors",           icon: IconSources },
   { href: "/models/gaps",        label: "RBI gap tracker",   icon: IconDecision },

@@ -45,7 +45,7 @@ test("the made-up lender: every tour stop and every tab opens, on a laptop and o
   }
   for (const width of [1440, 390]) {
     await p.setViewportSize({ width, height: 900 });
-    for (const path of ["/models", "/models/reviews", "/models/vendors", "/models/start", "/models/compare", "/models/gaps", "/models/readiness", "/models/full-review", "/models/team", "/models/settings"]) {
+    for (const path of ["/models", "/models/reviews", "/models/vendors", "/models/start", "/models/points", "/models/drills", "/models/compare", "/models/gaps", "/models/readiness", "/models/full-review", "/models/team", "/models/settings"]) {
       await p.goto(path);
       await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(p.getByText("Loading…")).toHaveCount(0);
@@ -464,4 +464,42 @@ test("the sign-in code: turn it on, sign in with it, make it a rule, and get in 
   await lost.getByLabel(/^Code from the app/).fill(recovery[1]);
   await lost.locator("#sign-in-code form").getByRole("button", { name: "Turn it off" }).click();
   await expect(lost.getByRole("heading", { name: "Sign-in code: off", exact: true })).toBeVisible();
+});
+
+test("RBI points and a timed drill: add an AI agent, fill in what is missing, stop the clock", async ({ page: p }) => {
+  await signIn(p, USERS.inventory);
+  const errors = watch(p);
+  await p.goto("/models/points");
+  await p.getByLabel("Model or AI agent").fill("Reminder agent");
+  await p.getByLabel("Type", { exact: true }).selectOption("Agentic AI");
+  await button(p, "Add it").click();
+  const row = p.getByRole("button", { name: /Reminder agent/ });
+  await expect(row).toContainText("12 of 14 missing");
+  await p.getByLabel("Who may switch it off").fill("Head of collections");
+  await p.getByLabel("What happens when it is switched off").fill("Staff call from the same list");
+  await button(p, "Save").click();
+  await expect(row).toContainText("10 of 14 missing");
+  await p.getByRole("link", { name: "a switch-off drill that passed" }).click();
+  await expect(p.getByText("Who may switch it off: Head of collections.", { exact: false })).toBeVisible();
+  await p.getByLabel(/^Your name/).fill("Risk manager");
+  await button(p, "Start the clock").click();
+  await expect(p.getByRole("timer")).toHaveText(/^00:0[1-9]$/);
+  await p.getByLabel("What just happened").fill("Setting turned off");
+  await button(p, "Write it down").click();
+  await expect(p.getByText("Setting turned off", { exact: true })).toBeVisible();
+  // The clock belongs to the server, so a reload changes nothing.
+  await p.reload();
+  await button(p, "It has stopped").click();
+  for (const ask of ["Is nothing still calling it?", "Did the fallback work?"]) await p.getByRole("group", { name: ask }).getByRole("button", { name: "Yes" }).click();
+  await button(p, "Save the record").click();
+  const record = p.getByRole("article", { name: "Drill record for Reminder agent" });
+  await expect(record.getByText("Passed", { exact: true })).toBeVisible();
+  await expect(record).toContainText("Stopped in under a minute, target 15 min");
+  for (const width of [390, 1440]) {
+    await p.setViewportSize({ width, height: 900 });
+    for (const path of ["/models/drills", "/models/points"]) { await p.goto(path); await expect(p.getByText("Reminder agent").filter({ visible: true }).first()).toBeVisible(); expect(await tidy(p)).toBeLessThanOrEqual(0); if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}${path.replaceAll("/", "_")}_${width}.png`, fullPage: true }); }
+  }
+  await row.click();
+  await expect(row).toContainText("9 of 14 missing");
+  expect(errors).toEqual([]);
 });

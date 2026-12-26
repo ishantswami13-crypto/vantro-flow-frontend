@@ -282,3 +282,27 @@ form.mi-card > .mi-factor:first-child { border-top: 0; padding-top: 0; }
 .mi-h2 + .mi-diff { border-top: 0; }
 .mi-diff ul { display: grid; gap: 6px; line-height: 1.5; overflow-wrap: anywhere; }
 @media (max-width: 760px) { .mi-diff { grid-template-columns: minmax(0, 1fr); } .mi-was td, .mi-was thead th:not(:first-child) { width: 86px; } }
+
+/* RBI points for each model, and the switch-off drill. */
+.mi-quick { display: grid; grid-template-columns: minmax(0, 1fr) 180px 160px auto; gap: 14px; align-items: end; }
+.mi .mi-quick .sp-go { height: 38px; justify-content: center; }
+.mi-gap > button.mi-point-row { grid-template-columns: minmax(0, 1fr) minmax(0, 300px) 130px; align-items: center; }
+.mi-point-open { padding: 0 20px 22px; }
+.mi-points, .mi-log { list-style: none; margin: 0; padding: 0; }
+.mi-points li { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 18px; padding: 11px 0; border-top: 1px solid #F0EEEA; }
+.mi-points .mi-soft { margin-top: 2px; }
+.mi-log { margin-top: 16px; }
+.mi-log li { display: grid; grid-template-columns: 48px 62px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid #F0EEEA; font-size: 13.5px; line-height: 1.45; color: #2B2926; overflow-wrap: anywhere; }
+.mi-drill { border-color: #0F0E0D; }
+.mi-drill-end { text-align: right; }
+.mi-clock { font-family: 'Newsreader', Georgia, serif; font-size: 46px; line-height: 1; color: #0F0E0D; font-variant-numeric: tabular-nums; }
+.mi-clock.mi-bad { color: #A3392E; }
+@media (max-width: 760px) {
+  .mi-quick { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .mi-quick > :first-child, .mi-quick > button { grid-column: 1 / -1; }
+  .mi-gap > button.mi-point-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .mi-point-row > .mi-c-paras { grid-column: 1 / -1; order: 3; }
+  .mi-point-open { padding: 0 16px 18px; }
+  .mi-drill-end { text-align: left; }
+  .mi-points li { grid-template-columns: 58px minmax(0, 1fr); gap: 10px; }
+}

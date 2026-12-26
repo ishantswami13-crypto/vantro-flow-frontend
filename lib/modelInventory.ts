@@ -42,6 +42,14 @@ export type Challenge = { id: string; other: string; label: string; data_to: str
 export type OverrideReview = { id: string; label: string; data_to: string; most: number; run_by: string; state: Exclude<CheckState, "Reference">; created_at: string; result: { rows: number; referred: number; blank: number; over: number; up: number; down: number; rate: number; up_bad: number | null; usual_bad: number | null; by_reason: { name: string; up: number; down: number }[]; reasons: string[] } };
 export type IncidentStep = { id: number; kind: "Update" | "Stopped" | "Closed"; step_on: string; note: string | null; customers: number | null; cause: string | null; put_right: string | null; done_by: string };
 export type Incident = { id: string; kind: string; severity: string; title: string; detail: string | null; happened_on: string; noticed_on: string; reported_by: string; state: "Open" | "Stopped" | "Closed"; customers_now: number | null; steps: IncidentStep[] };
+/** What is missing for one point: a `field` of the record, or something done `at` a tab of the model's page. */
+export type Point = { key: string; paragraph: string; ask: string; missing: { text: string; field?: FieldKey; at?: string }[] };
+export type PointModel = { id: string; model_ref: string; name: string; status: string; model_type: string | null; kind: string | null; tier: AnyTier; points: Point[]; missing: number; values: Partial<Record<FieldKey, string | null>> };
+export type PointsView = { today: string; types: string[]; fields: Field[]; models: PointModel[] };
+export type DrillStep = { id: number; kind: "Note" | "Stopped" | "Finished" | "Cancelled"; note: string | null; stopped: boolean | null; nothing_calls: boolean | null; fallback_worked: boolean | null; done_by: string | null; created_at: string; minute: number };
+export type Drill = { id: string; model_id: string; name: string; model_ref: string; place: string; target_minutes: number | null; started_by: string; created_at: string; stopped_at: string | null; state: "Running" | "Stopped" | "Finished" | "Cancelled"; minutes: number | null; result: string | null; steps: DrillStep[] };
+/** `now` is the server's clock, so a wrong clock on the laptop does not change the time shown. */
+export type DrillsView = { now: string; places: string[]; drills: Drill[]; models: { id: string; name: string; model_ref: string; status: string; fallback: string | null; switch_off_by: string | null; last_passed_on: string | null }[] };
 export type VendorAnswer = { status: string; on: string; note: string | null };
 export type VendorModel = { id: string; name: string; model_ref: string; tier: AnyTier; status: string; live: boolean };
 /** `id` is null for a company that is only named in the inventory so far. */
@@ -195,6 +203,11 @@ export const modelsApi = {
   addSecond: (id: string, file: File, fields: Record<string, string>) => upload<Changed>(`/models/${id}/challenges`, file, fields),
   overrideColumns: (id: string, file: File) => upload<{ headings: string[] }>(`/models/${id}/overrides?columns=1`, file, {}),
   addOverrides: (id: string, file: File, fields: Record<string, string>) => upload<Changed>(`/models/${id}/overrides`, file, fields),
+  points: () => request<PointsView>(`${API}/points`),
+  addPointModel: (body: { name: string; model_type: string; live: boolean }) => send<PointsView & { id: string }>("POST", "/points/models", body),
+  drills: () => request<DrillsView>(`${API}/drills`),
+  startDrill: (id: string, body: Body) => send<DrillsView>("POST", `/models/${id}/drills`, body),
+  drillStep: (id: string, body: Body) => send<DrillsView>("POST", `/drills/${id}/steps`, body),
   vendors: () => request<Vendors>(`${API}/vendors`),
   addVendor: (body: Body) => send<Vendors & { id: string }>("POST", "/vendors", body),
   updateVendor: (id: string, body: Body) => send<Vendors>("PATCH", `/vendors/${id}`, body),
