@@ -6,6 +6,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ProofFiles } from "@/components/models/proof";
 import { QuickForm, YesNo, type QuickField } from "@/components/models/forms";
 import { Labelled } from "@/components/models/ui";
 import { can, count, day, modelsApi, type Changed, type Detail, type Finding, type Validation } from "@/lib/modelInventory";
@@ -48,6 +49,7 @@ function ValidationRow({ v, d, onSaved }: TabProps & { v: Validation }) {
           <Link className="sp-btn" href={`/models/${d.model.id}/validations/${v.id}`}>Written report</Link>
         </div>
       </div>
+      <ProofFiles d={d} about="validation" refId={v.id} onSaved={onSaved} />
       {open && <QuickForm submit="Save" onCancel={() => setOpen(false)} start={{ reported_on: d.today }} onSubmit={async (b) => onSaved(await modelsApi.reported(v.id, b))}
         fields={[{ key: "reported_on", label: "Reported on", type: "date", required: true, max: d.today }, { key: "reported_to", label: "Reported to", required: true, hint: "The risk committee, the model risk committee or its delegate." }]} />}
     </li>
@@ -125,6 +127,7 @@ function FindingRow({ f, d, onSaved }: TabProps & { f: Finding }) {
         </div>
         {!act && <div className="flex gap-2 flex-wrap">{isOpen ? <><button type="button" className="sp-btn" onClick={() => setAct("edit")}>Edit</button>{can(d.access, "Approver") && <><button type="button" className="sp-btn" onClick={() => setAct("Risk accepted")}>Accept risk</button><button type="button" className="sp-btn" onClick={() => setAct("Fixed")}>Fixed</button></>}</> : can(d.access, "Approver") && <button type="button" className="sp-btn" onClick={() => setAct("Open")}>Open again</button>}</div>}
       </div>
+      <ProofFiles d={d} about="finding" refId={f.id} onSaved={onSaved} />
       {act === "edit" && <QuickForm submit="Save" onCancel={() => setAct(null)} start={{ title: f.title, severity: f.severity, owner: f.owner || "", due_on: f.due_on || "", detail: f.detail || "" }} onSubmit={send}
         fields={[{ key: "title", label: "What is wrong", required: true, wide: true }, { key: "severity", label: "Severity", type: "choice", options: d.lists.severity, required: true }, { key: "owner", label: "Who will fix it" }, { key: "due_on", label: "Fix by", type: "date" }, { key: "detail", label: "Details", type: "long", wide: true }]} />}
       {act && act !== "edit" && <QuickForm key={act} submit={why[act][1]} onCancel={() => setAct(null)} onSubmit={(b) => send({ ...b, status: act })} fields={[{ key: "closed_by", label: "Who is deciding", required: true }, { key: "closing_note", label: why[act][0], type: "long", required: true }]} />}

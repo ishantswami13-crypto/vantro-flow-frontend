@@ -8,6 +8,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DownloadButton, ErrorLine, Labelled, LoadProblem, ModelsShell, groupBy } from "@/components/models/ui";
+import { BehindGap } from "@/components/models/proof";
 import { day, modelsApi, type Gap } from "@/lib/modelInventory";
 
 // The server's own answer, the same one that the evidence report prints.
@@ -32,7 +33,7 @@ export default function GapsPage() {
   const shown = (d?.gaps || []).filter((g) => v.keep(g, d!.today) || g.key === editing);
 
   return (
-    <ModelsShell title="RBI gap tracker" actions={<><DownloadButton what="report" onError={setErr}>Board report (PDF)</DownloadButton><DownloadButton what="evidence" primary onError={setErr}>RBI evidence report (PDF)</DownloadButton></>}
+    <ModelsShell title="RBI check" actions={<><DownloadButton what="report" onError={setErr}>Board report (PDF)</DownloadButton><DownloadButton what="evidence" primary onError={setErr}>RBI evidence report (PDF)</DownloadButton></>}
       note={<>Each requirement in the RBI guidance of 3 December 2026, in our words, with its paragraph. {d && <a href={d.rbi.url} target="_blank" rel="noopener noreferrer" className="sp-link" style={{ fontSize: "inherit" }}>Read the original</a>}</>}>
       <ErrorLine>{err}</ErrorLine>
       {q.isLoading && <p className="mi-soft" role="status">Loading…</p>}
@@ -66,6 +67,7 @@ function Row({ g, statuses, isOpen, toggle }: { g: Gap; statuses: string[]; isOp
       </button>
       {g.live && <p className="mi-gap-live">Your inventory shows: {g.live.filter && g.live.count > 0 ? <Link href={`/models?${new URLSearchParams(g.live.filter)}`} className={g.live.bad ? "mi-bad" : undefined}>{g.live.count} {g.live.text}</Link> : `${g.live.count} ${g.live.text}`}</p>}
       {g.clash && <p className="mi-gap-live mi-bad">Marked Done, but your records still show points open. The evidence report says so too.</p>}
+      {isOpen && <div className="mi-gap-edit" style={{ paddingBottom: 14 }}><BehindGap gapKey={g.key} /></div>}
       {isOpen && <Edit g={g} statuses={statuses} done={toggle} />}
     </div>
   );

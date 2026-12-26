@@ -5,6 +5,7 @@
 // by an update and a closed incident stays as it was closed.
 
 import { useState } from "react";
+import { ProofFiles } from "@/components/models/proof";
 import { QuickForm, type QuickField } from "@/components/models/forms";
 import type { TabProps } from "@/components/models/validation";
 import { can, count, day, modelsApi, type Incident } from "@/lib/modelInventory";
@@ -63,6 +64,7 @@ function Row({ i, d, onSaved }: TabProps & { i: Incident }) {
         </div>
         {i.steps.filter((s) => s.kind !== "Closed").map((s) => <p key={s.id} className="mi-text" style={{ marginTop: 6, whiteSpace: "pre-line" }}><b style={{ fontWeight: 500 }}>{s.kind === "Stopped" ? `Stopped ${day(s.step_on)}` : day(s.step_on)}, {s.done_by}.</b> {s.note}</p>)}
         {closed && <dl className="mi-dl" style={{ marginTop: 10 }}><div><dt>Cause</dt><dd style={{ whiteSpace: "pre-line" }}>{closed.cause}</dd></div><div><dt>Put right</dt><dd style={{ whiteSpace: "pre-line" }}>{closed.put_right}</dd></div><div><dt>Closed</dt><dd>{day(closed.step_on)}, by {closed.done_by}</dd></div></dl>}
+        <ProofFiles d={d} about="incident" refId={i.id} onSaved={onSaved} />
         {act && <QuickForm key={act} submit={ASK[act].submit} fields={ASK[act].fields(d.today)} start={{ step_on: d.today }} onCancel={() => setAct(null)} onSubmit={send} />}
       </article>
     </li>

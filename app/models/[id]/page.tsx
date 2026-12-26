@@ -17,11 +17,12 @@ import { IncidentsTab } from "@/components/models/incidents";
 import { Overrides } from "@/components/models/overrides";
 import { FairnessTab } from "@/components/models/fairness";
 import { FieldSuggestions, FindingSuggestions } from "@/components/models/suggestions";
+import { GoLive, ProofTab } from "@/components/models/proof";
 import { ValidationTab } from "@/components/models/validation";
 import { SwitchOff, type Panel } from "@/components/models/switch";
 import { can, day, modelsApi, stamp, type Detail, type FieldKey, type Changed } from "@/lib/modelInventory";
 
-const TABS = [["overview", "Overview"], ["validation", "Validation"], ["changes", "Changes"], ["performance", "Performance"], ["fairness", "Fairness"], ["incidents", "Incidents"], ["switch", "Switch-off"], ["history", "History"]] as const;
+const TABS = [["overview", "Overview"], ["validation", "Validation"], ["proof", "Proof"], ["changes", "Changes"], ["performance", "Performance"], ["fairness", "Fairness"], ["incidents", "Incidents"], ["switch", "Switch-off"], ["history", "History"]] as const;
 type Tab = (typeof TABS)[number][0];
 // Where each point to fix is put right. The rest are on the overview.
 const FIX_AT: [RegExp, Tab][] = [[/^Switch-off/, "switch"], [/^Incident/, "incidents"], [/^Change waiting/, "changes"], [/^Performance/, "performance"], [/^One group/, "fairness"], [/^(Finding|Validation|Not fit|Not validated)/, "validation"]];
@@ -41,7 +42,9 @@ export default function ModelPage() {
   const saved = (r: Changed) => {
     qc.setQueryData<Detail>(["model-inventory", id], (old) => (old ? { ...old, ...r } : old));
     qc.invalidateQueries({ queryKey: ["model-inventory"], exact: true });
-    qc.invalidateQueries({ queryKey: ["model-inventory-gaps"] });
+    for (const k of ["model-inventory-gaps", "model-inventory-points", "model-inventory-drills"]) qc.invalidateQueries({ queryKey: [k] });
+    // What a model would still have open is worked out by the server.
+    qc.invalidateQueries({ queryKey: ["model-inventory", "proof"] });
     setPanel(null);
   };
   const focus = (elementId: string) => setTimeout(() => { const el = document.getElementById(elementId); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }, 60);
@@ -84,6 +87,7 @@ export default function ModelPage() {
         <fieldset className="mi-col mi-plain" disabled={!editor}>
           {tab === "validation" && <FindingSuggestions d={d} onSaved={saved} />}
           {tab === "validation" && <ValidationTab d={d} onSaved={saved} />}
+          {tab === "proof" && <ProofTab d={d} onSaved={saved} />}
           {tab === "changes" && <ChangesTab d={d} onSaved={saved} />}
           {tab === "performance" && <PerformanceTab d={d} onSaved={saved} />}
           {tab === "performance" && <SecondScore d={d} onSaved={saved} />}
@@ -129,6 +133,7 @@ export default function ModelPage() {
             {panel === "score" && <Scorecard model={m} factors={d.lists.factors} settings={d.settings} onSaved={saved} onCancel={() => setPanel(null)} />}
           </section>
 
+          {!isRule && m.status !== "Decommissioned" && <GoLive d={d} onSaved={saved} onStale={() => q.refetch()} />}
           <FieldSuggestions d={d} onSaved={saved} />
           <Record d={d} editing={panel === "edit"} onEdit={() => setPanel("edit")} onCancel={() => setPanel(null)} onSaved={saved} />
 
@@ -240,8 +245,9 @@ function EditRecord({ d, onCancel, onSaved }: { d: Detail; onCancel: () => void;
   return (
     <form onSubmit={save}>
       {groupBy(d.lists.fields, (f) => f.group).map(([g, fields]) => (
-        <div key={g} className="mi-group"><h3 className="mi-h3">{g}</h3><div className="mi-form">{fields.map((f) => <FieldInput key={f.key} field={f} value={v[f.key]} onChange={(x) => setV({ ...v, [f.key]: x })} />)}</div></div>
+        <div key={g} className="mi-group"><h3 className="mi-h3">{g}</h3><div className="mi-form">{fields.filter((f) => f.key !== "exception_ends_on" || d.model.kind === "Rule").map((f) => <FieldInput key={f.key} field={f.key === "status" ? { ...f, options: f.options!.filter((o) => d.model.kind === "Rule" || !o.startsWith("Live") || o === start.status) } : f} value={v[f.key]} onChange={(x) => setV({ ...v, [f.key]: x })} />)}</div></div>
       ))}
+      {d.model.kind !== "Rule" && <p className="mi-soft" style={{ marginTop: 14 }}>A model goes live, or keeps an exception for longer, only when an Approver decides it under &ldquo;Going live&rdquo;.</p>}
       <div className="mi-scorebar"><ErrorLine>{err}</ErrorLine><div className="flex gap-2" style={{ marginLeft: "auto" }}><button type="button" className="sp-btn" onClick={onCancel}>Cancel</button><button type="submit" className="sp-go" disabled={busy}>{busy ? "Saving…" : "Save"}</button></div></div>
     </form>
   );

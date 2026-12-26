@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ASKS, YesNo } from "@/components/models/forms";
+import { FileList } from "@/components/models/proof";
 import { ErrorLine, Labelled, LoadProblem, ModelsShell } from "@/components/models/ui";
 import { can, day, modelsApi, stamp, useOverview, type Drill, type DrillsView } from "@/lib/modelInventory";
 
@@ -62,7 +63,7 @@ function Start({ d, asked, busyWith, onSaved }: { d: DrillsView; asked: string; 
     setBusy(true); setErr(null);
     try { onSaved(await modelsApi.startDrill(v.model, { place: v.place, target_minutes: v.target_minutes, started_by: v.started_by })); setV({ ...v, model: "" }); } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
   };
-  if (!d.models.length) return <p className="mi-text">Add a model first, on <Link href="/models/points" className="sp-link">RBI points</Link>.</p>;
+  if (!d.models.length) return <p className="mi-text">Add a model first, on <Link href="/models/points" className="sp-link">the RBI check</Link>.</p>;
   return (
     <form className="mi-card" onSubmit={go}>
       <h2 className="mi-h2" style={{ marginBottom: 16 }}>Start a drill</h2>
@@ -139,6 +140,7 @@ function Steps({ x }: { x: Drill }) {
 }
 
 function Record({ x }: { x: Drill }) {
+  const qc = useQueryClient(), access = useOverview().data?.access;
   const end = x.steps.find((s) => s.kind === "Finished");
   return (
     <article className="mi-card" style={{ marginBottom: 14 }} aria-label={`Drill record for ${x.name}`}>
@@ -151,6 +153,7 @@ function Record({ x }: { x: Drill }) {
       </div>
       <Steps x={x} />
       {end && <p className="mi-soft" style={{ marginTop: 10 }}>{[end.nothing_calls === false && end.stopped && "Something still called it.", end.fallback_worked === false && "The fallback did not work.", end.note].filter(Boolean).join(" ") || "Nothing still called it, and the fallback worked."}</p>}
+      {x.state === "Finished" && <FileList files={x.proofs} access={access} what="Attach the drill record or a sign-off" onAdd={(f, v) => modelsApi.addProof(x.model_id, f, { ...v, about: "drill", ref_id: x.id })} onSaved={() => { qc.invalidateQueries({ queryKey: KEY }); qc.invalidateQueries({ queryKey: ["model-inventory"] }); }} />}
     </article>
   );
 }

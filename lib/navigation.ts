@@ -37,17 +37,24 @@ export const MODELS_NAV_ITEM: PrimaryNavItem = { href: "/models", label: "Model 
 // with the short menu (lib/modelInventory.ts, useShortMenu).
 export const MODEL_SECTIONS: PrimaryNavItem[] = [
   { href: "/models",             label: "Inventory",         icon: IconMemory },
-  { href: "/models/points",      label: "RBI points",        icon: IconDecision },
+  { href: "/models/points",      label: "RBI check",         icon: IconDecision },
   { href: "/models/drills",      label: "Switch-off drills", icon: IconControl },
   { href: "/models/reviews",     label: "Reviews",           icon: IconWatch },
   { href: "/models/vendors",     label: "Vendors",           icon: IconSources },
-  { href: "/models/gaps",        label: "RBI gap tracker",   icon: IconDecision },
-  { href: "/models/readiness",   label: "Readiness check",   icon: IconDiscover },
   { href: "/models/full-review", label: "Full review",       icon: IconPrepared },
   { href: "/models/team",        label: "Team and security", icon: IconAgents },
   { href: "/models/settings",    label: "Settings",          icon: IconControl },
   { href: "/models/licence",     label: "Licence and support", icon: IconBill },
 ];
+
+// The three views of the RBI check, under one name in the menu.
+export const RBI_SECTIONS = [
+  { href: "/models/points",    label: "Each model" },
+  { href: "/models/gaps",      label: "Whole company" },
+  { href: "/models/readiness", label: "Quick check" },
+];
+/** The menu entry that a page belongs to. */
+export const modelSection = (path: string) => (RBI_SECTIONS.some((s) => s.href === path) ? RBI_SECTIONS[0].href : path);
 
 // Under Spaces, after the business itself.
 export const V32_SECONDARY_NAV_ITEMS: PrimaryNavItem[] = [

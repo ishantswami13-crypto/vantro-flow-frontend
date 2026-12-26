@@ -8,7 +8,8 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ErrorLine, FieldInput, LoadProblem, ModelsShell } from "@/components/models/ui";
-import { can, count, modelsApi, useOverview, type FieldKey, type PointModel, type PointsView } from "@/lib/modelInventory";
+import { BehindPoint } from "@/components/models/proof";
+import { can, count, modelsApi, useOverview, type FieldKey, type Point, type PointModel, type PointsView } from "@/lib/modelInventory";
 
 const KEY = ["model-inventory-points"];
 
@@ -19,7 +20,7 @@ export default function PointsPage() {
   const d = q.data, editor = !access || can(access, "Editor");
   const points = d?.models.reduce((n, m) => n + m.points.length, 0) || 0, missing = d?.models.reduce((n, m) => n + m.missing, 0) || 0;
   return (
-    <ModelsShell title="RBI points for each model" note="List your models and AI agents. Halvor shows which points of the RBI's model risk guidance each one still has nothing on record for.">
+    <ModelsShell title="RBI check" note="Which points of the RBI's model risk guidance each model still has nothing on record for. Open a model, then click a point to see its proof.">
       {q.isLoading && <p className="mi-soft" role="status">Loading…</p>}
       {q.isError && <LoadProblem error={q.error} retry={() => q.refetch()} />}
       {d && (
@@ -85,22 +86,35 @@ function Row({ m, d, editor, open, onToggle }: { m: PointModel; d: PointsView; e
         <div className="mi-point-open">
           {gone.length > 0 && (
             <ul className="mi-points">
-              {gone.map((p) => (
-                <li key={p.key}>
-                  <span className="mi-para">{p.paragraph}</span>
-                  <div><p className="mi-ask">{p.ask}</p><p className="mi-soft">Missing: {p.missing.map((x, i) => <span key={x.text}>{i > 0 && "; "}{x.at ? <Link className="sp-link" href={x.at === "drill" ? `/models/drills?model=${m.id}` : `/models/${m.id}${x.at === "overview" ? "" : `?tab=${x.at}`}`}>{x.text.charAt(0).toLowerCase() + x.text.slice(1)}</Link> : x.text.charAt(0).toLowerCase() + x.text.slice(1)}</span>)}</p></div>
-                </li>
-              ))}
+              {gone.map((p) => <PointLine key={p.key} m={m} p={p} />)}
             </ul>
           )}
           {editor && Object.keys(m.values).length > 0 && <Fill key={Object.keys(m.values).join()} m={m} d={d} />}
           {!m.model_type && m.kind !== "Rule" && <p className="mi-soft" style={{ marginTop: 14 }}>Set its type first. More points apply if it is AI.</p>}
-          {m.model_type === "Agentic AI" && <p className="mi-soft" style={{ marginTop: 14 }}>Paragraph 54(ii) also asks for limits on what an agent may do and a trace of each action. Halvor cannot see that from this record, so keep it in the <Link href="/models/gaps" className="sp-link">gap tracker</Link>.</p>}
-          <p className="mi-soft" style={{ marginTop: 14 }}><b style={{ fontWeight: 500 }}>On record:</b> {met.map((p) => `${p.paragraph} ${p.ask.charAt(0).toLowerCase()}${p.ask.slice(1, -1)}`).join("; ")}.</p>
+          {m.model_type === "Agentic AI" && <p className="mi-soft" style={{ marginTop: 14 }}>Paragraph 54(ii) also asks for limits on what an agent may do and a trace of each action. Halvor cannot see that from this record, so keep it in the <Link href="/models/gaps" className="sp-link">company list</Link>.</p>}
+{met.length > 0 && <>
+            <h3 className="mi-h3" style={{ margin: "20px 0 8px" }}>On record</h3>
+            <ul className="mi-points">{met.map((p) => <PointLine key={p.key} m={m} p={p} />)}</ul>
+          </>}
           <Link href={`/models/${m.id}`} className="sp-link">Open the full record</Link>
         </div>
       )}
     </div>
+  );
+}
+
+/** One point of the guidance. A click shows what is on record behind it. */
+function PointLine({ m, p }: { m: PointModel; p: Point }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <li>
+      <span className="mi-para">{p.paragraph}</span>
+      <div>
+        <button type="button" className="mi-ask-b" aria-expanded={open} onClick={() => setOpen(!open)}>{p.ask}</button>
+        {p.missing.length > 0 && <p className="mi-soft">Missing: {p.missing.map((x, i) => { const text = x.text.charAt(0).toLowerCase() + x.text.slice(1); return <span key={x.text}>{i > 0 && "; "}{x.at ? <Link className="sp-link" href={x.at === "drill" ? `/models/drills?model=${m.id}` : `/models/${m.id}${x.at === "overview" ? "" : `?tab=${x.at}`}`}>{text}</Link> : text}</span>; })}</p>}
+        {open && <BehindPoint modelId={m.id} pointKey={p.key} />}
+      </div>
+    </li>
   );
 }
 

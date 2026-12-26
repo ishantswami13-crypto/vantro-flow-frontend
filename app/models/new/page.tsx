@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { ErrorLine, FieldInput, LoadProblem, ModelsShell } from "@/components/models/ui";
-import { modelsApi, useOverview, type FieldKey } from "@/lib/modelInventory";
+import { can, modelsApi, useOverview, type FieldKey } from "@/lib/modelInventory";
 
 // Enough to put a model on the list. Its own page asks for the rest.
 const FIRST: FieldKey[] = ["model_ref", "name", "kind", "status", "kind_reason", "business_area", "owner", "model_type", "source", "intended_use"];
@@ -36,6 +36,7 @@ export default function NewModelPage() {
             {FIRST.map((k) => { const f = q.data!.lists.fields.find((x) => x.key === k)!; return <FieldInput key={k} field={f} value={v[k] || ""} onChange={(x) => setV({ ...v, [k]: x })} />; })}
           </div>
           <p className="mi-soft" style={{ marginTop: 14 }}>If it uses AI, or estimates something from data, it is a model. If the same inputs always give the same answer by a written rule, it is a rule. Choose Unsure if you need to find out.</p>
+          {v.status?.startsWith("Live") && v.kind !== "Rule" && <p className="mi-soft" style={{ marginTop: 8 }}>{can(q.data.access, "Approver") ? "Already live is fine. It will show as live without approval until you approve it on its own page." : "It is saved as To confirm, with a request to go live. An Approver decides."}</p>}
           <div className="mi-buttons"><button type="submit" className="sp-go" disabled={busy || !v.model_ref?.trim() || !v.name?.trim()}>{busy ? "Adding…" : "Add to the inventory"}</button><ErrorLine>{err}</ErrorLine></div>
         </form>
       )}
