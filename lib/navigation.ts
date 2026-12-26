@@ -1,7 +1,7 @@
 import type React from "react";
 import {
   IconBridge, IconWatch, IconMissions, IconLibrary, IconHistory,
-  IconDiscover, IconPrepared, IconSimulate, IconMemory, IconSources, IconAgents, IconControl, IconDecision, IconChart, IconBank, IconBill,
+  IconDiscover, IconPrepared, IconSimulate, IconMemory, IconSources, IconAgents, IconControl, IconDecision, IconChart, IconBank, IconBill, IconBell,
 } from "@/components/v32/icons";
 
 export interface PrimaryNavItem {
@@ -37,6 +37,7 @@ export const MODELS_NAV_ITEM: PrimaryNavItem = { href: "/models", label: "Model 
 // with the short menu (lib/modelInventory.ts, useShortMenu).
 export const MODEL_SECTIONS: PrimaryNavItem[] = [
   { href: "/models",             label: "Inventory",         icon: IconMemory },
+  { href: "/models/waiting",     label: "Waiting for me",    icon: IconBell },
   { href: "/models/points",      label: "RBI check",         icon: IconDecision },
   { href: "/models/drills",      label: "Switch-off drills", icon: IconControl },
   { href: "/models/reviews",     label: "Reviews",           icon: IconWatch },

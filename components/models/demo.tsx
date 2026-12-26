@@ -4,10 +4,11 @@
 // stops of a short tour. The real inventory is untouched and comes back when
 // the demo is left.
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ErrorLine } from "@/components/models/ui";
+import { arrive } from "@/lib/arrive";
 import { modelsApi, type Demo } from "@/lib/modelInventory";
 
 const KEY = ["mi-demo"], STEP = "halvor_demo_step", SEEN = "halvor_demo_tour_seen";
@@ -45,12 +46,15 @@ export function DemoBar() {
   const q = useQuery({ queryKey: KEY, queryFn: modelsApi.demo, staleTime: 60000, retry: false });
   const router = useRouter(), pathname = usePathname();
   const [step, setStep] = useState(saved);
-  const [tour, setTour] = useState(() => !seen());
+  const [tour, setTour] = useState(() => !seen()), [more, setMore] = useState(false);
+  const next = useRef<HTMLButtonElement>(null);
   const { busy, err, run } = useSwitchDemo();
   const d = q.data;
   if (!d?.on) return null;
   const at = Math.min(step, d.tour.length - 1), s = d.tour[at], last = at === d.tour.length - 1;
-  const go = (n: number) => { setStep(n); keep(n); router.push(d.tour[n].href); };
+  const open = (x: { href: string; at: string | null }) => { router.push(x.href + (x.at && !x.href.includes("#") ? `#${x.at}` : "")); arrive(x.at); };
+  // Each page draws its own bar, so the focus is put back on the button that was pressed.
+  const go = (n: number) => { setStep(n); keep(n); open(d.tour[n]); if (!d.tour[n].at) setTimeout(() => (document.querySelector<HTMLElement>("[data-tour-next]") || next.current)?.focus({ preventScroll: true }), 400); };
   const close = () => { setTour(false); try { localStorage.setItem(SEEN, "yes"); } catch { /* private window */ } };
   return (
     <section className="mi-demo" aria-label="Demo">
@@ -60,15 +64,18 @@ export function DemoBar() {
       </div>
       {tour && (
         <div className="mi-demo-step">
-          <div role="status"><h2>{at + 1}. {s.title}{/[.?!]$/.test(s.title) ? "" : "."}</h2> <p>{s.say}</p></div>
-          <div className="flex gap-4">
+          <div role="status"><h2>{at + 1} of {d.tour.length}. {s.title}{/[.?!]$/.test(s.title) ? "" : "."}</h2> <p>{s.say}</p></div>
+          <div className="mi-demo-nav flex gap-4">
+            <span className="mi-demo-at" aria-hidden="true">{at + 1} of {d.tour.length}</span>
             {at > 0 && <button type="button" className="sp-link" data-leaves onClick={() => go(at - 1)}>Back</button>}
             {pathname !== s.href.split("?")[0] && <button type="button" className="sp-link" data-leaves onClick={() => go(at)}>Go there</button>}
-            {!last && <button type="button" className="sp-link" data-leaves onClick={() => go(at + 1)}>Next</button>}
+            {!last && <button ref={next} data-tour-next type="button" className="sp-link" data-leaves onClick={() => go(at + 1)}>Next</button>}
             <button type="button" className="sp-link" onClick={close}>{last ? "Finish" : "Hide the tour"}</button>
+            <button type="button" className="sp-link" aria-expanded={more} onClick={() => setMore(!more)}>{more ? "Hide the rest" : "What else can I ask?"}</button>
           </div>
         </div>
       )}
+      {tour && more && <ul className="mi-demo-more">{d.more.map((x) => <li key={x.title}><button type="button" className="sp-link" data-leaves onClick={() => open(x)}>{x.title}</button></li>)}</ul>}
       <ErrorLine>{err}</ErrorLine>
     </section>
   );

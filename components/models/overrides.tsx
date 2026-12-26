@@ -27,7 +27,7 @@ export function Overrides({ d, onSaved }: TabProps) {
           <h3 className="mi-h3">Earlier reviews</h3>
           <div className="mi-scroll"><table className="mi-grid">
             <thead><tr><th>Sample</th><th>Data up to</th><th>Decisions</th><th>Against the model</th><th>Result</th></tr></thead>
-            <tbody>{older.map((o) => <tr key={o.id}><td>{o.label}</td><td>{day(o.data_to)}</td><td>{num(o.result.rows)}</td><td>{pct(o.result.rate)}</td><td className={tone(o)}>{OVERRIDE_WORD[o.state]}</td></tr>)}</tbody>
+            <tbody>{older.map((o) => <tr key={o.id}><td>{o.label}</td><td>{day(o.data_to)}</td><td>{num(o.result.rows)}</td><td>{pct(o.result.over / o.result.rows)}</td><td className={tone(o)}>{OVERRIDE_WORD[o.state]}</td></tr>)}</tbody>
           </table></div>
         </div>
       )}
@@ -59,7 +59,8 @@ function CountForm({ d, onSaved, onCancel }: TabProps & { onCancel: () => void }
   const [cols, setCols] = useState<string[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const seq = useRef(0);
-  const guess = (re: RegExp) => cols?.find((h) => re.test(h)) || "";
+  // The first pattern that finds a heading wins, so "model_said" comes before "score".
+  const guess = (...re: RegExp[]) => re.map((r) => cols?.find((h) => r.test(h))).find(Boolean) || "";
   const pick = async (f: File | null) => {
     const n = ++seq.current;
     setFile(f); setCols(null); setErr(null);
@@ -74,7 +75,7 @@ function CountForm({ d, onSaved, onCancel }: TabProps & { onCancel: () => void }
       <ErrorLine>{err}</ErrorLine>
       {!cols && <div className="mi-buttons"><button type="button" className="sp-btn" onClick={onCancel}>Cancel</button>{file && !err && <span className="mi-soft" role="status">Reading the headings…</span>}</div>}
       {cols && file && (
-        <QuickForm submit="Count them" busyText="Counting…" onCancel={onCancel} start={{ model_said: guess(/model|system|score/i), decided: guess(/final|decided|human|officer/i), reason: guess(/reason|why/i), outcome: guess(/bad|default|outcome|npa/i), most: "10" }}
+        <QuickForm submit="Count them" busyText="Counting…" onCancel={onCancel} start={{ model_said: guess(/(model|system).*(said|decision|result|outcome|says)/i, /^(?!.*score).*(model|system)/i, /model|system/i), decided: guess(/final|decided|human|officer/i), reason: guess(/reason|why/i), outcome: guess(/bad|default|outcome|npa/i), most: "10" }}
           onSubmit={async (b) => onSaved(await modelsApi.addOverrides(d.model.id, file, b))}
           fields={[
             { key: "model_said", label: "Column with what the model said", type: "choice", options: cols, required: true }, { key: "decided", label: "Column with the final decision", type: "choice", options: cols, required: true },

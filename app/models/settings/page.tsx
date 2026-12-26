@@ -5,7 +5,9 @@
 
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { PolicyCard } from "@/components/models/policy";
 import { DemoButton } from "@/components/models/demo";
+import { Backups } from "@/components/models/backups";
 import { ErrorLine, LoadProblem, ModelsShell } from "@/components/models/ui";
 import { QuickForm } from "@/components/models/forms";
 import { OFFLINE } from "@/lib/offline";
@@ -44,6 +46,8 @@ export default function ModelSettingsPage() {
   return (
     <ModelsShell title="Settings" note="Take these numbers from your Board-approved model risk policy. The RBI guidance does not give any. The ones you see first are Fortheon's starting points.">
       {q.isError && <LoadProblem error={q.error} retry={() => q.refetch()} />}
+      {q.data && <PolicyCard access={q.data.access} />}
+      {q.data && !q.data.settings_saved && <p className="mi-text" style={{ maxWidth: 820 }}><b style={{ fontWeight: 500 }}>Nobody has confirmed these numbers yet.</b> They are Halvor&rsquo;s starting values, and your Board report says so. Change what your policy sets differently, then save, even if you change nothing.</p>}
       {s && (
         <form onSubmit={save} className="flex flex-col" style={{ gap: 20, maxWidth: 820 }}>
           <section className="mi-card">
@@ -87,6 +91,7 @@ export default function ModelSettingsPage() {
           <p className="mi-soft">A change here can move a model to another tier. Any tier that moves needs approving again.</p>
         </form>
       )}
+      {q.data && <Backups access={q.data.access} />}
       {q.data && !q.data.demo && (
         <section className="mi-card" style={{ maxWidth: 820 }} aria-labelledby="mi-demo-h">
           <div className="mi-row"><h2 id="mi-demo-h" className="mi-h2">Demo lender</h2><DemoButton /></div>

@@ -169,6 +169,15 @@ a.mi-tr:hover { background: #F8F7F4; }
 .mi-item { margin-top: 14px; padding: 16px; border-radius: 8px; background: #FAF9F7; }
 .mi-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .mi-scroll { overflow-x: auto; }
+
+/* Many models on one screen: who runs already, and the risk scores. */
+.mi-bulk { list-style: none; margin: 0; padding: 0; }
+.mi-bulk > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 24px; align-items: center; padding: 14px 0; border-top: 1px solid #F0EEEA; }
+.mi-bulk > li > .mi-form { grid-column: 1 / -1; }
+.mi-scale { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 14px 0 18px; font-size: 13.5px; line-height: 1.5; color: #3F3D39; }
+.mi-scale b { display: block; font-weight: 500; color: #0F0E0D; }
+.mi-seg.is-scale button { min-width: 46px; justify-content: center; }
+@media (max-width: 760px) { .mi-bulk > li { grid-template-columns: minmax(0, 1fr); } .mi-scale { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
 .mi-grid { width: 100%; border-collapse: collapse; font-size: 13px; color: #2B2926; font-variant-numeric: tabular-nums; }
 .mi-grid th { padding: 0 14px 8px 0; text-align: left; font-size: 12px; font-weight: 400; color: #77736C; white-space: nowrap; }
 .mi-grid td { padding: 10px 14px 10px 0; border-top: 1px solid #F0EEEA; vertical-align: top; }
@@ -313,7 +322,7 @@ form.mi-card > .mi-factor:first-child { border-top: 0; padding-top: 0; }
 .mi-ask-back { position: fixed; inset: 0; z-index: 210; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(20, 20, 18, .28); }
 .mi-ask-box { width: min(440px, 100%); padding: 24px 26px; background: #FFFFFF; border: 1px solid #E5E4DF; border-radius: 10px; box-shadow: 0 12px 40px rgba(0, 0, 0, .14); }
 .mi-ask-box .mi-text { margin-top: 8px; }
-.mi-was { color: #77736C; text-decoration: line-through; }
+.mi-old { color: #77736C; text-decoration: line-through; }
 
 /* The three views of the RBI check. */
 .mi-views { display: inline-flex; gap: 2px; margin-top: 16px; padding: 3px; border-radius: 8px; background: #EFEEEA; }
@@ -334,3 +343,52 @@ form.mi-card > .mi-factor:first-child { border-top: 0; padding-top: 0; }
 .mi-behind .mi-text { overflow-wrap: anywhere; }
 .mi-points .mi-ask-b { display: block; width: 100%; text-align: left; font-size: 13.5px; line-height: 1.5; color: #2B2926; }
 .mi-points .mi-ask-b:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Import: what each word in a column of choices means. */
+.mi-words { grid-column: 1 / -1; display: grid; gap: 8px; padding: 12px 14px; border-radius: 6px; background: #FAF9F7; }
+.mi-words label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 220px); gap: 12px; align-items: center; font-size: 13px; }
+.mi-words .mi-field select { height: 34px; }
+
+.mi-wait { grid-template-columns: minmax(0, 1fr) 90px 170px; align-items: start; }
+@media (max-width: 760px) { .mi-tr.mi-wait { grid-template-columns: minmax(0, 1fr) auto; } .mi-wait > :first-child { grid-column: 1 / -1; } }
+/* The part that a link pointed to, for a moment. */
+.mi-arrived { box-shadow: 0 0 0 2px #CFCBC2; transition: box-shadow .4s; scroll-margin-top: 16px; }
+.mi-card, .mi-gap { scroll-margin-top: 16px; }
+.mi [tabindex="-1"]:focus { outline: none; }
+
+.mi-same { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; padding: 5px 0; font-size: 13.5px; color: #2B2926; }
+.mi-same label { display: inline-flex; gap: 9px; align-items: center; }
+.mi-plain-list { list-style: none; margin: 6px 0; padding: 0; }
+.mi-plain-list li { padding: 2px 0; }
+.mi-insp { margin-top: 12px; border-top: 1px solid #F0EEEA; }
+.mi-insp > button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 12px 0 0; text-align: left; font-size: 13.5px; color: #191917; }
+.mi-insp > button:hover span:first-child { text-decoration: underline; text-underline-offset: 3px; }
+.mi-insp ul { list-style: none; margin: 10px 0 4px; padding: 0 0 0 14px; border-left: 2px solid #E4E1DA; }
+.mi-insp li { padding: 6px 0; font-size: 13px; line-height: 1.5; color: #3F3D39; overflow-wrap: anywhere; }
+
+.mi-demo-more { list-style: none; margin: 8px 0 2px; padding: 8px 0 0; border-top: 1px solid #EBE1C8; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+
+/* On a phone the record comes first, and the lists beside it after. */
+@media (max-width: 760px) { .mi-two > .mi-side { order: 0; } }
+
+/* The tour stays in sight while it points at a part further down. */
+@media (min-width: 761px) { .mi-demo { position: sticky; top: 0; z-index: 5; } .mi:has(.mi-demo-step) :is(.mi-card, .mi-gap) { scroll-margin-top: 104px; } }
+/* On a phone the buttons of the tour stay at the bottom, under the thumb. */
+.mi-demo-at { display: none; }
+@media (max-width: 760px) {
+  .mi-demo-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #FBF6E9; border-top: 1px solid #E6DCC2; }
+  .mi-demo-nav .sp-link { min-height: 32px; }
+  .mi-demo-at { display: inline; color: #5C5340; }
+  .mi:has(.mi-demo-step) { padding-bottom: 110px; }
+  .mi:has(.mi-demo-step) .mi-scorebar { bottom: 96px; }
+}
+
+/* What to do first. */
+.mi-first { list-style: none; margin: 6px 0 0; padding: 0; counter-reset: first; }
+.mi-first li { counter-increment: first; border-top: 1px solid #F0EEEA; }
+.mi-first li:first-child { border-top: 0; }
+.mi-first a { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 2px 10px; align-items: baseline; padding: 11px 0; }
+.mi-first a::before { content: counter(first); font-family: 'Newsreader', Georgia, serif; font-size: 17px; color: #8A857C; }
+.mi-first a:hover .mi-name { text-decoration: underline; text-underline-offset: 3px; }
+.mi-first .mi-who { text-align: right; }
+@media (max-width: 760px) { .mi-first a { grid-template-columns: 22px minmax(0, 1fr); } .mi-first .mi-who { grid-column: 2; text-align: left; } }

@@ -6,8 +6,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { NeedsLevel } from "@/components/models/level";
 import { ErrorLine, LoadProblem, ModelsShell, groupBy } from "@/components/models/ui";
-import { count, modelsApi } from "@/lib/modelInventory";
+import { can, count, modelsApi, useOverview } from "@/lib/modelInventory";
 
 type Pick = { source: string; vendor: string; owner: string };
 
@@ -18,6 +19,7 @@ export default function StartPage() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [done, setDone] = useState<number | null>(null);
+  const access = useOverview().data?.access;
   const d = q.data, n = Object.keys(picked).length;
   const toggle = (key: string, source: string | null) => setPicked((p) => { const { [key]: was, ...rest } = p; return was ? rest : { ...p, [key]: { source: source || "", vendor: "", owner: "" } }; });
   const set = (key: string, k: keyof Pick, v: string) => setPicked((p) => ({ ...p, [key]: { ...p[key], [k]: v } }));
@@ -37,11 +39,12 @@ export default function StartPage() {
       {done !== null && (
         <section className="mi-card" role="status" style={{ maxWidth: 860 }}>
           <h2 className="mi-h2">{count(done, "model")} added</h2>
-          <p className="mi-text" style={{ marginTop: 8 }}>Each one is marked &quot;To confirm&quot;. Next, open a model, set its status, decide if it is a model or a rule, and score its risk.</p>
-          <div className="mi-buttons"><Link href="/models" className="sp-go">See the inventory</Link><Link href="/models/new" className="sp-btn">Add one that was not listed</Link></div>
+          <p className="mi-text" style={{ marginTop: 8 }}>Each one is marked &quot;To confirm&quot;. Next, say which of them already run. Then score them, several at once.</p>
+          <div className="mi-buttons"><Link href="/models/in-use" className="sp-go">Say which already run</Link><Link href="/models" className="sp-btn">See the inventory</Link><Link href="/models/new" className="sp-btn">Add one that was not listed</Link></div>
         </section>
       )}
-      {d && done === null && (
+      {access && !can(access, "Editor") && <NeedsLevel access={access} need="Editor" what="add models" />}
+      {d && done === null && can(access, "Editor") && (
         <form onSubmit={save} className="mi-card" style={{ maxWidth: 860 }}>
           {groupBy(d.list, (s) => s.area).map(([area, list]) => (
             <fieldset key={area} className="mi-factor">

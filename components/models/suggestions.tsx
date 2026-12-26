@@ -9,19 +9,19 @@ import { QuickForm } from "@/components/models/forms";
 import { ErrorLine, Labelled } from "@/components/models/ui";
 import type { TabProps } from "@/components/models/validation";
 import { count, day, modelsApi, type Reading, type Suggestion } from "@/lib/modelInventory";
+import { keepName, lastName } from "@/lib/myName";
 
-const NAME_KEY = "halvor_reviewer_name";
 type FieldOne = Extract<Suggestion, { kind: "field" }>;
 
 export function FieldSuggestions({ d, onSaved }: TabProps) {
   const list = d.suggestions.filter((s): s is FieldOne => s.kind === "field");
-  const [by, setBy] = useState(() => { try { return localStorage.getItem(NAME_KEY) || ""; } catch { return ""; } });
+  const [by, setBy] = useState(lastName);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [last, setLast] = useState<Reading | null>(null);
   const input = useRef<HTMLInputElement>(null);
   if (!d.ai.on && !list.length) return null;
-  const name = (v: string) => { setBy(v); try { localStorage.setItem(NAME_KEY, v); } catch { /* private window */ } };
+  const name = (v: string) => { setBy(v); keepName(v); };
   const read = async (file: File | undefined) => {
     if (!file) return;
     setBusy(true); setErr(null); setLast(null);
@@ -81,7 +81,7 @@ export function FindingSuggestions({ d, onSaved }: TabProps) {
   return (
     <section className="mi-card" aria-labelledby="mi-sugf-h">
       <h2 id="mi-sugf-h" className="mi-h2">{count(list.length, "suggested finding")}</h2>
-      <p className="mi-soft" style={{ marginTop: 6 }}>Halvor writes these when a performance check is not within its limits. This is a rule, not AI.</p>
+      <p className="mi-soft" style={{ marginTop: 6 }}>Halvor writes these when a test is not within its limits. This is a rule, not AI. One that you raise can be tied to the next validation, so it is in the report.</p>
       <ul className="mi-hist">{list.map((s) => {
         const p = s.payload as { title: string; severity: string; detail: string; owner: string | null };
         return (
