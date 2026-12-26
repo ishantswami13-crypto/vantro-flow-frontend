@@ -2,6 +2,7 @@ import Link from "next/link";
 import StarlaneMark from "@/components/brand/StarlaneMark";
 import { Texture } from "@/components/marketing/home2/Texture";
 import { TierMock } from "@/components/marketing/hx/NbfcMocks";
+import { OFFLINE } from "@/lib/offline";
 import "@/app/hx.css";
 import "@/app/auth.css";
 
@@ -32,11 +33,11 @@ export function AuthShell({
         </main>
         <footer className="sl-auth-foot">
           <span>© {new Date().getFullYear()} Fortheon</span>
-          <nav aria-label="Legal">
+          {!OFFLINE && <nav aria-label="Legal">
             <Link href="/privacy">Privacy</Link>
             <Link href="/terms">Terms</Link>
             <Link href="/security">Security</Link>
-          </nav>
+          </nav>}
         </footer>
       </div>
       <aside className="sl-auth-r" aria-hidden>

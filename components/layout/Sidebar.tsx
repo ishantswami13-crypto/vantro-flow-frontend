@@ -18,6 +18,7 @@ import { IconBell, IconSearch, IconMore, IconPlus, IconBookmark, IconBookmarkFil
 import { listPins, togglePin, PINS_EVENT, type Pin } from "@/lib/pins";
 import { useActiveEntity } from "@/lib/entities";
 import { useModelInventoryOn, useShortMenu } from "@/lib/modelInventory";
+import { OFFLINE, inThisBuild } from "@/lib/offline";
 
 // Everything real that sits outside the Version 32 nav lives in the "More"
 // flyout: it is still reachable, but the rail stays as quiet as the design.
@@ -135,7 +136,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
       setUserName(person || u.business_name || emailName);
       setBusinessName(u.business_name || "");
       setIsAdmin(u.email === "ishantswami13@gmail.com");
-      api.metrics(u.id).then(d => {
+      if (!OFFLINE) api.metrics(u.id).then(d => {
         const count = d.metrics?.pending_invoices;
         if (typeof count === "number") setPendingCount(count);
       }).catch(() => {});
@@ -172,7 +173,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
     { href: "/settings", label: "Settings", type: "Page" as const },
     ...V32_WORKSPACE_NAV_ITEMS.map(n => ({ href: n.href, label: n.label, type: "Page" as const })),
     ...MORE_GROUPS.flatMap(g => g.items.map(i => ({ href: i.href, label: i.label, type: "Page" as const }))),
-  ];
+  ].filter(r => inThisBuild(r.href)) as SearchableRoute[];
 
   function NavRow({ href, label, Icon, active, onClick }: { href: string; label: string; Icon: PrimaryNavItem["icon"]; active: boolean; onClick?: () => void }) {
     return (
@@ -454,7 +455,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
                   { href: "/settings", label: "Settings", Icon: FiSettings },
                   { href: "/settings?tab=profile", label: "Profile", Icon: FiUser },
                   { href: "/settings?tab=preferences", label: "Preferences", Icon: FiSliders },
-                ].map(({ href, label, Icon }) => (
+                ].filter(n => !OFFLINE || n.label === "Settings").map(({ href, label, Icon }) => (
                   <Link key={href} href={href} onClick={onClose} className="sb-row">
                     <Icon size={13} /> {label}
                   </Link>

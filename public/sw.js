@@ -38,7 +38,8 @@ self.addEventListener("fetch", (event) => {
 
   // The API is left to the page. An answer made up here ("Offline", status 200)
   // looked like real data, so a short network drop crashed pages.
-  if (url.hostname.includes("railway.app") || url.pathname.startsWith("/api/")) return;
+  // /backend is the API's address in the offline build.
+  if (url.hostname.includes("railway.app") || /^\/(api|backend)\//.test(url.pathname)) return;
 
   if (url.hostname.includes("fonts.googleapis.com") || url.hostname.includes("fonts.gstatic.com")) {
     event.respondWith(fetch(event.request));

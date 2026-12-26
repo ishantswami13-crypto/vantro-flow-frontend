@@ -7,6 +7,7 @@ import { startPage } from "@/lib/modelInventory";
 import { FiEye, FiEyeOff, FiArrowRight, FiCheck } from "react-icons/fi";
 import { api, saveAuth, type SignIn } from "@/lib/api";
 import { posthog } from "@/lib/posthog";
+import { OFFLINE } from "@/lib/offline";
 import { SignInOptions } from "@/components/auth/SignInOptions";
 import { AuthShell, AuthHead, AuthError, Spinner } from "@/components/auth/AuthShell";
 
@@ -101,7 +102,7 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthShell aside={<>No account? <Link href="/signup">Create one</Link></>}>
+    <AuthShell aside={OFFLINE ? null : <>No account? <Link href="/signup">Create one</Link></>}>
       <AuthHead
         title={appState ? "Sign in to the app" : "Welcome back"}
         lead={step === "email"
@@ -126,7 +127,7 @@ export default function LoginPage() {
         </div>
       )}
 
-      {!handedOff && step === "email" && (
+      {!OFFLINE && !handedOff && step === "email" && (
         <SignInOptions disabled={loading} onSession={(d) => { setError(""); finishSignIn(d).catch((e) => setError(e instanceof Error ? e.message : "Sign-in failed.")); }} onError={setError} />
       )}
 
@@ -155,7 +156,7 @@ export default function LoginPage() {
           <div className="sl-field">
             <div className="sl-field-row">
               <label htmlFor="password">Password</label>
-              <Link href="/forgot-password">Forgot password?</Link>
+              {!OFFLINE && <Link href="/forgot-password">Forgot password?</Link>}
             </div>
             <div className="sl-input-wrap">
               <input ref={passRef} id="password" className="sl-input has-btn" type={showPass?"text":"password"} placeholder="Your password"
@@ -196,7 +197,9 @@ export default function LoginPage() {
       )}
 
       <p className="sl-auth-legal">
-        By signing in, you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.
+        {OFFLINE
+          ? "To get an account or reset a password, ask whoever runs this server."
+          : <>By signing in, you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</>}
       </p>
     </AuthShell>
   );

@@ -8,6 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { DemoButton } from "@/components/models/demo";
 import { ErrorLine, LoadProblem, ModelsShell } from "@/components/models/ui";
 import { QuickForm } from "@/components/models/forms";
+import { OFFLINE } from "@/lib/offline";
 import { can, modelsApi, stamp, useOverview, type AiState, type Settings, type Tier } from "@/lib/modelInventory";
 
 const TIERS: Tier[] = ["High", "Medium", "Low"];
@@ -92,7 +93,8 @@ export default function ModelSettingsPage() {
           <p className="mi-text" style={{ marginTop: 10 }}>A made-up lender with a short tour, to show Halvor to someone. Your own inventory is kept apart and comes back when you leave the demo.</p>
         </section>
       )}
-      {q.data && <AiSwitch ai={q.data.ai} admin={admin} onSaved={() => qc.invalidateQueries({ queryKey: ["model-inventory"] })} />}
+      {/* The offline build ships without a model and takes no address for one. */}
+      {q.data && !OFFLINE && <AiSwitch ai={q.data.ai} admin={admin} onSaved={() => qc.invalidateQueries({ queryKey: ["model-inventory"] })} />}
     </ModelsShell>
   );
 }

@@ -2,6 +2,10 @@
 
 const DEFAULT_API_URL = 'https://vantro-flow-backend-production.up.railway.app';
 const API_URL = process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_URL;
+// The build that runs on a customer's own machine with no internet (backend
+// repo, deploy/offline). App and API share one address there, so API_URL is a
+// path, and the browser is told to load nothing from anywhere else.
+const OFFLINE = process.env.NEXT_PUBLIC_HALVOR_OFFLINE === 'true';
 
 // The backend lives on a different origin (Railway) than the frontend (Vercel),
 // so every API call is cross-origin and must be listed in connect-src. Deriving
@@ -9,6 +13,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_URL;
 // build actually talks to — a hardcoded origin silently blocks every request
 // (including login) the moment the backend URL changes.
 function originOf(url) {
+  if (url.startsWith('/')) return "'self'";
   try {
     return new URL(url).origin;
   } catch {
@@ -33,6 +38,17 @@ const connectSrc = [
   'https://accounts.google.com',
 ].filter((value, index, all) => all.indexOf(value) === index);
 
+const offlineCsp = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "object-src 'none'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join('; ');
+
 const securityHeaders = [
   // Prevent the site being loaded in an iframe (clickjacking)
   { key: 'X-Frame-Options', value: 'DENY' },
@@ -49,7 +65,7 @@ const securityHeaders = [
   // Content Security Policy — allow only our own assets + backend + trusted CDNs
   {
     key: 'Content-Security-Policy',
-    value: [
+    value: OFFLINE ? offlineCsp : [
       "default-src 'self'",
       "script-src 'self' 'unsafe-eval' 'unsafe-inline' https://checkout.razorpay.com https://*.posthog.com https://*.i.posthog.com https://accounts.google.com https://appleid.cdn-apple.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com",
@@ -67,6 +83,8 @@ const securityHeaders = [
 ];
 
 const nextConfig = {
+  // A self-contained server folder, so the offline image needs no node_modules.
+  ...(OFFLINE ? { output: 'standalone', outputFileTracingRoot: __dirname } : {}),
   reactStrictMode: true,
   poweredByHeader: false,
   // Suppress TS/ESLint errors during Vercel builds — fix incrementally

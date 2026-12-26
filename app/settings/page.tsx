@@ -23,12 +23,13 @@ import { api, getUser, clearAuth, type DunningRule, type DeliveryLine, type Deli
 import { INDUSTRY_OPTIONS, setBusinessType } from "@/lib/businessTypes";
 import { RegionSettingsCard } from "@/components/settings/RegionSettingsCard";
 import { getRegion, taxLabel } from "@/lib/locale";
+import { OFFLINE } from "@/lib/offline";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL || "https://vantro-flow-backend-production.up.railway.app";
 
 type Tab = "profile" | "business" | "voice" | "preferences" | "integrations" | "automation" | "billing";
 
-const TABS: { key: Tab; label: string; icon: React.ElementType; badge?: string }[] = [
+const ALL_TABS: { key: Tab; label: string; icon: React.ElementType; badge?: string }[] = [
   { key: "profile",      label: "Profile",       icon: FiUser },
   { key: "business",     label: "Business",      icon: FiBriefcase },
   { key: "voice",        label: "AI Voice",      icon: FiCpu, badge: "AI" },
@@ -37,6 +38,8 @@ const TABS: { key: Tab; label: string; icon: React.ElementType; badge?: string }
   { key: "automation",   label: "Automation",    icon: FiZap, badge: "NEW" },
   { key: "billing",      label: "Billing",       icon: FiCreditCard },
 ];
+// The rest is about invoices, messages and billing, which the offline build does not have.
+const TABS = OFFLINE ? ALL_TABS.filter(t => t.key === "profile") : ALL_TABS;
 
 const industryOptions  = INDUSTRY_OPTIONS;
 const languageOptions  = [
@@ -145,7 +148,7 @@ function SettingsPageInner() {
       }
       if (settings.automation_enabled !== undefined) setAutoEnabled(!!settings.automation_enabled);
     }).catch(() => setLoadFailed(true));
-    api.settings.deliveryStatus().then(setDelivery).catch(() => setDelivery(null));
+    if (!OFFLINE) api.settings.deliveryStatus().then(setDelivery).catch(() => setDelivery(null));
   }, []);
 
   // Load dunning rules when automation tab opens
@@ -264,7 +267,7 @@ function SettingsPageInner() {
       <div className="space-y-4">
         <div>
           <h1 style={{ margin: 0, fontFamily: "'Newsreader', Georgia, serif", fontWeight: 400, fontSize: 38, lineHeight: 1.08, color: "#0F0E0D" }}>Settings</h1>
-          <p style={{ fontSize: 13.5, color: "#63635F", marginTop: 4 }}>Manage your account, integrations, and automation.</p>
+          <p style={{ fontSize: 13.5, color: "#63635F", marginTop: 4 }}>{OFFLINE ? "Your profile and password." : "Manage your account, integrations, and automation."}</p>
         </div>
 
         {saved && <Alert variant="success" title="Saved">Your changes have been saved successfully.</Alert>}

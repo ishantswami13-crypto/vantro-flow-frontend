@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { authenticatedFetch, request } from "@/lib/api";
+import { APP_HOME, OFFLINE } from "@/lib/offline";
 
 export type Tier = "High" | "Medium" | "Low";
 export type AnyTier = Tier | "Not scored" | "Not needed";
@@ -295,7 +296,8 @@ export function useModelInventoryOn(): boolean {
 
 // The short menu: the model inventory and the account, without the other tools.
 // The server says who starts with it (an account with no invoices). A person can
-// change it, and this browser remembers their choice.
+// change it, and this browser remembers their choice. The offline build has no
+// other tools, so there it is always short.
 const ALL_TOOLS = "halvor_all_tools", ALL_TOOLS_EVENT = "halvor:all-tools";
 const choice = () => { try { return localStorage.getItem(ALL_TOOLS); } catch { return null; } };
 const shortMenu = (s: { enabled: boolean; ready: boolean; models_only?: boolean } | undefined, picked: string | null) => !!s?.enabled && s.ready && (picked ? picked === "no" : !!s.models_only);
@@ -309,11 +311,12 @@ export function useShortMenu(): { short: boolean; canChange: boolean; change: ()
     window.addEventListener("storage", load);
     return () => { window.removeEventListener(ALL_TOOLS_EVENT, load); window.removeEventListener("storage", load); };
   }, []);
-  const short = shortMenu(q.data, picked);
-  return { short, canChange: !!q.data?.enabled && q.data.ready, change: () => { try { localStorage.setItem(ALL_TOOLS, short ? "yes" : "no"); } catch { /* private window */ } window.dispatchEvent(new Event(ALL_TOOLS_EVENT)); } };
+  const short = OFFLINE || shortMenu(q.data, picked);
+  return { short, canChange: !OFFLINE && !!q.data?.enabled && q.data.ready, change: () => { try { localStorage.setItem(ALL_TOOLS, short ? "yes" : "no"); } catch { /* private window */ } window.dispatchEvent(new Event(ALL_TOOLS_EVENT)); } };
 }
 /** Where a person lands after signing in. A slow or missing answer never holds them up. */
 export async function startPage(): Promise<string> {
+  if (OFFLINE) return APP_HOME;
   const s = await Promise.race([modelsApi.status().catch(() => undefined), new Promise<undefined>((r) => setTimeout(() => r(undefined), 3000))]);
   return shortMenu(s, choice()) ? "/models" : "/bridge";
 }

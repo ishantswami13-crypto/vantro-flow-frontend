@@ -10,6 +10,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { TwoStepCard } from "@/components/auth/TwoStepCard";
 import { QuickForm } from "@/components/models/forms";
 import { ErrorLine, Labelled, LoadProblem, ModelsShell } from "@/components/models/ui";
+import { OFFLINE } from "@/lib/offline";
 import { count, modelsApi, stamp, type Access, type Team, type Trust } from "@/lib/modelInventory";
 
 const MAY: Record<Access, string> = { Viewer: "looks at everything", Editor: "also keeps the record", Approver: "also approves and switches models off", Admin: "also manages settings, the AI switch and the team" };
@@ -46,7 +47,7 @@ function People({ t }: { t: Team }) {
         <div style={{ marginTop: 14 }} role="status">
           <p className="mi-text" style={{ marginBottom: 8 }}>Give this code to {code.email} yourself. Halvor sends no email and cannot show it again. It works once, for {code.days} days.</p>
           <code className="mi-code">{code.code}</code>
-          <p className="mi-soft" style={{ marginTop: 8 }}>They sign in to Halvor with that email, open Team and security, and enter it.</p>
+          <p className="mi-soft" style={{ marginTop: 8 }}>They sign in to Halvor with that email, open Team and security, and enter it.{OFFLINE && " If they have no account yet, whoever runs this server makes one with that email first."}</p>
           <button type="button" className="sp-link" style={{ marginTop: 6 }} onClick={() => setCode(null)}>I have copied it</button>
         </div>
       )}

@@ -2,9 +2,7 @@
 
 import { useEffect } from "react";
 
-const API_ORIGIN = new URL(
-  process.env.NEXT_PUBLIC_API_URL || "https://vantro-flow-backend-production.up.railway.app"
-).origin;
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "https://vantro-flow-backend-production.up.railway.app";
 
 function csrfToken(): string | null {
   const match = document.cookie.match(/(?:^|; )vantro_csrf=([^;]+)/);
@@ -23,6 +21,8 @@ function unsafe(method: string) {
 export default function AuthenticatedRequestBridge() {
   useEffect(() => {
     const nativeFetch = window.fetch.bind(window);
+    // A path ("/backend", the offline build) means the API shares this address.
+    const API_ORIGIN = new URL(API_URL, window.location.origin).origin;
 
     const bridgedFetch: typeof window.fetch = (input, init = {}) => {
       const url = input instanceof Request ? input.url : String(input);
