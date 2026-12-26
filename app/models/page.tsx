@@ -4,7 +4,7 @@
 // missing from its record and what needs fixing. Filters live in the address
 // so that the gap tracker can link to exactly the models it is talking about.
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PillSelect, downloadCsv } from "@/components/command/Charts";
@@ -20,7 +20,9 @@ function Inventory() {
   const q = useOverview();
   const router = useRouter();
   const params = useSearchParams();
-  const [text, setText] = useState("");
+  const asked = params.get("q") || "";
+  const [text, setText] = useState(asked);
+  useEffect(() => { if (asked) setText(asked); }, [asked]);
   const [err, setErr] = useState<string | null>(null);
   const f = { status: params.get("status") || "", tier: params.get("tier") || "", type: params.get("type") || "", missing: params.get("missing") || "", attention: params.get("attention") || "" };
   const set = (next: Partial<typeof f>) => {
@@ -30,14 +32,14 @@ function Inventory() {
   const d = q.data;
 
   const shown = useMemo(() => {
-    const words = text.trim().toLowerCase();
+    const words = text.toLowerCase().split(/\s+/).filter(Boolean);
     const wanted = f.attention.split(",").filter(Boolean);
     return (d?.models || []).filter((m) =>
       (!f.status || m.status === f.status) && (!f.type || m.model_type === f.type)
       && (!f.tier || (f.tier === "unapproved" ? !m.tier_approved && m.tier !== "Not scored" : m.tier === f.tier) && m.status !== "Decommissioned")
       && (!f.missing || (f.missing === "any" ? m.missing.length > 0 : m.missing.includes(f.missing)))
       && (!f.attention || (f.attention === "any" ? m.attention.length > 0 : m.attention.some((a) => wanted.includes(a))))
-      && (!words || [m.name, m.model_ref, m.owner, m.vendor, m.business_area].some((v) => v?.toLowerCase().includes(words))));
+      && words.every((w) => [m.name, m.model_ref, m.owner, m.vendor, m.business_area].some((v) => v?.toLowerCase().includes(w))));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [d, text, params]);
 
@@ -67,7 +69,7 @@ function Inventory() {
         <section className="mi-card">
           <h2 className="mi-h2">Start your inventory</h2>
           <p className="mi-text" style={{ marginTop: 6 }}>Begin with the models that decide who gets a loan, at what price, and who is called about a late payment. Bought models count too, such as credit bureau scores and fraud scores.</p>
-          <p className="mi-soft" style={{ marginTop: 6 }}>Not sure where you stand? <Link href="/models/readiness" className="sp-link">Take the readiness check</Link>. Were you given a code? <Link href="/models/team" className="sp-link">Join your team</Link>.</p>
+          <p className="mi-soft" style={{ marginTop: 6 }}>Not sure where you stand? <Link href="/models/readiness" className="sp-link">Take the quick RBI check</Link>. Were you given a code? <Link href="/models/team" className="sp-link">Join your team</Link>.</p>
           <div className="mi-buttons" style={{ marginTop: 12 }}><DemoButton>See it filled in, with a made-up lender</DemoButton></div>
           <div className="mi-item mi-row"><div style={{ maxWidth: 560 }}><h3 className="mi-h2" style={{ fontSize: 14 }}>Quickest: pick from a list</h3><p className="mi-soft">Twenty models that digital lenders often use. Tick yours, and they are on your list as drafts to confirm.</p></div><Link href="/models/start" className="sp-go">Pick your models</Link></div>
           <div className="mi-start">

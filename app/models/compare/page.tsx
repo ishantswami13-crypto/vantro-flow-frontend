@@ -30,8 +30,8 @@ export default function ComparePage() {
     <ModelsShell title="What changed" tabs={false} back={{ href: "/models", label: "Model inventory" }} note="Everything that changed between two dates, for your next committee or Board meeting. It shows what was recorded by the end of each day.">
       <div className="mi-row" style={{ alignItems: "flex-end" }}>
         <div className="flex gap-4 flex-wrap">
-          <div className="mi-field" style={{ width: 180 }}><label htmlFor="mi-from">Since the end of</label><input id="mi-from" type="date" value={from} max={ago(today, 1)} onChange={(e) => setFrom(e.target.value)} /></div>
-          <div className="mi-field" style={{ width: 180 }}><label htmlFor="mi-to">Until the end of</label><input id="mi-to" type="date" value={to} max={today} onChange={(e) => setTo(e.target.value)} /></div>
+          <div data-not-typed className="mi-field" style={{ width: 180 }}><label htmlFor="mi-from">Since the end of</label><input id="mi-from" type="date" value={from} max={ago(today, 1)} onChange={(e) => setFrom(e.target.value)} /></div>
+          <div data-not-typed className="mi-field" style={{ width: 180 }}><label htmlFor="mi-to">Until the end of</label><input id="mi-to" type="date" value={to} max={today} onChange={(e) => setTo(e.target.value)} /></div>
         </div>
         <button type="button" className="sp-go" disabled={busy || !valid || !d || q.isPlaceholderData} onClick={save}>{busy ? "Making the PDF…" : "Download (PDF)"}</button>
       </div>

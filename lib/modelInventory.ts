@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { authenticatedFetch, request } from "@/lib/api";
 import { APP_HOME, OFFLINE } from "@/lib/offline";
+import { saving } from "@/lib/unsaved";
 
 export type Tier = "High" | "Medium" | "Low";
 export type AnyTier = Tier | "Not scored" | "Not needed";
@@ -25,7 +26,21 @@ export type Model = Record<FieldKey, string | null> & {
   tier: AnyTier; tier_approved: boolean; calc: Calc | null; decision: TierDecision | null; route: string;
   next_validation_on: string | null; last_switch_test_on: string | null; next_switch_test_on: string | null; tier_review_due: string | null;
   builtin: string | null; switch: SwitchedOff | null; signals: { open: number; overdue: number; waiting: number; incidents: number; check: { state: CheckState; data_to: string } | null } | null; missing: string[]; attention: string[]; created_at: string; updated_at: string;
+  proofs: Proof[]; claims: Partial<Record<ClaimKey, Claim>>; go_live: GoLiveState;
 };
+/** One attached file. `sha256` is its fingerprint, made when it was added. */
+export type About = "validation" | "finding" | "incident" | "drill" | "contract" | "notice" | "fallback" | "go_live" | "gap";
+export type Proof = {
+  id: string; about: About; ref_id: string | null; file_name: string; size: number; sha256: string; note: string | null; added_by: string; account_email: string | null; created_at: string;
+  taken_back: { by: string; reason: string; account_email: string | null; created_at: string } | null;
+};
+/** What stands behind a yes: clause numbers, the words customers see, or who runs the fallback. */
+export type ClaimKey = "contract" | "notice" | "fallback";
+export type Claim = { detail: Record<string, string | null>; said_by: string; account_email: string | null; created_at: string };
+export type GoLiveStep = { step: "Asked" | "Approved" | "Refused" | "Ended"; to_status: string | null; ends_on: string | null; reason: string | null; done_by: string | null; still_open: string[] | null; account_email: string | null; created_at: string };
+export type GoLiveState = { approval: GoLiveStep | null; ask: GoLiveStep | null; refused: GoLiveStep | null; any: boolean };
+/** Everything on record behind one point of the guidance. `written`: what the team typed for the whole company. */
+export type Behind = { written: { text: string; owner: string | null } | null; items: { model: { id: string; name: string; model_ref: string }; claim: string; by: string | null; account: string | null; on: string | null; files: Proof[] }[]; total: number; files: Proof[] };
 export type CheckState = "Reference" | "Within" | "Watch" | "Over";
 export type Validation = { id: string; reason: string; version: string | null; finished_on: string; validator: string; independent: boolean; outcome: "Fit for use" | "Fit with conditions" | "Not fit for use"; summary: string; evidence: string | null; reported_on: string | null; reported_to: string | null };
 export type Finding = { id: string; validation_id: string | null; source: string; severity: "High" | "Medium" | "Low"; title: string; detail: string | null; raised_on: string; raised_by: string; owner: string | null; due_on: string | null; status: "Open" | "Fixed" | "Risk accepted"; closed_on: string | null; closed_by: string | null; closing_note: string | null };
@@ -42,6 +57,14 @@ export type Challenge = { id: string; other: string; label: string; data_to: str
 export type OverrideReview = { id: string; label: string; data_to: string; most: number; run_by: string; state: Exclude<CheckState, "Reference">; created_at: string; result: { rows: number; referred: number; blank: number; over: number; up: number; down: number; rate: number; up_bad: number | null; usual_bad: number | null; by_reason: { name: string; up: number; down: number }[]; reasons: string[] } };
 export type IncidentStep = { id: number; kind: "Update" | "Stopped" | "Closed"; step_on: string; note: string | null; customers: number | null; cause: string | null; put_right: string | null; done_by: string };
 export type Incident = { id: string; kind: string; severity: string; title: string; detail: string | null; happened_on: string; noticed_on: string; reported_by: string; state: "Open" | "Stopped" | "Closed"; customers_now: number | null; steps: IncidentStep[] };
+/** What is missing for one point: a `field` of the record, or something done `at` a tab of the model's page. */
+export type Point = { key: string; paragraph: string; ask: string; missing: { text: string; field?: FieldKey; at?: string }[] };
+export type PointModel = { id: string; model_ref: string; name: string; status: string; model_type: string | null; kind: string | null; tier: AnyTier; points: Point[]; missing: number; values: Partial<Record<FieldKey, string | null>> };
+export type PointsView = { today: string; types: string[]; fields: Field[]; models: PointModel[] };
+export type DrillStep = { id: number; kind: "Note" | "Stopped" | "Finished" | "Cancelled"; note: string | null; stopped: boolean | null; nothing_calls: boolean | null; fallback_worked: boolean | null; done_by: string | null; created_at: string; minute: number };
+export type Drill = { id: string; model_id: string; name: string; model_ref: string; place: string; target_minutes: number | null; started_by: string; created_at: string; stopped_at: string | null; state: "Running" | "Stopped" | "Finished" | "Cancelled"; minutes: number | null; result: string | null; steps: DrillStep[]; proofs: Proof[] };
+/** `now` is the server's clock, so a wrong clock on the laptop does not change the time shown. */
+export type DrillsView = { now: string; places: string[]; drills: Drill[]; models: { id: string; name: string; model_ref: string; status: string; fallback: string | null; switch_off_by: string | null; last_passed_on: string | null }[] };
 export type VendorAnswer = { status: string; on: string; note: string | null };
 export type VendorModel = { id: string; name: string; model_ref: string; tier: AnyTier; status: string; live: boolean };
 /** `id` is null for a company that is only named in the inventory so far. */
@@ -51,7 +74,9 @@ export type Starter = { list: { key: string; area: string; name: string; use: st
 export type Life = { validations: Validation[]; findings: Finding[]; changes: ModelChange[]; checks: Check[]; fairness: Fairness[]; challenges: Challenge[]; overrides: OverrideReview[]; incidents: Incident[] };
 export type AiState = { available: boolean; model: string | null; on: boolean; last: { is_on: boolean; decided_by: string; reason: string; created_at: string } | null };
 export type ReportSection = {
-  key: string; title: string; written: { body: string; written_by: string; on: string; ai: string | null } | null;
+  key: string; title: string; written: { body: string; written_by: string; account_email?: string | null; on: string; ai: string | null; /** Written or changed after the report went to the committee. */ late?: "changed" | "added" | null } | null;
+  /** Reported, so the text can no longer change. */
+  locked?: boolean;
   draft: { id: string; body: string; model_name: string; odd_numbers: string[]; asked_by: string; created_at: string } | null;
 };
 export type WrittenReport = { model: { id: string; name: string; model_ref: string }; validation: Validation; findings: Finding[]; check: Check | null; ai: AiState; sections: ReportSection[] };
@@ -66,7 +91,7 @@ export type Team = {
   members: { id: string; email: string; access: Access; joined_at: string; code_on: boolean }[]; invites: { id: string; email: string; access: Access; expires_at: string }[];
   log: { detail: { did: string; email?: string; access?: string; was?: string }; account_email: string | null; created_at: string }[];
 };
-export type Trust = { checked_at: string; seal: { entries: number; hash: string } | null; problems: { problem: "chain" | "missing" | "added" | "changed" | "record"; line_table: string; line_id: string; seq: number | null }[] };
+export type Trust = { checked_at: string; seal: { entries: number; hash: string } | null; problems: { problem: "chain" | "missing" | "added" | "changed" | "record" | "file"; line_table: string; line_id: string; seq: number | null }[] };
 export type ReadinessRow = { key: string; area: string; ask: string; answer: string; todo: string; paragraphs: string };
 export type ReadinessCheck = { id: string; company: string; answered_by: string; on: string; answers: Record<string, string>; result: { rows: ReadinessRow[]; first: ReadinessRow[]; counts: { yes: number; partly: number; no: number; unsure: number; total: number } } };
 export type Readiness = { company: string; who: { key: string; ask: string; options: string[] }[]; questions: { key: string; area: string; only?: string; ask: string }[]; answers: string[]; rbi: Lists["rbi"]; checks: ReadinessCheck[] };
@@ -99,7 +124,7 @@ export type FullReview = {
   /** Only while the review is not final. */
   progress?: { day: number; days: number; steps: { key: ReviewPart | "check"; name: string; due_on: string; state: "Done" | "Late" | "To do" }[] };
 };
-export type Field = { key: FieldKey; heading: string; label: string; group: string; type: "short" | "long" | "choice" | "date"; max: number; required?: boolean; options?: string[] };
+export type Field = { key: FieldKey; heading: string; label: string; group: string; type: "short" | "long" | "choice" | "date"; max: number; required?: boolean; options?: string[]; /** A date that has already happened. */ past?: boolean };
 export type Factor = { group: string; name: string; levels: string[] };
 export type Settings = {
   months: Record<Tier, { validate: number; switchOff: number }>;
@@ -114,9 +139,11 @@ export type Lists = {
 };
 export type Limit = { key: string; name: string; count: number; of: number; now: number; limit: number; over: boolean; vendor?: string | null };
 export type Summary = { entries: number; models: number; rules: number; live: number; byTier: Record<string, number>; withMissing: number; missingFields: number; withAttention: number; missing: Record<string, number>; attention: Record<string, number>; limits: Limit[] };
-export type GapTotals = { total: number; open: number; done: number; notApplicable: number; overdue: number; noOwner: number; noDueDate: number };
+export type GapTotals = { total: number; open: number; done: number; shown: number; written: number; notApplicable: number; clashes: number; overdue: number; noOwner: number; noDueDate: number };
 export type Gap = {
   key: string; area: string; paragraph: string; ask: string; status: string; owner: string | null; due_on: string | null; missing: string | null; evidence: string | null; check: string;
+  /** The same word as in the evidence report. */
+  state: "Shown" | "Written" | "Open" | "Not applicable"; clash: boolean;
   live: { count: number; text: string; bad: boolean; filter: Record<string, string> | null } | null;
 };
 export type SwitchTest = { id: string; tested_on: string; how: string | null; stopped: boolean | null; nothing_calls: boolean | null; fallback_worked: boolean | null; minutes_to_stop: number | null; tested_by: string; result: string; notes: string | null };
@@ -125,6 +152,8 @@ export type SwitchAction = { action: "off" | "confirmed" | "on"; drill: boolean;
 type GatewayCount = { n: number; last_at: string } | null;
 /** Calls to this model that pass through Halvor. `counts.passed` is since the switch-off when the model is off, else the last 7 days. */
 export type Gateway = { available: boolean; path: string; set: { url: string; fallback_url: string | null; key_hint: string } | null; counts: { passed: GatewayCount; blocked: GatewayCount; fallback: GatewayCount } };
+/** What one person has to do. `name` is null for work that nobody is named for. `text` is the same list, ready to paste. */
+export type PersonWork = { name: string | null; late: number; text: string; items: { what: string; model: string | null; model_id: string | null; gap_key: string | null; tab: string | null; due_on: string | null; late: boolean; note: string | null }[] };
 export type Review = { what: string; due_on: string | null; days: number | null; state: "Never done" | "No date" | "Overdue" | "Due"; who: string | null; model_id: string | null; model_ref: string | null; name: string; tier: AnyTier | null; gap_key: string | null };
 /** Today's date in India. */
 export const todayIST = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
@@ -136,10 +165,10 @@ export type Compared = {
 };
 export type AsOf = { today: string; date: string; first: string | null; models: Model[] };
 export type Overview = { today: string; models: Model[]; summary: Summary; settings: Settings; defaults: Settings; ai: AiState; access: Access; demo: boolean; gapTotals: GapTotals; lists: Lists };
-export type Detail = { model: Model & { life: Life }; settings: Settings; decisions: TierDecision[]; tests: SwitchTest[]; events: ModelEvent[]; switches: SwitchAction[]; gateway: Gateway; suggestions: Suggestion[]; two_people: boolean; ai: AiState; access: Access; lists: Lists; today: string };
+export type Detail = { model: Model & { life: Life }; settings: Settings; decisions: TierDecision[]; tests: SwitchTest[]; events: ModelEvent[]; switches: SwitchAction[]; gateway: Gateway; suggestions: Suggestion[]; two_people: boolean; ai: AiState; access: Access; lists: Lists; today: string; /** What would still be open if this model were live today. */ open_if_live: Record<string, string[]> };
 export type ImportPreview = {
-  rows: { line: number; model_ref: string; name: string; action: "new" | "update" | "same"; changed: string[]; scored: boolean; approval: Tier | null; warnings: string[] }[];
-  skipped: { line: number; model_ref: string | null; name: string | null; reason: string; problem?: boolean }[];
+  rows: { line: number; sheet?: string; was?: Record<string, [string | null, string | null]>; model_ref: string; name: string; action: "new" | "update" | "same"; changed: string[]; scored: boolean; approval: Tier | null; warnings: string[] }[];
+  skipped: { line: number; sheet?: string; model_ref: string | null; name: string | null; reason: string; problem?: boolean }[];
   notes: string[]; settings: boolean; gaps: number; tests: number; counts: { new: number; update: number; same: number; skipped: number }; fingerprint?: string; applied?: boolean; unread: string[];
 };
 /** A lender's own list: which column is which, as Halvor guesses it. `map`: field to column. */
@@ -148,7 +177,11 @@ export type ColumnChoice = Pick<OwnSheet, "sheet" | "row" | "map">;
 export type ReplyPreview = { changes: { key: string; paragraph: string; ask: string; set: { owner?: string; due_on?: string; response?: string } }[]; notes: string[]; fingerprint: string };
 
 const API = "/api/model-inventory";
-const send = <T,>(method: string, path: string, body: unknown) => request<T>(`${API}${path}`, { method, body: JSON.stringify(body) });
+const send = async <T,>(method: string, path: string, body: unknown) => {
+  const kept = saving(), r = await request<T>(`${API}${path}`, { method, body: JSON.stringify(body) });
+  kept();
+  return r;
+};
 type Job = { job: string };
 /** A local AI model can need minutes. The server then answers { job }, and this asks again until the work is done. */
 async function slow<T extends object>(first: Promise<T | Job>): Promise<T> {
@@ -164,7 +197,8 @@ export const modelsApi = {
   overview: () => request<Overview>(API),
   get: (id: string) => request<Detail>(`${API}/models/${id}`),
   create: (body: Partial<Record<FieldKey, string | null>>) => send<Changed>("POST", "/models", body),
-  update: (id: string, body: Partial<Record<FieldKey, string | null>>) => send<Changed>("PATCH", `/models/${id}`, body),
+  /** `was`: what the screen showed, so that nobody else's newer value is replaced unseen. */
+  update: (id: string, body: Partial<Record<FieldKey, string | null>> & { was?: Partial<Record<FieldKey, string>> }) => send<Changed>("PATCH", `/models/${id}`, body),
   remove: (id: string) => request<{ success: boolean }>(`${API}/models/${id}`, { method: "DELETE" }),
   score: (id: string, body: { scores: number[]; scored_by: string; score_note: string }) => send<Changed>("PUT", `/models/${id}/scores`, body),
   decide: (id: string, body: { action: "approve" | "change"; tier?: Tier; decided_by: string; reason: string; seen: { score: number; tier: Tier } }) => send<Changed>("POST", `/models/${id}/tier-decision`, body),
@@ -172,7 +206,7 @@ export const modelsApi = {
   switch: (id: string, body: Record<string, unknown>) => send<Changed>("POST", `/models/${id}/switch`, body),
   saveGateway: (id: string, body: { url: string; fallback_url: string; new_key?: boolean }) => send<Changed & { key: string | null }>("PUT", `/models/${id}/gateway`, body),
   removeGateway: (id: string) => request<Changed>(`${API}/models/${id}/gateway`, { method: "DELETE" }),
-  reviews: () => request<{ today: string; reviews: Review[] }>(`${API}/reviews`),
+  reviews: () => request<{ today: string; reviews: Review[]; people: PersonWork[] }>(`${API}/reviews`),
   compare: (from: string, to: string) => request<Compared>(`${API}/compare?from=${from}&to=${to}`),
   downloadCompare: (from: string, to: string) => download(`${API}/compare?from=${from}&to=${to}&file=pdf`, "GET", `what-changed-${from}-to-${to}.pdf`),
   asOf: (date: string) => request<AsOf>(`${API}/as-of?date=${date}`),
@@ -193,6 +227,19 @@ export const modelsApi = {
   addSecond: (id: string, file: File, fields: Record<string, string>) => upload<Changed>(`/models/${id}/challenges`, file, fields),
   overrideColumns: (id: string, file: File) => upload<{ headings: string[] }>(`/models/${id}/overrides?columns=1`, file, {}),
   addOverrides: (id: string, file: File, fields: Record<string, string>) => upload<Changed>(`/models/${id}/overrides`, file, fields),
+  points: () => request<PointsView>(`${API}/points`),
+  addPointModel: (body: { name: string; model_type: string; live: boolean }) => send<PointsView & { id: string }>("POST", "/points/models", body),
+  drills: () => request<DrillsView>(`${API}/drills`),
+  startDrill: (id: string, body: Body) => send<DrillsView>("POST", `/models/${id}/drills`, body),
+  drillStep: (id: string, body: Body) => send<DrillsView>("POST", `/drills/${id}/steps`, body),
+  addProof: (id: string, file: File, fields: Record<string, string>) => upload<Changed>(`/models/${id}/proofs`, file, fields),
+  addGapProof: (key: string, file: File, fields: Record<string, string>) => upload<Behind>(`/gaps/${key}/proofs`, file, fields),
+  downloadProof: (p: Proof) => download(`${API}/proofs/${p.id}/file`, "GET", p.file_name),
+  takeBackProof: (id: string, body: Body) => send<Changed | Behind>("POST", `/proofs/${id}/take-back`, body),
+  saveClaim: (id: string, body: Body) => send<Changed>("POST", `/models/${id}/claims`, body),
+  goLive: (id: string, body: Body) => send<Changed>("POST", `/models/${id}/go-live`, body),
+  behindGap: (key: string) => request<Behind>(`${API}/gaps/${key}/proof`),
+  behindPoint: (id: string, key: string) => request<Behind>(`${API}/models/${id}/points/${key}/proof`),
   vendors: () => request<Vendors>(`${API}/vendors`),
   addVendor: (body: Body) => send<Vendors & { id: string }>("POST", "/vendors", body),
   updateVendor: (id: string, body: Body) => send<Vendors>("PATCH", `/vendors/${id}`, body),

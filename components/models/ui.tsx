@@ -9,8 +9,9 @@ import { usePathname } from "next/navigation";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { TwoStepCard } from "@/components/auth/TwoStepCard";
 import { DemoBar } from "@/components/models/demo";
-import { day, modelsApi, useShortMenu, type AnyTier, type Field, type Model } from "@/lib/modelInventory";
-import { MODEL_SECTIONS } from "@/lib/navigation";
+import { UnsavedGuard } from "@/components/models/unsaved";
+import { day, modelsApi, todayIST, useShortMenu, type AnyTier, type Field, type Model } from "@/lib/modelInventory";
+import { MODEL_SECTIONS, RBI_SECTIONS, modelSection } from "@/lib/navigation";
 import "@/app/models/models.css";
 
 export function ModelsShell({ title, note, actions, back, tabs = true, children }: { title: string; note?: React.ReactNode; actions?: React.ReactNode; back?: { href: string; label: string }; tabs?: boolean; children: React.ReactNode }) {
@@ -18,6 +19,7 @@ export function ModelsShell({ title, note, actions, back, tabs = true, children 
   return (
     <DashboardLayout pageTitle={title}>
       <div className="mi flex flex-col" style={{ gap: 20 }}>
+        <UnsavedGuard />
         <DemoBar />
         <div>
           {back && <Link href={back.href} className="mi-back">← {back.label}</Link>}
@@ -30,8 +32,11 @@ export function ModelsShell({ title, note, actions, back, tabs = true, children 
           </div>
           {tabs && (
             <nav className={`mi-tabs ${short ? "is-in-rail" : ""}`} aria-label="Model inventory">
-              {MODEL_SECTIONS.map((t) => <Link key={t.href} href={t.href} aria-current={pathname === t.href ? "page" : undefined} className={`mi-tab ${pathname === t.href ? "is-on" : ""}`}>{t.label}</Link>)}
+              {MODEL_SECTIONS.map((t) => <Link key={t.href} href={t.href} aria-current={modelSection(pathname) === t.href ? "page" : undefined} className={`mi-tab ${modelSection(pathname) === t.href ? "is-on" : ""}`}>{t.label}</Link>)}
             </nav>
+          )}
+          {RBI_SECTIONS.some((t) => t.href === pathname) && (
+            <nav className="mi-views" aria-label="RBI check">{RBI_SECTIONS.map((t) => <Link key={t.href} href={t.href} aria-current={pathname === t.href ? "page" : undefined}>{t.label}</Link>)}</nav>
           )}
         </div>
         {children}
@@ -102,7 +107,7 @@ export function FieldInput({ field, value, onChange, idPrefix = "mi-f-" }: { fie
       ) : field.type === "long" ? (
         <textarea {...common} rows={2} maxLength={field.max} onChange={(e) => onChange(e.target.value)} />
       ) : (
-        <input {...common} type={field.type === "date" ? "date" : "text"} maxLength={field.type === "date" ? undefined : field.max} onChange={(e) => onChange(e.target.value)} />
+        <input {...common} type={field.type === "date" ? "date" : "text"} max={field.past ? todayIST() : undefined} maxLength={field.type === "date" ? undefined : field.max} onChange={(e) => onChange(e.target.value)} />
       )}
     </div>
   );

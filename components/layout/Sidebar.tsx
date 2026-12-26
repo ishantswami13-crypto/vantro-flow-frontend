@@ -10,7 +10,7 @@ import { getUserContext, getGrantedFeatures, ROUTE_TO_FEATURE, type FeatureKey }
 import { CommandPalette, type SearchableRoute } from "./CommandPalette";
 import StarlaneMark from "@/components/brand/StarlaneMark";
 import { IdentityPicker } from "@/components/identity/IdentityPicker";
-import { V32_NAV_ITEMS, V32_APPS_NAV_ITEMS, V32_SECONDARY_NAV_ITEMS, V32_WORKSPACE_NAV_ITEMS, HISTORY_NAV_ITEM, HOME_NAV_ITEM, MODELS_NAV_ITEM, MODEL_SECTIONS, type PrimaryNavItem } from "@/lib/navigation";
+import { V32_NAV_ITEMS, V32_APPS_NAV_ITEMS, V32_SECONDARY_NAV_ITEMS, V32_WORKSPACE_NAV_ITEMS, HISTORY_NAV_ITEM, HOME_NAV_ITEM, MODELS_NAV_ITEM, MODEL_SECTIONS, RBI_SECTIONS, modelSection, type PrimaryNavItem } from "@/lib/navigation";
 import { listThreads, SCAN_THREADS_EVENT, type ScanThread } from "@/lib/scanStore";
 import { useQuery } from "@tanstack/react-query";
 import { decisionsApi } from "@/lib/decisions";
@@ -19,6 +19,7 @@ import { listPins, togglePin, PINS_EVENT, type Pin } from "@/lib/pins";
 import { useActiveEntity } from "@/lib/entities";
 import { useModelInventoryOn, useShortMenu } from "@/lib/modelInventory";
 import { OFFLINE, inThisBuild } from "@/lib/offline";
+import { forgetUnsaved, leaveSafely } from "@/lib/unsaved";
 
 // Everything real that sits outside the Version 32 nav lives in the "More"
 // flyout: it is still reachable, but the rail stays as quiet as the design.
@@ -151,18 +152,19 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
     };
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = () => leaveSafely(() => {
     clearAuth();
     document.cookie = "vantro_token=; path=/; max-age=0";
+    forgetUnsaved();
     window.location.href = "/login";
-  };
+  });
 
   const isRouteLocked = (href: string) => {
     const featureKey = ROUTE_TO_FEATURE[href];
     return featureKey ? grantedFeatures.size > 0 && !grantedFeatures.has(featureKey) : false;
   };
 
-  const searchableRoutes: SearchableRoute[] = short ? [...MODEL_SECTIONS, { href: "/models/new", label: "Add a model" }, { href: "/models/import", label: "Import models" }, { href: "/settings", label: "Your account" }].map(n => ({ href: n.href, label: n.href === "/models/settings" ? "Model risk settings" : n.label, type: "Page" as const })) : [
+  const searchableRoutes: SearchableRoute[] = short ? [...MODEL_SECTIONS, { href: "/models/gaps", label: "RBI check, whole company" }, { href: "/models/readiness", label: "RBI check, quick check" }, { href: "/models/new", label: "Add a model" }, { href: "/models/import", label: "Import models" }, { href: "/settings", label: "Your account" }].map(n => ({ href: n.href, label: n.href === "/models/settings" ? "Model risk settings" : n.label, type: "Page" as const })) : [
     { href: "/intelligence", label: "Intelligence", type: "Page" },
     { href: HOME_NAV_ITEM.href, label: HOME_NAV_ITEM.label, type: "Page" as const },
     ...V32_NAV_ITEMS.map(n => ({ href: n.href, label: n.label, type: "Page" as const })),
@@ -216,10 +218,11 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
   const canPinHere = !!pageTitle && !!here && !pinned(here) && !here.startsWith("/bridge");
 
   const isActive = (href: string) => {
+    if (href === RBI_SECTIONS[0].href) return modelSection(pathname) === href;
     // Home is the chat: it owns /scan and each conversation; History owns /scan/history.
     if (href === "/bridge") return pathname === "/bridge" || pathname === "/scan" || (pathname.startsWith("/scan/") && pathname !== "/scan/history");
     // With the short menu, a model's own pages belong to Inventory and the other sections to themselves.
-    if (href === "/models" && short) return pathname === href || (pathname.startsWith("/models/") && !MODEL_SECTIONS.some(s => s.href !== href && (pathname === s.href || pathname.startsWith(s.href + "/"))));
+    if (href === "/models" && short) return pathname === href || (pathname.startsWith("/models/") && ![...MODEL_SECTIONS, ...RBI_SECTIONS].some(s => s.href !== href && (pathname === s.href || pathname.startsWith(s.href + "/"))));
     return pathname === href || pathname.startsWith(href + "/");
   };
 
@@ -477,7 +480,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
         </div>
       </aside>
 
-      <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} routes={searchableRoutes} only={short ? SHORT_MENU_PAGES : undefined} />
+      <CommandPalette open={searchOpen} onClose={() => setSearchOpen(false)} routes={searchableRoutes} only={short ? SHORT_MENU_PAGES : undefined} models={short || modelsOn} />
 
       {shortcutsOpen && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center px-4" onClick={() => setShortcutsOpen(false)}>

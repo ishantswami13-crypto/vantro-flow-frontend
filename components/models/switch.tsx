@@ -5,6 +5,7 @@
 // every other model it keeps the record, and the page says so plainly.
 
 import { useState } from "react";
+import Link from "next/link";
 import { ErrorLine, Labelled } from "@/components/models/ui";
 import { ASKS, SwitchTestForm, YesNo } from "@/components/models/forms";
 import { can, count, day, modelsApi, stamp, type Detail, type Changed } from "@/lib/modelInventory";
@@ -44,9 +45,9 @@ export function SwitchOff({ d, panel, setPanel, onSaved, onStale }: Props) {
       {(panel === "off" || panel === "on" || panel === "confirm") && <SwitchForm key={panel} d={d} what={panel} onSaved={onSaved} onCancel={() => setPanel(null)} onStale={onStale} />}
 
       <div className="mi-group">
-        <div className="mi-row"><h3 className="mi-h3" style={{ margin: 0 }}>Tests</h3>{idle && <button type="button" className="sp-btn" onClick={() => setPanel("test")}>Record a test</button>}</div>
+        <div className="mi-row"><h3 className="mi-h3" style={{ margin: 0 }}>Tests</h3>{idle && <div className="flex gap-2 flex-wrap"><Link href={`/models/drills?model=${m.id}`} className="sp-btn">Run a timed drill</Link><button type="button" className="sp-btn" onClick={() => setPanel("test")}>Record a test</button></div>}</div>
         {panel === "test" && <SwitchTestForm id={m.id} today={d.today} onSaved={onSaved} onCancel={() => setPanel(null)} />}
-        {d.tests.length === 0 ? <p className="mi-text" style={{ marginTop: 10 }}>No test on record. To run one now, switch it off and tick &ldquo;This is a drill&rdquo;.</p> : (
+        {d.tests.length === 0 ? <p className="mi-text" style={{ marginTop: 10 }}>No test on record.</p> : (
           <ul className="mi-hist">
             {d.tests.map((t) => (
               <li key={t.id}><b className={t.result === "Pass" ? "mi-check is-good" : "mi-bad"} style={{ fontWeight: 500 }}>{t.result}</b> on {day(t.tested_on)}, by {t.tested_by}{t.minutes_to_stop !== null ? `, stopped in ${t.minutes_to_stop} min` : ""}

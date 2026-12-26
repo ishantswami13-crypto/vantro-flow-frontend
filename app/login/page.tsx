@@ -8,6 +8,7 @@ import { FiEye, FiEyeOff, FiArrowRight, FiCheck } from "react-icons/fi";
 import { api, saveAuth, type SignIn } from "@/lib/api";
 import { posthog } from "@/lib/posthog";
 import { OFFLINE } from "@/lib/offline";
+import { FirstAccount, firstAccount } from "@/components/auth/FirstAccount";
 import { SignInOptions } from "@/components/auth/SignInOptions";
 import { AuthShell, AuthHead, AuthError, Spinner } from "@/components/auth/AuthShell";
 
@@ -26,6 +27,8 @@ export default function LoginPage() {
   const [challenge, setChallenge]   = useState("");
   const [code, setCode]             = useState("");
   const [recovery, setRecovery]     = useState(false);
+  // Offline only: Halvor on one person's own PC, and whether its first account is still to be made.
+  const [onePc, setOnePc]           = useState<{ pc: boolean; open: boolean } | null>(null);
   const passRef = useRef<HTMLInputElement>(null);
   const [appState, setAppState]     = useState<string | null>(null);
   const [signedInAs, setSignedInAs] = useState<string | null>(null);
@@ -71,6 +74,8 @@ export default function LoginPage() {
   }, []);
   useEffect(() => { if (step === "password") setTimeout(() => passRef.current?.focus(), 150); }, [step]);
 
+  useEffect(() => { if (OFFLINE) firstAccount().then(setOnePc); }, []);
+
   const validateEmail = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
   const handleEmailNext = (ev: React.FormEvent) => {
@@ -100,6 +105,10 @@ export default function LoginPage() {
       if ((err as { code?: string }).code === "TWO_STEP_EXPIRED") { setForm(f=>({...f,password:""})); setStep(form.email ? "password" : "email"); }
     } finally { setLoading(false); }
   };
+
+  // Wait for the answer, so that nobody types into a form that is about to change.
+  if (OFFLINE && !onePc) return <AuthShell><div role="status" aria-label="Opening Halvor"><Spinner /></div></AuthShell>;
+  if (onePc?.open) return <AuthShell><FirstAccount onMade={async (f) => finishSignIn(await api.auth.login(f))} onTaken={() => setOnePc({ pc: true, open: false })} /></AuthShell>;
 
   return (
     <AuthShell aside={OFFLINE ? null : <>No account? <Link href="/signup">Create one</Link></>}>
@@ -198,7 +207,7 @@ export default function LoginPage() {
 
       <p className="sl-auth-legal">
         {OFFLINE
-          ? "To get an account or reset a password, ask whoever runs this server."
+          ? onePc?.pc ? "Forgot your password? Keep Halvor open and run Reset password in the Halvor folder." : "To get an account or reset a password, ask whoever runs this server."
           : <>By signing in, you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</>}
       </p>
     </AuthShell>

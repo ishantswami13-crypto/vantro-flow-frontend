@@ -3,8 +3,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, type IntelligenceSignal } from "@/lib/api";
+import { useQuery } from "@tanstack/react-query";
+import { modelsApi } from "@/lib/modelInventory";
+import { leaveSafely } from "@/lib/unsaved";
 import { getRecents, timeAgo, type RecentEntry } from "@/lib/recents";
-import { IconSearch, IconClock, IconPlus, IconScan, IconWatch, IconMissions, IconSimulate } from "@/components/v32/icons";
+import { IconSearch, IconMemory, IconClock, IconPlus, IconScan, IconWatch, IconMissions, IconSimulate } from "@/components/v32/icons";
 import { Chevron } from "@/components/v32/ui";
 
 export interface SearchableRoute {
@@ -20,6 +23,8 @@ interface CommandPaletteProps {
   routes: SearchableRoute[];
   /** Keep to these addresses: no signals, and no recent page or action outside them. */
   only?: string[];
+  /** Also search the model inventory. */
+  models?: boolean;
 }
 
 type Row = { key: string; href: string; title: string; context?: string; icon: React.ReactNode; shortcut?: string };
@@ -31,12 +36,14 @@ const ICON = { size: 16, style: { color: "#63635F" } };
 // labels, 46px rows, the selected row tinted with the user's accent.
 // Real content only: pages that exist, this browser's recent pages, live
 // intelligence signals and the create actions the product really has.
-export function CommandPalette({ open, onClose, routes, only }: CommandPaletteProps) {
+export function CommandPalette({ open, onClose, routes, only, models = false }: CommandPaletteProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [signals, setSignals] = useState<IntelligenceSignal[] | null>(null);
   const [recents, setRecents] = useState<RecentEntry[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
+  // The same list as the inventory page, read once the search opens.
+  const inventory = useQuery({ queryKey: ["model-inventory"], queryFn: modelsApi.overview, staleTime: 15_000, retry: 1, enabled: open && models });
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -58,6 +65,16 @@ export function CommandPalette({ open, onClose, routes, only }: CommandPalettePr
     const hit = (s: string) => !q || s.toLowerCase().includes(q);
     const fits = (href: string) => !only || only.some(p => href === p || href.startsWith(`${p}/`) || href.startsWith(`${p}?`));
     const out: Group[] = [];
+    // Every word typed has to be somewhere in the model's name, ID, owner, vendor or area.
+    const words = q.split(/\s+/).filter(Boolean);
+    const found = !words.length ? [] : (inventory.data?.models || []).filter(m => {
+      const all = [m.name, m.model_ref, m.owner, m.vendor, m.business_area].filter(Boolean).join(" ").toLowerCase();
+      return words.every(w => all.includes(w));
+    });
+    const modelRows: Row[] = found.slice(0, 8)
+      .map(m => ({ key: `m:${m.id}`, href: `/models/${m.id}`, title: m.name, context: [m.model_ref, m.status, m.owner].filter(Boolean).join(" · "), icon: <IconMemory {...ICON} /> }));
+    if (found.length > 8) modelRows.push({ key: "m:all", href: `/models?q=${encodeURIComponent(query.trim())}`, title: `All ${found.length} models that match`, icon: <IconSearch {...ICON} /> });
+    if (modelRows.length) out.push({ label: "Models", rows: modelRows });
     const recentRows = recents.filter(r => fits(r.href) && hit(r.label)).slice(0, 3)
       .map(r => ({ key: `r:${r.href}`, href: r.href, title: r.label, context: `opened ${timeAgo(r.at)}`, icon: <IconClock {...ICON} /> }));
     if (recentRows.length) out.push({ label: "Recent", rows: recentRows });
@@ -76,7 +93,7 @@ export function CommandPalette({ open, onClose, routes, only }: CommandPalettePr
     ].filter(a => fits(a.href) && hit(a.title));
     if (actions.length) out.push({ label: "Actions", rows: actions });
     return out;
-  }, [query, routes, signals, recents, only]);
+  }, [query, routes, signals, recents, only, inventory.data]);
 
   const flat = useMemo(() => groups.flatMap(g => g.rows), [groups]);
 
@@ -84,7 +101,7 @@ export function CommandPalette({ open, onClose, routes, only }: CommandPalettePr
 
   function go(href: string) {
     onClose();
-    router.push(href);
+    leaveSafely(() => router.push(href));
   }
 
   useEffect(() => {
@@ -148,7 +165,7 @@ export function CommandPalette({ open, onClose, routes, only }: CommandPalettePr
         </div>
         <div ref={listRef} id="command-palette-results" role="listbox" className="overflow-y-auto" style={{ padding: "4px 8px 8px" }}>
           {flat.length === 0 ? (
-            <p style={{ fontSize: 13, color: "#6E6E69", padding: "28px 0", textAlign: "center" }}>No results</p>
+            <p style={{ fontSize: 13, color: "#6E6E69", padding: "28px 0", textAlign: "center" }}>{inventory.isFetching && !inventory.data ? "Looking…" : "No results"}</p>
           ) : groups.map(g => (
             <div key={g.label}>
               <div style={{ padding: "10px 14px 4px 14px", fontSize: 10.5, letterSpacing: 0, color: "#6E6E69" }}>{g.label}</div>
@@ -169,7 +186,7 @@ export function CommandPalette({ open, onClose, routes, only }: CommandPalettePr
                     style={{ height: 46, gap: 12, padding: "0 14px", borderRadius: 7, background: selected ? "rgba(var(--accent-rgb), 0.08)" : "transparent" }}
                   >
                     {r.icon}
-                    <span className="shrink-0" style={{ fontSize: 13.5, color: "#191917" }}>{r.title}</span>
+                    <span className="truncate" style={{ flexShrink: r.context ? 1 : 0, maxWidth: "70%", fontSize: 13.5, color: "#191917" }}>{r.title}</span>
                     {r.context && <span className="truncate flex-1" style={{ fontSize: 12, color: "#6E6E69" }}>{r.context}</span>}
                     {!r.context && <span className="flex-1" />}
                     {r.shortcut

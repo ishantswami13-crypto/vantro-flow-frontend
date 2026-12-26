@@ -36,8 +36,9 @@ export default function ValidationReportPage() {
         <ErrorLine>{err}</ErrorLine>
         <section className="mi-card">
           <div className="mi-form">
-            <Labelled label="Your name" required hint="It goes under each section that you write or accept.">{(f) => <input id={f} value={by} maxLength={300} onChange={(e) => name(e.target.value)} />}</Labelled>
+            <Labelled label="Your name" required hint="It goes under each section that you write or accept.">{(f) => <input id={f} data-not-typed value={by} maxLength={300} onChange={(e) => name(e.target.value)} />}</Labelled>
           </div>
+          {v.reported_on && <p className="mi-text" style={{ marginTop: 14 }}>This went to {v.reported_to} on {day(v.reported_on)}. What it said then can no longer change. A section written now is marked as added later.</p>}
           <p className="mi-soft" style={{ marginTop: 14 }}>{left ? `${count(left, "section")} not written yet. The PDF leaves ${left === 1 ? "it" : "them"} out.` : "Every section is written."} {r.ai.on ? `AI help is on. ${r.ai.model} runs on your own computers, sees only this validation's record, and can be wrong.` : r.ai.available ? <>AI help is off. You can turn it on in <Link href="/models/settings" className="sp-link">Settings</Link>.</> : "Write each section by hand."}</p>
         </section>
         {r.sections.map((s) => <Section key={s.key} s={s} vid={vid} by={by.trim()} aiOn={r.ai.on} onSaved={saved} />)}
@@ -62,9 +63,9 @@ function Section({ s, vid, by, aiOn, onSaved }: { s: ReportSection; vid: string;
     <section className="mi-card" aria-labelledby={`sec-${s.key}`}>
       <div className="mi-row">
         <h2 id={`sec-${s.key}`} className="mi-h2">{s.title}</h2>
-        {!editing && <div className="flex gap-2 flex-wrap">{aiOn && <button type="button" className="sp-btn" disabled={!!busy} onClick={() => run("draft", () => modelsApi.askDraft(vid, { section: s.key, asked_by: by }))}>{busy === "draft" ? "Drafting…" : "Draft with AI"}</button>}<button type="button" className="sp-btn" disabled={!!busy} onClick={() => setText(s.written?.body || "")}>{s.written ? "Edit" : "Write"}</button></div>}
+        {!editing && !s.locked && <div className="flex gap-2 flex-wrap">{aiOn && <button type="button" className="sp-btn" disabled={!!busy} onClick={() => run("draft", () => modelsApi.askDraft(vid, { section: s.key, asked_by: by }))}>{busy === "draft" ? "Drafting…" : "Draft with AI"}</button>}<button type="button" className="sp-btn" disabled={!!busy} onClick={() => setText(s.written?.body || "")}>{s.written ? "Edit" : "Write"}</button></div>}
       </div>
-      {s.written && !editing && <><p className="mi-text" style={{ marginTop: 10, whiteSpace: "pre-line" }}>{s.written.body}</p><p className="mi-soft" style={{ marginTop: 8 }}>{s.written.ai ? `First drafted by a local AI model (${s.written.ai}), then checked and accepted by` : "Written by"} {s.written.written_by}, {day(s.written.on)}.</p></>}
+      {s.written && !editing && <><p className="mi-text" style={{ marginTop: 10, whiteSpace: "pre-line" }}>{s.written.body}</p><p className="mi-soft" style={{ marginTop: 8 }}>{s.written.ai ? `First drafted by a local AI model (${s.written.ai}), then checked and accepted by` : "Written by"} {s.written.written_by}, {day(s.written.on)}{s.written.account_email ? `, signed in as ${s.written.account_email}` : ""}.{s.written.late ? <span className="mi-bad"> {s.written.late === "changed" ? "Changed" : "Added"} after the report went to the committee.</span> : ""}</p></>}
       {!s.written && !editing && <p className="mi-soft" style={{ marginTop: 8 }} role="status">{busy === "draft" ? "The local model is writing. This can take a minute or two." : "Not written yet."}</p>}
       {editing && (
         <div style={{ marginTop: 12 }}>
