@@ -26,19 +26,36 @@ export type Model = Record<FieldKey, string | null> & {
   tier: AnyTier; tier_approved: boolean; calc: Calc | null; decision: TierDecision | null; route: string;
   next_validation_on: string | null; last_switch_test_on: string | null; next_switch_test_on: string | null; tier_review_due: string | null;
   builtin: string | null; switch: SwitchedOff | null; signals: { open: number; overdue: number; waiting: number; incidents: number; check: { state: CheckState; data_to: string } | null } | null; missing: string[]; attention: string[]; created_at: string; updated_at: string;
-  proofs: Proof[]; claims: Partial<Record<ClaimKey, Claim>>; go_live: GoLiveState;
+  proofs: Proof[]; claims: Partial<Record<ClaimKey, Claim>>; kind_check: KindCheck | null; go_live: GoLiveState;
+  /** The tier in the lender's own list, as the last import gave it. */
+  claimed_tier: Tier | null;
 };
 /** One attached file. `sha256` is its fingerprint, made when it was added. */
-export type About = "validation" | "finding" | "incident" | "drill" | "contract" | "notice" | "fallback" | "go_live" | "gap";
+export type About = "validation" | "finding" | "incident" | "drill" | "contract" | "notice" | "fallback" | "agent" | "reasons" | "go_live" | "policy" | "gap";
 export type Proof = {
   id: string; about: About; ref_id: string | null; file_name: string; size: number; sha256: string; note: string | null; added_by: string; account_email: string | null; created_at: string;
   taken_back: { by: string; reason: string; account_email: string | null; created_at: string } | null;
 };
-/** What stands behind a yes: clause numbers, the words customers see, or who runs the fallback. */
-export type ClaimKey = "contract" | "notice" | "fallback";
+/** What stands behind a yes: clause numbers, the words customers see, who runs the fallback, what an AI agent may do, or the reasons for a refusal. */
+export type ClaimKey = "contract" | "notice" | "fallback" | "agent" | "reasons";
 export type Claim = { detail: Record<string, string | null>; said_by: string; account_email: string | null; created_at: string };
-export type GoLiveStep = { step: "Asked" | "Approved" | "Refused" | "Ended"; to_status: string | null; ends_on: string | null; reason: string | null; done_by: string | null; still_open: string[] | null; account_email: string | null; created_at: string };
-export type GoLiveState = { approval: GoLiveStep | null; ask: GoLiveStep | null; refused: GoLiveStep | null; any: boolean };
+export type KindAnswers = Record<string, "yes" | "no" | "unsure">;
+export type KindQuestion = { key: string; ask: string; hint: string | null };
+/** What the answers point to. `controls`: what to put around it if it is a rule. */
+export type KindAdvice = { suggested: string; reasons: string[]; controls: string[] };
+/** The last time someone answered the questions, and what they chose. */
+export type KindCheck = { answers: KindAnswers; suggested: string; chosen: string; reason: string; decided_by: string; account_email: string | null; created_at: string; controls: string[] };
+export type KindSigned = Pick<KindCheck, "answers" | "chosen" | "reason" | "decided_by">;
+export type GoLiveStep = {
+  step: "Asked" | "Approved" | "Refused" | "Ended"; to_status: string | null; ends_on: string | null; reason: string | null; done_by: string | null; still_open: string[] | null; account_email: string | null; created_at: string;
+  /** What the model was that day, and the terms. Older lines have none. */
+  record: { version?: string | null; controls?: string | null; committee?: string | null; committee_on?: string | null; committee_minute?: string | null; needs_committee?: string | null } | null;
+  /** The sign-in that approved it also scored it or asked for it. null: the record does not say. */
+  same_person?: boolean | null; committee_missing?: boolean;
+};
+export type GoLiveState = { approval: GoLiveStep | null; ask: GoLiveStep | null; refused: GoLiveStep | null; any: boolean; /** What is different from the day it was approved. */ changed: { label: string; from: string | null; to: string | null }[]; history: GoLiveStep[] };
+/** What an approval needs first, in sentences. `tier` stops every approval, `Live` only plain Live. `committee`: why a committee has to decide. */
+export type BeforeLive = { tier: string[]; Live: string[]; committee: Record<string, string | null>; seen: string };
 /** Everything on record behind one point of the guidance. `written`: what the team typed for the whole company. */
 export type Behind = { written: { text: string; owner: string | null } | null; items: { model: { id: string; name: string; model_ref: string }; claim: string; by: string | null; account: string | null; on: string | null; files: Proof[] }[]; total: number; files: Proof[] };
 export type CheckState = "Reference" | "Within" | "Watch" | "Over";
@@ -79,18 +96,30 @@ export type ReportSection = {
   locked?: boolean;
   draft: { id: string; body: string; model_name: string; odd_numbers: string[]; asked_by: string; created_at: string } | null;
 };
-export type WrittenReport = { model: { id: string; name: string; model_ref: string }; validation: Validation; findings: Finding[]; check: Check | null; ai: AiState; sections: ReportSection[] };
+export type WrittenReport = { model: { id: string; name: string; model_ref: string }; validation: Validation; findings: Finding[]; check: Check | null; ai: AiState; sections: ReportSection[]; /** The test runs tied to it when it was recorded. */ runs: { kind: RunKind; id: string; title: string; state: string; bad: boolean; data_to: string | null; on: string | null }[]; /** Open findings that no validation holds. */ loose: Finding[] };
+export type RunKind = "check" | "fairness" | "challenge" | "override" | "switch";
 export type Access = "Viewer" | "Editor" | "Approver" | "Admin";
 export type Suggestion = { id: string; made_by: string; created_at: string } & (
   | { kind: "field"; payload: { field: FieldKey; value: string }; source: { file: string; quote: string } }
   | { kind: "finding"; payload: { title: string; severity: string; detail: string; owner: string | null }; source: { check_id?: string; fairness_id?: string; challenge_id?: string; override_id?: string } });
-export type Demo = { on: false } | { on: true; name: string; tour: { title: string; href: string; say: string }[] };
+export type Demo = { on: false } | { on: true; name: string; tour: { title: string; href: string; at: string | null; say: string }[]; more: { title: string; href: string; at: string | null }[] };
 export type Reading = { found: number; dropped: number; read: number; of: number };
 export type Team = {
   me: { access: Access; member: boolean; email: string | null }; company: string | null; owner: string | null; two_people: boolean; two_step: boolean; owner_code_on: boolean; levels: Access[];
   members: { id: string; email: string; access: Access; joined_at: string; code_on: boolean }[]; invites: { id: string; email: string; access: Access; expires_at: string }[];
   log: { detail: { did: string; email?: string; access?: string; was?: string }; account_email: string | null; created_at: string }[];
 };
+/** What one person holds. `id` stands for the name, so that no name is in an address. */
+export type Holdings = {
+  id: string; name: string; kinds: { key: string; label: string; items: { id: string; model_id: string | null; title: string }[] }[];
+  /** Fields that name them together with somebody else. */
+  beside: { label: string; model_id: string | null; title: string; value: string }[]; decided: { what: string; count: number }[];
+};
+export type HandedOver = { moved: number; models: number; removed: string | null; left: Holdings };
+export type AccessPerson = { email: string; owner: boolean; level: Access; joined_at: string | null; last_wrote_at: string | null; code_on: boolean };
+export type AccessReview = { id: string; people: (AccessPerson & { did: string; level_after: Access | null })[]; note: string | null; signed_by: string; account_email: string | null; created_at: string };
+/** `people` is null for everyone but an Admin. */
+export type AccessReviews = { today: string; last_on: string | null; next_on: string | null; overdue: boolean; people: (AccessPerson & { id: string })[] | null; reviews: AccessReview[]; did: string[]; me: string };
 export type Trust = { checked_at: string; seal: { entries: number; hash: string } | null; problems: { problem: "chain" | "missing" | "added" | "changed" | "record" | "file"; line_table: string; line_id: string; seq: number | null }[] };
 export type ReadinessRow = { key: string; area: string; ask: string; answer: string; todo: string; paragraphs: string };
 export type ReadinessCheck = { id: string; company: string; answered_by: string; on: string; answers: Record<string, string>; result: { rows: ReadinessRow[]; first: ReadinessRow[]; counts: { yes: number; partly: number; no: number; unsure: number; total: number } } };
@@ -135,7 +164,7 @@ export type Settings = {
 };
 export type Lists = {
   status: string[]; types: string[]; tiers: Tier[]; results: string[]; gapStatus: string[]; fields: Field[]; factors: Factor[];
-  reasons: string[]; outcomes: string[]; sources: string[]; severity: string[]; incidents: string[]; missing: string[]; missingField: Record<string, FieldKey | "tier">; checks: string[]; rbi: { title: string; date: string; url: string };
+  reasons: string[]; outcomes: string[]; sources: string[]; severity: string[]; incidents: string[]; missing: string[]; missingField: Record<string, FieldKey | "tier">; checks: string[]; rbi: { title: string; date: string; url: string }; kindQuestions: KindQuestion[];
 };
 export type Limit = { key: string; name: string; count: number; of: number; now: number; limit: number; over: boolean; vendor?: string | null };
 export type Summary = { entries: number; models: number; rules: number; live: number; byTier: Record<string, number>; withMissing: number; missingFields: number; withAttention: number; missing: Record<string, number>; attention: Record<string, number>; limits: Limit[] };
@@ -145,7 +174,19 @@ export type Gap = {
   /** The same word as in the evidence report. */
   state: "Shown" | "Written" | "Open" | "Not applicable"; clash: boolean;
   live: { count: number; text: string; bad: boolean; filter: Record<string, string> | null } | null;
+  /** What the evidence report says from the records, and how many entries nobody confirmed as live or not. `against`: marked not applicable while the record shows otherwise. */
+  lines: string[]; unconfirmed: number; against: boolean;
 };
+/** What an inspector will ask about, found in the record itself. */
+export type InspectorGroup = { key: string; title: string; rows: { text: string; who: string | null; on: string | null; model: { id: string; name: string; model_ref: string } | null }[] };
+export type PolicyRow = { id: string; version: string; approved_on: string; approved_by: string; minute_no: string; review_on: string | null; note: string | null; added_by: string; account_email: string | null; created_at: string; files: Proof[] };
+export type PolicyView = { today: string; settings: Settings; now: { id: string; version: string; approved_on: string; approved_by: string; minute_no: string; review_on: string | null; files: number; review_due: boolean; differs: string[] } | null; policies: PolicyRow[] };
+/** One decision or task that waits. `yours` are for the person signed in. */
+export type WaitingRow = {
+  key: string; kind: string; group: "decide" | "do"; what: string; why: string | null; asked_by: string | null; since: string | null; days: number | null; due_on: string | null; late: boolean; mine: boolean; need: Access; href: string;
+  model: { id: string; name: string; model_ref: string; tier: AnyTier; approved: boolean } | null;
+};
+export type Waiting = { today: string; access: Access; two_people: boolean; yours: WaitingRow[]; others: WaitingRow[]; held: string | null };
 export type SwitchTest = { id: string; tested_on: string; how: string | null; stopped: boolean | null; nothing_calls: boolean | null; fallback_worked: boolean | null; minutes_to_stop: number | null; tested_by: string; result: string; notes: string | null };
 export type ModelEvent = { id: string; kind: string; detail: Record<string, unknown>; account_email: string | null; created_at: string };
 export type SwitchAction = { action: "off" | "confirmed" | "on"; drill: boolean; decided_by: string; reason: string; account_email: string | null; created_at: string };
@@ -164,16 +205,28 @@ export type Compared = {
   models: { id: string; model_ref: string; name: string; tier: string; kind: "New" | "Changed" | "Removed"; lines: { text: string; tone: "good" | "bad" | null }[] }[];
 };
 export type AsOf = { today: string; date: string; first: string | null; models: Model[] };
-export type Overview = { today: string; models: Model[]; summary: Summary; settings: Settings; defaults: Settings; ai: AiState; access: Access; demo: boolean; gapTotals: GapTotals; lists: Lists };
-export type Detail = { model: Model & { life: Life }; settings: Settings; decisions: TierDecision[]; tests: SwitchTest[]; events: ModelEvent[]; switches: SwitchAction[]; gateway: Gateway; suggestions: Suggestion[]; two_people: boolean; ai: AiState; access: Access; lists: Lists; today: string; /** What would still be open if this model were live today. */ open_if_live: Record<string, string[]> };
+export type Overview = { today: string; models: Model[]; summary: Summary; settings: Settings; defaults: Settings; ai: AiState; access: Access; /** In somebody else's inventory, by a code. */ member: boolean; demo: boolean; gapTotals: GapTotals; lists: Lists };
+export type Detail = { model: Model & { life: Life }; settings: Settings; decisions: TierDecision[]; tests: SwitchTest[]; events: ModelEvent[]; switches: SwitchAction[]; gateway: Gateway; suggestions: Suggestion[]; two_people: boolean; ai: AiState; access: Access; lists: Lists; today: string; /** What would still be open if this model were live today. */ open_if_live: Record<string, string[]>; before_live: BeforeLive };
+/** A field a column can fill. The tier in the lender's own list is not a field of the record. */
+export type ImportField = Omit<Field, "key"> & { key: FieldKey | "claimed_tier" };
+type RowAt = { line: number; sheet?: string; model_ref: string | null; name: string | null };
 export type ImportPreview = {
-  rows: { line: number; sheet?: string; was?: Record<string, [string | null, string | null]>; model_ref: string; name: string; action: "new" | "update" | "same"; changed: string[]; scored: boolean; approval: Tier | null; warnings: string[] }[];
-  skipped: { line: number; sheet?: string; model_ref: string | null; name: string | null; reason: string; problem?: boolean }[];
-  notes: string[]; settings: boolean; gaps: number; tests: number; counts: { new: number; update: number; same: number; skipped: number }; fingerprint?: string; applied?: boolean; unread: string[];
+  rows: { line: number; sheet?: string; was?: Record<string, [string | null, string | null]>; model_ref: string; name: string; action: "new" | "update" | "same"; changed: string[]; scored: boolean; claimed?: Tier; /** Live in the file, and saved as To confirm. */ waits?: boolean; approval: Tier | null; warnings: string[] }[];
+  /** `may`: a person can tick this row to bring it in. */
+  skipped: (RowAt & { reason: string; problem?: boolean; may?: boolean })[];
+  /** Words in a column of choices that Halvor does not know. */
+  unknown: { field: string; word: string; n: number }[];
+  /** In the inventory, not in this file. Nothing happens to them. */
+  missing: { id: string; model_ref: string; name: string; status: string }[];
+  notes: string[]; settings: boolean; gaps: number; tests: number; counts: { new: number; update: number; same: number; skipped: number }; fingerprint?: string; applied?: boolean; import_id?: string; unread: string[];
 };
-/** A lender's own list: which column is which, as Halvor guesses it. `map`: field to column. */
-export type OwnSheet = { sheet: string; row: number; lines: number; columns: { col: number; heading: string; sample: string[] }[]; map: Partial<Record<FieldKey, number>> };
-export type ColumnChoice = Pick<OwnSheet, "sheet" | "row" | "map">;
+/** A lender's own list: which column is which, as Halvor guesses it. `map`: field to column. `words`: what stands in the column, and how often. */
+export type OwnSheet = { sheet: string; row: number; lines: number; columns: { col: number; heading: string; sample: string[]; words: [string, number][] }[]; map: Partial<Record<string, number>> };
+/** `words`: field to { their word: ours }. */
+export type ColumnChoice = Pick<OwnSheet, "sheet" | "row" | "map"> & { words?: Record<string, Record<string, string>> };
+export type MatchAsk = { match: OwnSheet[]; fields: ImportField[]; words: Record<string, Record<string, string>> };
+export type ImportCounts = { new: number; update: number; same: number; skipped: number; warnings: number; missing: number; gaps: number; tests: number };
+export type SavedImport = { id: string; file_name: string; sha256: string; counts: ImportCounts; account_email: string | null; created_at: string };
 export type ReplyPreview = { changes: { key: string; paragraph: string; ask: string; set: { owner?: string; due_on?: string; response?: string } }[]; notes: string[]; fingerprint: string };
 
 const API = "/api/model-inventory";
@@ -196,7 +249,7 @@ export const modelsApi = {
   status: () => request<{ enabled: boolean; ready: boolean; models_only?: boolean }>(`${API}/status`),
   overview: () => request<Overview>(API),
   get: (id: string) => request<Detail>(`${API}/models/${id}`),
-  create: (body: Partial<Record<FieldKey, string | null>>) => send<Changed>("POST", "/models", body),
+  create: (body: Partial<Record<FieldKey, string | null>> & { kind_check?: KindSigned }) => send<Changed>("POST", "/models", body),
   /** `was`: what the screen showed, so that nobody else's newer value is replaced unseen. */
   update: (id: string, body: Partial<Record<FieldKey, string | null>> & { was?: Partial<Record<FieldKey, string>> }) => send<Changed>("PATCH", `/models/${id}`, body),
   remove: (id: string) => request<{ success: boolean }>(`${API}/models/${id}`, { method: "DELETE" }),
@@ -206,7 +259,7 @@ export const modelsApi = {
   switch: (id: string, body: Record<string, unknown>) => send<Changed>("POST", `/models/${id}/switch`, body),
   saveGateway: (id: string, body: { url: string; fallback_url: string; new_key?: boolean }) => send<Changed & { key: string | null }>("PUT", `/models/${id}/gateway`, body),
   removeGateway: (id: string) => request<Changed>(`${API}/models/${id}/gateway`, { method: "DELETE" }),
-  reviews: () => request<{ today: string; reviews: Review[]; people: PersonWork[] }>(`${API}/reviews`),
+  reviews: () => request<{ today: string; reviews: Review[]; people: PersonWork[]; /** Names that may be one person. */ same_names: { name: string; models: number }[][] }>(`${API}/reviews`),
   compare: (from: string, to: string) => request<Compared>(`${API}/compare?from=${from}&to=${to}`),
   downloadCompare: (from: string, to: string) => download(`${API}/compare?from=${from}&to=${to}&file=pdf`, "GET", `what-changed-${from}-to-${to}.pdf`),
   asOf: (date: string) => request<AsOf>(`${API}/as-of?date=${date}`),
@@ -237,6 +290,11 @@ export const modelsApi = {
   downloadProof: (p: Proof) => download(`${API}/proofs/${p.id}/file`, "GET", p.file_name),
   takeBackProof: (id: string, body: Body) => send<Changed | Behind>("POST", `/proofs/${id}/take-back`, body),
   saveClaim: (id: string, body: Body) => send<Changed>("POST", `/models/${id}/claims`, body),
+  // These two save nothing, so what was typed on the page still counts as not saved.
+  kindSuggestion: (answers: KindAnswers) => request<KindAdvice>(`${API}/kind-suggestion`, { method: "POST", body: JSON.stringify({ answers }) }),
+  refusalWords: (id: string, codes: string) => request<{ text: string }>(`${API}/models/${id}/refusal-words`, { method: "POST", body: JSON.stringify({ codes }) }),
+  saveKind: (id: string, body: KindSigned) => send<Changed>("POST", `/models/${id}/kind-checks`, body),
+  downloadAgentCard: (id: string) => download(`${API}/models/${id}/agent-card`, "POST", "agent-limits.pdf"),
   goLive: (id: string, body: Body) => send<Changed>("POST", `/models/${id}/go-live`, body),
   behindGap: (key: string) => request<Behind>(`${API}/gaps/${key}/proof`),
   behindPoint: (id: string, key: string) => request<Behind>(`${API}/models/${id}/points/${key}/proof`),
@@ -260,6 +318,12 @@ export const modelsApi = {
   invite: (body: { email: string; access: string }) => send<Team & { code: string; days: number }>("POST", "/team/invites", body),
   cancelInvite: (id: string) => request<Team>(`${API}/team/invites/${id}`, { method: "DELETE" }),
   join: (code: string) => send<{ joined: true }>("POST", "/team/join", { code }),
+  startOwn: () => send<{ started: true }>("POST", "/team/start-own", {}),
+  people: () => request<{ people: { id: string; name: string; count: number }[] }>(`${API}/people`),
+  holdings: (id: string) => request<Holdings>(`${API}/people/${id}`),
+  handOver: (body: Body) => send<HandedOver>("POST", "/people/handover", body),
+  accessReviews: () => request<AccessReviews>(`${API}/team/access-reviews`),
+  signAccess: (body: Body) => send<AccessReviews>("POST", "/team/access-reviews", body),
   setAccess: (id: string, access: string) => send<Team>("PATCH", `/team/members/${id}`, { access }),
   removeMember: (id: string) => request<Team>(`${API}/team/members/${id}`, { method: "DELETE" }),
   twoPeople: (on: boolean) => send<Team>("PUT", "/team/two-people", { on }),
@@ -290,16 +354,26 @@ export const modelsApi = {
   proposal: (body: Body) => download(`${API}/full-reviews/proposal`, "POST", "readiness-review-proposal.docx", body),
   deliveryNote: (id: string, body: Body) => download(`${API}/full-reviews/${id}/delivery`, "POST", "delivery-note.docx", body),
   downloadReview: (id: string, what: "progress" | "report" | "request" | "policy" | "interviews" | "points" | "slides") => download(`${API}/full-reviews/${id}/${what}`, "GET", { progress: "progress-note.docx", report: "readiness-review.pdf", request: "what-we-need-from-you.docx", policy: "model-risk-policy-draft.docx", interviews: "interview-questions.docx", points: "points-for-your-reply.xlsx", slides: "readiness-review-slides.pptx" }[what]),
-  gaps: () => request<{ today: string; gaps: Gap[]; totals: GapTotals; statuses: string[]; rbi: Lists["rbi"] }>(`${API}/gaps`),
+  gaps: () => request<{ today: string; gaps: Gap[]; totals: GapTotals; inspector: InspectorGroup[]; unconfirmed: number; access: Access; statuses: string[]; rbi: Lists["rbi"] }>(`${API}/gaps`),
   updateGap: (key: string, body: Partial<Pick<Gap, "status" | "owner" | "due_on" | "missing" | "evidence">>) => send<{ gap: Gap; totals: GapTotals }>("PATCH", `/gaps/${key}`, body),
   saveSettings: (s: Settings) => send<{ settings: Settings }>("PUT", "/settings", s),
-  async importFile(file: File, fingerprint?: string, columns?: ColumnChoice | "ask"): Promise<ImportPreview | { match: OwnSheet[] }> {
+  async importFile(file: File, o: { fingerprint?: string; columns?: ColumnChoice | "ask"; rows?: string[] } = {}): Promise<ImportPreview | MatchAsk> {
     const form = new FormData();
     form.append("file", file);
-    if (columns) form.append("columns", columns === "ask" ? columns : JSON.stringify(columns));
-    if (fingerprint) form.append("fingerprint", fingerprint);
-    return readJson(await authenticatedFetch(`${API}/import${fingerprint ? "?apply=1" : ""}`, { method: "POST", body: form }));
+    if (o.columns) form.append("columns", o.columns === "ask" ? o.columns : JSON.stringify(o.columns));
+    if (o.rows?.length) form.append("rows", JSON.stringify(o.rows));
+    if (o.fingerprint) form.append("fingerprint", o.fingerprint);
+    return readJson(await authenticatedFetch(`${API}/import${o.fingerprint ? "?apply=1" : ""}`, { method: "POST", body: form }));
   },
+  imports: () => request<{ imports: SavedImport[] }>(`${API}/imports`),
+  downloadReceipt: (id: string) => download(`${API}/imports/${id}?file=csv`, "GET", "import-receipt.csv"),
+  mergeNames: (body: { keep: string; names: string[] }) => send<{ models: number; keep: string }>("POST", "/people/merge", body),
+  waiting: (name: string) => request<Waiting>(`${API}/waiting${name ? `?name=${encodeURIComponent(name)}` : ""}`),
+  waitingCount: () => request<{ count: number; late: number }>(`${API}/waiting/count`),
+  downloadMeeting: () => download(`${API}/waiting/paper`, "POST", "decisions-for-the-meeting.pdf"),
+  policy: () => request<PolicyView>(`${API}/policy`),
+  savePolicy: (body: Body) => send<PolicyView>("POST", "/policy", body),
+  addPolicyFile: (id: string, file: File, fields: Record<string, string>) => upload<PolicyView>(`/policy/${id}/proofs`, file, fields),
   downloadPaper: (id: string) => download(`${API}/models/${id}/paper`, "POST", "approval-paper.pdf"),
   downloadDocument: (id: string) => download(`${API}/models/${id}/document`, "POST", "model-document.docx"),
   downloadEvidence: () => download(`${API}/evidence`, "POST", "rbi-evidence.pdf"),
@@ -364,6 +438,11 @@ export async function startPage(): Promise<string> {
   if (OFFLINE) return APP_HOME;
   const s = await Promise.race([modelsApi.status().catch(() => undefined), new Promise<undefined>((r) => setTimeout(() => r(undefined), 3000))]);
   return shortMenu(s, choice()) ? "/models" : "/bridge";
+}
+/** How many decisions and tasks wait for the person signed in, for the menu. */
+export function useWaitingCount(on: boolean): number {
+  const q = useQuery({ queryKey: ["model-inventory", "waiting", "count"], queryFn: modelsApi.waitingCount, staleTime: 30_000, retry: false, enabled: on });
+  return q.data?.count || 0;
 }
 export const useOverview = () => useQuery({ queryKey: ["model-inventory"], queryFn: modelsApi.overview, staleTime: 15_000, retry: 1 });
 

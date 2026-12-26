@@ -3,19 +3,23 @@
 // Pieces shared by the model inventory pages: the page frame with its tabs,
 // the tier tag, form fields and the error line.
 
-import React, { useId, useState } from "react";
+import React, { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { TwoStepCard } from "@/components/auth/TwoStepCard";
 import { DemoBar } from "@/components/models/demo";
+import { FormerMember } from "@/components/models/former";
 import { UnsavedGuard } from "@/components/models/unsaved";
-import { day, modelsApi, todayIST, useShortMenu, type AnyTier, type Field, type Model } from "@/lib/modelInventory";
+import { day, modelsApi, todayIST, useShortMenu, useWaitingCount, type AnyTier, type Field, type Model } from "@/lib/modelInventory";
+import { arrive, partInAddress } from "@/lib/arrive";
 import { MODEL_SECTIONS, RBI_SECTIONS, modelSection } from "@/lib/navigation";
 import "@/app/models/models.css";
 
 export function ModelsShell({ title, note, actions, back, tabs = true, children }: { title: string; note?: React.ReactNode; actions?: React.ReactNode; back?: { href: string; label: string }; tabs?: boolean; children: React.ReactNode }) {
-  const pathname = usePathname(), { short } = useShortMenu();
+  const pathname = usePathname(), { short } = useShortMenu(), waits = useWaitingCount(true);
+  // A link to one part of a page, such as #mi-live-h, whose content is still on its way.
+  useEffect(() => { arrive(partInAddress()); }, [pathname]);
   return (
     <DashboardLayout pageTitle={title}>
       <div className="mi flex flex-col" style={{ gap: 20 }}>
@@ -32,7 +36,7 @@ export function ModelsShell({ title, note, actions, back, tabs = true, children 
           </div>
           {tabs && (
             <nav className={`mi-tabs ${short ? "is-in-rail" : ""}`} aria-label="Model inventory">
-              {MODEL_SECTIONS.map((t) => <Link key={t.href} href={t.href} aria-current={modelSection(pathname) === t.href ? "page" : undefined} className={`mi-tab ${modelSection(pathname) === t.href ? "is-on" : ""}`}>{t.label}</Link>)}
+              {MODEL_SECTIONS.map((t) => <Link key={t.href} href={t.href} aria-current={modelSection(pathname) === t.href ? "page" : undefined} className={`mi-tab ${modelSection(pathname) === t.href ? "is-on" : ""}`}>{t.label}{t.href === "/models/waiting" && waits > 0 && <span className="mi-count">{waits}</span>}</Link>)}
             </nav>
           )}
           {RBI_SECTIONS.some((t) => t.href === pathname) && (
@@ -59,6 +63,7 @@ export function ErrorLine({ children }: { children: React.ReactNode }) {
 
 export function LoadProblem({ error, retry }: { error: unknown; retry: () => void }) {
   if ((error as { code?: string })?.code === "NEEDS_TWO_STEP") return <div style={{ maxWidth: 820 }}><TwoStepCard needed onOn={retry} /></div>;
+  if ((error as { code?: string })?.code === "FORMER_MEMBER") return <FormerMember message={(error as Error).message} />;
   return (
     <div className="mi-card" role="alert">
       <p className="mi-text">{(error as Error)?.message?.replace(/\s*\(ref.*$/i, "") || "This page could not load."}</p>

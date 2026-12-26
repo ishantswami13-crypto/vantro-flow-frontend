@@ -10,22 +10,21 @@ import { useParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ErrorLine, Labelled, LoadProblem, ModelsShell } from "@/components/models/ui";
 import { count, day, modelsApi, type ReportSection, type WrittenReport } from "@/lib/modelInventory";
-
-const NAME_KEY = "halvor_validator_name";
+import { keepName, lastName } from "@/lib/myName";
 
 export default function ValidationReportPage() {
   const { id, vid } = useParams<{ id: string; vid: string }>();
   const qc = useQueryClient();
   const key = ["model-inventory", "report", vid];
   const q = useQuery({ queryKey: key, queryFn: () => modelsApi.report(vid), retry: 1 });
-  const [by, setBy] = useState(() => { try { return localStorage.getItem(NAME_KEY) || ""; } catch { return ""; } });
+  const [by, setBy] = useState(lastName);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const r = q.data;
   const back = { href: `/models/${id}?tab=validation`, label: r?.model.name || "Model" };
   if (!r) return <ModelsShell title="Validation report" tabs={false} back={back}>{q.isError ? <LoadProblem error={q.error} retry={() => q.refetch()} /> : <p className="mi-soft" role="status">Loading…</p>}</ModelsShell>;
 
-  const name = (v: string) => { setBy(v); try { localStorage.setItem(NAME_KEY, v); } catch { /* private window */ } };
+  const name = (v: string) => { setBy(v); keepName(v); };
   const saved = (x: WrittenReport) => { qc.setQueryData(key, x); qc.invalidateQueries({ queryKey: ["model-inventory", id] }); };
   const pdf = async () => { setBusy(true); setErr(null); try { await modelsApi.downloadValidation(vid); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } };
   const v = r.validation, left = r.sections.filter((s) => !s.written).length;
@@ -41,6 +40,14 @@ export default function ValidationReportPage() {
           {v.reported_on && <p className="mi-text" style={{ marginTop: 14 }}>This went to {v.reported_to} on {day(v.reported_on)}. What it said then can no longer change. A section written now is marked as added later.</p>}
           <p className="mi-soft" style={{ marginTop: 14 }}>{left ? `${count(left, "section")} not written yet. The PDF leaves ${left === 1 ? "it" : "them"} out.` : "Every section is written."} {r.ai.on ? `AI help is on. ${r.ai.model} runs on your own computers, sees only this validation's record, and can be wrong.` : r.ai.available ? <>AI help is off. You can turn it on in <Link href="/models/settings" className="sp-link">Settings</Link>.</> : "Write each section by hand."}</p>
         </section>
+        {(r.runs.length > 0 || r.findings.length > 0 || r.loose.length > 0) && (
+          <section className="mi-card" aria-labelledby="mi-inrep-h">
+            <h2 id="mi-inrep-h" className="mi-h2">Already in the PDF, from the record</h2>
+            {r.runs.length > 0 && <><h3 className="mi-h3" style={{ marginTop: 14 }}>Workpaper</h3><ul className="mi-hist">{r.runs.map((x) => <li key={`${x.kind} ${x.id}`}>{x.title}<div className="mi-soft"><span className={x.bad ? "mi-bad" : undefined}>{x.state}</span>{x.data_to && `, data up to ${day(x.data_to)}`}</div></li>)}</ul></>}
+            {r.findings.length > 0 && <><h3 className="mi-h3" style={{ marginTop: 14 }}>Findings</h3><ul className="mi-hist">{r.findings.map((f) => <li key={f.id}>{f.title}<div className="mi-soft"><span className={f.severity === "High" ? "mi-bad" : undefined}>{f.severity}</span>, {f.status.toLowerCase()}</div></li>)}</ul></>}
+            {r.loose.length > 0 && <p className="mi-soft" style={{ marginTop: 12 }}>{count(r.loose.length, "other open finding")} on this model {r.loose.length === 1 ? "is" : "are"} not part of a validation. The PDF names {r.loose.length === 1 ? "it" : "them"} separately.</p>}
+          </section>
+        )}
         {r.sections.map((s) => <Section key={s.key} s={s} vid={vid} by={by.trim()} aiOn={r.ai.on} onSaved={saved} />)}
       </div>
     </ModelsShell>

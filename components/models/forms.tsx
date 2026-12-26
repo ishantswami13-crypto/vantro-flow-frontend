@@ -6,10 +6,9 @@
 import { useState } from "react";
 import { ErrorLine, Labelled, TierTag } from "@/components/models/ui";
 import { modelsApi, previewScore, type Detail, type Factor, type Model, type Settings, type Tier, type Changed } from "@/lib/modelInventory";
+import { isMine, keepName, lastName, startsAsMe } from "@/lib/myName";
 
 type Saved = (r: Changed) => void;
-const NAME_KEY = "halvor_scorer_name";
-const lastName = () => { try { return localStorage.getItem(NAME_KEY) || ""; } catch { return ""; } };
 
 export function Scorecard({ model, factors, settings, onSaved, onCancel }: { model: Model; factors: Factor[]; settings: Settings; onSaved: Saved; onCancel: () => void }) {
   const [scores, setScores] = useState<(number | null)[]>(() => model.scores || factors.map(() => null));
@@ -24,7 +23,7 @@ export function Scorecard({ model, factors, settings, onSaved, onCancel }: { mod
     e.preventDefault();
     if (left) return;
     setBusy(true); setErr(null);
-    try { localStorage.setItem(NAME_KEY, by.trim()); } catch { /* storage off */ }
+    keepName(by);
     try { onSaved(await modelsApi.score(model.id, { scores: scores as number[], scored_by: by, score_note: note })); } catch (x) { setErr((x as Error).message); setBusy(false); }
   };
   return (
@@ -59,7 +58,7 @@ export function Scorecard({ model, factors, settings, onSaved, onCancel }: { mod
 export function DecideForm({ model, action, onSaved, onCancel, onStale }: { model: Model; action: "approve" | "change"; onSaved: Saved; onCancel: () => void; onStale: () => void }) {
   const calc = model.calc!;
   const [tier, setTier] = useState<Tier | null>(null);
-  const [by, setBy] = useState("");
+  const [by, setBy] = useState(lastName);
   const [why, setWhy] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -88,20 +87,20 @@ export function DecideForm({ model, action, onSaved, onCancel, onStale }: { mode
   );
 }
 
-export type QuickField = { key: string; label: string; type?: "text" | "long" | "date" | "choice" | "password"; /** A one-time code: offered by the phone, not remembered. */ code?: boolean; options?: readonly string[]; required?: boolean; hint?: string; wide?: boolean; max?: string; length?: number };
+export type QuickField = { key: string; label: string; type?: "text" | "long" | "date" | "choice" | "password"; /** A one-time code: offered by the phone, not remembered. */ code?: boolean; options?: readonly string[]; required?: boolean; hint?: string; wide?: boolean; max?: string; length?: number; /** Height of a long text. */ rows?: number };
 
 /** A short form drawn from a list of fields. It stays open, with what was typed, when saving fails. */
 export function QuickForm({ fields, start = {}, submit, busyText = "Saving…", onSubmit, onCancel, ready = true, children }: {
   fields: QuickField[]; start?: Record<string, string>; submit: string; busyText?: string; onSubmit: (v: Record<string, string>) => Promise<void>; onCancel: () => void; ready?: boolean; children?: React.ReactNode;
 }) {
-  const [v, setV] = useState<Record<string, string>>(() => Object.fromEntries(fields.map((f) => [f.key, start[f.key] || ""])));
+  const [v, setV] = useState<Record<string, string>>(() => Object.fromEntries(fields.map((f) => [f.key, start[f.key] || (startsAsMe(f.label) ? lastName() : "")])));
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const whole = fields.every((f) => !f.required || v[f.key].trim());
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true); setErr(null);
-    try { await onSubmit(v); } catch (x) { setErr((x as Error).message); setBusy(false); }
+    try { await onSubmit(v); keepName(v[fields.find((f) => isMine(f.label))?.key || ""]); } catch (x) { setErr((x as Error).message); setBusy(false); }
   };
   return (
     <form onSubmit={save} className="mi-decide">
@@ -111,7 +110,7 @@ export function QuickForm({ fields, start = {}, submit, busyText = "Saving…", 
             {(id) => {
               const put = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setV({ ...v, [f.key]: e.target.value });
               if (f.type === "choice") return <select id={id} value={v[f.key]} onChange={put}><option value="">Choose</option>{f.options!.map((o) => <option key={o} value={o}>{o}</option>)}</select>;
-              if (f.type === "long") return <textarea id={id} rows={2} value={v[f.key]} maxLength={4000} onChange={put} />;
+              if (f.type === "long") return <textarea id={id} rows={f.rows || 2} value={v[f.key]} maxLength={f.length || 4000} onChange={put} />;
               return <input id={id} type={f.type || "text"} autoComplete={f.code ? "one-time-code" : f.type === "password" ? "current-password" : undefined} max={f.max} maxLength={f.type === "date" ? undefined : f.length || 300} value={v[f.key]} onChange={put} />;
             }}
           </Labelled>

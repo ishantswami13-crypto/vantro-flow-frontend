@@ -334,3 +334,33 @@ form.mi-card > .mi-factor:first-child { border-top: 0; padding-top: 0; }
 .mi-behind .mi-text { overflow-wrap: anywhere; }
 .mi-points .mi-ask-b { display: block; width: 100%; text-align: left; font-size: 13.5px; line-height: 1.5; color: #2B2926; }
 .mi-points .mi-ask-b:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Import: what each word in a column of choices means. */
+.mi-words { grid-column: 1 / -1; display: grid; gap: 8px; padding: 12px 14px; border-radius: 6px; background: #FAF9F7; }
+.mi-words label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 220px); gap: 12px; align-items: center; font-size: 13px; }
+.mi-words .mi-field select { height: 34px; }
+
+.mi-wait { grid-template-columns: minmax(0, 1fr) 90px 170px; align-items: start; }
+@media (max-width: 760px) { .mi-tr.mi-wait { grid-template-columns: minmax(0, 1fr) auto; } .mi-wait > :first-child { grid-column: 1 / -1; } }
+/* The part that a link pointed to, for a moment. */
+.mi-arrived { box-shadow: 0 0 0 2px #CFCBC2; transition: box-shadow .4s; scroll-margin-top: 16px; }
+.mi-card, .mi-gap { scroll-margin-top: 16px; }
+.mi [tabindex="-1"]:focus { outline: none; }
+
+.mi-same { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; padding: 5px 0; font-size: 13.5px; color: #2B2926; }
+.mi-same label { display: inline-flex; gap: 9px; align-items: center; }
+.mi-plain-list { list-style: none; margin: 6px 0; padding: 0; }
+.mi-plain-list li { padding: 2px 0; }
+.mi-insp { margin-top: 12px; border-top: 1px solid #F0EEEA; }
+.mi-insp > button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 12px 0 0; text-align: left; font-size: 13.5px; color: #191917; }
+.mi-insp > button:hover span:first-child { text-decoration: underline; text-underline-offset: 3px; }
+.mi-insp ul { list-style: none; margin: 10px 0 4px; padding: 0 0 0 14px; border-left: 2px solid #E4E1DA; }
+.mi-insp li { padding: 6px 0; font-size: 13px; line-height: 1.5; color: #3F3D39; overflow-wrap: anywhere; }
+
+.mi-demo-more { list-style: none; margin: 8px 0 2px; padding: 8px 0 0; border-top: 1px solid #EBE1C8; display: flex; flex-wrap: wrap; gap: 4px 20px; }
+
+/* On a phone the record comes first, and the lists beside it after. */
+@media (max-width: 760px) { .mi-two > .mi-side { order: 0; } }
+
+/* The tour stays in sight while it points at a part further down. */
+@media (min-width: 761px) { .mi-demo { position: sticky; top: 0; z-index: 5; } .mi:has(.mi-demo-step) :is(.mi-card, .mi-gap) { scroll-margin-top: 104px; } }

@@ -8,13 +8,12 @@ import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { QuickForm, type QuickField } from "@/components/models/forms";
 import { ErrorLine, Labelled } from "@/components/models/ui";
+import { AgentLimits } from "@/components/models/agentlimits";
+import { Reasons } from "@/components/models/reasons";
 import { can, count, day, modelsApi, stamp, todayIST, type About, type Access, type Behind, type Changed, type Claim, type ClaimKey, type Detail, type GoLiveStep, type Proof } from "@/lib/modelInventory";
 
 type Props = { d: Detail; onSaved: (r: Changed) => void };
-const TYPES = ".pdf,.xlsx,.xls,.docx,.csv,.txt,.eml,.msg,.png,.jpg,.jpeg", LIMIT = 20;
-const NAME_KEY = "halvor_my_name";
-const lastName = () => { try { return localStorage.getItem(NAME_KEY) || ""; } catch { return ""; } };
-const keepName = (n: string) => { try { localStorage.setItem(NAME_KEY, n.trim()); } catch { /* storage off */ } };
+const TYPES = ".pdf,.xlsx,.xls,.docx,.csv,.txt,.eml,.msg,.png,.jpg,.jpeg,.py,.ipynb,.r,.sas,.sql,.json", LIMIT = 20;
 const size = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
 
 /** A link, not a button, so that a Viewer can open a file where the rest of the page is locked. */
@@ -40,7 +39,7 @@ function FileLine({ p, access, onTaken }: { p: Proof; access?: Access; onTaken?:
         <a href={`#print-${p.id}`} className="mi-soft" onClick={(e) => { e.preventDefault(); setAct(act === "print" ? null : "print"); }}>Fingerprint</a>
         {!back && onTaken && can(access, "Approver") && act !== "back" && <button type="button" className="sp-link" onClick={() => setAct("back")}>Take back</button>}
       </span>
-      {act === "back" && onTaken && <div style={{ flex: "1 1 100%" }}><QuickForm submit="Take the file back" onCancel={() => setAct(null)} start={{ taken_by: lastName() }} onSubmit={async (b) => { onTaken(await modelsApi.takeBackProof(p.id, b)); setAct(null); }}
+      {act === "back" && onTaken && <div style={{ flex: "1 1 100%" }}><QuickForm submit="Take the file back" onCancel={() => setAct(null)} onSubmit={async (b) => { onTaken(await modelsApi.takeBackProof(p.id, b)); setAct(null); }}
         fields={[{ key: "reason", label: "Why", required: true, hint: "The file is deleted. This line and the reason stay." }, { key: "taken_by", label: "Your name", required: true }]} /></div>}
     </li>
   );
@@ -50,9 +49,9 @@ function AttachForm<R>({ onAdd, onSaved, onCancel }: { onAdd: (f: File, v: Recor
   const [file, setFile] = useState<File | null>(null);
   const big = !!file && file.size > LIMIT * 1024 * 1024;
   return (
-    <QuickForm submit="Attach the file" busyText="Attaching…" onCancel={onCancel} start={{ added_by: lastName() }} ready={!!file && !big} onSubmit={async (v) => { const r = await onAdd(file!, v); keepName(v.added_by); onSaved(r); }}
+    <QuickForm submit="Attach the file" busyText="Attaching…" onCancel={onCancel} ready={!!file && !big} onSubmit={async (v) => { const r = await onAdd(file!, v); onSaved(r); }}
       fields={[{ key: "note", label: "What it shows" }, { key: "added_by", label: "Your name", required: true }]}>
-      <div style={{ marginTop: 14 }}><Labelled label="File" required hint={big ? `This file is ${size(file!.size)}. The limit is ${LIMIT} MB.` : `PDF, Excel, Word, CSV, email or picture, up to ${LIMIT} MB. Halvor keeps its fingerprint, so a later change shows.`}>{(id) => <input id={id} type="file" accept={TYPES} style={{ height: "auto" }} onChange={(e) => setFile(e.target.files?.[0] || null)} />}</Labelled></div>
+      <div style={{ marginTop: 14 }}><Labelled label="File" required hint={big ? `This file is ${size(file!.size)}. The limit is ${LIMIT} MB.` : `PDF, Excel, Word, CSV, email, picture or code, up to ${LIMIT} MB. Halvor keeps its fingerprint, so a later change shows.`}>{(id) => <input id={id} type="file" accept={TYPES} style={{ height: "auto" }} onChange={(e) => setFile(e.target.files?.[0] || null)} />}</Labelled></div>
     </QuickForm>
   );
 }
@@ -68,7 +67,7 @@ export function FileList<R>({ files, access, what = "Attach a file", onAdd, onSa
   );
 }
 
-const ASK: Partial<Record<About, string>> = { validation: "Attach the signed report", finding: "Attach the proof", incident: "Attach a file", contract: "Attach the contract", notice: "Attach a screenshot or the approved text", fallback: "Attach the test record", go_live: "Attach the signed approval" };
+const ASK: Partial<Record<About, string>> = { validation: "Attach the signed report", finding: "Attach the proof", incident: "Attach a file", contract: "Attach the contract", notice: "Attach a screenshot or the approved text", fallback: "Attach the test record", agent: "Attach the approval or the list of access", reasons: "Attach the check against real cases", go_live: "Attach the signed approval" };
 export function ProofFiles({ d, about, refId, onSaved }: Props & { about: About; refId?: string }) {
   const files = d.model.proofs.filter((p) => p.about === about && (!refId || p.ref_id === refId));
   return <FileList files={files} access={d.access} what={ASK[about]} onSaved={(r) => onSaved(r as Changed)} onAdd={(f, v) => modelsApi.addProof(d.model.id, f, { ...v, about, ...(refId && { ref_id: refId }) })} />;
@@ -76,7 +75,8 @@ export function ProofFiles({ d, about, refId, onSaved }: Props & { about: About;
 
 // ---- the detail behind each yes -------------------------------------------
 type Part = { key: string; label: string; field: Omit<QuickField, "key" | "label"> };
-const CLAIMS: Record<ClaimKey, { title: string; why: string; add: string; none: string; parts: Part[] }> = {
+// The limits of an agent and the reasons for a refusal have cards of their own.
+const CLAIMS: Record<Exclude<ClaimKey, "agent" | "reasons">, { title: string; why: string; add: string; none: string; parts: Part[] }> = {
   contract: {
     title: "Vendor contract", add: "Write down the clauses", none: "No clause", why: "The RBI asks that the contract covers documents, audit rights and leaving the vendor (paragraph 45).",
     parts: [{ key: "contract", label: "The contract and its date", field: { required: true, wide: true } }, { key: "documents", label: "Clause on documents", field: { hint: "The number, or empty if there is none." } }, { key: "audit", label: "Clause on audit rights", field: {} }, { key: "exit", label: "Clause on leaving", field: {} }],
@@ -91,7 +91,7 @@ const CLAIMS: Record<ClaimKey, { title: string; why: string; add: string; none: 
   },
 };
 
-function ClaimCard({ d, onSaved, k }: Props & { k: ClaimKey }) {
+function ClaimCard({ d, onSaved, k }: Props & { k: keyof typeof CLAIMS }) {
   const [edit, setEdit] = useState(false);
   const t = CLAIMS[k], c: Claim | undefined = d.model.claims[k], m = d.model;
   const yes = k === "contract" ? m.vendor_contract === "Yes" && "The record says Yes" : k === "notice" ? m.customers_told === "Yes" && "The record says Yes" : m.fallback && `The record says: ${m.fallback}`;
@@ -104,19 +104,24 @@ function ClaimCard({ d, onSaved, k }: Props & { k: ClaimKey }) {
         <dl className="mi-dl" style={{ marginTop: 14 }}>{t.parts.map((p) => { const v = c.detail[p.key]; return <div key={p.key} className={p.field.wide ? "is-wide" : undefined}><dt>{p.label}</dt><dd className={v || p.key === "went" ? undefined : "is-missing"}>{(p.field.type === "date" ? day(v) : v) || (p.field.type === "date" ? "Never tried" : p.key === "went" ? "Not written down" : t.none)}</dd></div>; })}</dl>
         <p className="mi-soft" style={{ marginTop: 12 }}>Written down by {c.said_by} on {stamp(c.created_at)}{c.account_email && `, signed in as ${c.account_email}`}</p>
       </>}
-      {edit && <QuickForm submit="Save" onCancel={() => setEdit(false)} start={{ ...start, said_by: lastName() }} onSubmit={async (b) => { onSaved(await modelsApi.saveClaim(m.id, { ...b, claim: k })); keepName(b.said_by); setEdit(false); }}
+      {edit && <QuickForm submit="Save" onCancel={() => setEdit(false)} start={start} onSubmit={async (b) => { onSaved(await modelsApi.saveClaim(m.id, { ...b, claim: k })); setEdit(false); }}
         fields={[...t.parts.map((p) => ({ key: p.key, label: p.label, ...p.field, ...(p.field.type === "date" && { max: d.today }) })), { key: "said_by", label: "Your name", required: true }]} />}
       <ProofFiles d={d} about={k} onSaved={onSaved} />
     </section>
   );
 }
 
-const PLACE: Record<About, string> = { validation: "Validation", finding: "Finding", incident: "Incident", drill: "Switch-off drill", contract: "Vendor contract", notice: "What customers are told", fallback: "What takes over", go_live: "Approval to go live", gap: "Whole company" };
+const PLACE: Record<About, string> = { validation: "Validation", finding: "Finding", incident: "Incident", drill: "Switch-off drill", contract: "Vendor contract", notice: "What customers are told", fallback: "What takes over", agent: "What this agent may do", reasons: "Reasons for a refusal", go_live: "Approval to go live", policy: "Board policy", gap: "Whole company" };
 export function ProofTab({ d, onSaved }: Props) {
   const m = d.model, vendor = m.source === "Vendor" || m.source === "In-house on a vendor model";
-  const rest = m.proofs.filter((p) => !(p.about in CLAIMS));
+  // Shown where it applies, and where something was written down before the record changed.
+  const has = (k: "agent" | "reasons") => !!m.claims[k] || m.proofs.some((p) => p.about === k);
+  const agent = m.model_type === "Agentic AI" || has("agent"), refuses = (!!m.scores && m.scores[0] >= 2 && m.scores[2] === 3) || has("reasons");
+  const rest = m.proofs.filter((p) => !(p.about in CLAIMS) && p.about !== "agent" && p.about !== "reasons");
   return (
     <>
+      {agent && <AgentLimits d={d} onSaved={onSaved} />}
+      {refuses && <Reasons d={d} onSaved={onSaved} />}
       {vendor && <ClaimCard d={d} k="contract" onSaved={onSaved} />}
       <ClaimCard d={d} k="notice" onSaved={onSaved} />
       <ClaimCard d={d} k="fallback" onSaved={onSaved} />
@@ -131,58 +136,101 @@ export function ProofTab({ d, onSaved }: Props) {
 
 // ---- going live -------------------------------------------------------------
 const until = (s: GoLiveStep) => (s.ends_on ? ` until ${day(s.ends_on)}` : "");
+const EXCEPTION = "Live with exception";
+const stop = (t: string | null | undefined) => (t || "").replace(/[.\s]+$/, "");
+
+/** Who let it go live, on what terms, and what the record says about that decision. */
+function Approval({ a }: { a: GoLiveStep }) {
+  const r = a.record;
+  return (
+    <>
+      <p>{a.done_by} approved it to go {a.to_status!.toLowerCase()}{until(a)}, on {stamp(a.created_at)}.{r?.committee && ` Decided by ${r.committee}${r.committee_on ? ` on ${day(r.committee_on)}` : ""}${r.committee_minute ? `, minute ${r.committee_minute}` : ""}.`}</p>
+      <p className="mi-soft" style={{ marginTop: 3 }}>Why: {stop(a.reason)}.{a.account_email && ` Signed in as ${a.account_email}.`}</p>
+      {r?.controls && <p className="mi-soft" style={{ marginTop: 3 }}>Controls until then: {stop(r.controls)}.</p>}
+      {!!a.still_open?.length && <p className="mi-soft" style={{ marginTop: 3 }}>Still open that day: {a.still_open.join("; ")}.</p>}
+      {a.same_person && <p className="mi-soft mi-bad" style={{ marginTop: 3 }}>The sign-in that approved it also scored it or asked for it. An inspector will ask about that.</p>}
+      {a.committee_missing && <p className="mi-soft mi-bad" style={{ marginTop: 3 }}>{r?.needs_committee} Your rules send that to a committee, and no committee and date are written down.</p>}
+    </>
+  );
+}
+
 export function GoLive({ d, onSaved, onStale }: Props & { onStale: () => void }) {
-  const [act, setAct] = useState<"ask" | "approve" | "refuse" | null>(null);
-  const m = d.model, { approval: a, ask, refused } = m.go_live, live = m.status.startsWith("Live"), approver = can(d.access, "Approver");
-  const over = !!a?.ends_on && a.ends_on < d.today;
+  const [act, setAct] = useState<"ask" | "approve" | "refuse" | null>(null), [old, setOld] = useState(false);
+  const m = d.model, { approval: a, ask, refused, changed, history } = m.go_live, live = m.status.startsWith("Live"), approver = can(d.access, "Approver"), before = d.before_live;
+  const over = !!a?.ends_on && a.ends_on < d.today, earlier = history.filter((s) => s.step === "Approved" && s.created_at !== a?.created_at);
   const done = (r: Changed) => { setAct(null); onSaved(r); };
+  const again = !!a && (changed.length > 0 || over);
+  // With the two-person rule, nobody can approve before someone else has asked.
+  const mayApprove = approver && !before.tier.length && (!d.two_people || !!ask);
   return (
     <section className="mi-card" aria-labelledby="mi-live-h">
       <div className="mi-row">
         <h2 id="mi-live-h" className="mi-h2">Going live</h2>
         {!act && <div className="flex gap-2 flex-wrap">
           {ask && approver && <button type="button" className="sp-btn" onClick={() => setAct("refuse")}>Refuse</button>}
-          {approver && <button type="button" className={ask || (live && !a) ? "sp-go" : "sp-btn"} onClick={() => setAct("approve")}>{a ? "Decide again" : "Approve"}</button>}
-          {!ask && can(d.access, "Editor") && (!approver || d.two_people) && <button type="button" className="sp-btn" onClick={() => setAct("ask")}>Ask for approval</button>}
+          {mayApprove && <button type="button" className={ask || again || (live && !a) ? "sp-go" : "sp-btn"} onClick={() => setAct("approve")}>{again ? "Approve again" : a ? "Decide again" : "Approve"}</button>}
+          {!ask && can(d.access, "Editor") && (!approver || d.two_people) && <button type="button" className={d.two_people && (again || (live && !a)) ? "sp-go" : "sp-btn"} onClick={() => setAct("ask")}>Ask for approval</button>}
         </div>}
       </div>
       <div className="mi-text" style={{ marginTop: 10 }}>
-        {a ? <p>{a.done_by} approved it to go {a.to_status!.toLowerCase()}{until(a)}, on {stamp(a.created_at)}. {over && <span className="mi-bad">The exception has ended.</span>}</p>
+        {a ? <><Approval a={a} />{over && <p className="mi-bad" style={{ marginTop: 3 }}>The exception has ended.</p>}</>
           : live ? <p><span className="mi-bad">Live without approval.</span> The record says it is live, but nobody is named for that decision.</p>
           : <p>Not live. An Approver decides when it may be.</p>}
-        {a && <p className="mi-soft" style={{ marginTop: 3 }}>Why: {a.reason?.replace(/[.\s]+$/, "")}.{a.account_email && ` Signed in as ${a.account_email}.`}</p>}
-        {!!a?.still_open?.length && <p className="mi-soft" style={{ marginTop: 3 }}>Still open that day: {a.still_open.join("; ")}.</p>}
-        {ask && <p style={{ marginTop: 8 }}>{ask.done_by} asked on {stamp(ask.created_at)} to make it {ask.to_status!.toLowerCase()}{until(ask)}: {ask.reason}</p>}
+        {changed.length > 0 && a && (
+          <div className="mi-behind">
+            <p><b style={{ fontWeight: 500 }} className="mi-bad">Changed since it was approved</b></p>
+            <div className="mi-change">{changed.map((c) => <div key={c.label} style={{ display: "contents" }}><span>{c.label}</span><span><span className="sr-only">from </span><del>{c.from || "not set"}</del> to <ins>{c.to || "not set"}</ins></span></div>)}</div>
+            <p className="mi-soft" style={{ marginTop: 6 }}>The approval was for the model as it was that day. {approver ? "Look at it again and approve it, or take it out of use." : "Ask an Approver to look at it again."}</p>
+          </div>
+        )}
+        {ask && <p style={{ marginTop: 8 }}>{ask.done_by} asked on {stamp(ask.created_at)} to make it {ask.to_status!.toLowerCase()}{until(ask)}: {stop(ask.reason)}.{ask.record?.controls && ` Controls until then: ${stop(ask.record.controls)}.`}</p>}
         {refused && <p style={{ marginTop: 8 }}>{refused.done_by} refused on {stamp(refused.created_at)}: {refused.reason}</p>}
       </div>
-      {act === "refuse" && <QuickForm submit="Refuse" onCancel={() => setAct(null)} onSubmit={async (b) => done(await modelsApi.goLive(m.id, { ...b, step: "refuse" }))} fields={[{ key: "done_by", label: "Who is deciding", required: true }, { key: "reason", label: "Why", type: "long", required: true, wide: true }]} />}
+      {!act && !a && (before.tier.length > 0 || before.Live.length > 0) && (
+        <div className="mi-behind">
+          <p className="mi-text"><b style={{ fontWeight: 500 }}>What has to come first</b></p>
+          <ul style={{ marginTop: 6 }}>{before.tier.map((x) => <li key={x} className="mi-text" style={{ padding: "3px 0", border: 0 }}>{x} Nothing goes live before a person has approved its tier.</li>)}{before.Live.map((x) => <li key={x} className="mi-text" style={{ padding: "3px 0", border: 0 }}>{x} Until that is put right, it can only go live as an exception, with an end date and controls.</li>)}</ul>
+        </div>
+      )}
+      {act === "refuse" && <QuickForm submit="Refuse" onCancel={() => setAct(null)} onSubmit={async (b) => done(await modelsApi.goLive(m.id, { ...b, step: "refuse" }))} fields={[{ key: "done_by", label: "Your name", required: true }, { key: "reason", label: "Why", type: "long", required: true, wide: true }]} />}
       {(act === "ask" || act === "approve") && <LiveForm key={act} d={d} step={act} onSaved={done} onCancel={() => setAct(null)} onStale={onStale} />}
+      {earlier.length > 0 && <a href="#mi-live-old" aria-expanded={old} className="sp-link" style={{ display: "inline-block", marginTop: 12 }} onClick={(e) => { e.preventDefault(); setOld(!old); }}>{old ? "Hide earlier approvals" : `Earlier approvals, ${earlier.length}`}</a>}
+      {old && <ul id="mi-live-old" className="mi-hist">{[...earlier].reverse().map((s) => <li key={s.created_at}><Approval a={s} /></li>)}</ul>}
       {(a || m.proofs.some((p) => p.about === "go_live")) && <ProofFiles d={d} about="go_live" onSaved={onSaved} />}
     </section>
   );
 }
 
 function LiveForm({ d, step, onSaved, onCancel, onStale }: Props & { step: "ask" | "approve"; onCancel: () => void; onStale: () => void }) {
-  const ask = d.model.go_live.ask;
-  const [to, setTo] = useState(ask?.to_status || (d.model.status === "Live with exception" ? "Live with exception" : "Live"));
-  const except = to === "Live with exception", open = d.open_if_live[to] || [];
+  const ask = d.model.go_live.ask, before = d.before_live, approve = step === "approve";
+  const [to, setTo] = useState(ask?.to_status || (d.model.status === EXCEPTION || (approve && before.Live.length) ? EXCEPTION : "Live"));
+  const except = to === EXCEPTION, open = d.open_if_live[to] || [], needs = before.committee[to];
   const tomorrow = new Date(Date.parse(`${todayIST()}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
-  const fields: QuickField[] = [{ key: "done_by", label: step === "ask" ? "Your name" : "Who is deciding", required: true }, { key: "reason", label: "Why", type: "long", required: true, wide: true, hint: step === "approve" ? "Printed in the evidence report with the sign-in that recorded it." : undefined }];
-  const [ends, setEnds] = useState(ask?.ends_on || "");
+  const [ends, setEnds] = useState(ask?.ends_on || ""), [controls, setControls] = useState(ask?.record?.controls || ""), [less, setLess] = useState(false);
+  // Halvor holds the approver to what was asked: never more, and less only when they say so.
+  const other = approve && !!ask && (to !== ask.to_status || (except && ends !== (ask.ends_on || "")));
+  const blocked = approve && !except && before.Live.length > 0;
+  const fields: QuickField[] = [
+    { key: "done_by", label: "Your name", required: true },
+    ...(approve ? [{ key: "committee", label: "Decided by", hint: needs ? `${needs} Your rules send that to a committee, so name it with the date and the minute.` : "The committee, when it was not you alone." } as QuickField, { key: "committee_on", label: "Date of their decision", type: "date", max: d.today } as QuickField, { key: "committee_minute", label: "Number of the minute", length: 100 } as QuickField] : []),
+    { key: "reason", label: "Why", type: "long", required: true, wide: true, hint: approve ? "Printed in the evidence report with the sign-in that recorded it." : undefined },
+  ];
   const send = async (b: Record<string, string>) => {
-    try { onSaved(await modelsApi.goLive(d.model.id, { ...b, step, to, ...(except && { ends_on: ends }), ...(step === "approve" && { seen: open }) })); } catch (x) {
+    try { onSaved(await modelsApi.goLive(d.model.id, { ...b, step, to, ...(except && { ends_on: ends, controls }), ...(approve && { seen: open, seen_record: before.seen, not_as_asked: less }) })); } catch (x) {
       if ((x as { code?: string }).code === "STATE_CHANGED") onStale();
       throw x;
     }
   };
   return (
-    <QuickForm submit={step === "ask" ? "Ask for approval" : except ? "Approve the exception" : "Approve it to go live"} fields={fields} onSubmit={send} onCancel={onCancel} ready={!except || ends >= tomorrow}>
+    <QuickForm submit={!approve ? "Ask for approval" : except ? "Approve the exception" : "Approve it to go live"} fields={fields} onSubmit={send} onCancel={onCancel} ready={!blocked && (!except || (ends >= tomorrow && (!approve || !!controls.trim()))) && (!other || less)}>
       <div className="mi-form" style={{ marginTop: 14 }}>
-        <div className="mi-field" role="group" aria-label="What it may do"><span className="mi-text">What it may do</span><div className="mi-seg">{["Live", "Live with exception"].map((x) => <button key={x} type="button" aria-pressed={to === x} onClick={() => setTo(x)}>{x}</button>)}</div></div>
+        <div className="mi-field" role="group" aria-label="What it may do"><span className="mi-text">What it may do</span><div className="mi-seg">{["Live", EXCEPTION].map((x) => <button key={x} type="button" aria-pressed={to === x} onClick={() => { setTo(x); setLess(false); }}>{x}</button>)}</div>{!except && before.Live.length > 0 && <span className="mi-hint mi-bad">{before.Live[0]} Until that is put right, only an exception can be approved.</span>}</div>
         {except && <Labelled label="The exception ends on" required hint="After this day it shows as ended.">{(id) => <input id={id} type="date" min={tomorrow} value={ends} onChange={(e) => setEnds(e.target.value)} />}</Labelled>}
+        {except && <Labelled label="Controls until then" required={approve} wide hint="What keeps customers safe while the points below are open, such as a person checking each refusal.">{(id) => <textarea id={id} rows={2} maxLength={4000} value={controls} onChange={(e) => setControls(e.target.value)} />}</Labelled>}
       </div>
+      {other && <div className="mi-ticks" style={{ marginTop: 12 }}><label><input type="checkbox" checked={less} onChange={(e) => setLess(e.target.checked)} /><span>{ask!.done_by} asked for {ask!.to_status!.toLowerCase()}{until(ask!)}. I am giving less than that. For more, refuse this request and have the other one asked for.</span></label></div>}
       <div className="mi-behind">
-        {open.length ? <><p className="mi-text"><b style={{ fontWeight: 500 }}>Still open if it is live today</b></p><ul style={{ marginTop: 6 }}>{open.map((x) => <li key={x} className="mi-text" style={{ padding: "3px 0", border: 0 }}>{x}</li>)}</ul><p className="mi-soft" style={{ marginTop: 6 }}>{step === "approve" ? "This list is kept with your approval." : "The person who decides sees this list too."}</p></> : <p className="mi-text">Nothing would be open on its record.</p>}
+        {open.length ? <><p className="mi-text"><b style={{ fontWeight: 500 }}>Still open if it is live today</b></p><ul style={{ marginTop: 6 }}>{open.map((x) => <li key={x} className="mi-text" style={{ padding: "3px 0", border: 0 }}>{x}</li>)}</ul><p className="mi-soft" style={{ marginTop: 6 }}>{approve ? "This list is kept with your approval." : "The person who decides sees this list too."}</p></> : <p className="mi-text">Nothing would be open on its record.</p>}
       </div>
     </QuickForm>
   );

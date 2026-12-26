@@ -4,7 +4,7 @@
 // state and everything that has happened to it. The card on the right lists
 // what is missing and takes you to the field that fills it.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ErrorLine, FieldInput, LoadProblem, ModelsShell, TierTag, groupBy } from "@/components/models/ui";
@@ -18,6 +18,7 @@ import { Overrides } from "@/components/models/overrides";
 import { FairnessTab } from "@/components/models/fairness";
 import { FieldSuggestions, FindingSuggestions } from "@/components/models/suggestions";
 import { GoLive, ProofTab } from "@/components/models/proof";
+import { ModelOrRule } from "@/components/models/kindcheck";
 import { ValidationTab } from "@/components/models/validation";
 import { SwitchOff, type Panel } from "@/components/models/switch";
 import { can, day, modelsApi, stamp, type Detail, type FieldKey, type Changed } from "@/lib/modelInventory";
@@ -45,12 +46,15 @@ export default function ModelPage() {
     for (const k of ["model-inventory-gaps", "model-inventory-points", "model-inventory-drills"]) qc.invalidateQueries({ queryKey: [k] });
     // What a model would still have open is worked out by the server.
     qc.invalidateQueries({ queryKey: ["model-inventory", "proof"] });
+    qc.invalidateQueries({ queryKey: ["model-inventory", "waiting"] });
     setPanel(null);
   };
   const focus = (elementId: string) => setTimeout(() => { const el = document.getElementById(elementId); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }, 60);
   const asked = params.get("tab") as Tab;
   const allowed = m?.kind === "Rule" ? ["changes", "history"] : TABS.map(([t]) => t as string);
   const tab: Tab = allowed.includes(asked) ? asked : "overview";
+  // On a phone the row of tabs is wider than the screen.
+  useEffect(() => { document.querySelector(".mi-tabs .mi-tab.is-on")?.scrollIntoView({ block: "nearest", inline: "center" }); }, [tab, !m]); // eslint-disable-line react-hooks/exhaustive-deps
   const fill = (item: string) => {
     const key = d!.lists.missingField[item];
     if (tab !== "overview") go("overview");
@@ -129,17 +133,19 @@ export default function ModelPage() {
                   <p className="mi-soft" style={{ marginTop: 12 }}>Scored by {m.scored_by} on {day(m.scored_on)}{m.tier_review_due ? `. Review due by ${day(m.tier_review_due)}` : ""}. {m.score_note}</p>
                 </>
               )}
+            {!isRule && m.claimed_tier && <p className="mi-soft" style={{ marginTop: 10 }}>Your own list says {m.claimed_tier}{m.tier === "Not scored" ? ". That is not an approval: score it here first." : m.claimed_tier === m.tier ? ", the same." : `, and here it is ${m.tier}.`}</p>}
             {(panel === "approve" || panel === "change") && m.calc && <DecideForm key={panel} model={m} action={panel} onSaved={saved} onCancel={() => setPanel(null)} onStale={() => q.refetch()} />}
             {panel === "score" && <Scorecard model={m} factors={d.lists.factors} settings={d.settings} onSaved={saved} onCancel={() => setPanel(null)} />}
           </section>
 
           {!isRule && m.status !== "Decommissioned" && <GoLive d={d} onSaved={saved} onStale={() => q.refetch()} />}
           <FieldSuggestions d={d} onSaved={saved} />
+          <ModelOrRule d={d} onSaved={saved} />
           <Record d={d} editing={panel === "edit"} onEdit={() => setPanel("edit")} onCancel={() => setPanel(null)} onSaved={saved} />
 
           <div className="mi-row">
             <ErrorLine>{err}</ErrorLine>
-            {!m.decision && !m.builtin && d.tests.length === 0 && !d.events.some((e) => e.kind === "gateway") && !m.switch && !Object.values(m.life).some((l) => l.length) && <Delete onYes={remove} />}
+            {!m.decision && !m.kind_check && !m.builtin && d.tests.length === 0 && !d.events.some((e) => e.kind === "gateway") && !m.switch && !Object.values(m.life).some((l) => l.length) && <Delete onYes={remove} />}
           </div>
           </>}
         </fieldset>

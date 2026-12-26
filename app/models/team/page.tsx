@@ -5,13 +5,16 @@
 // a copy of everything, then its deletion.
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { TwoStepCard } from "@/components/auth/TwoStepCard";
+import { AccessReviewCard } from "@/components/models/accessReview";
+import { useFreshInventory } from "@/components/models/former";
 import { QuickForm } from "@/components/models/forms";
+import { Leaver } from "@/components/models/leaver";
 import { ErrorLine, Labelled, LoadProblem, ModelsShell } from "@/components/models/ui";
 import { OFFLINE } from "@/lib/offline";
-import { count, modelsApi, stamp, type Access, type Team, type Trust } from "@/lib/modelInventory";
+import { can, count, modelsApi, stamp, type Access, type Team, type Trust } from "@/lib/modelInventory";
+import { lastName } from "@/lib/myName";
 
 const MAY: Record<Access, string> = { Viewer: "looks at everything", Editor: "also keeps the record", Approver: "also approves and switches models off", Admin: "also manages settings, the AI switch and the team" };
 const KEY = ["model-inventory", "team"];
@@ -23,7 +26,7 @@ export default function TeamPage() {
     <ModelsShell title="Team and security" note="Give each person their own sign-in, so the history shows who did what.">
       {q.isLoading && <p className="mi-soft" role="status">Loading…</p>}
       {q.isError && <LoadProblem error={q.error} retry={() => q.refetch()} />}
-      {q.data && <div className="mi-col" style={{ maxWidth: 820 }}><People t={q.data} />{q.data.me.access === "Admin" && <TwoPeople t={q.data} />}<TwoStepCard onOn={() => q.refetch()} />{q.data.me.access === "Admin" && <NeedCode t={q.data} />}<RecordCheck />{q.data.me.access === "Admin" && <Handover />}{!q.data.me.member && !q.data.members.length && <Join />}</div>}
+      {q.data && <div className="mi-col" style={{ maxWidth: 820 }}><People t={q.data} />{can(q.data.me.access, "Approver") && <Leaving access={q.data.me.access} />}<AccessReviewCard access={q.data.me.access} />{q.data.me.access === "Admin" && <TwoPeople t={q.data} />}<TwoStepCard onOn={() => q.refetch()} />{q.data.me.access === "Admin" && <NeedCode t={q.data} />}<RecordCheck />{q.data.me.access === "Admin" && <Handover />}{!q.data.me.member && !q.data.members.length && <Join />}</div>}
     </ModelsShell>
   );
 }
@@ -75,6 +78,17 @@ function People({ t }: { t: Team }) {
   );
 }
 
+function Leaving({ access }: { access: Access }) {
+  const [open, setOpen] = useState(false);
+  if (open) return <Leaver access={access} onClose={() => setOpen(false)} />;
+  return (
+    <section className="mi-card" aria-labelledby="mi-lvb-h">
+      <div className="mi-row"><h2 id="mi-lvb-h" className="mi-h2">Someone is leaving</h2><button type="button" className="sp-btn" onClick={() => setOpen(true)}>Hand over their work</button></div>
+      <p className="mi-text" style={{ marginTop: 10 }}>See every model, finding and requirement in one person&rsquo;s name, and give them to others in one step.</p>
+    </section>
+  );
+}
+
 function TwoPeople({ t }: { t: Team }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -109,7 +123,7 @@ const WHAT: Record<Trust["problems"][number]["problem"], string> = {
 };
 const TABLE: Record<string, string> = {
   mi_tier_decisions: "tier decisions", mi_events: "history", mi_switch_actions: "switch-offs", mi_switch_tests: "switch-off tests", mi_model_versions: "model versions", mi_lifecycle_versions: "versions of validations, findings, changes and checks", mi_report_sections: "validation reports",
-  mi_ai_drafts: "AI drafts", mi_ai_draft_decisions: "decisions on AI drafts", mi_ai_switch: "the AI switch", mi_suggestions: "suggestions", mi_suggestion_decisions: "decisions on suggestions", mi_readiness: "readiness checks", mi_models: "models", mi_validations: "validations", mi_findings: "findings", mi_changes: "changes", mi_checks: "performance checks", mi_incidents: "incidents", mi_incident_steps: "steps on incidents", mi_proofs: "proof files", mi_proof_withdrawals: "files taken back", mi_claims: "the detail behind each yes", mi_go_live: "approvals to go live",
+  mi_ai_drafts: "AI drafts", mi_ai_draft_decisions: "decisions on AI drafts", mi_ai_switch: "the AI switch", mi_suggestions: "suggestions", mi_suggestion_decisions: "decisions on suggestions", mi_readiness: "readiness checks", mi_models: "models", mi_validations: "validations", mi_findings: "findings", mi_changes: "changes", mi_checks: "performance checks", mi_incidents: "incidents", mi_incident_steps: "steps on incidents", mi_proofs: "proof files", mi_proof_withdrawals: "files taken back", mi_claims: "the detail behind each yes", mi_go_live: "approvals to go live", mi_imports: "imports", mi_policies: "the Board policy", mi_kind_checks: "answers on model or rule", mi_access_reviews: "sign-offs of who has access",
 };
 
 function RecordCheck() {
@@ -150,7 +164,7 @@ function Handover() {
   const key = ["model-inventory", "handover"];
   const q = useQuery({ queryKey: key, queryFn: modelsApi.handover, retry: 1 });
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ confirm: "", erased_by: "", elsewhere: "" });
+  const [f, setF] = useState(() => ({ confirm: "", erased_by: lastName(), elsewhere: "" }));
   const [busy, setBusy] = useState<"copy" | "erase" | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [gone, setGone] = useState(false);
@@ -189,13 +203,12 @@ function Handover() {
 }
 
 function Join() {
-  const qc = useQueryClient();
-  const router = useRouter();
+  const fresh = useFreshInventory();
   const [open, setOpen] = useState(false);
   return (
     <section className="mi-card" aria-labelledby="mi-join-h">
       <div className="mi-row"><h2 id="mi-join-h" className="mi-h2">Were you given a code?</h2>{!open && <button type="button" className="sp-btn" onClick={() => setOpen(true)}>Join a team</button>}</div>
-      {open && <QuickForm submit="Join" busyText="Joining…" onCancel={() => setOpen(false)} fields={[{ key: "code", label: "Code", required: true, wide: true }]} onSubmit={async (b) => { await modelsApi.join(b.code); await qc.invalidateQueries({ queryKey: ["model-inventory"] }); router.push("/models"); }} />}
+      {open && <QuickForm submit="Join" busyText="Joining…" onCancel={() => setOpen(false)} fields={[{ key: "code", label: "Code", required: true, wide: true }]} onSubmit={async (b) => { await modelsApi.join(b.code); await fresh(); }} />}
     </section>
   );
 }

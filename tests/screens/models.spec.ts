@@ -7,6 +7,19 @@ import { PASSWORD, USERS } from "./accounts";
 const button = (p: Page, name: string | RegExp) => p.getByRole("button", { name, exact: typeof name === "string" });
 const tidy = (p: Page) => p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
+/** Scores the open model with the same point for each question, and approves the tier that follows. */
+async function tier(p: Page, point: 1 | 2) {
+  await button(p, "Score this model").click();
+  for (let i = 0; i < 11; i++) await p.locator(`label:has(#mi-score-${i}-${point})`).click();
+  await p.getByLabel("Scored by").fill("Model risk manager");
+  await button(p, "Save the score").click();
+  await button(p, /^Approve (High|Medium|Low)$/).click();
+  await p.getByLabel(/^Why/).fill("Agreed with the score.");
+  await p.getByLabel("Who is deciding").fill("Head of risk");
+  await p.locator("form").getByRole("button", { name: /^Approve / }).click();
+  await expect(p.getByText("Approved by Head of risk")).toBeVisible();
+}
+
 /** Collects what the browser itself complains about. `allow` names an answer the test asks for on purpose. */
 function watch(p: Page, allow?: RegExp) {
   const seen: string[] = [];
@@ -35,17 +48,17 @@ test("the made-up lender: every tour stop and every tab opens, on a laptop and o
   const errors = watch(p);
   await p.goto("/models");
   await button(p, "See it filled in, with a made-up lender").click();
-  await expect(p.getByRole("heading", { name: /^1\. / })).toBeVisible();
+  await expect(p.getByRole("heading", { name: /^1 of 7\. / })).toBeVisible();
   await expect(p.getByText("Application fraud score").first()).toBeVisible();
   for (let stop = 2; ; stop++) {
     await button(p, "Next").click();
-    await expect(p.getByRole("heading", { name: new RegExp(`^${stop}\\. `) })).toBeVisible();
+    await expect(p.getByRole("heading", { name: new RegExp(`^${stop} of 7\\. `) })).toBeVisible();
     await expect(p.getByRole("status").filter({ hasText: "Loading" })).toHaveCount(0);
     if (!(await button(p, "Next").count())) { expect(stop).toBeGreaterThan(5); break; }
   }
   for (const width of [1440, 390]) {
     await p.setViewportSize({ width, height: 900 });
-    for (const path of ["/models", "/models/reviews", "/models/vendors", "/models/start", "/models/points", "/models/drills", "/models/compare", "/models/gaps", "/models/readiness", "/models/full-review", "/models/team", "/models/settings", "/models/licence"]) {
+    for (const path of ["/models", "/models/waiting", "/models/reviews", "/models/vendors", "/models/start", "/models/points", "/models/drills", "/models/compare", "/models/gaps", "/models/readiness", "/models/full-review", "/models/team", "/models/settings", "/models/licence"]) {
       await p.goto(path);
       await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(p.getByText("Loading…")).toHaveCount(0);
@@ -474,11 +487,11 @@ test("RBI points and a timed drill: add an AI agent, fill in what is missing, st
   await p.getByLabel("Type", { exact: true }).selectOption("Agentic AI");
   await button(p, "Add it").click();
   const row = p.getByRole("button", { name: /Reminder agent/ });
-  await expect(row).toContainText("12 of 14 missing");
+  await expect(row).toContainText("14 of 19 missing");
   await p.getByLabel("Who may switch it off").fill("Head of collections");
   await p.getByLabel("What happens when it is switched off").fill("Staff call from the same list");
   await button(p, "Save").click();
-  await expect(row).toContainText("11 of 14 missing");
+  await expect(row).toContainText("13 of 19 missing");
   await p.getByRole("link", { name: "a switch-off drill that passed" }).click();
   await expect(p.getByText("Who may switch it off: Head of collections.", { exact: false })).toBeVisible();
   await p.getByLabel(/^Your name/).fill("Risk manager");
@@ -500,7 +513,7 @@ test("RBI points and a timed drill: add an AI agent, fill in what is missing, st
     for (const path of ["/models/drills", "/models/points"]) { await p.goto(path); await expect(p.getByText("Reminder agent").filter({ visible: true }).first()).toBeVisible(); expect(await tidy(p)).toBeLessThanOrEqual(0); if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}${path.replaceAll("/", "_")}_${width}.png`, fullPage: true }); }
   }
   await row.click();
-  await expect(row).toContainText("10 of 14 missing");
+  await expect(row).toContainText("12 of 19 missing");
   expect(errors).toEqual([]);
 });
 
@@ -570,17 +583,47 @@ test("proof: the detail behind a yes, its file, and an approval before a model g
   // An exception needs an end date, and the approval keeps what was still open.
   await button(p, "Overview").click();
   const live = p.getByRole("region", { name: "Going live" });
+  await expect(live).toContainText("The risk tier is not scored yet. Nothing goes live before a person has approved its tier.");
+  await expect(live.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0);
+  await tier(p, 1);
   await live.getByRole("button", { name: "Approve", exact: true }).click();
+  // Without a validation, plain Live is not possible.
+  await live.getByRole("button", { name: "Live", exact: true }).click();
+  await expect(live).toContainText("only an exception can be approved");
   await live.getByRole("button", { name: "Live with exception" }).click();
-  await expect(live).toContainText("Risk tier not scored");
-  await live.getByLabel(/^Who is deciding/).fill("Ravi Menon");
+  await expect(live).toContainText("Still open if it is live today");
+  await live.getByLabel(/^Your name/).fill("Ravi Menon");
+  await live.getByLabel(/^Decided by/).fill("Model risk committee");
+  await live.getByLabel(/^Number of the minute/).fill("14/2026");
   await live.getByLabel(/^Why/).fill("Pilot with 200 loans");
   await expect(button(p, "Approve the exception")).toBeDisabled();
   await live.getByLabel(/exception ends on/).fill("2031-03-31");
+  await expect(button(p, "Approve the exception")).toBeDisabled();
+  await live.getByLabel(/^Controls until then/).fill("An officer reads each refusal");
   await button(p, "Approve the exception").click();
   await expect(live).toContainText("Ravi Menon approved it to go live with exception until 31 Mar 2031");
+  await expect(live).toContainText("Decided by Model risk committee, minute 14/2026.");
+  await expect(live).toContainText("Controls until then: An officer reads each refusal.");
+
+  // The approval was for this version. Another one needs a new look, on the page and in the list of work.
+  await button(p, "Edit").click();
+  await p.locator("#mi-f-version").fill("2.0");
+  await button(p, "Save").click();
+  await expect(live).toContainText("Changed since it was approved");
+  await p.getByRole("link", { name: /Waiting for me/ }).first().click();
+  await p.getByRole("link", { name: /It changed after it was approved/ }).click();
+  await expect(p.locator("#mi-live-h")).toBeFocused();
+  await live.getByRole("button", { name: "Approve again" }).click();
+  await live.getByLabel(/^Your name/).fill("Ravi Menon");
+  await live.getByLabel(/^Why/).fill("Version 2.0 gives the same answers");
+  await live.getByLabel(/exception ends on/).fill("2031-03-31");
+  await live.getByLabel(/^Controls until then/).fill("An officer reads each refusal");
+  await button(p, "Approve the exception").click();
+  await expect(live).not.toContainText("Changed since it was approved");
+  await live.getByRole("link", { name: "Earlier approvals, 1" }).click();
+  await expect(live).toContainText("Pilot with 200 loans");
   await button(p, "History").click();
-  await expect(p.getByText("Ravi Menon approved it to go live with exception, until 31 Mar 2031.")).toBeVisible();
+  await expect(p.getByText("Ravi Menon approved it to go live with exception, until 31 Mar 2031.")).toHaveCount(2);
   await expect(p.getByText("Asha Rao attached a file: contract.pdf.")).toBeVisible();
 
   // From a point of the guidance to the clause, the file and the name.
@@ -603,9 +646,76 @@ test("proof: the detail behind a yes, its file, and an approval before a model g
   await contract.getByRole("button", { name: "Take back" }).click();
   await contract.getByLabel(/^Why/).fill("Wrong version");
   await button(p, "Take the file back").click();
-  await expect(contract).toContainText("Taken back by Asha Rao");
+  await expect(contract).toContainText("Taken back by Ravi Menon");
   await expect(contract.getByRole("link", { name: "contract.pdf" })).toHaveCount(0);
   await p.setViewportSize({ width: 390, height: 900 });
   for (const path of [page, `${page}?tab=proof`, "/models/gaps", "/models/points"]) { await p.goto(path); await expect(p.getByText("Loading…")).toHaveCount(0); expect(await tidy(p), path).toBeLessThanOrEqual(0); }
+  expect(errors).toEqual([]);
+});
+
+test("a lender's own list: match its words, keep the receipt, join one person's names, and record the Board's policy", async ({ page: p }) => {
+  await signIn(p, USERS.list);
+  const errors = watch(p);
+  const list = ["Ref,Model,Kind of thing,Stage,Tier,Owner", "S-1,Retail scorecard,Model,Prod,1,Priya Nair", "S-2,Bounce prediction,Model,Hypercare,2,P. Nair", "S-3,Pincode block list,Rules,Prod,3,Arun Das"].join("\n");
+  // A file chosen before the page has woken up would not be seen.
+  await p.goto("/models/import", { waitUntil: "networkidle" });
+  await p.getByLabel("File to import").setInputFiles({ name: "our models.csv", mimeType: "text/csv", buffer: Buffer.from(list) });
+  await expect(p.getByRole("heading", { name: "Match your columns" })).toBeVisible();
+  await p.getByLabel(/^Kind of thing/).selectOption("kind");
+  await expect(p.getByLabel(/^Tier/).first()).toHaveValue("claimed_tier");
+  // "Prod" is known. "Hypercare" is their own word.
+  const stage = p.getByRole("group", { name: "What the words in Stage mean" });
+  await expect(stage.getByLabel(/Prod/)).toHaveValue("Live");
+  await stage.getByLabel(/Hypercare/).selectOption("In validation");
+  await button(p, "Check the result").click();
+  await expect(p.getByText("3 new models", { exact: false })).toBeVisible();
+  await expect(p.getByText("High in your own list", { exact: false })).toBeVisible();
+  await button(p, "Save these changes").click();
+  await expect(p.getByRole("heading", { name: "Import saved" })).toBeVisible();
+  const [receipt] = await Promise.all([p.waitForEvent("download"), button(p, "Download the receipt (CSV)").first().click()]);
+  const csv = await readFile((await receipt.path())!, "utf8");
+  expect(csv).toContain("Added,,2,S-1,Retail scorecard,Tier in your own list,,High");
+  await expect(p.getByRole("region", { name: "Earlier imports" })).toContainText("our models.csv");
+
+  // One person, typed in two ways.
+  await p.goto("/models/reviews");
+  await button(p, "By person").click();
+  const same = p.getByRole("region", { name: "Is this one person?" });
+  await expect(same).toContainText("P. Nair");
+  await same.getByRole("button", { name: "Use Priya Nair" }).click();
+  await expect(p.getByText("Priya Nair is now the name on 1 more model.")).toBeVisible();
+
+  // What the Board approved, and what changed in Halvor since.
+  await p.goto("/models/settings#policy");
+  const policy = p.getByRole("region", { name: /model risk policy/ });
+  await button(p, "Record the policy").click();
+  await policy.getByLabel(/^Version/).fill("1.0");
+  await policy.getByLabel(/^Approved on/).fill("2026-11-12");
+  await policy.getByLabel(/^Approved by/).fill("Board of directors");
+  await policy.getByLabel(/^Number of the minute/).fill("7(b)");
+  await policy.getByLabel(/^Your name/).fill("Asha Rao");
+  await policy.locator('button[type="submit"]').click();
+  await expect(policy).toContainText("Version 1.0, approved on 12 Nov 2026 by Board of directors. Minute: 7(b).");
+  await policy.getByRole("button", { name: "Attach the signed policy" }).click();
+  await policy.getByLabel(/^File/).setInputFiles({ name: "policy.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\nsigned\n%%EOF") });
+  await button(p, "Attach the file").click();
+  await expect(policy.getByRole("link", { name: "policy.pdf" })).toBeVisible();
+  await p.getByLabel("High from").fill("70");
+  await button(p, "Save settings").click();
+  await expect(policy).toContainText("Your policy says High from 60. Halvor is set to 70.");
+  await p.goto("/models/waiting");
+  await p.getByRole("link", { name: /Your policy and the settings in Halvor are not the same/ }).click();
+  await expect(policy).toBeVisible();
+
+  // The paper for the meeting, and one requirement opened by its address.
+  await p.goto("/models/waiting");
+  await saves(p, "Decisions for the meeting (PDF)", /^decisions-for-the-meeting-.*\.pdf$/);
+  await p.goto("/models/gaps#policy");
+  await expect(p.locator("#mi-gap-policy")).toContainText("Policy version 1.0, approved on 12 Nov 2026");
+  await expect(p.getByRole("region", { name: "What an inspector will ask about" })).toBeVisible();
+  for (const width of [390, 1440]) {
+    await p.setViewportSize({ width, height: 900 });
+    for (const path of ["/models/waiting", "/models/import", "/models/settings", "/models/gaps"]) { await p.goto(path); await expect(p.getByText("Loading…")).toHaveCount(0); expect(await tidy(p), path).toBeLessThanOrEqual(0); if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}${path.replaceAll("/", "_")}_${width}.png` }); }
+  }
   expect(errors).toEqual([]);
 });

@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { DaysOff, ErrorLine, Labelled, TierTag } from "@/components/models/ui";
 import { can, count, day, modelsApi, type FullReview, type Judgement, type Rating, type ReviewDoc, type ReviewPart, type ReviewPerson, type ReviewSample, type ReplyPreview } from "@/lib/modelInventory";
+import { lastName } from "@/lib/myName";
 
 type Props = { d: FullReview; put: (r: FullReview) => void };
 
@@ -330,7 +331,7 @@ function JudgeForm({ r, d, put, next }: Props & { r: Judgement; next: () => void
 // ---- report ---------------------------------------------------------------
 function Report({ d, put, go }: Props & { go: (p: ReviewPart) => void }) {
   const router = useRouter(), qc = useQueryClient();
-  const [text, setText] = useState(d.review.conclusion || ""), [by, setBy] = useState(""), [note, setNote] = useState("");
+  const [text, setText] = useState(d.review.conclusion || ""), [by, setBy] = useState(lastName), [note, setNote] = useState("");
   const { busy, err, run } = useRun();
   const id = d.review.id, checking = d.review.stage === "Checking", approver = can(d.access, "Approver");
   const step = (body: Record<string, unknown>) => run(String(body.to), async () => { put(await modelsApi.stepReview(id, body)); window.scrollTo(0, 0); });
@@ -421,7 +422,7 @@ function Replies({ d, put }: Props) {
 
 /** For our own team, on the day the report is handed over. The server keeps nothing of it. */
 function Delivery({ id }: { id: string }) {
-  const [seller, setSeller] = useState(""), [from, setFrom] = useState("");
+  const [seller, setSeller] = useState(""), [from, setFrom] = useState(lastName);
   const { busy, err, run } = useRun();
   return (
     <form className="mi-card" aria-labelledby="mi-del-h" onSubmit={(e) => { e.preventDefault(); run("note", () => modelsApi.deliveryNote(id, { seller, from })); }}>

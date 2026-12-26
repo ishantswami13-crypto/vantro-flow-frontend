@@ -39,8 +39,11 @@ export function FairnessTab({ d, onSaved }: TabProps) {
 }
 
 function Result({ f }: { f: Fairness }) {
+  // From the counts, so that a share is rounded once and matches the sentence above the table, also on older tests.
+  const top = f.result.groups.find((g) => g.name === f.result.top), highest = top ? top.approved / top.n : 0;
+  const rate = (g: { n: number; approved: number }) => g.approved / g.n;
   const withBad = f.result.groups.some((g) => g.bad_rate !== null);
-  const line = f.least_ratio * Math.max(...f.result.groups.map((g) => g.rate ?? 0));
+  const line = f.least_ratio * highest;
   return (
     <div className="mi-group" role="region" aria-label={f.attribute}>
       <div className="mi-row"><h3 className="mi-h2" style={{ fontSize: 15 }}>{f.attribute}</h3><b className={tone(f)} style={{ fontWeight: 500, fontSize: 13.5 }}>{FAIR_WORD[f.state]}</b></div>
@@ -51,8 +54,8 @@ function Result({ f }: { f: Fairness }) {
         <tbody>{f.result.groups.map((g) => (
           <tr key={g.name}>
             <td>{g.name}</td><td>{g.n.toLocaleString("en-IN")}</td>
-            <td>{g.few ? <span className="mi-soft">Too few to judge</span> : <span className="mi-rate">{pct(g.rate)}<i aria-hidden="true"><i className={g.low ? "is-low" : ""} style={{ width: pct(g.rate) }} /><u style={{ left: pct(line) }} /></i></span>}</td>
-            <td className={g.low ? "mi-bad" : undefined}>{pct(g.ratio)}</td>{withBad && <td>{pct(g.bad_rate)}</td>}
+            <td>{g.few ? <span className="mi-soft">Too few to judge</span> : <span className="mi-rate">{pct(rate(g))}<i aria-hidden="true"><i className={g.low ? "is-low" : ""} style={{ width: pct(rate(g)) }} /><u style={{ left: pct(line) }} /></i></span>}</td>
+            <td className={g.low ? "mi-bad" : undefined}>{pct(g.few || !highest ? null : rate(g) / highest)}</td>{withBad && <td>{pct(g.bad_rate)}</td>}
           </tr>
         ))}</tbody>
       </table></div>

@@ -17,7 +17,7 @@ import { decisionsApi } from "@/lib/decisions";
 import { IconBell, IconSearch, IconMore, IconPlus, IconBookmark, IconBookmarkFilled, IconSpaces } from "@/components/v32/icons";
 import { listPins, togglePin, PINS_EVENT, type Pin } from "@/lib/pins";
 import { useActiveEntity } from "@/lib/entities";
-import { useModelInventoryOn, useShortMenu } from "@/lib/modelInventory";
+import { useModelInventoryOn, useShortMenu, useWaitingCount } from "@/lib/modelInventory";
 import { OFFLINE, inThisBuild } from "@/lib/offline";
 import { forgetUnsaved, leaveSafely } from "@/lib/unsaved";
 
@@ -61,6 +61,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
   const { short, canChange, change }      = useShortMenu();
   const modelsOn                          = useModelInventoryOn();
   const appItems                          = short ? MODEL_SECTIONS : modelsOn ? [MODELS_NAV_ITEM, ...V32_APPS_NAV_ITEMS] : V32_APPS_NAV_ITEMS;
+  const waits                             = useWaitingCount(short);
   const [here, setHere]                   = useState("");
   const accountRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLDivElement>(null);
@@ -177,7 +178,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
     ...MORE_GROUPS.flatMap(g => g.items.map(i => ({ href: i.href, label: i.label, type: "Page" as const }))),
   ].filter(r => inThisBuild(r.href)) as SearchableRoute[];
 
-  function NavRow({ href, label, Icon, active, onClick }: { href: string; label: string; Icon: PrimaryNavItem["icon"]; active: boolean; onClick?: () => void }) {
+  function NavRow({ href, label, Icon, active, onClick, n = 0 }: { href: string; label: string; Icon: PrimaryNavItem["icon"]; active: boolean; onClick?: () => void; /** How many wait there. */ n?: number }) {
     return (
       <Link
         href={href}
@@ -188,6 +189,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
       >
         <Icon size={16} />
         <span className="flex-1 truncate">{label}</span>
+        {n > 0 && !slim && <span className="sb-count"><span className="sr-only">, </span>{n}</span>}
       </Link>
     );
   }
@@ -237,7 +239,8 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
           `sb ${slim ? "sb-slim" : ""} fixed top-0 left-0 z-30 h-full flex flex-col`,
           "transition-transform duration-200 ease-out",
           "lg:translate-x-0 lg:static lg:z-30",
-          open ? "translate-x-0" : "-translate-x-full",
+          // A closed drawer is out of sight, so Tab must not go into it.
+          open ? "translate-x-0" : "-translate-x-full invisible lg:visible",
         ].join(" ")}
       >
         {/* Wordmark, notifications and search, as one quiet row */}
@@ -294,7 +297,7 @@ export default function Sidebar({ open, onClose, slim = false, pageTitle }: Side
           <nav aria-label={short ? "Model risk" : "Apps"} className="sb-group flex flex-col" style={{ gap: 1 }}>
             <p className="sb-label">{short ? "Model risk" : "Apps"}</p>
             {appItems.map(n => (
-              <NavRow key={n.href} href={n.href} label={n.label} Icon={n.icon} active={isActive(n.href)} onClick={onClose} />
+              <NavRow key={n.href} href={n.href} label={n.label} Icon={n.icon} active={isActive(n.href)} onClick={onClose} n={n.href === "/models/waiting" ? waits : 0} />
             ))}
           </nav>
 

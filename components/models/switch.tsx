@@ -9,6 +9,7 @@ import Link from "next/link";
 import { ErrorLine, Labelled } from "@/components/models/ui";
 import { ASKS, SwitchTestForm, YesNo } from "@/components/models/forms";
 import { can, count, day, modelsApi, stamp, type Detail, type Changed } from "@/lib/modelInventory";
+import { lastName } from "@/lib/myName";
 
 export type Panel = "score" | "approve" | "change" | "edit" | "test" | "off" | "confirm" | "on" | "gateway" | null;
 type Saved = (r: Changed) => void;
@@ -63,7 +64,8 @@ export function SwitchOff({ d, panel, setPanel, onSaved, onStale }: Props) {
 }
 
 function SwitchForm({ d, what, onSaved, onCancel, onStale }: { d: Detail; what: "off" | "on" | "confirm"; onSaved: Saved; onCancel: () => void; onStale: () => void }) {
-  const [by, setBy] = useState("");
+  // Whoever checked that it stopped is often somebody else, so that name is typed.
+  const [by, setBy] = useState(() => (what === "confirm" ? "" : lastName()));
   const [why, setWhy] = useState("");
   const [drill, setDrill] = useState(false);
   const [yn, setYn] = useState<Record<string, boolean | null>>({ stopped: null, nothing_calls: null, fallback_worked: null });

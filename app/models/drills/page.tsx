@@ -12,6 +12,7 @@ import { ASKS, YesNo } from "@/components/models/forms";
 import { FileList } from "@/components/models/proof";
 import { ErrorLine, Labelled, LoadProblem, ModelsShell } from "@/components/models/ui";
 import { can, day, modelsApi, stamp, useOverview, type Drill, type DrillsView } from "@/lib/modelInventory";
+import { keepName, lastName } from "@/lib/myName";
 
 const KEY = ["model-inventory-drills"];
 const WORD: Record<string, string> = { Pass: "Passed", Partly: "Partly passed", Fail: "Not passed" };
@@ -54,14 +55,14 @@ function Drills() {
 
 function Start({ d, asked, busyWith, onSaved }: { d: DrillsView; asked: string; busyWith: Set<string>; onSaved: (v: DrillsView) => void }) {
   const free = d.models.filter((m) => !busyWith.has(m.id));
-  const [v, setV] = useState({ model: asked, place: d.places[0], target_minutes: "15", started_by: "" });
+  const [v, setV] = useState({ model: asked, place: d.places[0], target_minutes: "15", started_by: lastName() });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const m = free.find((x) => x.id === v.model);
   const go = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true); setErr(null);
-    try { onSaved(await modelsApi.startDrill(v.model, { place: v.place, target_minutes: v.target_minutes, started_by: v.started_by })); setV({ ...v, model: "" }); } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
+    try { onSaved(await modelsApi.startDrill(v.model, { place: v.place, target_minutes: v.target_minutes, started_by: v.started_by })); keepName(v.started_by); setV({ ...v, model: "" }); } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
   };
   if (!d.models.length) return <p className="mi-text">Add a model first, on <Link href="/models/points" className="sp-link">the RBI check</Link>.</p>;
   return (

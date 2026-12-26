@@ -4,12 +4,13 @@
 // paragraph, an owner, a due date, the evidence, and what the inventory shows
 // about it right now.
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DownloadButton, ErrorLine, Labelled, LoadProblem, ModelsShell, groupBy } from "@/components/models/ui";
 import { BehindGap } from "@/components/models/proof";
-import { day, modelsApi, type Gap } from "@/lib/modelInventory";
+import { arrive, partInAddress } from "@/lib/arrive";
+import { count, day, modelsApi, type Gap, type InspectorGroup } from "@/lib/modelInventory";
 
 // The server's own answer, the same one that the evidence report prints.
 const open = (g: Gap) => g.state === "Open";
@@ -30,6 +31,12 @@ export default function GapsPage() {
   const [err, setErr] = useState<string | null>(null);
   const d = q.data;
   const v = VIEWS.find((x) => x.key === view)!;
+  // A link to one requirement opens it: /models/gaps#contracts, or ?gap=contracts from the demo tour.
+  const ready = !!d;
+  useEffect(() => {
+    const at = (new URLSearchParams(window.location.search).get("gap") || partInAddress() || "").replace(/^mi-gap-/, "");
+    if (ready && at && document.getElementById(`mi-gap-${at}`)) { setView("all"); setEditing(at); arrive(`mi-gap-${at}`); }
+  }, [ready]);
   const shown = (d?.gaps || []).filter((g) => v.keep(g, d!.today) || g.key === editing);
 
   return (
@@ -42,6 +49,8 @@ export default function GapsPage() {
         <>
           <p className="mi-text">{d.totals.total - d.totals.open} of {d.totals.total} answered: {d.totals.shown} shown by your records, {d.totals.written} written in by your team{d.totals.notApplicable ? `, ${d.totals.notApplicable} not applicable` : ""}. {d.totals.open} still open{d.totals.overdue ? <>, <span className="mi-bad">{d.totals.overdue} overdue</span></> : ""}{d.totals.noOwner ? `, ${d.totals.noOwner} with no owner` : ""}. The guidance gives no start date, so the due dates are yours to set.</p>
           <div className="mi-pills" role="group" aria-label="Show">{VIEWS.filter((x) => x.key !== "clash" || d.totals.clashes > 0).map((x) => <button data-leaves key={x.key} type="button" aria-pressed={view === x.key} onClick={() => { setView(x.key); setEditing(null); }}>{x.label} {d.gaps.filter((g) => x.keep(g, d.today)).length}</button>)}</div>
+          {d.unconfirmed > 0 && <p className="mi-text"><span className="mi-bad">{count(d.unconfirmed, "entry is", "entries are")} not confirmed as live or not.</span> The lines about live models leave {d.unconfirmed === 1 ? "it" : "them"} out. <Link href={`/models?${new URLSearchParams({ status: "To confirm" })}`} className="sp-link" style={{ fontSize: "inherit" }}>Confirm {d.unconfirmed === 1 ? "it" : "them"}</Link></p>}
+          <Inspector groups={d.inspector} />
           {groupBy(shown, (g) => g.area).map(([area, gaps]) => (
             <section key={area} aria-label={area}>
               <h2 className="mi-h3">{area}</h2>
@@ -58,7 +67,7 @@ export default function GapsPage() {
 
 function Row({ g, statuses, isOpen, toggle }: { g: Gap; statuses: string[]; isOpen: boolean; toggle: () => void }) {
   return (
-    <div className="mi-gap">
+    <div className="mi-gap" id={`mi-gap-${g.key}`}>
       <button type="button" data-leaves aria-expanded={isOpen} onClick={toggle}>
         <span className="mi-para">Para {g.paragraph}</span>
         <span className="mi-ask">{g.ask}</span>
@@ -66,10 +75,29 @@ function Row({ g, statuses, isOpen, toggle }: { g: Gap; statuses: string[]; isOp
         <span className={`mi-check ${tone(g.check)}`}>{g.status === "Not started" ? "Not started" : g.check}</span>
       </button>
       {g.live && <p className="mi-gap-live">Your inventory shows: {g.live.filter && g.live.count > 0 ? <Link href={`/models?${new URLSearchParams(g.live.filter)}`} className={g.live.bad ? "mi-bad" : undefined}>{g.live.count} {g.live.text}</Link> : `${g.live.count} ${g.live.text}`}</p>}
-      {g.clash && <p className="mi-gap-live mi-bad">Marked Done, but your records still show points open. The evidence report says so too.</p>}
+      {g.clash && <p className="mi-gap-live mi-bad">{g.against ? "Marked not applicable, but your records show models that it applies to." : "Marked Done, but your records still show points open."} The evidence report says so too.</p>}
+      {isOpen && g.lines.length > 0 && <div className="mi-gap-edit" style={{ paddingBottom: 8 }}><p className="mi-soft">What the evidence report says from your records</p><ul className="mi-plain-list">{g.lines.map((x) => <li key={x} className="mi-text">{x}</li>)}</ul>{g.key === "policy" && <Link href="/models/settings#policy" className="sp-link">Open the policy</Link>}</div>}
       {isOpen && <div className="mi-gap-edit" style={{ paddingBottom: 14 }}><BehindGap gapKey={g.key} /></div>}
       {isOpen && <Edit g={g} statuses={statuses} done={toggle} />}
     </div>
+  );
+}
+
+/** Found in the record itself. None of it is a fault: it is what an inspector asks first, so the lender has an answer ready. */
+function Inspector({ groups }: { groups: InspectorGroup[] }) {
+  const [on, setOn] = useState<string | null>(null);
+  const n = groups.reduce((x, g) => x + g.rows.length, 0);
+  return (
+    <section className="mi-card" aria-labelledby="mi-insp-h">
+      <h2 id="mi-insp-h" className="mi-h2">What an inspector will ask about</h2>
+      <p className="mi-text" style={{ marginTop: 6 }}>{n ? "Found in your own records. None of it has to be wrong, but have an answer ready. The evidence report prints the same list." : "Nothing stands out in your records: no approval with only one sign-in behind it, and no late date, removed file or closed record to explain."}</p>
+      {groups.map((g) => (
+        <div key={g.key} className="mi-insp">
+          <button type="button" aria-expanded={on === g.key} onClick={() => setOn(on === g.key ? null : g.key)}><span>{g.title}</span><span className="mi-count">{g.rows.length}</span></button>
+          {on === g.key && <ul>{g.rows.map((r, i) => <li key={i}>{r.model && <><Link href={`/models/${r.model.id}`} style={{ fontWeight: 500 }}>{r.model.name}</Link>. </>}{r.text}{(r.who || r.on) && <span className="mi-soft" style={{ display: "block" }}>{[r.who && `signed in as ${r.who}`, r.on && day(r.on)].filter(Boolean).join(", ")}</span>}</li>)}</ul>}
+        </div>
+      ))}
+    </section>
   );
 }
 

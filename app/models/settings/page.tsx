@@ -5,6 +5,7 @@
 
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { PolicyCard } from "@/components/models/policy";
 import { DemoButton } from "@/components/models/demo";
 import { ErrorLine, LoadProblem, ModelsShell } from "@/components/models/ui";
 import { QuickForm } from "@/components/models/forms";
@@ -44,6 +45,7 @@ export default function ModelSettingsPage() {
   return (
     <ModelsShell title="Settings" note="Take these numbers from your Board-approved model risk policy. The RBI guidance does not give any. The ones you see first are Fortheon's starting points.">
       {q.isError && <LoadProblem error={q.error} retry={() => q.refetch()} />}
+      {q.data && <PolicyCard access={q.data.access} />}
       {s && (
         <form onSubmit={save} className="flex flex-col" style={{ gap: 20, maxWidth: 820 }}>
           <section className="mi-card">

@@ -27,7 +27,7 @@ export function Overrides({ d, onSaved }: TabProps) {
           <h3 className="mi-h3">Earlier reviews</h3>
           <div className="mi-scroll"><table className="mi-grid">
             <thead><tr><th>Sample</th><th>Data up to</th><th>Decisions</th><th>Against the model</th><th>Result</th></tr></thead>
-            <tbody>{older.map((o) => <tr key={o.id}><td>{o.label}</td><td>{day(o.data_to)}</td><td>{num(o.result.rows)}</td><td>{pct(o.result.rate)}</td><td className={tone(o)}>{OVERRIDE_WORD[o.state]}</td></tr>)}</tbody>
+            <tbody>{older.map((o) => <tr key={o.id}><td>{o.label}</td><td>{day(o.data_to)}</td><td>{num(o.result.rows)}</td><td>{pct(o.result.over / o.result.rows)}</td><td className={tone(o)}>{OVERRIDE_WORD[o.state]}</td></tr>)}</tbody>
           </table></div>
         </div>
       )}
