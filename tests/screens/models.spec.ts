@@ -45,7 +45,7 @@ test("the made-up lender: every tour stop and every tab opens, on a laptop and o
   }
   for (const width of [1440, 390]) {
     await p.setViewportSize({ width, height: 900 });
-    for (const path of ["/models", "/models/reviews", "/models/vendors", "/models/start", "/models/points", "/models/drills", "/models/compare", "/models/gaps", "/models/readiness", "/models/full-review", "/models/team", "/models/settings"]) {
+    for (const path of ["/models", "/models/reviews", "/models/vendors", "/models/start", "/models/finder", "/models/points", "/models/drills", "/models/compare", "/models/gaps", "/models/readiness", "/models/full-review", "/models/team", "/models/settings"]) {
       await p.goto(path);
       await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(p.getByText("Loading…")).toHaveCount(0);
@@ -501,5 +501,34 @@ test("RBI points and a timed drill: add an AI agent, fill in what is missing, st
   }
   await row.click();
   await expect(row).toContainText("9 of 14 missing");
+  expect(errors).toEqual([]);
+});
+
+test("the AI finder: download the script, open a result, tick a line and see its evidence", async ({ page: p }) => {
+  await signIn(p, USERS.inventory);
+  const errors = watch(p, /400/);
+  await p.goto("/models/finder");
+  await saves(p, "Download the script", /^ai_finder\.py$/);
+  const row = { id: "AI-00000000A1", name: "OpenAI in apps/voicebot", type: "Generative AI", service: "OpenAI", provider: "OpenAI", models: ["gpt-4o-mini"], system: "apps/voicebot", sure: "Likely", why: "Code or settings in this folder call it.", evidence: [{ where: "apps/voicebot/agent.py:4", what: "code uses OpenAI" }], more: 0 };
+  const result = { tool: "halvor-ai-finder", format: 1, made_on: "2026-12-26", looked_at: { folders: ["apps"], files_read: 12, log_files: 1 }, problems: [], cannot: ["Credit bureau scores."], found: [row, { ...row, id: "AI-00000000A2", name: "Anthropic Claude in apps/website", sure: "Possible" }] };
+  const open = (o: unknown) => p.getByLabel("Result of the AI finder").setInputFiles({ name: "ai-finder-result.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(o)) });
+  await open({ not: "a result" });
+  await expect(p.getByText("This is not a result from the AI finder.")).toBeVisible();
+  await open(result);
+  await expect(p.getByRole("heading", { name: "2 signs of AI to check" })).toBeVisible();
+  await expect(button(p, "Add as drafts")).toBeDisabled();
+  await button(p, "Tick all likely ones (1)").click();
+  await p.getByText("Evidence (1)").first().click();
+  await expect(p.getByText("apps/voicebot/agent.py:4").first()).toBeVisible();
+  for (const width of [390, 1440]) { await p.setViewportSize({ width, height: 1000 }); expect(await tidy(p)).toBeLessThanOrEqual(0); if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/finder-${width}.png`, fullPage: true }); }
+  await button(p, "Add as drafts").click();
+  await expect(p.getByRole("heading", { name: "1 draft added" })).toBeVisible();
+  await p.getByRole("link", { name: "See what to confirm" }).click();
+  await p.getByText("OpenAI in apps/voicebot").click();
+  await p.getByRole("button", { name: "History" }).or(p.getByRole("tab", { name: "History" })).or(p.getByRole("link", { name: "History" })).first().click();
+  await expect(p.getByText(/Added from the AI finder, which ran on 26 Dec 2026/)).toBeVisible();
+  await p.goto("/models/finder");
+  await open(result);
+  await expect(p.getByText("Already on your list.")).toBeVisible();
   expect(errors).toEqual([]);
 });

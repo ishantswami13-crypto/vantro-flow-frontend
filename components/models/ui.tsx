@@ -115,11 +115,11 @@ export function groupBy<T>(list: T[], key: (t: T) => string): [string, T[]][] {
 }
 
 /** A button for a download that takes a moment. */
-export function DownloadButton({ what, children, primary = false, plain = false, onError }: { what: "report" | "template" | "evidence" | "partner"; children: React.ReactNode; primary?: boolean; /** Looks like a link. */ plain?: boolean; onError: (m: string | null) => void }) {
+export function DownloadButton({ what, children, primary = false, plain = false, onError }: { what: "report" | "template" | "evidence" | "partner" | "finder"; children: React.ReactNode; primary?: boolean; /** Looks like a link. */ plain?: boolean; onError: (m: string | null) => void }) {
   const [busy, setBusy] = useState(false);
   const go = async () => {
     setBusy(true); onError(null);
-    try { await { report: modelsApi.downloadReport, evidence: modelsApi.downloadEvidence, partner: modelsApi.downloadPartner, template: modelsApi.downloadTemplate }[what](); } catch (e) { onError((e as Error).message); } finally { setBusy(false); }
+    try { await { report: modelsApi.downloadReport, evidence: modelsApi.downloadEvidence, partner: modelsApi.downloadPartner, template: modelsApi.downloadTemplate, finder: modelsApi.downloadFinder }[what](); } catch (e) { onError((e as Error).message); } finally { setBusy(false); }
   };
   return <button type="button" className={plain ? "sp-link" : primary ? "sp-go" : "sp-btn"} disabled={busy} onClick={go}>{busy ? "Preparing…" : children}</button>;
 }
