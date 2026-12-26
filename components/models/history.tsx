@@ -4,9 +4,10 @@
 // before and after each change. The server only ever adds lines.
 
 import { useState } from "react";
-import { CHECK_WORD, FAIR_WORD, OVERRIDE_WORD, SECOND_WORD, count, day, stamp, type CheckState, type Detail, type Factor } from "@/lib/modelInventory";
+import { CHECK_WORD, FAIR_WORD, OVERRIDE_WORD, SECOND_WORD, count, day, stamp, type CheckState, type ClaimKey, type Detail, type Factor } from "@/lib/modelInventory";
 
 const FINDING_LABEL: Record<string, string> = { title: "Finding", severity: "Severity", detail: "Details", owner: "Owner", due_on: "Due" };
+const CLAIM_WORD: Record<ClaimKey, string> = { contract: "the clauses of the vendor contract", notice: "what customers are told", fallback: "what takes over when it is off" };
 const CHANGE_STEP: Record<string, string> = { Asked: "asked for", Approved: "approved", Refused: "refused", Made: "made", Dropped: "dropped" };
 type Change = { label: string; from: string; to: string };
 type Line = { at: string; who: string | null; text: string; extra?: string; changes?: Change[] };
@@ -14,6 +15,7 @@ type EventDetail = {
   changes?: Record<string, [unknown, unknown]>; now?: { score?: number; tier?: string; url?: string; fallback_url?: string | null } | null; was?: { score?: number; tier?: string; url?: string } | null;
   did?: string; points?: [string, number | null, number][]; by?: string; result?: string; tested_on?: string; file?: string; new_key?: boolean;
   on?: string; to?: string; finished_on?: string; outcome?: string; findings?: number; title?: string; severity?: string; source?: string; why?: string; fields?: Record<string, [unknown, unknown]>;
+  gap_key?: string; claim?: string; ends_on?: string | null; open?: string[];
   step?: string; size?: string; what?: string; label?: string; state?: string; attribute?: string; other?: string; accepted?: boolean; made_by?: string; found?: number; section?: string; model?: string; from_draft?: boolean;
 };
 
@@ -55,6 +57,9 @@ function lines(d: Detail): Line[] {
       case "drill": return { ...at, text: x.did === "cancelled" ? "A switch-off drill was cancelled." : `${x.by} started a switch-off drill.` };
       case "incident": return { ...at, text: `${x.by} recorded an incident, ${x.severity}: ${x.title}` };
       case "incident_step": return { ...at, text: `${x.by} ${x.step === "Closed" ? "closed an incident" : x.step === "Stopped" ? "recorded that an incident had stopped" : "added an update to an incident"}: ${x.title}`, extra: x.step === "Closed" ? `Cause: ${x.why}` : x.why };
+      case "proof": return { ...at, text: `${x.by} ${x.did === "added" ? "attached" : "took back"} a file: ${x.file}.`, extra: x.why ? `Why: ${x.why}` : undefined };
+      case "claim": return { ...at, text: `${x.by} wrote down ${CLAIM_WORD[x.claim as ClaimKey]}.`, changes: changes(x.changes) };
+      case "go_live": return { ...at, text: x.step === "Ended" ? "It is no longer live, so the approval ended." : `${x.by} ${x.step === "Asked" ? "asked to make it" : x.step === "Approved" ? "approved it to go" : "refused to let it go"} ${x.to?.toLowerCase()}${x.ends_on ? `, until ${day(x.ends_on)}` : ""}.`, extra: [x.why && `Why: ${x.why}`, x.open?.length && `Still open that day: ${x.open.join("; ")}.`].filter(Boolean).join(" ") || undefined, changes: changes(x.changes) };
       case "document_read": return { ...at, text: `The local AI model ${x.model} read ${x.file} and suggested ${count(x.found || 0, "value")}.` };
       case "suggestion": return { ...at, text: x.accepted ? `${x.by} accepted a suggestion from ${x.file}.` : `${x.by} turned down a suggestion: ${field(x.what!)?.label || x.what}.`, changes: changes(x.changes) };
       case "report_section": return { ...at, text: `${x.by} ${x.from_draft ? "accepted an AI draft for" : "wrote"} a section of a validation report.` };

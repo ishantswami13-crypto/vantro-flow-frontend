@@ -1,3 +1,5 @@
+import { hasUnsaved } from "./unsaved";
+
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://vantro-flow-backend-production.up.railway.app';
 const BASE = API_BASE;
 const SESSION_COOKIE = 'vantro_session';
@@ -199,6 +201,9 @@ export async function request<T>(path: string, options: RequestInit = {}, timeou
 
     // Auto-logout on 401 — token expired or invalid, or 404 User not found
     if (res.status === 401 || (res.status === 404 && data?.error === 'User not found')) {
+      // Someone who is in the middle of typing stays on the page, so that a
+      // session that ended does not take their work with it.
+      const typing = typeof window !== 'undefined' && hasUnsaved();
       if (typeof window !== 'undefined') {
         localStorage.removeItem('vantro_token');
         localStorage.removeItem('vantro_user');
@@ -206,8 +211,9 @@ export async function request<T>(path: string, options: RequestInit = {}, timeou
         localStorage.removeItem(CSRF_TOKEN_KEY);
         clearClientCookie(LEGACY_TOKEN_COOKIE);
         clearClientCookie(SESSION_COOKIE);
-        window.location.href = '/login';
+        if (!typing) window.location.href = '/login';
       }
+      if (typing) throw new Error('You are signed out. What you typed is still here. Sign in to Halvor in another window, then save again on this page.');
       throw new Error(data?.error || 'Session expired. Please log in again.');
     }
     if (!res.ok) {

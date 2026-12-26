@@ -8,17 +8,20 @@ import { useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DownloadButton, ErrorLine, Labelled, LoadProblem, ModelsShell, groupBy } from "@/components/models/ui";
+import { BehindGap } from "@/components/models/proof";
 import { day, modelsApi, type Gap } from "@/lib/modelInventory";
 
-const open = (g: Gap) => g.status !== "Done" && g.status !== "Not applicable";
+// The server's own answer, the same one that the evidence report prints.
+const open = (g: Gap) => g.state === "Open";
 const VIEWS: { key: string; label: string; keep: (g: Gap, today: string) => boolean }[] = [
   { key: "all", label: "All", keep: () => true },
   { key: "open", label: "Open", keep: open },
   { key: "overdue", label: "Overdue", keep: (g, t) => open(g) && !!g.due_on && g.due_on < t },
   { key: "owner", label: "No owner", keep: (g) => open(g) && !g.owner },
+  { key: "clash", label: "Marked Done, points still open", keep: (g) => !!g.clash },
   { key: "done", label: "Done or not applicable", keep: (g) => !open(g) },
 ];
-const tone = (c: string) => (c === "Done" || c === "On time" ? "is-good" : c === "Overdue" || c === "No evidence" || c === "Say why" ? "is-bad" : "");
+const tone = (c: string) => (c === "Done" || c === "On time" ? "is-good" : c === "Overdue" || c === "No evidence" || c === "Say why" || c === "Points still open" ? "is-bad" : "");
 
 export default function GapsPage() {
   const q = useQuery({ queryKey: ["model-inventory-gaps"], queryFn: modelsApi.gaps, retry: 1 });
@@ -30,15 +33,15 @@ export default function GapsPage() {
   const shown = (d?.gaps || []).filter((g) => v.keep(g, d!.today) || g.key === editing);
 
   return (
-    <ModelsShell title="RBI gap tracker" actions={<><DownloadButton what="report" onError={setErr}>Board report (PDF)</DownloadButton><DownloadButton what="evidence" primary onError={setErr}>RBI evidence report (PDF)</DownloadButton></>}
+    <ModelsShell title="RBI check" actions={<><DownloadButton what="report" onError={setErr}>Board report (PDF)</DownloadButton><DownloadButton what="evidence" primary onError={setErr}>RBI evidence report (PDF)</DownloadButton></>}
       note={<>Each requirement in the RBI guidance of 3 December 2026, in our words, with its paragraph. {d && <a href={d.rbi.url} target="_blank" rel="noopener noreferrer" className="sp-link" style={{ fontSize: "inherit" }}>Read the original</a>}</>}>
       <ErrorLine>{err}</ErrorLine>
       {q.isLoading && <p className="mi-soft" role="status">Loading…</p>}
       {q.isError && <LoadProblem error={q.error} retry={() => q.refetch()} />}
       {d && (
         <>
-          <p className="mi-text">{d.totals.done} of {d.totals.total} done, {d.totals.open} open{d.totals.overdue ? <>, <span className="mi-bad">{d.totals.overdue} overdue</span></> : ""}{d.totals.noOwner ? `, ${d.totals.noOwner} with no owner` : ""}. The guidance gives no start date, so the due dates are yours to set.</p>
-          <div className="mi-pills" role="group" aria-label="Show">{VIEWS.map((x) => <button key={x.key} type="button" aria-pressed={view === x.key} onClick={() => { setView(x.key); setEditing(null); }}>{x.label} {d.gaps.filter((g) => x.keep(g, d.today)).length}</button>)}</div>
+          <p className="mi-text">{d.totals.total - d.totals.open} of {d.totals.total} answered: {d.totals.shown} shown by your records, {d.totals.written} written in by your team{d.totals.notApplicable ? `, ${d.totals.notApplicable} not applicable` : ""}. {d.totals.open} still open{d.totals.overdue ? <>, <span className="mi-bad">{d.totals.overdue} overdue</span></> : ""}{d.totals.noOwner ? `, ${d.totals.noOwner} with no owner` : ""}. The guidance gives no start date, so the due dates are yours to set.</p>
+          <div className="mi-pills" role="group" aria-label="Show">{VIEWS.filter((x) => x.key !== "clash" || d.totals.clashes > 0).map((x) => <button data-leaves key={x.key} type="button" aria-pressed={view === x.key} onClick={() => { setView(x.key); setEditing(null); }}>{x.label} {d.gaps.filter((g) => x.keep(g, d.today)).length}</button>)}</div>
           {groupBy(shown, (g) => g.area).map(([area, gaps]) => (
             <section key={area} aria-label={area}>
               <h2 className="mi-h3">{area}</h2>
@@ -56,13 +59,15 @@ export default function GapsPage() {
 function Row({ g, statuses, isOpen, toggle }: { g: Gap; statuses: string[]; isOpen: boolean; toggle: () => void }) {
   return (
     <div className="mi-gap">
-      <button type="button" aria-expanded={isOpen} onClick={toggle}>
+      <button type="button" data-leaves aria-expanded={isOpen} onClick={toggle}>
         <span className="mi-para">Para {g.paragraph}</span>
         <span className="mi-ask">{g.ask}</span>
         <span className="mi-owner mi-soft">{g.owner || "No owner"}{g.due_on ? <><br />Due {day(g.due_on)}</> : ""}</span>
         <span className={`mi-check ${tone(g.check)}`}>{g.status === "Not started" ? "Not started" : g.check}</span>
       </button>
       {g.live && <p className="mi-gap-live">Your inventory shows: {g.live.filter && g.live.count > 0 ? <Link href={`/models?${new URLSearchParams(g.live.filter)}`} className={g.live.bad ? "mi-bad" : undefined}>{g.live.count} {g.live.text}</Link> : `${g.live.count} ${g.live.text}`}</p>}
+      {g.clash && <p className="mi-gap-live mi-bad">Marked Done, but your records still show points open. The evidence report says so too.</p>}
+      {isOpen && <div className="mi-gap-edit" style={{ paddingBottom: 14 }}><BehindGap gapKey={g.key} /></div>}
       {isOpen && <Edit g={g} statuses={statuses} done={toggle} />}
     </div>
   );

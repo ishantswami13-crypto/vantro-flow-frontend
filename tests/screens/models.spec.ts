@@ -45,7 +45,7 @@ test("the made-up lender: every tour stop and every tab opens, on a laptop and o
   }
   for (const width of [1440, 390]) {
     await p.setViewportSize({ width, height: 900 });
-    for (const path of ["/models", "/models/reviews", "/models/vendors", "/models/start", "/models/points", "/models/drills", "/models/compare", "/models/gaps", "/models/readiness", "/models/full-review", "/models/team", "/models/settings"]) {
+    for (const path of ["/models", "/models/reviews", "/models/vendors", "/models/start", "/models/points", "/models/drills", "/models/compare", "/models/gaps", "/models/readiness", "/models/full-review", "/models/team", "/models/settings", "/models/licence"]) {
       await p.goto(path);
       await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(p.getByText("Loading…")).toHaveCount(0);
@@ -114,7 +114,7 @@ test("a digital lender: pick models from the list, test one for equal treatment,
   // A lender without invoices starts at the models, with a short menu.
   await p.waitForURL("**/models");
   const tool = p.getByRole("link", { name: "Bank matching" });
-  await expect(p.getByRole("link", { name: "RBI gap tracker" }).first()).toBeVisible();
+  await expect(p.getByRole("link", { name: "RBI check" }).first()).toBeVisible();
   await expect(tool).toHaveCount(0);
   await button(p, /^Account: /).click();
   await button(p, "Show all tools").click();
@@ -478,7 +478,7 @@ test("RBI points and a timed drill: add an AI agent, fill in what is missing, st
   await p.getByLabel("Who may switch it off").fill("Head of collections");
   await p.getByLabel("What happens when it is switched off").fill("Staff call from the same list");
   await button(p, "Save").click();
-  await expect(row).toContainText("10 of 14 missing");
+  await expect(row).toContainText("11 of 14 missing");
   await p.getByRole("link", { name: "a switch-off drill that passed" }).click();
   await expect(p.getByText("Who may switch it off: Head of collections.", { exact: false })).toBeVisible();
   await p.getByLabel(/^Your name/).fill("Risk manager");
@@ -500,6 +500,112 @@ test("RBI points and a timed drill: add an AI agent, fill in what is missing, st
     for (const path of ["/models/drills", "/models/points"]) { await p.goto(path); await expect(p.getByText("Reminder agent").filter({ visible: true }).first()).toBeVisible(); expect(await tidy(p)).toBeLessThanOrEqual(0); if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}${path.replaceAll("/", "_")}_${width}.png`, fullPage: true }); }
   }
   await row.click();
-  await expect(row).toContainText("9 of 14 missing");
+  await expect(row).toContainText("10 of 14 missing");
+  expect(errors).toEqual([]);
+});
+
+test("typing that is not saved is never lost without a question, and search finds a model", async ({ page: p }) => {
+  await signIn(p, USERS.demo);
+  await p.goto("/models/new");
+  await p.getByLabel(/^Model ID/).fill("KEEP-1");
+  await p.getByLabel(/^Model name/).fill("Collections call score");
+  const ask = p.getByRole("alertdialog");
+  await p.getByRole("link", { name: /Model inventory/ }).first().click();
+  await expect(ask).toBeVisible();
+  await button(p, "Keep editing").click();
+  await expect(p.getByLabel(/^Model name/)).toHaveValue("Collections call score");
+  await p.goBack();
+  await expect(ask).toBeVisible();
+  await button(p, "Keep editing").click();
+  await expect(p.getByLabel(/^Model name/)).toHaveValue("Collections call score");
+  await p.locator('button[type="submit"]').click();
+  await p.waitForURL(/\/models\/[0-9a-f-]{36}/);
+  await expect(ask).toHaveCount(0);
+  await p.keyboard.press("Control+k");
+  await p.keyboard.type("keep-1 collections");
+  await expect(p.getByRole("option", { name: /Collections call score/ })).toBeVisible();
+});
+
+test("proof: the detail behind a yes, its file, and an approval before a model goes live", async ({ page: p }) => {
+  await signIn(p, USERS.proof);
+  const errors = watch(p, /400/);
+  await p.goto("/models/new");
+  await p.getByLabel(/^Model ID/).fill("CR-01");
+  await p.getByLabel(/^Model name/).fill("Bought credit score");
+  await p.getByLabel("Model, rule or unsure?").selectOption("Model");
+  await p.getByLabel("Where it came from").selectOption("Vendor");
+  await button(p, "Add to the inventory").click();
+  await expect(p.getByRole("heading", { name: "Bought credit score" })).toBeVisible();
+  const page = p.url();
+
+  // Editing the record is no way round the approval.
+  await button(p, "Edit").click();
+  await expect(p.locator("#mi-f-status option", { hasText: "Live" })).toHaveCount(0);
+  await expect(p.locator("#mi-f-exception_ends_on")).toHaveCount(0);
+  await button(p, "Cancel").click();
+
+  // The clauses, then the contract itself.
+  await button(p, "Proof").click();
+  const contract = p.getByRole("region", { name: "Vendor contract" });
+  await button(p, "Write down the clauses").click();
+  await contract.getByLabel(/^The contract/).fill("Master agreement, 4 May 2025");
+  await contract.getByLabel("Clause on documents").fill("Clause 7.2");
+  await contract.getByLabel("Clause on audit rights").fill("Clause 11");
+  await contract.getByLabel("Clause on leaving").fill("Clause 19");
+  await contract.getByLabel(/^Your name/).fill("Asha Rao");
+  await button(p, "Save").click();
+  await expect(contract).toContainText("Written down by Asha Rao");
+  await button(p, "Attach the contract").click();
+  // A renamed file is refused, and the form keeps what was typed.
+  await contract.getByLabel(/^File/).setInputFiles({ name: "contract.pdf", mimeType: "application/pdf", buffer: Buffer.from("not a pdf") });
+  await contract.getByLabel("What it shows").fill("Signed copy");
+  await button(p, "Attach the file").click();
+  await expect(contract.getByRole("alert")).toContainText("This is not a real .pdf file");
+  await contract.getByLabel(/^File/).setInputFiles({ name: "contract.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\nsigned\n%%EOF") });
+  await button(p, "Attach the file").click();
+  await expect(contract).toContainText("added by Asha Rao");
+  const [d] = await Promise.all([p.waitForEvent("download"), contract.getByRole("link", { name: "contract.pdf" }).click()]);
+  expect((await readFile(await d.path())).toString()).toContain("signed");
+
+  // An exception needs an end date, and the approval keeps what was still open.
+  await button(p, "Overview").click();
+  const live = p.getByRole("region", { name: "Going live" });
+  await live.getByRole("button", { name: "Approve", exact: true }).click();
+  await live.getByRole("button", { name: "Live with exception" }).click();
+  await expect(live).toContainText("Risk tier not scored");
+  await live.getByLabel(/^Who is deciding/).fill("Ravi Menon");
+  await live.getByLabel(/^Why/).fill("Pilot with 200 loans");
+  await expect(button(p, "Approve the exception")).toBeDisabled();
+  await live.getByLabel(/exception ends on/).fill("2031-03-31");
+  await button(p, "Approve the exception").click();
+  await expect(live).toContainText("Ravi Menon approved it to go live with exception until 31 Mar 2031");
+  await button(p, "History").click();
+  await expect(p.getByText("Ravi Menon approved it to go live with exception, until 31 Mar 2031.")).toBeVisible();
+  await expect(p.getByText("Asha Rao attached a file: contract.pdf.")).toBeVisible();
+
+  // From a point of the guidance to the clause, the file and the name.
+  await p.goto("/models/points");
+  await p.getByRole("button", { name: /Bought credit score/ }).click();
+  await button(p, /audit rights and a way out/).click();
+  await expect(p.getByRole("region", { name: "Proof" })).toContainText("Audit: Clause 11");
+  await expect(p.getByRole("region", { name: "Proof" }).getByRole("link", { name: "contract.pdf" })).toBeVisible();
+  await p.getByRole("navigation", { name: "RBI check" }).getByRole("link", { name: "Whole company" }).click();
+  await p.getByRole("button", { name: /audit rights for you and the supervisor/ }).click();
+  await expect(p.getByRole("region", { name: "Proof" })).toContainText("Audit: Clause 11");
+  await button(p, "Attach a file for the whole company").click();
+  await p.getByRole("region", { name: "Proof" }).getByLabel(/^File/).setInputFiles({ name: "minutes.txt", mimeType: "text/plain", buffer: Buffer.from("Committee minutes") });
+  await button(p, "Attach the file").click();
+  await expect(p.getByRole("region", { name: "Proof" }).getByRole("link", { name: "minutes.txt" })).toBeVisible();
+  await saves(p, "RBI evidence report (PDF)", /\.pdf$/);
+
+  // Taken back: the bytes go, the line and the reason stay.
+  await p.goto(`${page}?tab=proof`);
+  await contract.getByRole("button", { name: "Take back" }).click();
+  await contract.getByLabel(/^Why/).fill("Wrong version");
+  await button(p, "Take the file back").click();
+  await expect(contract).toContainText("Taken back by Asha Rao");
+  await expect(contract.getByRole("link", { name: "contract.pdf" })).toHaveCount(0);
+  await p.setViewportSize({ width: 390, height: 900 });
+  for (const path of [page, `${page}?tab=proof`, "/models/gaps", "/models/points"]) { await p.goto(path); await expect(p.getByText("Loading…")).toHaveCount(0); expect(await tidy(p), path).toBeLessThanOrEqual(0); }
   expect(errors).toEqual([]);
 });

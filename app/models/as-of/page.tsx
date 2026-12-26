@@ -22,7 +22,7 @@ export default function AsOfPage() {
   return (
     <ModelsShell title="Inventory on a past date" tabs={false} back={{ href: "/models", label: "Model inventory" }} note="What Halvor held at the end of the day you choose, for an auditor or a supervisor. Something typed in later is not shown, even if it happened earlier.">
       <div className="mi-row" style={{ alignItems: "flex-end" }}>
-        <div className="mi-field" style={{ width: 200 }}><label htmlFor="mi-as-of">Date</label><input id="mi-as-of" type="date" value={date} min={d?.first || undefined} max={today} onChange={(e) => setDate(e.target.value)} /></div>
+        <div data-not-typed className="mi-field" style={{ width: 200 }}><label htmlFor="mi-as-of">Date</label><input id="mi-as-of" type="date" value={date} min={d?.first || undefined} max={today} onChange={(e) => setDate(e.target.value)} /></div>
         <button type="button" className="sp-go" disabled={busy || !valid || !d?.models.length || q.isPlaceholderData} onClick={save}>{busy ? "Preparing…" : "Download (Excel)"}</button>
       </div>
       <ErrorLine>{err || (date && !valid ? "Choose a date, today or earlier." : null)}</ErrorLine>
