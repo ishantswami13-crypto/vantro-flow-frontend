@@ -229,6 +229,8 @@ export type ColumnChoice = Pick<OwnSheet, "sheet" | "row" | "map"> & { words?: R
 export type MatchAsk = { match: OwnSheet[]; fields: ImportField[]; words: Record<string, Record<string, string>> };
 export type ImportCounts = { new: number; update: number; same: number; skipped: number; warnings: number; missing: number; gaps: number; tests: number };
 export type SavedImport = { id: string; file_name: string; sha256: string; counts: ImportCounts; account_email: string | null; created_at: string };
+/** The daily backup of an offline Halvor. `good`: the last one that was put back and counted. */
+export type BackupState = { at: string | null; ok: boolean; error: string | null; good: { at: string; file: string; bytes: number; tables: number; rows: number } | null; kept: number; running: boolean };
 /** Whether an entry already runs. Saying so approves nothing. */
 export type InUseRow = { id: string; answer: "yes" | "no" | "gone"; since?: string; validated?: string; owner?: string };
 export type ReplyPreview = { changes: { key: string; paragraph: string; ask: string; set: { owner?: string; due_on?: string; response?: string } }[]; notes: string[]; fingerprint: string };
@@ -381,6 +383,8 @@ export const modelsApi = {
   downloadMeeting: () => download(`${API}/waiting/paper`, "POST", "decisions-for-the-meeting.pdf"),
   nextSteps: () => request<{ steps: NextStep[]; more: number }>(`${API}/next-steps`),
   downloadStanding: () => download(`${API}/where-we-stand`, "POST", "where-we-stand.pdf"),
+  backups: () => request<BackupState>(`${API}/backups`),
+  backupNow: () => send<BackupState>("POST", "/backups", {}),
   policy: () => request<PolicyView>(`${API}/policy`),
   savePolicy: (body: Body) => send<PolicyView>("POST", "/policy", body),
   addPolicyFile: (id: string, file: File, fields: Record<string, string>) => upload<PolicyView>(`/policy/${id}/proofs`, file, fields),
