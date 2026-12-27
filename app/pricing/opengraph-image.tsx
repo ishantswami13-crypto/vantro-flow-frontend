@@ -1,9 +1,9 @@
 import { ogImage, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og";
 
-export const alt = "Halvor pricing: start with a pilot, on your own model list";
+export const alt = "Halvor pricing: three prices, said up front";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
-  return ogImage({ kicker: "Pricing and pilots", title: "Start with a pilot,", italic: "on your own model list." });
+  return ogImage({ kicker: "Pricing and pilots", title: "Three prices,", italic: "said up front." });
 }
