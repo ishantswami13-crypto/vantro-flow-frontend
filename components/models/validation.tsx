@@ -193,7 +193,7 @@ function FindingRow({ f, d, onSaved }: TabProps & { f: Finding }) {
         {signs && !may && <p className="mi-soft" style={{ marginTop: 10 }}>{softer ? "Only an Approver can make a finding less serious or give it more time." : "This finding is High, so only an Approver can change what it says or leave it without an owner. To add something, attach a file."}</p>}
       </QuickForm>}
       {act === "Fixed" && unproven ? <div className="mi-decide"><p className="mi-text">This finding is High. Attach a file that proves the fix first, then close it.</p><div className="mi-buttons"><button type="button" className="sp-btn" onClick={() => setAct(null)}>Back</button></div></div>
-        : act && act !== "edit" && <QuickForm key={act} submit={why[act][1]} onCancel={() => setAct(null)} onSubmit={(b) => send({ ...b, status: act })} fields={[{ key: "closed_by", label: "Who is deciding", required: true }, { key: "closing_note", label: why[act][0], type: "long", required: true, hint: high && act !== "Open" ? "At least 15 characters, because it is High." : undefined }]} />}
+        : act && act !== "edit" && <QuickForm key={act} submit={why[act][1]} onCancel={() => setAct(null)} onSubmit={(b) => send({ ...b, status: act })} fields={[{ key: "closed_by", label: "Who is deciding", required: true }, ...(f.source === "Audit" && act !== "Open" ? [{ key: "agreed_by", label: "Who in internal audit agreed", required: true, hint: "This point came from audit, so audit agrees before it is closed. Not the owner or the developer." }] : []), { key: "closing_note", label: why[act][0], type: "long", required: true, hint: high && act !== "Open" ? "At least 15 characters, because it is High." : undefined }]} />}
     </li>
   );
 }

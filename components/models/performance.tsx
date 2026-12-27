@@ -14,6 +14,9 @@ const two = (v: number | null) => (v === null ? "–" : v.toFixed(2));
 const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 const tone = (c: Check) => (c.state === "Over" ? "mi-bad" : c.state === "Within" ? "mi-check is-good" : undefined);
 
+/** The share of rows that had no score, or only a code that stands for one. */
+const without = (c: Check) => { const none = (c.result.blank || 0) + (c.result.coded || 0), all = c.result.rows + none; return all ? none / all : null; };
+
 export function PerformanceTab({ d, onSaved }: TabProps) {
   const [adding, setAdding] = useState<"check" | "reference" | null>(null);
   const checks = d.model.life.checks;
@@ -39,6 +42,7 @@ export function PerformanceTab({ d, onSaved }: TabProps) {
             <div><dt>Tells good from bad (Gini)</dt><dd>{two(latest.result.gini)}{ref && <span className="mi-soft">, reference {two(ref.result.gini)}</span>}{latest.result.giniRange && <span className="mi-soft" style={{ display: "block" }}>95% range {two(latest.result.giniRange[0])} to {two(latest.result.giniRange[1])}</span>}</dd></div>
             <div><dt>Widest gap (KS)</dt><dd>{two(latest.result.ks)}{ref && <span className="mi-soft">, reference {two(ref.result.ks)}</span>}</dd></div>
           </dl>
+          {ref && <p className="mi-soft" style={{ marginTop: 8 }}>{without(latest) !== null && without(ref) !== null && <>Without a score: {pct(without(latest)!)} of the rows, reference {pct(without(ref)!)}. </>}{!!latest.result.known && !!ref.result.known && <>Went bad: {pct(latest.result.bads / latest.result.known)} of the known outcomes, reference {pct(ref.result.bads / ref.result.known)}.</>}</p>}
           {latest.result.powerNote && <p className="mi-soft" style={{ marginTop: 8 }}>Gini and KS: {latest.result.powerNote}</p>}
           {ref && <Spread latest={latest} reference={ref} />}
         </>

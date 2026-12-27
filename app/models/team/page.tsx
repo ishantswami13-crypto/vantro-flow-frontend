@@ -9,6 +9,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { TwoStepCard } from "@/components/auth/TwoStepCard";
 import { AccessReviewCard } from "@/components/models/accessReview";
 import { useFreshInventory } from "@/components/models/former";
+import { CheckFile } from "@/components/models/fileCheck";
 import { QuickForm } from "@/components/models/forms";
 import { Leaver } from "@/components/models/leaver";
 import { ErrorLine, Labelled, LoadProblem, ModelsShell } from "@/components/models/ui";
@@ -26,7 +27,7 @@ export default function TeamPage() {
     <ModelsShell title="Team and security" note="Give each person their own sign-in, so the history shows who did what.">
       {q.isLoading && <p className="mi-soft" role="status">Loading…</p>}
       {q.isError && <LoadProblem error={q.error} retry={() => q.refetch()} />}
-      {q.data && <div className="mi-col" style={{ maxWidth: 820 }}><People t={q.data} />{can(q.data.me.access, "Approver") && <Leaving access={q.data.me.access} />}<AccessReviewCard access={q.data.me.access} />{q.data.me.access === "Admin" && <TwoPeople t={q.data} />}<TwoStepCard onOn={() => q.refetch()} />{q.data.me.access === "Admin" && <NeedCode t={q.data} />}<RecordCheck />{q.data.me.access === "Admin" && <Handover />}{!q.data.me.member && !q.data.members.length && <Join />}</div>}
+      {q.data && <div className="mi-col" style={{ maxWidth: 820 }}><People t={q.data} />{can(q.data.me.access, "Approver") && <Leaving access={q.data.me.access} />}<AccessReviewCard access={q.data.me.access} />{q.data.me.access === "Admin" && <TwoPeople t={q.data} />}<TwoStepCard onOn={() => q.refetch()} />{q.data.me.access === "Admin" && <NeedCode t={q.data} />}<RecordCheck /><CheckFile />{q.data.me.access === "Admin" && <Handover />}{!q.data.me.member && !q.data.members.length && <Join />}</div>}
     </ModelsShell>
   );
 }
@@ -119,11 +120,11 @@ function NeedCode({ t }: { t: Team }) {
 }
 
 const WHAT: Record<Trust["problems"][number]["problem"], string> = {
-  chain: "The chain is broken here", changed: "A line of history was changed", missing: "A line of history is gone", added: "A line was put in without Halvor", record: "A record does not match its history", file: "An attached file was changed or is gone",
+  chain: "The chain is broken here", changed: "A line of history was changed", missing: "A line of history is gone", added: "A line was put in without Halvor", record: "A record does not match its history", file: "An attached file was changed or is gone", signature: "A signature in the history was changed", rewritten: "The history is not the one that was signed",
 };
 const TABLE: Record<string, string> = {
   mi_tier_decisions: "tier decisions", mi_events: "history", mi_switch_actions: "switch-offs", mi_switch_tests: "switch-off tests", mi_model_versions: "model versions", mi_lifecycle_versions: "versions of validations, findings, changes and checks", mi_report_sections: "validation reports",
-  mi_ai_drafts: "AI drafts", mi_ai_draft_decisions: "decisions on AI drafts", mi_ai_switch: "the AI switch", mi_suggestions: "suggestions", mi_suggestion_decisions: "decisions on suggestions", mi_readiness: "readiness checks", mi_models: "models", mi_validations: "validations", mi_findings: "findings", mi_changes: "changes", mi_checks: "performance checks", mi_incidents: "incidents", mi_incident_steps: "steps on incidents", mi_proofs: "proof files", mi_proof_withdrawals: "files taken back", mi_claims: "the detail behind each yes", mi_go_live: "approvals to go live", mi_imports: "imports", mi_policies: "the Board policy", mi_kind_checks: "answers on model or rule", mi_access_reviews: "sign-offs of who has access",
+  mi_ai_drafts: "AI drafts", mi_ai_draft_decisions: "decisions on AI drafts", mi_ai_switch: "the AI switch", mi_suggestions: "suggestions", mi_suggestion_decisions: "decisions on suggestions", mi_readiness: "readiness checks", mi_models: "models", mi_validations: "validations", mi_findings: "findings", mi_changes: "changes", mi_checks: "performance checks", mi_incidents: "incidents", mi_incident_steps: "steps on incidents", mi_proofs: "proof files", mi_proof_withdrawals: "files taken back", mi_claims: "the detail behind each yes", mi_go_live: "approvals to go live", mi_imports: "imports", mi_policies: "the Board policy", mi_settings: "settings", mi_kind_checks: "answers on model or rule", mi_access_reviews: "sign-offs of who has access",
 };
 
 function RecordCheck() {
@@ -144,6 +145,8 @@ function RecordCheck() {
             <><p className="mi-error">{r.problems.length === 200 ? "200 or more problems" : count(r.problems.length, "problem")} found. Tell your security team before anyone changes more.</p>
               <ul className="mi-hist">{r.problems.slice(0, 20).map((p, i) => <li key={i}>{WHAT[p.problem]}: {TABLE[p.line_table] || p.line_table}{p.seq ? `, line ${p.seq}` : ""}<div className="mi-soft">{p.line_id}</div></li>)}</ul></>
           )}
+          {r.signed.compared > 0 && <p className="mi-soft" style={{ marginTop: 8 }}>{`${count(r.signed.compared, "signature")} ${r.signed.compared === 1 ? "was" : "were"} compared with this history, too.`} They are made with a secret that is not in the database.</p>}
+          {r.signed.other > 0 && <p className="mi-error" style={{ marginTop: 8 }}>{`${count(r.signed.other, "line")} ${r.signed.other === 1 ? "is" : "are"} signed with another key, so ${r.signed.other === 1 ? "it was" : "they were"} not compared.`} That is right if Halvor moved to another computer without its secrets file. If it did not, somebody else wrote {r.signed.other === 1 ? "it" : "them"}. <span className="mi-print">{r.signed.other_keys.join(", ")}</span></p>}
           {r.seal && <><p className="mi-soft" style={{ margin: "12px 0 6px" }}>Today&rsquo;s seal: {r.seal.entries} lines. It is also printed on each Board report.</p><code className="mi-code">{r.seal.hash}</code></>}
         </div>
       )}
@@ -154,7 +157,7 @@ function RecordCheck() {
         )}
         {answer && <p className="mi-text" style={{ marginTop: 10 }} role="status">{answer}</p>}
       </div>
-      <p className="mi-soft" style={{ marginTop: 12 }}>Someone with full control of the database could rebuild every fingerprint. Keep the Board reports somewhere else, so an old seal can prove it.</p>
+      <p className="mi-soft" style={{ marginTop: 12 }}>The check covers the history, the models with everything about them, the proof files and the settings. It does not cover the notes in the RBI check. Somebody with the database alone cannot make the signatures. Somebody with the whole computer could. Keep the Board reports somewhere else, so an old seal can prove it.</p>
     </section>
   );
 }

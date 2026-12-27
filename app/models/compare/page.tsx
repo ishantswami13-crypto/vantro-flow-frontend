@@ -87,7 +87,7 @@ function SinceCard({ from }: { from: string }) {
   if (!d) return <p className="mi-soft" role="status">Loading…</p>;
   return (
     <section className="mi-card" aria-labelledby="mi-since-h">
-      <div className="mi-row"><h2 id="mi-since-h" className="mi-h2">Since the last meeting, {day(d.from)}</h2><button type="button" className="sp-go" disabled={busy || q.isPlaceholderData} onClick={save}>{busy ? "Making the PDF…" : "Two pages for the Board (PDF)"}</button></div>
+      <div className="mi-row"><h2 id="mi-since-h" className="mi-h2">{d.met ? `Since the last meeting, ${day(d.from)}` : `Since ${day(d.from)}`}</h2><button type="button" className="sp-go" disabled={busy || q.isPlaceholderData} onClick={save}>{busy ? "Making the PDF…" : "Two pages for the Board (PDF)"}</button></div>
       <ErrorLine>{err}</ErrorLine>
       {PARTS.map(([key, title, none]) => <Part key={`${key} ${from}`} title={title} none={key === "undone" && d.first && d.from < d.first ? "Not known. Your record starts after the first date." : none} rows={d[key as keyof Pick<Since, "wrong" | "looser" | "undone" | "decided">]} bad={key !== "decided"} />)}
     </section>

@@ -122,7 +122,12 @@ export type AccessPerson = { email: string; owner: boolean; level: Access; joine
 export type AccessReview = { id: string; people: (AccessPerson & { did: string; level_after: Access | null })[]; note: string | null; signed_by: string; account_email: string | null; created_at: string };
 /** `people` is null for everyone but an Admin. */
 export type AccessReviews = { today: string; last_on: string | null; next_on: string | null; overdue: boolean; people: (AccessPerson & { id: string })[] | null; reviews: AccessReview[]; did: string[]; me: string };
-export type Trust = { checked_at: string; seal: { entries: number; hash: string } | null; problems: { problem: "chain" | "missing" | "added" | "changed" | "record" | "file"; line_table: string; line_id: string; seq: number | null }[] };
+export type FileCheck = {
+  sha256: string; state: "same" | "changed" | "forged" | "unsigned"; key: string; ours: boolean | null; history: "same" | "rewritten" | null;
+  says: { lender: string; what: string; file: string | null; signed_at: string; key: string; made_up?: boolean } | null;
+  known: { id: string; proof: boolean; file: string | null; by: string | null; at: string; signature: boolean } | null;
+};
+export type Trust = { checked_at: string; signed: { key: string; count: number; compared: number; other: number; since: string | null; other_keys: string[] }; seal: { entries: number; hash: string } | null; problems: { problem: "chain" | "missing" | "added" | "changed" | "record" | "file" | "signature" | "rewritten"; line_table: string; line_id: string; seq: number | null }[] };
 export type ReadinessRow = { key: string; area: string; ask: string; answer: string; todo: string; paragraphs: string };
 export type ReadinessCheck = { id: string; company: string; answered_by: string; on: string; answers: Record<string, string>; result: { rows: ReadinessRow[]; first: ReadinessRow[]; counts: { yes: number; partly: number; no: number; unsure: number; total: number } } };
 export type Readiness = { company: string; who: { key: string; ask: string; options: string[] }[]; questions: { key: string; area: string; only?: string; ask: string }[]; answers: string[]; rbi: Lists["rbi"]; checks: ReadinessCheck[] };
@@ -204,7 +209,7 @@ export type Review = { what: string; due_on: string | null; days: number | null;
 export const todayIST = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
 export type SinceRow = { what: string; model: { name: string; model_ref: string } | null; text: string; on: string | null; who: string | null; n?: number };
-export type Since = { from: string; to: string; first: string | null; wrong: SinceRow[]; looser: SinceRow[]; decided: SinceRow[]; undone: SinceRow[]; totals: Compared["totals"] };
+export type Since = { from: string; to: string; met: boolean; first: string | null; wrong: SinceRow[]; looser: SinceRow[]; decided: SinceRow[]; undone: SinceRow[]; totals: Compared["totals"] };
 export type ValidationPlan = { who: string[]; days: string; parts: { title: string; steps: { text: string; test: { text: string; tab: string } | null }[] }[]; after: string[] };
 export type Compared = {
   today: string; from: string; to: string; first: string | null; same: number;
@@ -359,6 +364,10 @@ export const modelsApi = {
   twoPeople: (on: boolean) => send<Team>("PUT", "/team/two-people", { on }),
   needCode: (on: boolean) => send<Team>("PUT", "/team/two-step", { on }),
   trust: () => request<Trust>(`${API}/trust`),
+  signingKey: () => request<{ key: string }>(`${API}/trust/key`),
+  checkFile: (file: File) => upload<FileCheck>("/trust/file", file, {}),
+  downloadSignature: (id: string) => download(`${API}/trust/signatures/${id}`, "GET", "signature.json"),
+  downloadChecker: () => download(`${API}/trust/checker`, "GET", "halvor-file-check.html"),
   checkSeal: (entries: number, hash: string) => send<{ match: boolean; at: string | null }>("POST", "/trust/check", { entries, hash }),
   readiness: () => request<Readiness>(`${API}/readiness`),
   saveReadiness: (body: { company: string; answered_by: string; answers: Record<string, string> }) => send<ReadinessCheck>("POST", "/readiness", body),

@@ -414,6 +414,12 @@ form.mi-card > .mi-factor:first-child { border-top: 0; padding-top: 0; }
 .mi-say-set .mi-field > span { font-size: 12.5px; color: #55524D; }
 @media (max-width: 640px) { .mi-say-set { flex: 1 1 100%; } .mi-say-set .mi-field { flex: 1 1 140px; width: auto; } }
 
+/* Short facts beside their names. */
+.mi-facts { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 6px 16px; margin: 0; font-size: 14px; }
+.mi-facts dt { color: #6E6A63; }
+.mi-facts dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .mi-facts { grid-template-columns: 1fr; gap: 0; } .mi-facts dd { margin-bottom: 8px; } }
+
 /* How to validate this model: closed until somebody asks for it. */
 .mi-how > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .mi-how > summary::-webkit-details-marker { display: none; }
@@ -421,6 +427,7 @@ form.mi-card > .mi-factor:first-child { border-top: 0; padding-top: 0; }
 .mi-how[open] > summary::after { transform: rotate(-135deg); }
 .mi-plan { margin: 6px 0 0; padding-left: 18px; list-style: disc; font-size: 14px; line-height: 1.6; max-width: 74ch; }
 .mi-plan li { margin-top: 4px; }
+.mi-how .mi-h3 { margin: 18px 0 0; }
 .mi-plan li::marker { color: #B9B4A8; }
 
 /* The switch-off plan: one line per live model, with its steps below when asked for. */
