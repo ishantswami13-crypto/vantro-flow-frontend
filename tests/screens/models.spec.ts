@@ -98,7 +98,7 @@ test("a model: add it, score it and approve its risk tier", async ({ page: p }) 
   expect(paper.suggestedFilename()).toMatch(/^approval-paper-OP-02-.*\.pdf$/);
   await saves(p, "Download the model document", /^model-document-.*\.docx$/);
   await p.goto("/models");
-  await expect(p.getByText("Cash collection forecast")).toBeVisible();
+  await expect(p.locator(".mi-name", { hasText: "Cash collection forecast" })).toBeVisible();
   // The review it is due for, in the person's own calendar.
   await p.goto("/models/reviews");
   await p.getByRole("button", { name: /^All / }).click();
@@ -597,6 +597,7 @@ test("proof: the detail behind a yes, its file, and an approval before a model g
   await live.getByLabel(/^Your name/).fill("Ravi Menon");
   await live.getByLabel(/^Decided by/).fill("Model risk committee");
   await live.getByLabel(/^Number of the minute/).fill("14/2026");
+  await live.getByLabel(/^Date of their decision/).fill(new Date(Date.now() - 864e5).toISOString().slice(0, 10));
   await live.getByLabel(/^Why/).fill("Pilot with 200 loans");
   await expect(button(p, "Approve the exception")).toBeDisabled();
   await live.getByLabel(/exception ends on/).fill(ends);
@@ -604,7 +605,7 @@ test("proof: the detail behind a yes, its file, and an approval before a model g
   await live.getByLabel(/^Controls until then/).fill("An officer reads each refusal");
   await button(p, "Approve the exception").click();
   await expect(live).toContainText(`Ravi Menon approved it to go live with exception until ${says}`);
-  await expect(live).toContainText("Decided by Model risk committee, minute 14/2026.");
+  await expect(live).toContainText(/Decided by Model risk committee on .*, minute 14\/2026\./);
   await expect(live).toContainText("Controls until then: An officer reads each refusal.");
 
   // The approval was for this version. Another one needs a new look, on the page and in the list of work.
@@ -618,10 +619,12 @@ test("proof: the detail behind a yes, its file, and an approval before a model g
   await live.getByRole("button", { name: "Approve again" }).click();
   await live.getByLabel(/^Your name/).fill("Ravi Menon");
   await live.getByLabel(/^Why/).fill("Version 2.0 gives the same answers");
+  await live.getByLabel(/^The committee has not decided yet/).check();
   await live.getByLabel(/exception ends on/).fill(ends);
   await live.getByLabel(/^Controls until then/).fill("An officer reads each refusal");
   await button(p, "Approve the exception").click();
   await expect(live).not.toContainText("Changed since it was approved");
+  await expect(live).toContainText("Ravi Menon approved it before the committee decided.");
   await live.getByRole("link", { name: "Earlier approvals, 1" }).click();
   await expect(live).toContainText("Pilot with 200 loans");
   await button(p, "History").click();
@@ -932,20 +935,28 @@ test("deep tests: put in the approved points, find the scores that differ, and c
   await button(p, "Close").click();
 
   // From 1 April the live system gives nothing for a blank bureau score.
-  const live = ["loan_id,scored_on,bureau_score,home,score"];
+  const live = ["Live scores of the first eight months", "loan_id,scored_on,bureau_score,home,score"];
   for (let i = 0; i < 400; i++) {
     const month = 1 + Math.floor(i / 50), bureau = i % 4 === 0 ? "" : 640 + (i % 120), home = i % 3 ? "Owned" : "Rented";
-    live.push([`L${i}`, `2026-0${month}-15`, bureau, home, 300 + (bureau === "" ? (month < 4 ? 30 : 0) : bureau < 700 ? 20 : 80) + (home === "Owned" ? 20 : 0)].join(","));
+    live.push([`L${i}`, `2026-0${month}-15`, bureau === "" ? "-1" : bureau, home, 300 + (bureau === "" ? (month < 4 ? 30 : 0) : bureau < 700 ? 20 : 80) + (home === "Owned" ? 20 : 0)].join(","));
   }
   await button(p, "Run it: Score replay").click();
   await p.getByLabel(/^Live scores/).setInputFiles({ name: "live.csv", mimeType: "text/csv", buffer: Buffer.from(live.join("\n")) });
   await expect(p.getByLabel(/^Last date in the data/)).toHaveValue("2026-08-15");
+  await expect(p.getByText(/1 line above the headings left out/)).toBeVisible();
   await p.getByLabel(/^Name of this data/).fill("January to August 2026");
   await p.getByLabel(/^Your name/).fill("Example analyst");
+  // Whether -1 is a blank changes the result, so a person has to say it.
+  await expect(button(p, "Run the test")).toBeDisabled();
+  await p.getByLabel(/^-1 in bureau_score, 100 rows/).selectOption("It means blank");
+  await p.getByLabel(/^Input/).selectOption("home");
+  await p.getByLabel(/^Row of the points table/).selectOption("Owned");
   await button(p, "Run the test").click();
   const replay = p.getByRole("region", { name: "Result: Score replay" });
   await expect(replay.getByText("Something was found")).toBeVisible();
   await expect(replay.locator(".mi-says")).toContainText("When bureau_score is blank, the live score is 30 points too low since 15-04-2026");
+  await expect(replay.getByText(/^Answered before the run: -1 in "bureau_score" means blank/)).toBeVisible();
+  await expect(replay.getByText(/^The rule you asked about: home is Owned/)).toContainText("The rule does not fit");
   const list = p.waitForEvent("download");
   await button(p, "List the loans that differ").click();
   expect((await readFile(await (await list).path())).toString()).toContain("L152");

@@ -81,12 +81,12 @@ export function FindingSuggestions({ d, onSaved }: TabProps) {
   return (
     <section className="mi-card" aria-labelledby="mi-sugf-h">
       <h2 id="mi-sugf-h" className="mi-h2">{count(list.length, "suggested finding")}</h2>
-      <p className="mi-soft" style={{ marginTop: 6 }}>Halvor writes these when a test is not within its limits. This is a rule, not AI. One that you raise can be tied to the next validation, so it is in the report.</p>
+      <p className="mi-soft" style={{ marginTop: 6 }}>Halvor writes these when a test is not within its limits. This is a rule, not AI. One that you raise can be tied to the next validation, so it is in the report. A newer run of the same deep test replaces what the older one suggested.</p>
       <ul className="mi-hist">{list.map((s) => {
         const p = s.payload as { title: string; severity: string; detail: string; owner: string | null };
         return (
           <li key={s.id}>
-            <b style={{ fontWeight: 500 }}>{p.title}</b><div className="mi-soft">{p.severity}</div>
+            <b style={{ fontWeight: 500 }}>{p.title}</b><div className="mi-soft">{p.severity}{s.source.test ? `. From ${s.source.test.toLowerCase()}, ${s.source.label}, data up to ${day(s.source.data_to!)}` : ""}</div>
             <p className="mi-text" style={{ marginTop: 4, whiteSpace: "pre-line" }}>{p.detail}</p>
             {act?.id !== s.id ? <div className="mi-buttons" style={{ marginTop: 10 }}><button type="button" className="sp-go" onClick={() => setAct({ id: s.id, accept: true })}>Raise it</button><button type="button" className="sp-btn" onClick={() => setAct({ id: s.id, accept: false })}>Turn down</button></div>
               : <QuickForm key={String(act.accept)} submit={act.accept ? "Raise it" : "Turn it down"} onCancel={() => setAct(null)} start={{ severity: p.severity, owner: p.owner || "" }}

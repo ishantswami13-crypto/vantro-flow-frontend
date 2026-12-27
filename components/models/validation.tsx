@@ -9,6 +9,7 @@ import Link from "next/link";
 import { ProofFiles } from "@/components/models/proof";
 import { QuickForm, YesNo, type QuickField } from "@/components/models/forms";
 import { Labelled } from "@/components/models/ui";
+import { DEEP_WORD } from "@/lib/deepTests";
 import { checkWord, FAIR_WORD, OVERRIDE_WORD, SECOND_WORD, can, count, day, modelsApi, plusMonths, type Changed, type Detail, type Finding, type RunKind, type Validation } from "@/lib/modelInventory";
 
 export type TabProps = { d: Detail; onSaved: (r: Changed) => void };
@@ -64,6 +65,7 @@ function runsOn(d: Detail): { kind: RunKind; id: string; name: string; note: str
     ...l.challenges.map((c) => ({ kind: "challenge" as const, id: c.id, name: `Second score, ${c.other}, ${c.label}`, note: `${SECOND_WORD[c.state]}, ${upTo(c.data_to)}`, bad: c.state === "Over" })),
     ...l.fairness.map((f) => ({ kind: "fairness" as const, id: f.id, name: `Equal treatment, ${f.attribute}, ${f.label}`, note: `${FAIR_WORD[f.state]}, ${upTo(f.data_to)}`, bad: f.state === "Over" })),
     ...l.overrides.map((o) => ({ kind: "override" as const, id: o.id, name: `Decisions against the model, ${o.label}`, note: `${OVERRIDE_WORD[o.state]}, ${upTo(o.data_to)}`, bad: o.state === "Over" })),
+    ...d.deep_tests.map((t) => ({ kind: "deep" as const, id: t.id, name: `${t.title}, ${t.label}`, note: `${DEEP_WORD[t.state]}, ${upTo(t.data_to)}`, bad: t.state === "Over" })),
     ...d.tests.map((t) => ({ kind: "switch" as const, id: t.id, name: `Switch-off test on ${day(t.tested_on)}`, note: `${t.result}, by ${t.tested_by}`, bad: t.result === "Fail" })),
   ];
 }

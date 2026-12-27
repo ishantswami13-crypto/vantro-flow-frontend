@@ -16,11 +16,16 @@ export type TestResult = { headline: string; numbers: { label: string; value: st
 export type OneTest = { test: Omit<TestLine, "headline"> & { result: TestResult }; scorecard: PointsTable | null };
 export type DeepView = { kinds: KindInfo[]; scorecards: PointsTable[]; tests: TestLine[]; suggestions: Suggestion[] };
 export type Code = { code: string; rows: number; sure: boolean };
+export type UnitDoubt = { column: string; middle: number; from: number; to: number; factor: number | null };
 export type Look = {
   headings: string[]; rows?: number | number[]; count?: number; guess: Record<string, string | number | null>;
+  /** Lines above the headings that were left out. */
+  skipped?: number;
+  /** Number columns that sit far from the ranges of the points table. `factor` is what would bring them together. */
+  units?: string[] | UnitDoubt[];
   blanks?: { column: string; codes: Code[] }[] | Record<string, Code[]>; groups?: (string | { column: string; suggested: boolean; note: string | null })[];
   missing_columns?: string[]; dates?: { from: string; to: string } | null; inputs?: string[]; only_in_some?: string[];
-  unit?: string | null; units?: string[]; pd_written?: string | null; lgd_written?: string | null; average_exposure?: { unit: string; text: string }[]; ask?: string[]; confirm?: { key: string; text: string }[];
+  unit?: string | null; pd_written?: string | null; lgd_written?: string | null; average_exposure?: { unit: string; text: string }[]; ask?: string[]; confirm?: { key: string; text: string }[];
 };
 export type Line = { column: string; bins: { text: string; points: number }[] };
 export type OneScore = { score: number; base: number; lines: { column: string; value: string; bin: string; points: number }[]; cut_off: number | null; passes: boolean | null; outside: { text: string }[]; version: string };

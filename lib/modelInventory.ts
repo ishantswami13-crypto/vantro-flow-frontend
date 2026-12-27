@@ -49,7 +49,7 @@ export type KindSigned = Pick<KindCheck, "answers" | "chosen" | "reason" | "deci
 export type GoLiveStep = {
   step: "Asked" | "Approved" | "Refused" | "Ended"; to_status: string | null; ends_on: string | null; reason: string | null; done_by: string | null; still_open: string[] | null; account_email: string | null; created_at: string;
   /** What the model was that day, and the terms. Older lines have none. */
-  record: { version?: string | null; controls?: string | null; committee?: string | null; committee_on?: string | null; committee_minute?: string | null; needs_committee?: string | null } | null;
+  record: { version?: string | null; controls?: string | null; committee?: string | null; committee_on?: string | null; committee_minute?: string | null; needs_committee?: string | null; committee_later?: boolean } | null;
   /** The sign-in that approved it also scored it or asked for it. null: the record does not say. */
   same_person?: boolean | null; committee_missing?: boolean;
 };
@@ -97,11 +97,11 @@ export type ReportSection = {
   draft: { id: string; body: string; model_name: string; odd_numbers: string[]; asked_by: string; created_at: string } | null;
 };
 export type WrittenReport = { model: { id: string; name: string; model_ref: string }; validation: Validation; findings: Finding[]; check: Check | null; ai: AiState; sections: ReportSection[]; /** The test runs tied to it when it was recorded. */ runs: { kind: RunKind; id: string; title: string; state: string; bad: boolean; data_to: string | null; on: string | null; head: string[]; rows: string[][]; more: { title: string; head: string[]; rows: string[][] }[]; notes: string[] }[]; /** What a reader would expect in the report and does not find. */ lacks: string[]; /** Open findings that no validation holds. */ loose: Finding[] };
-export type RunKind = "check" | "fairness" | "challenge" | "override" | "switch";
+export type RunKind = "check" | "fairness" | "challenge" | "override" | "switch" | "deep";
 export type Access = "Viewer" | "Editor" | "Approver" | "Admin";
 export type Suggestion = { id: string; made_by: string; created_at: string } & (
   | { kind: "field"; payload: { field: FieldKey; value: string }; source: { file: string; quote: string } }
-  | { kind: "finding"; payload: { title: string; severity: string; detail: string; owner: string | null }; source: { check_id?: string; fairness_id?: string; challenge_id?: string; override_id?: string } });
+  | { kind: "finding"; payload: { title: string; severity: string; detail: string; owner: string | null }; source: { check_id?: string; fairness_id?: string; challenge_id?: string; override_id?: string; deep_test_id?: string; test?: string; label?: string; data_to?: string } });
 export type Demo = { on: false } | { on: true; name: string; tour: { title: string; href: string; at: string | null; say: string }[]; more: { title: string; href: string; at: string | null }[] };
 export type Reading = { found: number; dropped: number; read: number; of: number };
 export type Team = {
@@ -208,7 +208,7 @@ export type Compared = {
 };
 export type AsOf = { today: string; date: string; first: string | null; models: Model[] };
 export type Overview = { today: string; models: Model[]; summary: Summary; settings: Settings; /** False until somebody here saved them: they are only starting values. */ settings_saved: boolean; defaults: Settings; ai: AiState; access: Access; /** In somebody else's inventory, by a code. */ member: boolean; demo: boolean; gapTotals: GapTotals; lists: Lists };
-export type Detail = { model: Model & { life: Life }; settings: Settings; decisions: TierDecision[]; tests: SwitchTest[]; events: ModelEvent[]; switches: SwitchAction[]; gateway: Gateway; suggestions: Suggestion[]; two_people: boolean; ai: AiState; access: Access; lists: Lists; today: string; /** What would still be open if this model were live today. */ open_if_live: Record<string, string[]>; before_live: BeforeLive };
+export type Detail = { model: Model & { life: Life }; settings: Settings; decisions: TierDecision[]; tests: SwitchTest[]; deep_tests: { id: string; title: string; label: string; data_to: string; state: "Within" | "Watch" | "Over" | "Cannot tell"; run_by: string }[]; events: ModelEvent[]; switches: SwitchAction[]; gateway: Gateway; suggestions: Suggestion[]; two_people: boolean; ai: AiState; access: Access; lists: Lists; today: string; /** What would still be open if this model were live today. */ open_if_live: Record<string, string[]>; before_live: BeforeLive };
 /** A field a column can fill. The tier in the lender's own list is not a field of the record. */
 export type ImportField = Omit<Field, "key"> & { key: FieldKey | "claimed_tier" };
 type RowAt = { line: number; sheet?: string; model_ref: string | null; name: string | null };
@@ -234,7 +234,7 @@ export type BackupState = { at: string | null; ok: boolean; error: string | null
 /** Whether an entry already runs. Saying so approves nothing. */
 export type BulkWhat = "tier" | "ask" | "approve";
 /** What one model says to a decision for many. `seen` goes back with the decision, so nobody approves a record that changed meanwhile. */
-export type BulkRow = { id: string; name: string; model_ref: string; status: string; tier: string; score: number | null; calc_tier: string | null; committee: string | null; open: string[]; ok: boolean; why: string | null; seen: string[] | { score: number; tier: string } | null; seen_record?: string };
+export type BulkRow = { id: string; name: string; model_ref: string; status: string; tier: string; score: number | null; calc_tier: string | null; committee: string | null; open: string[]; ok: boolean; why: string | null; code?: string | null; /** What a request for this model asks for. */ asked?: { to: string; ends_on: string | null } | null; seen: string[] | { score: number; tier: string } | null; seen_record?: string };
 export type InUseRow = { id: string; answer: "yes" | "no" | "gone"; since?: string; validated?: string; owner?: string };
 export type ReplyPreview = { changes: { key: string; paragraph: string; ask: string; set: { owner?: string; due_on?: string; response?: string } }[]; notes: string[]; fingerprint: string };
 
@@ -369,8 +369,8 @@ export const modelsApi = {
   /** One owner and one date for every open requirement that has none. */
   assignGaps: (body: { owner: string; due_on: string }) => send<{ changed: number }>("POST", "/gaps/assign", body),
   sayInUse: (body: { done_by: string; rows: InUseRow[] }) => send<{ live: number; waits: number; other: number }>("POST", "/in-use", body),
-  bulkFields: (body: { ids: string[]; set: Record<string, string>; replace: boolean }) => send<{ changed: number; kept: number }>("POST", "/bulk/fields", body),
-  bulkLook: (body: { what: BulkWhat; to: string; ids: string[] }) => send<{ rows: BulkRow[] }>("POST", "/bulk/look", body),
+  bulkFields: (body: { ids: string[]; set: Record<string, string>; replace: boolean }) => send<{ changed: number; kept: number; own: number; waiting: number }>("POST", "/bulk/fields", body),
+  bulkLook: (body: { what: BulkWhat; to: string; ids: string[]; ends_on?: string; as_asked?: boolean; not_as_asked?: boolean }) => send<{ rows: BulkRow[] }>("POST", "/bulk/look", body),
   bulkDecide: (body: Body) => send<{ done: number }>("POST", "/bulk/decide", body),
   saveSettings: (s: Settings) => send<{ settings: Settings }>("PUT", "/settings", s),
   async importFile(file: File, o: { fingerprint?: string; columns?: ColumnChoice | "ask"; rows?: string[] } = {}): Promise<ImportPreview | MatchAsk> {

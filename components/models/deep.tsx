@@ -10,7 +10,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ErrorLine, Labelled, LoadProblem } from "@/components/models/ui";
 import { FindingSuggestions } from "@/components/models/suggestions";
 import type { TabProps } from "@/components/models/validation";
-import { DEEP_WORD, deepApi, type CaseColumn, type Code, type DeepState, type DeepView, type Kind, type KindInfo, type Line, type Look, type OneScore, type OneTest, type PointsTable } from "@/lib/deepTests";
+import { DEEP_WORD, deepApi, type CaseColumn, type Code, type UnitDoubt, type DeepState, type DeepView, type Kind, type KindInfo, type Line, type Look, type OneScore, type OneTest, type PointsTable } from "@/lib/deepTests";
 import { can, count, day } from "@/lib/modelInventory";
 import { keepName, lastName } from "@/lib/myName";
 
@@ -99,7 +99,7 @@ function RunForm({ d, kind, table, onCancel, onDone }: { d: TabProps["d"]; kind:
   const k = kind.kind, id = d.model.id, seq = useRef(0), at = useArrive();
   const [files, setFiles] = useState<File[]>([]), [look, setLook] = useState<Look | null>(null);
   const [v, setV] = useState<Record<string, string>>({ run_by: lastName() });
-  const [groups, setGroups] = useState<string[]>([]), [blank, setBlank] = useState<Record<string, string[]>>({}), [yes, setYes] = useState<Record<string, boolean>>({});
+  const [groups, setGroups] = useState<string[]>([]), [mean, setMean] = useState<Record<string, "yes" | "no">>({}), [unit, setUnit] = useState<Record<string, string>>({}), [yes, setYes] = useState<Record<string, boolean>>({});
   const [altered, setAltered] = useState<"ask" | "drop" | null>(null);
   const [busy, setBusy] = useState(false), [err, setErr] = useState<string | null>(null);
   const put = (key: string, x: string) => setV((o) => ({ ...o, [key]: x }));
@@ -107,7 +107,7 @@ function RunForm({ d, kind, table, onCancel, onDone }: { d: TabProps["d"]; kind:
 
   const pick = async (list: File[]) => {
     const n = ++seq.current;
-    setFiles(list); setLook(null); setErr(null); setAltered(null);
+    setFiles(list); setLook(null); setMean({}); setUnit({}); setErr(null); setAltered(null);
     if (!list.length || (k === "retest" && list.length < 2)) { if (list.length) setErr("Choose at least two files: the same cases, sent at different times."); return; }
     try {
       const l = await deepApi.look(id, k, list, {});
@@ -115,21 +115,27 @@ function RunForm({ d, kind, table, onCancel, onDone }: { d: TabProps["d"]; kind:
       setLook(l);
       setV((o) => ({ ...o, ...Object.fromEntries(Object.entries(l.guess).map(([a, b]) => [a, b === null ? "" : String(b)])), ...(l.dates && { data_to: l.dates.to }), ...(l.unit && { unit: l.unit }), ...(l.pd_written && { pd_written: l.pd_written }), ...(l.lgd_written && { lgd_written: l.lgd_written }), ...(table && k === "weak-spots" && { higher: table.card.higher_is_safer ? "Yes" : "No" }) }));
       setGroups((l.groups || []).filter((g) => typeof g === "string" || g.suggested).map((g) => (typeof g === "string" ? g : g.column)).slice(0, 12));
-      setBlank(Object.fromEntries(codesOf(l).map((b) => [b.column, b.codes.filter((c) => c.sure).map((c) => c.code)])));
     } catch (x) { if (n === seq.current) setErr((x as Error).message); }
   };
 
   const columns = COLUMNS[k], codes = look ? codesOf(look).filter((b) => k !== "weak-spots" || groups.includes(b.column) || columns.some((c) => v[c.key] === b.column)) : [];
+  const open = codes.flatMap((b) => b.codes.filter((c) => !c.sure).map((c) => ({ ...c, column: b.column, key: `${b.column} ${c.code}` }))), doubts = k === "replay" ? ((look?.units || []) as UnitDoubt[]) : [];
+  // The codes that stand for no value, by column: the plain ones such as "NA", and each number that a person said yes to.
+  const { blanks, notBlank } = useMemo(() => {
+    const blanks: Record<string, string[]> = {}, notBlank: Record<string, string[]> = {};
+    for (const b of look ? codesOf(look) : []) for (const c of b.codes) { const a = c.sure ? "yes" : mean[`${b.column} ${c.code}`]; if (a) ((a === "yes" ? blanks : notBlank)[b.column] ||= []).push(c.code); }
+    return { blanks, notBlank };
+  }, [look, mean]);
   // Cases sent again have no data period of their own, only the day they were last sent.
   const sent = files.map((_, i) => v[`on${i}`]).filter(Boolean).sort().at(-1), dataTo = v.data_to || (k === "retest" ? sent : "") || "";
   const options = useMemo(() => {
     const cols = Object.fromEntries(COLUMNS[k].map((c) => [c.key, v[c.key]]));
-    if (k === "replay") return plain({ ...cols, groups, blanks: blank });
-    if (k === "weak-spots") return plain({ ...cols, groups, blanks: blank, higher_is_safer: v.higher ? v.higher === "Yes" : null, outcome_months: v.outcome_months, as_of: v.as_of || v.data_to });
-    if (k === "retest") return plain({ ...cols, blanks: blank, cutoff: v.cutoff, drop_altered: altered === "drop" || null, runs: files.map((f, i) => ({ label: v[`label${i}`] || f.name.replace(/\.[^.]+$/, "").slice(0, 80), on: v[`on${i}`] || null })) });
+    if (k === "replay") return plain({ ...cols, groups, blanks, not_blank: notBlank, units: Object.fromEntries(Object.entries(unit).map(([a, b]) => [a, b === "same" ? b : Number(b)])), rule: v.rule_at ? { column: table!.card.characteristics[Number(v.rule_at)].column, row: v.rule_row, value: v.rule_value, since: v.rule_since } : null });
+    if (k === "weak-spots") return plain({ ...cols, groups, blanks, higher_is_safer: v.higher ? v.higher === "Yes" : null, outcome_months: v.outcome_months, as_of: v.as_of || v.data_to });
+    if (k === "retest") return plain({ ...cols, blanks, cutoff: v.cutoff, move: v.move, drop_altered: altered === "drop" || null, runs: files.map((f, i) => ({ label: v[`label${i}`] || f.name.replace(/\.[^.]+$/, "").slice(0, 80), on: v[`on${i}`] || null })) });
     return plain({ ...cols, unit: v.unit, window_months: v.window_months, pd_months: v.pd_months, pd_written: v.pd_written, lgd_written: v.lgd_written, exposure_on: v.exposure_on, defaults_from: v.defaults_from, defaults_to: v.defaults_to, confirmed: yes });
-  }, [k, v, groups, blank, yes, files, altered]);
-  const ready = !!look && !look.missing_columns?.length && columns.every((c) => !c.need || v[c.key]) && !!v.label?.trim() && !!dataTo && !!v.run_by?.trim()
+  }, [k, v, groups, blanks, notBlank, unit, yes, files, altered, table]);
+  const ready = !!look && !look.missing_columns?.length && columns.every((c) => !c.need || v[c.key]) && !!v.label?.trim() && !!dataTo && !!v.run_by?.trim() && open.every((c) => mean[c.key]) && doubts.every((u) => unit[u.column]) && (!v.rule_at || !!v.rule_row)
     && (k !== "weak-spots" || (!!v.higher && !!v.outcome_months)) && (k !== "provisions" || (!!v.unit && !!v.window_months && !!v.pd_months && (!needsRate("pd") || !!v.pd_written) && (!needsRate("lgd") || !!v.lgd_written)));
   function needsRate(x: "pd" | "lgd") { return !!look && !look[`${x}_written`]; }
 
@@ -164,14 +170,14 @@ function RunForm({ d, kind, table, onCancel, onDone }: { d: TabProps["d"]; kind:
           {files.length > 0 && !look && !err && <p className="mi-soft" role="status">Reading the headings…</p>}
           {look && (
             <>
-              <p className="mi-soft" role="status" style={{ marginTop: 12 }}>{k === "retest" ? `${files.length} files, ${(look.rows as number[]).map((n) => n.toLocaleString("en-IN")).join(" and ")} cases.` : `${Number(look.rows ?? look.count).toLocaleString("en-IN")} ${k === "provisions" ? "grades" : "rows"}.`} Check that each column is the right one.</p>
+              <p className="mi-soft" role="status" style={{ marginTop: 12 }}>{k === "retest" ? `${files.length} files, ${(look.rows as number[]).map((n) => n.toLocaleString("en-IN")).join(" and ")} cases.` : `${Number(look.rows ?? look.count).toLocaleString("en-IN")} ${k === "provisions" ? "grades" : "rows"}.`} Check that each column is the right one.{look.skipped ? ` ${count(look.skipped, "line")} above the headings left out.` : ""}</p>
               {!!look.missing_columns?.length && <p className="mi-text mi-bad" style={{ marginTop: 8 }}>The points table needs {look.missing_columns.map((c) => `"${c}"`).join(", ")}, which the file does not have. Add {look.missing_columns.length === 1 ? "it" : "them"} and choose the file again.</p>}
               <div className="mi-form" style={{ marginTop: 14 }}>
                 {columns.map((c) => choose(c.key, c.label, look.headings, c))}
                 {k === "weak-spots" && <>{choose("higher", "Does a higher score mean a safer customer?", ["Yes", "No"], { need: true })}{type("outcome_months", "Months until the outcome is known", { need: true, type: "number", hint: "Loans younger than this are left out." })}</>}
-                {k === "retest" && <>{files.map((f, i) => <div key={i} style={{ display: "contents" }}>{type(`label${i}`, `Name of file ${i + 1}`, { hint: f.name })}{type(`on${i}`, `File ${i + 1} was sent on`, { type: "date", max: d.today })}</div>)}{type("cutoff", "Cut-off, if there is one", { hint: "Halvor then counts the cases that changed sides." })}</>}
+                {k === "retest" && <>{files.map((f, i) => <div key={i} style={{ display: "contents" }}>{type(`label${i}`, `Name of file ${i + 1}`, { hint: f.name })}{type(`on${i}`, `File ${i + 1} was sent on`, { type: "date", max: d.today })}</div>)}{type("cutoff", "Cut-off, if there is one", { hint: "Halvor then counts the cases that changed sides." })}{type("move", "Largest move that counts as the same", { hint: "For example 1, when the model rounds. Leave it empty and Halvor takes it from the files." })}</>}
                 {k === "provisions" && <>
-                  {choose("unit", "The exposure is in", look.units!, { need: true, hint: look.average_exposure?.map((a) => `${a.unit}: ${a.text}`).join(". ") })}
+                  {choose("unit", "The exposure is in", look.units as string[], { need: true, hint: look.average_exposure?.map((a) => `${a.unit}: ${a.text}`).join(". ") })}
                   {needsRate("pd") && choose("pd_written", "The PD is written as", [["fraction", "A share (0.05 is 5%)"], ["percent", "A percentage (5 is 5%)"]], { need: true })}{needsRate("lgd") && choose("lgd_written", "The LGD is written as", [["fraction", "A share (0.65 is 65%)"], ["percent", "A percentage (65 is 65%)"]], { need: true })}
                   {type("window_months", "Months over which the defaults were counted", { need: true, type: "number" })}{type("pd_months", "Months that the PD covers", { need: true, type: "number" })}
                   {type("exposure_on", "Date of the exposure", { type: "date", max: d.today })}{type("defaults_from", "First day of the defaults", { type: "date", max: d.today })}{type("defaults_to", "Last day of the defaults", { type: "date", max: d.today })}
@@ -181,9 +187,21 @@ function RunForm({ d, kind, table, onCancel, onDone }: { d: TabProps["d"]; kind:
                 <div className="mi-group" role="group" aria-label="Columns to look for groups in"><h3 className="mi-h3">Look for groups in</h3>
                   <div className="mi-ticks" style={{ marginTop: 8 }}>{look.groups.map((g) => { const c = typeof g === "string" ? g : g.column, note = typeof g === "string" ? null : g.note; return <label key={c}><input type="checkbox" checked={groups.includes(c)} onChange={(e) => setGroups(e.target.checked ? [...groups, c] : groups.filter((x) => x !== c))} /><span>{c}{note && <span className="mi-soft"> {note}</span>}</span></label>; })}</div></div>
               )}
-              {codes.length > 0 && (
-                <div className="mi-group" role="group" aria-label="Values that mean blank"><h3 className="mi-h3">Do these mean blank?</h3><p className="mi-soft" style={{ margin: "4px 0 8px" }}>They stand apart from the other values. Tick the ones that mean no value.</p>
-                  <div className="mi-ticks">{codes.flatMap((b) => b.codes.map((c) => <label key={`${b.column} ${c.code}`}><input type="checkbox" checked={!!blank[b.column]?.includes(c.code)} onChange={(e) => setBlank({ ...blank, [b.column]: e.target.checked ? [...(blank[b.column] || []), c.code] : (blank[b.column] || []).filter((x) => x !== c.code) })} /><span>{c.code} in {b.column}, {count(c.rows, "row")}</span></label>))}</div></div>
+              {open.length > 0 && (
+                <div className="mi-group" role="group" aria-label="Values that may mean blank"><h3 className="mi-h3">Do these mean blank?</h3><p className="mi-soft" style={{ margin: "4px 0 8px" }}>They stand far apart from the other values, and the result depends on it. Your answers are printed with the result.</p>
+                  <div className="mi-form">{open.map((c) => <Labelled key={c.key} label={`${c.code} in ${c.column}, ${count(c.rows, "row")}`} required>{(i) => <select id={i} value={mean[c.key] || ""} onChange={(e) => setMean({ ...mean, [c.key]: e.target.value as "yes" | "no" })}><option value="">Choose</option><option value="yes">It means blank</option><option value="no">It is a real value</option></select>}</Labelled>)}</div></div>
+              )}
+              {doubts.length > 0 && (
+                <div className="mi-group" role="group" aria-label="Another unit"><h3 className="mi-h3">Is this another unit?</h3><p className="mi-soft" style={{ margin: "4px 0 8px" }}>These values lie far outside the ranges of the points table.</p>
+                  <div className="mi-form">{doubts.map((u) => <Labelled key={u.column} label={`${u.column}: around ${u.middle} in the file, ${u.from} to ${u.to} in the table`} required>{(i) => <select id={i} value={unit[u.column] || ""} onChange={(e) => setUnit({ ...unit, [u.column]: e.target.value })}><option value="">Choose</option>{u.factor && <option value={u.factor}>{u.factor < 1 ? `Divide the file by ${Math.round(1 / u.factor).toLocaleString("en-IN")}` : `Multiply the file by ${u.factor.toLocaleString("en-IN")}`}</option>}<option value="same">It is the same unit, the values are right</option></select>}</Labelled>)}</div></div>
+              )}
+              {k === "replay" && table && (
+                <div className="mi-group" role="group" aria-label="Check one rule"><h3 className="mi-h3">Check one rule of your own</h3><p className="mi-soft" style={{ margin: "4px 0 8px" }}>If you already suspect something, say what. Halvor answers for exactly those loans, next to what it finds by itself.</p>
+                  <div className="mi-form">
+                    <Labelled label="Input">{(i) => <select id={i} value={v.rule_at || ""} onChange={(e) => setV((o) => ({ ...o, rule_at: e.target.value, rule_row: "", rule_value: "" }))}><option value="">No rule to check</option>{table.card.characteristics.map((c, n) => <option key={c.column} value={n}>{c.column}</option>)}</select>}</Labelled>
+                    {v.rule_at && <><Labelled label="Row of the points table" required>{(i) => <select id={i} value={v.rule_row || ""} onChange={(e) => put("rule_row", e.target.value)}><option value="">Choose</option>{table.card.characteristics[Number(v.rule_at)].bins.map((b, n) => <option key={n} value={n}>{binText(b)}</option>)}</select>}</Labelled>
+                      {type("rule_value", "Only this value", { hint: "For example Rented, when the row holds more than one." })}{type("rule_since", "Since", { type: "date", max: d.today, hint: "Leave it empty for the whole file." })}</>}
+                  </div></div>
               )}
               {k === "provisions" && <div className="mi-group" role="group" aria-label="Please confirm"><h3 className="mi-h3">Please confirm</h3><p className="mi-soft" style={{ margin: "4px 0 8px" }}>Without all four, the test gives counts but no amount in rupees.</p><div className="mi-ticks">{look.confirm!.map((c) => <label key={c.key}><input type="checkbox" checked={!!yes[c.key]} onChange={(e) => setYes({ ...yes, [c.key]: e.target.checked })} /><span>{c.text}</span></label>)}</div></div>}
               <div className="mi-form" style={{ marginTop: 18 }}>

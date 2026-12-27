@@ -149,7 +149,7 @@ function Approval({ a }: { a: GoLiveStep }) {
       {r?.controls && <p className="mi-soft" style={{ marginTop: 3 }}>Controls until then: {stop(r.controls)}.</p>}
       {!!a.still_open?.length && <p className="mi-soft" style={{ marginTop: 3 }}>Still open that day: {a.still_open.join("; ")}.</p>}
       {a.same_person && <p className="mi-soft mi-bad" style={{ marginTop: 3 }}>The sign-in that approved it also scored it or asked for it. An inspector will ask about that.</p>}
-      {a.committee_missing && <p className="mi-soft mi-bad" style={{ marginTop: 3 }}>{r?.needs_committee} Your rules send that to a committee, and no committee and date are written down.</p>}
+      {a.committee_missing && <p className="mi-soft mi-bad" style={{ marginTop: 3 }}>{r?.needs_committee} Your rules send that to a committee{r?.committee_later ? `. ${a.done_by} approved it before the committee decided.` : ", and no committee and date are written down."}</p>}
     </>
   );
 }
@@ -207,17 +207,17 @@ function LiveForm({ d, step, onSaved, onCancel, onStale }: Props & { step: "ask"
   const [to, setTo] = useState(ask?.to_status || (d.model.status === EXCEPTION || (approve && before.Live.length) ? EXCEPTION : "Live"));
   const except = to === EXCEPTION, open = d.open_if_live[to] || [], needs = before.committee[to];
   const tomorrow = new Date(Date.parse(`${todayIST()}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
-  const [ends, setEnds] = useState(ask?.ends_on || ""), [controls, setControls] = useState(ask?.record?.controls || ""), [less, setLess] = useState(false);
+  const [ends, setEnds] = useState(ask?.ends_on || ""), [controls, setControls] = useState(ask?.record?.controls || ""), [less, setLess] = useState(false), [later, setLater] = useState(false);
   // Halvor holds the approver to what was asked: never more, and less only when they say so.
   const other = approve && !!ask && (to !== ask.to_status || (except && ends !== (ask.ends_on || "")));
   const blocked = approve && !except && before.Live.length > 0;
   const fields: QuickField[] = [
     { key: "done_by", label: "Your name", required: true },
-    ...(approve ? [{ key: "committee", label: "Decided by", hint: needs ? `${needs} Your rules send that to a committee, so name it with the date and the minute.` : "The committee, when it was not you alone." } as QuickField, { key: "committee_on", label: "Date of their decision", type: "date", max: d.today } as QuickField, { key: "committee_minute", label: "Number of the minute", length: 100 } as QuickField] : []),
+    ...(approve ? [{ key: "committee", label: "Decided by", hint: needs ? `${needs} Your rules send that to a committee, so name it with the date and the minute, or tick below that it has not decided yet.` : "The committee, when it was not you alone." } as QuickField, { key: "committee_on", label: "Date of their decision", type: "date", max: d.today } as QuickField, { key: "committee_minute", label: "Number of the minute", length: 100 } as QuickField] : []),
     { key: "reason", label: "Why", type: "long", required: true, wide: true, hint: approve ? "Printed in the evidence report with the sign-in that recorded it." : undefined },
   ];
   const send = async (b: Record<string, string>) => {
-    try { onSaved(await modelsApi.goLive(d.model.id, { ...b, step, to, ...(except && { ends_on: ends, controls }), ...(approve && { seen: open, seen_record: before.seen, not_as_asked: less }) })); } catch (x) {
+    try { onSaved(await modelsApi.goLive(d.model.id, { ...b, step, to, ...(except && { ends_on: ends, controls }), ...(approve && { seen: open, seen_record: before.seen, not_as_asked: less, ...(later && { committee_later: true }) }) })); } catch (x) {
       if ((x as { code?: string }).code === "STATE_CHANGED") onStale();
       throw x;
     }
@@ -230,6 +230,7 @@ function LiveForm({ d, step, onSaved, onCancel, onStale }: Props & { step: "ask"
         {except && <Labelled label="Controls until then" required={approve} wide hint="What keeps customers safe while the points below are open, such as a person checking each refusal.">{(id) => <textarea id={id} rows={2} maxLength={4000} value={controls} onChange={(e) => setControls(e.target.value)} />}</Labelled>}
       </div>
       {other && <div className="mi-ticks" style={{ marginTop: 12 }}><label><input type="checkbox" checked={less} onChange={(e) => setLess(e.target.checked)} /><span>{ask!.done_by} asked for {ask!.to_status!.toLowerCase()}{until(ask!)}. I am giving less than that. For more, refuse this request and have the other one asked for.</span></label></div>}
+      {approve && needs && <div className="mi-ticks" style={{ marginTop: 12 }}><label><input type="checkbox" checked={later} onChange={(e) => setLater(e.target.checked)} /><span>The committee has not decided yet. I approve it before that, in my own name. The Board report says so until the decision is written down.</span></label></div>}
       <div className="mi-behind">
         {open.length ? <><p className="mi-text"><b style={{ fontWeight: 500 }}>Still open if it is live today</b></p><ul style={{ marginTop: 6 }}>{open.map((x) => <li key={x} className="mi-text" style={{ padding: "3px 0", border: 0 }}>{x}</li>)}</ul><p className="mi-soft" style={{ marginTop: 6 }}>{approve ? "This list is kept with your approval." : "The person who decides sees this list too."}</p></> : <p className="mi-text">Nothing would be open on its record.</p>}
       </div>
