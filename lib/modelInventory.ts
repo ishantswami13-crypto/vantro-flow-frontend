@@ -232,10 +232,13 @@ export type SavedImport = { id: string; file_name: string; sha256: string; count
 /** The daily backup of an offline Halvor. `good`: the last one that was put back and counted. */
 export type BackupState = { at: string | null; ok: boolean; error: string | null; good: { at: string; file: string; bytes: number; tables: number; rows: number } | null; kept: number; running: boolean };
 /** Whether an entry already runs. Saying so approves nothing. */
+export type BulkWhat = "tier" | "ask" | "approve";
+/** What one model says to a decision for many. `seen` goes back with the decision, so nobody approves a record that changed meanwhile. */
+export type BulkRow = { id: string; name: string; model_ref: string; status: string; tier: string; score: number | null; calc_tier: string | null; committee: string | null; open: string[]; ok: boolean; why: string | null; seen: string[] | { score: number; tier: string } | null; seen_record?: string };
 export type InUseRow = { id: string; answer: "yes" | "no" | "gone"; since?: string; validated?: string; owner?: string };
 export type ReplyPreview = { changes: { key: string; paragraph: string; ask: string; set: { owner?: string; due_on?: string; response?: string } }[]; notes: string[]; fingerprint: string };
 
-const API = "/api/model-inventory";
+export const API = "/api/model-inventory";
 const send = async <T,>(method: string, path: string, body: unknown) => {
   const kept = saving(), r = await request<T>(`${API}${path}`, { method, body: JSON.stringify(body) });
   kept();
@@ -366,6 +369,9 @@ export const modelsApi = {
   /** One owner and one date for every open requirement that has none. */
   assignGaps: (body: { owner: string; due_on: string }) => send<{ changed: number }>("POST", "/gaps/assign", body),
   sayInUse: (body: { done_by: string; rows: InUseRow[] }) => send<{ live: number; waits: number; other: number }>("POST", "/in-use", body),
+  bulkFields: (body: { ids: string[]; set: Record<string, string>; replace: boolean }) => send<{ changed: number; kept: number }>("POST", "/bulk/fields", body),
+  bulkLook: (body: { what: BulkWhat; to: string; ids: string[] }) => send<{ rows: BulkRow[] }>("POST", "/bulk/look", body),
+  bulkDecide: (body: Body) => send<{ done: number }>("POST", "/bulk/decide", body),
   saveSettings: (s: Settings) => send<{ settings: Settings }>("PUT", "/settings", s),
   async importFile(file: File, o: { fingerprint?: string; columns?: ColumnChoice | "ask"; rows?: string[] } = {}): Promise<ImportPreview | MatchAsk> {
     const form = new FormData();
@@ -405,13 +411,13 @@ async function upload<T>(path: string, file: File, fields: Record<string, string
   return readJson<T>(await authenticatedFetch(`${API}${path}`, { method: "POST", body: form }), 20);
 }
 
-async function readJson<T>(res: Response, limitMb = 5): Promise<T> {
+export async function readJson<T>(res: Response, limitMb = 5): Promise<T> {
   const data = await res.json().catch(() => null);
   if (!res.ok) throw Object.assign(new Error(data?.error || (res.status === 413 ? `The file is too large. The limit is ${limitMb} MB.` : `Request failed (HTTP ${res.status}).`)), { code: data?.code as string | undefined });
   return data as T;
 }
 
-async function download(path: string, method: string, fallback: string, body?: Body) {
+export async function download(path: string, method: string, fallback: string, body?: Body) {
   const res = await authenticatedFetch(path, { method, ...(body && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }) });
   if (!res.ok) await readJson(res);
   const name = res.headers.get("content-disposition")?.match(/filename="([^"]+)"/)?.[1] || fallback;

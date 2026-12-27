@@ -5,6 +5,7 @@
 
 import { useState } from "react";
 import { checkWord, FAIR_WORD, OVERRIDE_WORD, SECOND_WORD, count, day, stamp, type CheckState, type ClaimKey, type Detail, type Factor } from "@/lib/modelInventory";
+import { DEEP_WORD, type DeepState } from "@/lib/deepTests";
 
 const FINDING_LABEL: Record<string, string> = { title: "Finding", severity: "Severity", detail: "Details", owner: "Owner", due_on: "Due" };
 const CLAIM_WORD: Record<ClaimKey, string> = { contract: "the clauses of the vendor contract", notice: "what customers are told", fallback: "what takes over when it is off", agent: "what this agent may do", reasons: "the reasons for a refusal" };
@@ -15,10 +16,10 @@ type Line = { at: string; who: string | null; text: string; extra?: string; chan
 type EventDetail = {
   changes?: Record<string, [unknown, unknown]>; now?: { score?: number; tier?: string; url?: string; fallback_url?: string | null } | null; was?: { score?: number; tier?: string; url?: string } | null;
   did?: string; points?: [string, number | null, number][]; by?: string; result?: string; tested_on?: string; file?: string; new_key?: boolean;
-  on?: string; to?: string; finished_on?: string; outcome?: string; findings?: number; runs?: unknown[]; title?: string; severity?: string; source?: string; why?: string; fields?: Record<string, [unknown, unknown]>; softer?: boolean; gini?: number | null;
+  on?: string; to?: string; finished_on?: string; outcome?: string; findings?: number; runs?: unknown[]; title?: string; severity?: string; source?: string; why?: string; fields?: Record<string, [unknown, unknown]>; softer?: boolean; reworded?: boolean; gini?: number | null;
   controls?: string | null; committee?: string | null; committee_on?: string | null; same_person?: string[];
   from?: string; handed?: { kind: string; title: string; to: string }[];
-  gap_key?: string; claim?: string; suggested?: string; chosen?: string; ends_on?: string | null; open?: string[];
+  together?: number; version?: string; approved_by?: string; test?: string; gap_key?: string; claim?: string; suggested?: string; chosen?: string; ends_on?: string | null; open?: string[];
   step?: string; size?: string; what?: string; label?: string; state?: string; attribute?: string; other?: string; accepted?: boolean; made_by?: string; found?: number; section?: string; model?: string; from_draft?: boolean; as?: string;
 };
 
@@ -51,12 +52,16 @@ function lines(d: Detail): Line[] {
       case "validated": return { ...at, text: `${x.by} finished a validation on ${day(x.on)}: ${x.outcome}${x.findings ? `, with ${count(x.findings, "finding")}` : ""}${x.runs?.length ? `${x.findings ? " and" : ", with"} ${count(x.runs.length, "test run")}` : ""}.`, changes: changes(x.changes) };
       case "reported": return { ...at, text: `The validation of ${day(x.finished_on)} was reported to ${x.to} on ${day(x.on)}.` };
       case "finding": return { ...at, text: `${x.by} raised a finding, ${x.severity}: ${x.title}`, extra: `From: ${x.source}` };
-      case "finding_edited": return { ...at, text: x.softer ? `${x.by} made a finding less serious, or gave it more time: ${x.title}` : `Finding edited: ${x.title}`, extra: x.why ? `Why: ${x.why}` : undefined, changes: Object.entries(x.fields || {}).map(([k, [a, z]]) => ({ label: FINDING_LABEL[k] || k, from: k === "due_on" ? day(a as string) || "not set" : show("", a), to: k === "due_on" ? day(z as string) || "not set" : show("", z) })) };
+      case "finding_edited": return { ...at, text: x.softer ? `${x.by} made a finding less serious, or gave it more time: ${x.title}` : x.reworded ? `${x.by} changed the words of a High finding: ${x.title}` : `Finding edited: ${x.title}`, extra: x.why ? `Why: ${x.why}` : undefined, changes: Object.entries(x.fields || {}).map(([k, [a, z]]) => ({ label: FINDING_LABEL[k] || k, from: k === "due_on" ? day(a as string) || "not set" : show("", a), to: k === "due_on" ? day(z as string) || "not set" : show("", z) })) };
       case "finding_status": return { ...at, text: `${x.by} ${String(x.now) === "Open" ? "opened a finding again" : String(x.now) === "Fixed" ? "closed a finding as fixed" : "accepted the risk of a finding"}: ${x.title}`, extra: `Why: ${x.why}` };
       case "change": return { ...at, text: `${x.by} ${CHANGE_STEP[x.step!] || x.step} a ${x.size === "Big" ? "big" : "small"} change: ${x.what}`, extra: x.why ? `Why: ${x.why}` : undefined, changes: changes(x.changes) };
       case "check": return { ...at, text: `${x.by} ran a performance check, "${x.label}": ${checkWord(x.state as CheckState, x.gini === undefined ? 0 : x.gini).toLowerCase()}.` };
       case "fairness": return { ...at, text: `${x.by} compared approvals by ${x.attribute?.toLowerCase()}, "${x.label}": ${FAIR_WORD[x.state as CheckState].toLowerCase()}.` };
       case "challenge": return { ...at, text: `${x.by} compared it with a second score, ${x.other}, "${x.label}": ${SECOND_WORD[x.state as CheckState].toLowerCase()}.` };
+      case "scorecard": return { ...at, text: `Version ${x.version} of the approved points table was put in. Approved by ${x.approved_by}.` };
+      case "deep_test": return { ...at, text: `${x.by} ran a deep test, "${x.test}", on ${x.label}: ${DEEP_WORD[x.state as DeepState].toLowerCase()}.` };
+      case "deep_report": return { ...at, text: "The report of a deep test was downloaded." };
+      case "exported": return { ...at, text: `A list was downloaded: ${x.what}.` };
       case "overrides": return { ...at, text: `${x.by} counted the decisions against it, "${x.label}": ${OVERRIDE_WORD[x.state as CheckState].toLowerCase()}.` };
       case "drill": return { ...at, text: x.did === "cancelled" ? "A switch-off drill was cancelled." : `${x.by} started a switch-off drill.` };
       case "incident": return { ...at, text: `${x.by} recorded an incident, ${x.severity}: ${x.title}` };
@@ -65,7 +70,7 @@ function lines(d: Detail): Line[] {
       case "claim": return { ...at, text: `${x.by} wrote down ${CLAIM_WORD[x.claim as ClaimKey]}.`, changes: changes(x.changes) };
       case "kind_check": return { ...at, text: `${x.by} answered the questions on "is this a model?" and chose ${x.chosen}.${x.chosen === x.suggested ? "" : ` The answers pointed to ${x.suggested}.`}`, extra: x.why ? `Why: ${x.why}` : undefined, changes: changes(x.changes) };
       case "agent_card": return { ...at, text: "The page \"What this agent may do\" was downloaded." };
-      case "go_live": return { ...at, text: x.step === "Ended" ? "It is no longer live, so the approval ended." : `${x.by} ${x.step === "Asked" ? "asked to make it" : x.step === "Approved" ? "approved it to go" : "refused to let it go"} ${x.to?.toLowerCase()}${x.ends_on ? `, until ${day(x.ends_on)}` : ""}.`, extra: [x.why && `Why: ${x.why}`, x.committee && `Decided by ${x.committee}${x.committee_on ? ` on ${day(x.committee_on)}` : ""}.`, x.controls && `Controls until then: ${x.controls}`, x.open?.length && `Still open that day: ${x.open.join("; ")}.`].filter(Boolean).join(" ") || undefined, changes: changes(x.changes) };
+      case "go_live": return { ...at, text: x.step === "Ended" ? "It is no longer live, so the approval ended." : `${x.by} ${x.step === "Asked" ? "asked to make it" : x.step === "Approved" ? "approved it to go" : "refused to let it go"} ${x.to?.toLowerCase()}${x.ends_on ? `, until ${day(x.ends_on)}` : ""}${(x.together || 1) > 1 ? `, in one step with ${count(x.together! - 1, "other model")}` : ""}.`, extra: [x.why && `Why: ${x.why}`, x.committee && `Decided by ${x.committee}${x.committee_on ? ` on ${day(x.committee_on)}` : ""}.`, x.controls && `Controls until then: ${x.controls}`, x.open?.length && `Still open that day: ${x.open.join("; ")}.`].filter(Boolean).join(" ") || undefined, changes: changes(x.changes) };
       case "document_read": return { ...at, text: `The local AI model ${x.model} read ${x.file} and suggested ${count(x.found || 0, "value")}.` };
       case "suggestion": return { ...at, text: x.accepted ? `${x.by} accepted a suggestion from ${x.file}.` : `${x.by} turned down a suggestion: ${field(x.what!)?.label || x.what}.`, changes: changes(x.changes) };
       case "report_section": return { ...at, text: `${x.by} ${x.from_draft ? "accepted an AI draft for" : "wrote"} a section of a validation report.` };
@@ -73,7 +78,7 @@ function lines(d: Detail): Line[] {
       case "committee_paper": return { ...at, text: "An approval paper was downloaded." };
       case "model_document": return { ...at, text: `The model document was downloaded, with ${count(x.found || 0, "part")} left to fill in.` };
       case "validation_report": return { ...at, text: `The validation report was downloaded${x.as === "Word" ? " as a Word file" : ""}.` };
-      case "changed": return { ...at, text: x.same_person ? `The names ${x.same_person.join(", ")} were joined into one, because they are one person.` : "Changed.", changes: changes(x.changes) };
+      case "changed": return { ...at, text: x.same_person ? `The names ${x.same_person.join(", ")} were joined into one, because they are one person.` : (x.together || 1) > 1 ? `Changed, in one step for ${count(x.together!, "entry", "entries")}.` : "Changed.", changes: changes(x.changes) };
       default: return { ...at, text: "Changed.", changes: changes(x.changes) };
     }
   });

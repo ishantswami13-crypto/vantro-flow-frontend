@@ -15,6 +15,7 @@ import { PerformanceTab } from "@/components/models/performance";
 import { SecondScore } from "@/components/models/challenger";
 import { IncidentsTab } from "@/components/models/incidents";
 import { Overrides } from "@/components/models/overrides";
+import { DeepTab } from "@/components/models/deep";
 import { FairnessTab } from "@/components/models/fairness";
 import { FieldSuggestions, FindingSuggestions } from "@/components/models/suggestions";
 import { GoLive, ProofTab } from "@/components/models/proof";
@@ -24,7 +25,7 @@ import { arrive } from "@/lib/arrive";
 import { SwitchOff, type Panel } from "@/components/models/switch";
 import { applies, can, day, modelsApi, stamp, type Detail, type FieldKey, type Changed } from "@/lib/modelInventory";
 
-const TABS = [["overview", "Overview"], ["validation", "Validation"], ["proof", "Proof"], ["changes", "Changes"], ["performance", "Performance"], ["fairness", "Fairness"], ["incidents", "Incidents"], ["switch", "Switch-off"], ["history", "History"]] as const;
+const TABS = [["overview", "Overview"], ["validation", "Validation"], ["proof", "Proof"], ["changes", "Changes"], ["performance", "Performance"], ["fairness", "Fairness"], ["deep", "Deep tests"], ["incidents", "Incidents"], ["switch", "Switch-off"], ["history", "History"]] as const;
 type Tab = (typeof TABS)[number][0];
 // Where each point to fix is put right: a tab, a field of the record, or a part of the overview.
 const FIX_AT: [RegExp, Tab][] = [[/^Switch-off/, "switch"], [/^Incident/, "incidents"], [/^Change waiting/, "changes"], [/^Performance/, "performance"], [/^One group/, "fairness"], [/^(Finding|Validation (missing|overdue|not reported)|Not fit|Not validated|This version)/, "validation"]];
@@ -110,6 +111,7 @@ export default function ModelPage() {
           {tab === "performance" && <SecondScore d={d} onSaved={saved} />}
           {tab === "performance" && <Overrides d={d} onSaved={saved} />}
           {tab === "fairness" && <FairnessTab d={d} onSaved={saved} />}
+          {tab === "deep" && <DeepTab d={d} onSaved={saved} />}
           {tab === "incidents" && <IncidentsTab d={d} onSaved={saved} />}
           {tab === "switch" && <SwitchOff d={d} panel={panel} setPanel={setPanel} onSaved={saved} onStale={() => q.refetch()} />}
           {tab === "history" && <History d={d} />}

@@ -196,6 +196,7 @@ function Match({ ask, chosen, busy, go }: { ask: MatchAsk; chosen: ColumnChoice 
       <h2 id="mi-match-h" className="mi-h2">Match your columns</h2>
       <p className="mi-text" style={{ margin: "6px 0 14px" }}>This file has its own headings, and Halvor guessed what they mean. Correct what is wrong. Nothing is saved yet.</p>
       {sheets.length > 1 && <div className="mi-filters"><label className="cc-pill"><span className="sr-only">Sheet</span><select value={i} onChange={(e) => { const x = Number(e.target.value); setI(x); setMap(sheets[x].map); }}>{sheets.map((x, n) => <option key={x.sheet} value={n}>{x.sheet}, {count(x.lines, "row")}</option>)}</select></label></div>}
+      {!("name" in map) && <p className="mi-text mi-bad" role="status" style={{ marginBottom: 10 }}>Halvor could not tell which column holds the name of the model. Choose &ldquo;Model name&rdquo; for it below, and then you can go on.</p>}
       {s.columns.map((c) => (
         <div key={c.col} className="mi-test">
           <label htmlFor={`mi-col-${c.col}`} className="min-w-0"><b style={{ fontWeight: 500 }}>{c.heading}</b><span className="mi-soft" style={{ display: "block", overflowWrap: "anywhere" }}>{c.sample.join(", ") || "Empty"}</span></label>

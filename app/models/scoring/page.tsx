@@ -62,7 +62,7 @@ export default function ScoringPage() {
     <ModelsShell title="Score several models" tabs={false} back={{ href: "/models", label: "Model inventory" }} note="Eleven questions, each one answered for all models before the next. If you are between two answers, take the higher one. A person still approves every tier.">
       {q.isLoading && <p className="mi-soft" role="status">Loading…</p>}
       {q.isError && <LoadProblem error={q.error} retry={() => q.refetch()} />}
-      {done > 0 && <p className="mi-text" role="status">{count(done, "model")} scored. {waiting.length ? "" : "Nothing is left to score. "}<Link href="/models/waiting" className="sp-link" style={{ fontSize: "inherit" }}>See which tiers wait for approval</Link></p>}
+      {done > 0 && <p className="mi-text" role="status">{count(done, "model")} scored. {waiting.length ? "" : "Nothing is left to score. "}<Link href="/models/many?do=tier" className="sp-link" style={{ fontSize: "inherit" }}>See which tiers wait for approval</Link></p>}
       {d && !can(d.access, "Editor") && <NeedsLevel access={d.access} need="Editor" what="score models" />}
       {d && can(d.access, "Editor") && !list.length && !done && <section className="mi-card" style={{ maxWidth: 1000 }}><h2 className="mi-h2">Nothing to score</h2><p className="mi-text" style={{ marginTop: 6 }}>Every model in use has a score. Fixed rules do not need one.</p></section>}
       {d && can(d.access, "Editor") && list.length > 0 && (

@@ -856,6 +856,33 @@ test("many at once: what already runs, the scores, and one owner for every requi
   await button(p, "Save").click();
   await expect(button(p, "Save")).toHaveCount(0);
 
+  // Names, tiers and going live for several models at once, each with its own line in the history.
+  await p.goto("/models");
+  await p.getByRole("link", { name: "Change several at once" }).click();
+  await p.getByRole("checkbox", { name: /^Application fraud score/ }).check();
+  await p.getByLabel(/^Validator/).fill("Example validator");
+  await button(p, "Change 1 entry").click();
+  await expect(p.getByText("1 entry changed.")).toBeVisible();
+  await button(p, "Approve tiers").click();
+  await button(p, "Tick all").click();
+  await p.getByLabel(/^Why/).fill("Seen in the risk committee");
+  await button(p, "Approve 2 tiers").click();
+  await expect(p.getByText("2 tiers approved.")).toBeVisible();
+  await button(p, "Going live").click();
+  await button(p, "Tick all").click();
+  await expect(p.getByText(/^Still open: /)).toBeVisible();
+  await expect(button(p, "Approve 1 model")).toBeDisabled();
+  await p.getByLabel(/^The exception ends on/).fill(new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10));
+  await p.getByLabel(/^Decided by/).fill("Risk committee");
+  await p.getByLabel(/^Date of their decision/).fill(new Date(Date.now() - 864e5).toISOString().slice(0, 10));
+  await p.getByLabel(/^Number of the minute/).fill("14/3");
+  await p.getByLabel(/^Controls until then/).fill("A person checks each refusal");
+  await p.getByLabel(/^Why/).fill("It ran before Halvor came");
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT.replace(".png", "-several.png"), fullPage: true });
+  await button(p, "Approve 1 model").click();
+  await expect(p.getByText("1 model approved.")).toBeVisible();
+  await expect(p.getByText("No model waits for a decision on going live.")).toBeVisible();
+
   await p.goto("/models/gaps");
   await button(p, "Set one owner and date for all without one").click();
   const all = p.getByRole("region", { name: "One owner and date" });
@@ -870,5 +897,75 @@ test("many at once: what already runs, the scores, and one owner for every requi
   await expect(p.getByText("Nobody has confirmed these numbers yet.")).toHaveCount(0);
   await p.goto("/models/compare");
   await expect(p.getByRole("row", { name: /^In numbers/ })).toHaveCSS("text-decoration-line", "none");
+  expect(errors).toEqual([]);
+});
+
+test("deep tests: put in the approved points, find the scores that differ, and compare two runs of a vendor's model", async ({ page: p }) => {
+  await signIn(p, USERS.many);
+  // Halvor asks whether a high score is safe before it can read the table, so that one answer is a refusal.
+  const errors = watch(p, /400 \(Bad Request\)/);
+  await p.goto("/models/new");
+  await p.getByLabel(/Model ID/).fill("DT-1");
+  await p.getByLabel(/Model name/).fill("Two-wheeler scorecard");
+  await p.getByLabel("Model, rule or unsure?").selectOption("Model");
+  await button(p, "Add to the inventory").click();
+  await expect(p.getByRole("heading", { name: "Two-wheeler scorecard" })).toBeVisible();
+  await button(p, "Deep tests").click();
+  await button(p, "Run it: Score replay").click();
+  await expect(p.getByText(/put that table in first/)).toBeVisible();
+  await button(p, "Close").click();
+
+  await button(p, "Put in the points table").click();
+  const table = "characteristic,from,to,values,points\nbase points,,,,300\ncut-off,,,,350\nbureau_score,,,blank,30\nbureau_score,,700,,20\nbureau_score,700,,,80\nhome,,,Owned,20\nhome,,,anything else,0";
+  await p.getByLabel(/^Points table/).setInputFiles({ name: "points.csv", mimeType: "text/csv", buffer: Buffer.from(table) });
+  await p.getByLabel(/^Does a higher score/).selectOption("Yes");
+  await expect(p.getByRole("cell", { name: "below 700" })).toBeVisible();
+  await p.getByLabel(/^Version/).fill("2.1");
+  await p.getByLabel(/^Approved by/).fill("Risk committee");
+  await p.getByLabel(/^Approved on/).fill("2025-11-03");
+  await button(p, "Save the points table").click();
+  await expect(p.getByText(/^Version 2\.1, approved by Risk committee/)).toBeVisible();
+  await button(p, "Add up one loan").click();
+  await p.getByRole("textbox", { name: "home" }).fill("Owned");
+  await button(p, "Add it up").click();
+  await expect(p.getByText("Score 350, passes the cut-off of 350.")).toBeVisible();
+  await button(p, "Close").click();
+
+  // From 1 April the live system gives nothing for a blank bureau score.
+  const live = ["loan_id,scored_on,bureau_score,home,score"];
+  for (let i = 0; i < 400; i++) {
+    const month = 1 + Math.floor(i / 50), bureau = i % 4 === 0 ? "" : 640 + (i % 120), home = i % 3 ? "Owned" : "Rented";
+    live.push([`L${i}`, `2026-0${month}-15`, bureau, home, 300 + (bureau === "" ? (month < 4 ? 30 : 0) : bureau < 700 ? 20 : 80) + (home === "Owned" ? 20 : 0)].join(","));
+  }
+  await button(p, "Run it: Score replay").click();
+  await p.getByLabel(/^Live scores/).setInputFiles({ name: "live.csv", mimeType: "text/csv", buffer: Buffer.from(live.join("\n")) });
+  await expect(p.getByLabel(/^Last date in the data/)).toHaveValue("2026-08-15");
+  await p.getByLabel(/^Name of this data/).fill("January to August 2026");
+  await p.getByLabel(/^Your name/).fill("Example analyst");
+  await button(p, "Run the test").click();
+  const replay = p.getByRole("region", { name: "Result: Score replay" });
+  await expect(replay.getByText("Something was found")).toBeVisible();
+  await expect(replay.locator(".mi-says")).toContainText("When bureau_score is blank, the live score is 30 points too low since 15-04-2026");
+  const list = p.waitForEvent("download");
+  await button(p, "List the loans that differ").click();
+  expect((await readFile(await (await list).path())).toString()).toContain("L152");
+  const pdf = p.waitForEvent("download");
+  await button(p, "Download the report").click();
+  expect((await pdf).suggestedFilename()).toMatch(/^replay-DT-1/);
+  await expect(p.getByRole("heading", { name: /suggested finding/ })).toBeVisible();
+
+  const cases = (late: boolean) => ["case_id,age,device,fraud_score", ...Array.from({ length: 300 }, (_, i) => { const web = i % 3 === 0; return `T${i},${20 + (i % 50)},${web ? "Web" : "App"},${500 + (i % 50) * 4 - (late && web ? 60 : 0)}`; })].join("\n");
+  await button(p, "Run it: Same cases, sent again").click();
+  await p.getByLabel(/^The same cases/).setInputFiles([["june.csv", false], ["september.csv", true]].map(([name, late]) => ({ name: name as string, mimeType: "text/csv", buffer: Buffer.from(cases(late as boolean)) })));
+  await p.getByLabel("File 1 was sent on").fill("2026-06-01");
+  await p.getByLabel("File 2 was sent on").fill("2026-09-01");
+  await p.getByLabel(/^Name of this data/).fill("Fraud score");
+  await button(p, "Run the test").click();
+  await expect(p.getByRole("region", { name: "Result: Same cases, sent again" }).locator(".mi-says")).toContainText(/100 of 300/);
+  expect(await tidy(p)).toBe(0);
+  await p.setViewportSize({ width: 390, height: 844 });
+  expect(await tidy(p), "fits a phone").toBe(0);
+  await button(p, "History").click();
+  await expect(p.getByText(/ran a deep test, "Score replay"/)).toBeVisible();
   expect(errors).toEqual([]);
 });

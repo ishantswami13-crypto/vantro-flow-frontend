@@ -140,9 +140,10 @@ const SERIOUS: Record<string, number> = { Low: 1, Medium: 2, High: 3 };
 function FindingRow({ f, d, onSaved }: TabProps & { f: Finding }) {
   const [act, setAct] = useState<"edit" | "Fixed" | "Risk accepted" | "Open" | null>(null);
   // Less serious, or more time: a decision about the risk, so it is signed. The server checks it again.
-  const [softer, setSofter] = useState(false);
-  const weigh = (v: Record<string, string>) => setSofter(SERIOUS[v.severity] < SERIOUS[f.severity] || (!!f.due_on && (!v.due_on || v.due_on > f.due_on)));
-  const close = () => { setAct(null); setSofter(false); };
+  const [softer, setSofter] = useState(false), [words, setWords] = useState(false), signs = softer || words;
+  // What a High finding says is the finding, so other words for it are signed too.
+  const weigh = (v: Record<string, string>) => { setWords(f.severity === "High" && (v.title.trim() !== f.title || (!!f.detail && v.detail.trim() !== f.detail))); setSofter(SERIOUS[v.severity] < SERIOUS[f.severity] || (!!f.due_on && (!v.due_on || v.due_on > f.due_on))); };
+  const close = () => { setAct(null); setSofter(false); setWords(false); };
   const isOpen = f.status === "Open", late = isOpen && !!f.due_on && f.due_on < d.today;
   const send = async (b: Record<string, unknown>) => { onSaved(await modelsApi.updateFinding(f.id, b)); close(); };
   // The server decides. This only says it before the form is filled in.
@@ -161,10 +162,10 @@ function FindingRow({ f, d, onSaved }: TabProps & { f: Finding }) {
         {!act && <div className="flex gap-2 flex-wrap">{isOpen ? <><button type="button" className="sp-btn" onClick={() => setAct("edit")}>Edit</button>{can(d.access, "Approver") && <><button type="button" className="sp-btn" onClick={() => setAct("Risk accepted")}>Accept risk</button><button type="button" className="sp-btn" onClick={() => setAct("Fixed")}>Fixed</button></>}</> : can(d.access, "Approver") && <button type="button" className="sp-btn" onClick={() => setAct("Open")}>Open again</button>}</div>}
       </div>
       <ProofFiles d={d} about="finding" refId={f.id} onSaved={onSaved} />
-      {act === "edit" && <QuickForm submit="Save" onCancel={close} onChange={weigh} ready={!softer || can(d.access, "Approver")} start={{ title: f.title, severity: f.severity, owner: f.owner || "", due_on: f.due_on || "", detail: f.detail || "" }} onSubmit={send}
+      {act === "edit" && <QuickForm submit="Save" onCancel={close} onChange={weigh} ready={!signs || can(d.access, "Approver")} start={{ title: f.title, severity: f.severity, owner: f.owner || "", due_on: f.due_on || "", detail: f.detail || "" }} onSubmit={send}
         fields={[{ key: "title", label: "What is wrong", required: true, wide: true }, { key: "severity", label: "Severity", type: "choice", options: d.lists.severity, required: true }, { key: "owner", label: "Who will fix it" }, { key: "due_on", label: "Fix by", type: "date" }, { key: "detail", label: "Details", type: "long", wide: true },
-          ...(softer && can(d.access, "Approver") ? [{ key: "done_by", label: "Your name", required: true }, { key: "why", label: "Why it is less serious, or may wait", type: "long" as const, required: true, wide: true }] : [])]}>
-        {softer && !can(d.access, "Approver") && <p className="mi-soft" style={{ marginTop: 10 }}>Only an Approver can make a finding less serious or give it more time.</p>}
+          ...(signs && can(d.access, "Approver") ? [{ key: "done_by", label: "Your name", required: true }, { key: "why", label: softer ? "Why it is less serious, or may wait" : "Why its words change", type: "long" as const, required: true, wide: true }] : [])]}>
+        {signs && !can(d.access, "Approver") && <p className="mi-soft" style={{ marginTop: 10 }}>{softer ? "Only an Approver can make a finding less serious or give it more time." : "This finding is High, so only an Approver can change what it says. To add something, attach a file."}</p>}
       </QuickForm>}
       {act === "Fixed" && unproven ? <div className="mi-decide"><p className="mi-text">This finding is High. Attach a file that proves the fix first, then close it.</p><div className="mi-buttons"><button type="button" className="sp-btn" onClick={() => setAct(null)}>Back</button></div></div>
         : act && act !== "edit" && <QuickForm key={act} submit={why[act][1]} onCancel={() => setAct(null)} onSubmit={(b) => send({ ...b, status: act })} fields={[{ key: "closed_by", label: "Who is deciding", required: true }, { key: "closing_note", label: why[act][0], type: "long", required: true, hint: high && act !== "Open" ? "At least 15 characters, because it is High." : undefined }]} />}
