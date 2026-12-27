@@ -8,7 +8,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ProofFiles } from "@/components/models/proof";
 import { QuickForm, YesNo, type QuickField } from "@/components/models/forms";
-import { Labelled } from "@/components/models/ui";
+import { ErrorLine, Labelled } from "@/components/models/ui";
 import { DEEP_WORD } from "@/lib/deepTests";
 import { checkWord, FAIR_WORD, OVERRIDE_WORD, SECOND_WORD, can, count, day, modelsApi, plusMonths, type Changed, type Detail, type Finding, type RunKind, type Validation } from "@/lib/modelInventory";
 
@@ -27,8 +27,27 @@ export function ValidationTab({ d, onSaved }: TabProps) {
         {!validations.length && !adding && <p className="mi-text" style={{ marginTop: 10 }}>None on record{d.model.last_validated_on ? `. The inventory says it was last validated on ${day(d.model.last_validated_on)}` : ""}. Record who checked the model, what they found and whether it is fit for use.</p>}
         <ul className="mi-hist">{validations.map((v) => <ValidationRow key={v.id} v={v} d={d} onSaved={onSaved} />)}</ul>
       </section>
+      <HowTo d={d} />
       <Findings d={d} findings={findings} onSaved={onSaved} />
     </>
+  );
+}
+
+/** For a team that never validated a model: who may do it, and what to look at in this one. */
+function HowTo({ d }: { d: Detail }) {
+  const p = d.validation_plan, id = d.model.id, [busy, setBusy] = useState(false), [err, setErr] = useState<string | null>(null);
+  if (!p) return null;
+  const save = async () => { setBusy(true); setErr(null); try { await modelsApi.downloadPlan(id); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } };
+  const list = (rows: React.ReactNode[]) => <ul className="mi-plan">{rows.map((r, i) => <li key={i}>{r}</li>)}</ul>;
+  return (
+    <details className="mi-card mi-how">
+      <summary><span className="mi-h2">How to validate this model</span></summary>
+      <p className="mi-soft" style={{ marginTop: 8 }}>Steps for this kind of model, {p.days} working days by our guess. The four parts follow paragraph 29 of the guidance, and the steps are our own suggestion.</p>
+      <h3 className="mi-h3">Who may do it</h3>{list(p.who)}
+      {p.parts.map((x) => <div key={x.title}><h3 className="mi-h3">{x.title}</h3>{list(x.steps.map((s) => <>{s.text}{s.test && <> <Link className="sp-link" href={s.test.tab === "vendors" ? "/models/vendors" : `/models/${id}?tab=${s.test.tab}`}>{s.test.text}</Link></>}</>))}</div>)}
+      <h3 className="mi-h3">Afterwards</h3>{list(p.after)}
+      <div className="mi-buttons" style={{ marginTop: 14 }}><button type="button" className="sp-btn" disabled={busy} onClick={save}>{busy ? "Making the file…" : "Download as a plan (Word)"}</button><ErrorLine>{err}</ErrorLine></div>
+    </details>
   );
 }
 

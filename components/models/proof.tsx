@@ -210,6 +210,7 @@ function LiveForm({ d, step, onSaved, onCancel, onStale }: Props & { step: "ask"
   const [ends, setEnds] = useState(ask?.ends_on || ""), [controls, setControls] = useState(ask?.record?.controls || ""), [less, setLess] = useState(false), [later, setLater] = useState(false);
   // Halvor holds the approver to what was asked: never more, and less only when they say so.
   const other = approve && !!ask && (to !== ask.to_status || (except && ends !== (ask.ends_on || "")));
+  const ex = d.exceptions, passes = except && ex.count / ex.of > ex.limit + 1e-9;
   const blocked = approve && !except && before.Live.length > 0;
   const fields: QuickField[] = [
     { key: "done_by", label: "Your name", required: true },
@@ -229,6 +230,7 @@ function LiveForm({ d, step, onSaved, onCancel, onStale }: Props & { step: "ask"
         {except && <Labelled label="The exception ends on" required hint="At most 12 months from today. After this day it shows as ended.">{(id) => <input id={id} type="date" min={tomorrow} max={plusMonths(d.today, 12)} value={ends} onChange={(e) => setEnds(e.target.value)} />}</Labelled>}
         {except && <Labelled label="Controls until then" required={approve} wide hint="What keeps customers safe while the points below are open, such as a person checking each refusal.">{(id) => <textarea id={id} rows={2} maxLength={4000} value={controls} onChange={(e) => setControls(e.target.value)} />}</Labelled>}
       </div>
+      {passes && <p className="mi-text mi-bad" style={{ marginTop: 12 }}>With this one, {ex.count} of {ex.of} live {ex.of === 1 ? "model runs" : "models run"} with an exception, {Math.round((ex.count / ex.of) * 100)}%. Your limit is {Math.round(ex.limit * 1000) / 10}%, so the next Board report will say that it is passed.</p>}
       {other && <div className="mi-ticks" style={{ marginTop: 12 }}><label><input type="checkbox" checked={less} onChange={(e) => setLess(e.target.checked)} /><span>{ask!.done_by} asked for {ask!.to_status!.toLowerCase()}{until(ask!)}. I am giving less than that. For more, refuse this request and have the other one asked for.</span></label></div>}
       {approve && needs && <div className="mi-ticks" style={{ marginTop: 12 }}><label><input type="checkbox" checked={later} onChange={(e) => setLater(e.target.checked)} /><span>The committee has not decided yet. I approve it before that, in my own name. The Board report says so until the decision is written down.</span></label></div>}
       <div className="mi-behind">

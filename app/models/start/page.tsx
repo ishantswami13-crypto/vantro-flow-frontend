@@ -10,7 +10,7 @@ import { NeedsLevel } from "@/components/models/level";
 import { ErrorLine, LoadProblem, ModelsShell, groupBy } from "@/components/models/ui";
 import { can, count, modelsApi, useOverview } from "@/lib/modelInventory";
 
-type Pick = { source: string; vendor: string; owner: string };
+type Pick = { type: string; source: string; vendor: string; owner: string };
 
 export default function StartPage() {
   const q = useQuery({ queryKey: ["model-inventory-starter"], queryFn: modelsApi.starter, retry: 1, gcTime: 0 });
@@ -21,13 +21,13 @@ export default function StartPage() {
   const [done, setDone] = useState<number | null>(null);
   const access = useOverview().data?.access;
   const d = q.data, n = Object.keys(picked).length;
-  const toggle = (key: string, source: string | null) => setPicked((p) => { const { [key]: was, ...rest } = p; return was ? rest : { ...p, [key]: { source: source || "", vendor: "", owner: "" } }; });
+  const toggle = (key: string, source: string | null) => setPicked((p) => { const { [key]: was, ...rest } = p; return was ? rest : { ...p, [key]: { type: "", source: source || "", vendor: "", owner: "" } }; });
   const set = (key: string, k: keyof Pick, v: string) => setPicked((p) => ({ ...p, [key]: { ...p[key], [k]: v } }));
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true); setErr(null);
     try {
-      const r = await modelsApi.addStarter(Object.entries(picked).map(([key, v]) => ({ key, source: v.source, owner: v.owner, vendor: v.source === "In-house" ? "" : v.vendor })));
+      const r = await modelsApi.addStarter(Object.entries(picked).map(([key, v]) => ({ key, type: v.type, source: v.source, owner: v.owner, vendor: v.source === "In-house" ? "" : v.vendor })));
       qc.invalidateQueries({ queryKey: ["model-inventory"] }); qc.invalidateQueries({ queryKey: ["model-inventory-vendors"] });
       setDone(r.added); window.scrollTo(0, 0);
     } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
@@ -57,6 +57,7 @@ export default function StartPage() {
                       <label><input type="checkbox" checked={!!p || s.have} disabled={s.have} onChange={() => toggle(s.key, s.source)} /><span><b>{s.name}</b><span className="mi-soft">{s.have ? "Already on your list." : s.use}</span></span></label>
                       {p && (
                         <div className="mi-form mi-three" role="group" aria-label={s.name}>
+                          {!s.type && s.key !== "policy" && <div className="mi-field"><label htmlFor={`typ-${s.key}`}>How it works</label><select id={`typ-${s.key}`} value={p.type} onChange={(e) => set(s.key, "type", e.target.value)}><option value="">Not sure yet</option>{d.types.map((x) => <option key={x}>{x}</option>)}</select></div>}
                           <div className="mi-field"><label htmlFor={`src-${s.key}`}>Where it came from</label><select id={`src-${s.key}`} value={p.source} onChange={(e) => set(s.key, "source", e.target.value)}><option value="">Not set</option>{d.sources.map((x) => <option key={x}>{x}</option>)}</select></div>
                           {p.source !== "In-house" && <div className="mi-field"><label htmlFor={`ven-${s.key}`}>Company it comes from</label><input id={`ven-${s.key}`} value={p.vendor} maxLength={300} onChange={(e) => set(s.key, "vendor", e.target.value)} /></div>}
                           <div className="mi-field"><label htmlFor={`own-${s.key}`}>Who answers for it</label><input id={`own-${s.key}`} value={p.owner} maxLength={300} onChange={(e) => set(s.key, "owner", e.target.value)} /></div>

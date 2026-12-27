@@ -87,7 +87,7 @@ export type VendorModel = { id: string; name: string; model_ref: string; tier: A
 /** `id` is null for a company that is only named in the inventory so far. */
 export type Vendor = { id: string | null; key: string; name: string; role: string | null; covers: string[]; contact: string | null; note: string | null; items: Record<string, VendorAnswer>; models: VendorModel[]; live: number; share: number; received: number; points: string[] };
 export type Vendors = { today: string; vendors: Vendor[]; roles: string[]; statuses: string[]; items: { key: string; paragraph: string; name: string }[]; limit: number };
-export type Starter = { list: { key: string; area: string; name: string; use: string; type: string | null; source: string | null; have: boolean }[]; sources: string[] };
+export type Starter = { list: { key: string; area: string; name: string; use: string; type: string | null; source: string | null; have: boolean }[]; sources: string[]; types: string[] };
 export type Life = { validations: Validation[]; findings: Finding[]; changes: ModelChange[]; checks: Check[]; fairness: Fairness[]; challenges: Challenge[]; overrides: OverrideReview[]; incidents: Incident[] };
 export type AiState = { available: boolean; model: string | null; on: boolean; last: { is_on: boolean; decided_by: string; reason: string; created_at: string } | null };
 export type ReportSection = {
@@ -100,7 +100,7 @@ export type WrittenReport = { model: { id: string; name: string; model_ref: stri
 export type RunKind = "check" | "fairness" | "challenge" | "override" | "switch" | "deep";
 export type Access = "Viewer" | "Editor" | "Approver" | "Admin";
 export type Suggestion = { id: string; made_by: string; created_at: string } & (
-  | { kind: "field"; payload: { field: FieldKey; value: string }; source: { file: string; quote: string } }
+  | { kind: "field"; payload: { field: FieldKey; value: string }; source: { file: string; quote: string; /** From a newer list, brought by someone who may not change it alone. */ list?: boolean } }
   | { kind: "finding"; payload: { title: string; severity: string; detail: string; owner: string | null }; source: { check_id?: string; fairness_id?: string; challenge_id?: string; override_id?: string; deep_test_id?: string; test?: string; label?: string; data_to?: string } });
 export type Demo = { on: false } | { on: true; name: string; tour: { title: string; href: string; at: string | null; say: string }[]; more: { title: string; href: string; at: string | null }[] };
 export type Reading = { found: number; dropped: number; read: number; of: number };
@@ -166,7 +166,7 @@ export type Lists = {
   status: string[]; types: string[]; tiers: Tier[]; results: string[]; gapStatus: string[]; fields: Field[]; factors: Factor[];
   reasons: string[]; outcomes: string[]; sources: string[]; severity: string[]; incidents: string[]; missing: string[]; missingField: Record<string, FieldKey | "tier">; checks: string[]; rbi: { title: string; date: string; url: string }; kindQuestions: KindQuestion[];
 };
-export type Limit = { key: string; name: string; count: number; of: number; now: number; limit: number; over: boolean; vendor?: string | null };
+export type Limit = { key: string; name: string; count: number; of: number; now: number; limit: number; over: boolean; vendor?: string | null; /** What Settings says, where the policy of the Board is stricter and counts instead. */ in_settings?: number };
 export type Summary = { entries: number; models: number; rules: number; live: number; byTier: Record<string, number>; withMissing: number; missingFields: number; withAttention: number; missing: Record<string, number>; attention: Record<string, number>; limits: Limit[] };
 export type GapTotals = { total: number; open: number; done: number; shown: number; written: number; notApplicable: number; clashes: number; overdue: number; noOwner: number; noDueDate: number };
 export type Gap = {
@@ -201,6 +201,9 @@ export type Review = { what: string; due_on: string | null; days: number | null;
 /** Today's date in India. */
 export const todayIST = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 
+export type SinceRow = { what: string; model: { name: string; model_ref: string } | null; text: string; on: string | null; who: string | null; n?: number };
+export type Since = { from: string; to: string; first: string | null; wrong: SinceRow[]; looser: SinceRow[]; decided: SinceRow[]; undone: SinceRow[]; totals: Compared["totals"] };
+export type ValidationPlan = { who: string[]; days: string; parts: { title: string; steps: { text: string; test: { text: string; tab: string } | null }[] }[]; after: string[] };
 export type Compared = {
   today: string; from: string; to: string; first: string | null; same: number;
   totals: { measure: string; was: number; now: number; better: number }[];
@@ -208,12 +211,13 @@ export type Compared = {
 };
 export type AsOf = { today: string; date: string; first: string | null; models: Model[] };
 export type Overview = { today: string; models: Model[]; summary: Summary; settings: Settings; /** False until somebody here saved them: they are only starting values. */ settings_saved: boolean; defaults: Settings; ai: AiState; access: Access; /** In somebody else's inventory, by a code. */ member: boolean; demo: boolean; gapTotals: GapTotals; lists: Lists };
-export type Detail = { model: Model & { life: Life }; settings: Settings; decisions: TierDecision[]; tests: SwitchTest[]; deep_tests: { id: string; title: string; label: string; data_to: string; state: "Within" | "Watch" | "Over" | "Cannot tell"; run_by: string }[]; events: ModelEvent[]; switches: SwitchAction[]; gateway: Gateway; suggestions: Suggestion[]; two_people: boolean; ai: AiState; access: Access; lists: Lists; today: string; /** What would still be open if this model were live today. */ open_if_live: Record<string, string[]>; before_live: BeforeLive };
+export type Detail = { model: Model & { life: Life }; settings: Settings; decisions: TierDecision[]; tests: SwitchTest[]; deep_tests: { id: string; title: string; label: string; data_to: string; state: "Within" | "Watch" | "Over" | "Cannot tell"; run_by: string }[]; events: ModelEvent[]; switches: SwitchAction[]; gateway: Gateway; suggestions: Suggestion[]; two_people: boolean; ai: AiState; access: Access; lists: Lists; today: string; /** Null for a fixed rule. */ validation_plan: ValidationPlan | null; /** Live models with an exception, this one counted in. */ exceptions: { count: number; of: number; limit: number }; /** What would still be open if this model were live today. */ open_if_live: Record<string, string[]>; before_live: BeforeLive };
 /** A field a column can fill. The tier in the lender's own list is not a field of the record. */
 export type ImportField = Omit<Field, "key"> & { key: FieldKey | "claimed_tier" };
 type RowAt = { line: number; sheet?: string; model_ref: string | null; name: string | null };
 export type ImportPreview = {
-  rows: { line: number; sheet?: string; was?: Record<string, [string | null, string | null]>; model_ref: string; name: string; action: "new" | "update" | "same"; changed: string[]; scored: boolean; claimed?: Tier; /** Live in the file, and saved as To confirm. */ waits?: boolean; approval: Tier | null; warnings: string[] }[];
+  rows: { line: number; sheet?: string; was?: Record<string, [string | null, string | null]>; model_ref: string; name: string; action: "new" | "update" | "same"; changed: string[]; scored: boolean; claimed?: Tier; /** Live in the file, and saved as To confirm. */ waits?: boolean; approval: Tier | null; warnings: string[]; /** The warnings that the last import had too. */ told?: string[]; /** Left out, and put to an Approver when the import is saved. */ asks?: { field: string; value: string; now: string | null }[] }[];
+  /** How the columns were read, when that came from an earlier import or from a person. */ columns?: ColumnChoice;
   /** `may`: a person can tick this row to bring it in. */
   skipped: (RowAt & { reason: string; problem?: boolean; may?: boolean })[];
   /** Words in a column of choices that Halvor does not know. */
@@ -225,7 +229,7 @@ export type ImportPreview = {
   looks: RowLook[];
   ask: RowAsk[]; answered: { line: number; name: string; set: RowAnswer }[];
 };
-export type RowLook = { at: string; line: number; sheet?: string; name: string; model_ref: string | null; like: { id: string; model_ref: string; name: string; because: string }[]; said: string | null };
+export type RowLook = { at: string; line: number; sheet?: string; name: string; model_ref: string | null; like: { id: string; model_ref: string; name: string; /** The same words, or the same ID with no better match. */ sure?: boolean; because: string }[]; said: string | null; /** Why the answer cannot stand yet. */ problem: string | null };
 /** What a person says about a new row where the list says nothing, by "sheet:line". */
 export type RowAnswer = { kind?: string; model_type?: string; source?: string };
 export type RowAnswers = Record<string, RowAnswer>;
@@ -278,6 +282,9 @@ export const modelsApi = {
   saveGateway: (id: string, body: { url: string; fallback_url: string; new_key?: boolean }) => send<Changed & { key: string | null }>("PUT", `/models/${id}/gateway`, body),
   removeGateway: (id: string) => request<Changed>(`${API}/models/${id}/gateway`, { method: "DELETE" }),
   reviews: () => request<{ today: string; reviews: Review[]; people: PersonWork[]; /** Names that may be one person. */ same_names: { name: string; models: number }[][] }>(`${API}/reviews`),
+  meetings: () => request<{ today: string; meetings: { on: string; what: string }[] }>(`${API}/meetings`),
+  since: (from: string) => request<Since>(`${API}/since?from=${from}`),
+  downloadSince: (from: string) => download(`${API}/since?from=${from}&file=pdf`, "GET", `since-${from}.pdf`),
   compare: (from: string, to: string) => request<Compared>(`${API}/compare?from=${from}&to=${to}`),
   downloadCompare: (from: string, to: string) => download(`${API}/compare?from=${from}&to=${to}&file=pdf`, "GET", `what-changed-${from}-to-${to}.pdf`),
   asOf: (date: string) => request<AsOf>(`${API}/as-of?date=${date}`),
@@ -403,6 +410,8 @@ export const modelsApi = {
   backups: () => request<BackupState>(`${API}/backups`),
   backupNow: () => send<BackupState>("POST", "/backups", {}),
   policy: () => request<PolicyView>(`${API}/policy`),
+  downloadPolicyDraft: () => download(`${API}/policy/draft`, "GET", "model-risk-policy-draft.docx"),
+  downloadPlan: (id: string) => download(`${API}/models/${id}/validation-plan`, "POST", "validation-plan.docx"),
   savePolicy: (body: Body) => send<PolicyView>("POST", "/policy", body),
   addPolicyFile: (id: string, file: File, fields: Record<string, string>) => upload<PolicyView>(`/policy/${id}/proofs`, file, fields),
   downloadPaper: (id: string) => download(`${API}/models/${id}/paper`, "POST", "approval-paper.pdf"),

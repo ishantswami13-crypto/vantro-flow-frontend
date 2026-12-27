@@ -26,14 +26,14 @@ export default function ImportPage() {
   const [rows, setRows] = useState<string[]>([]);
   const [answers, setAnswers] = useState<RowAnswers>({}), [unsent, setUnsent] = useState(false);
   const [same, setSame] = useState<Record<string, string>>({});
-  const [over, setOver] = useState(false);
+  const [over, setOver] = useState(false), [old, setOld] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const may = !overview.data || can(overview.data.access, "Editor");
   const label = (k: string) => overview.data?.lists.fields.find((f) => f.key === k)?.label || (k === "claimed_tier" ? OWN_TIER : k);
 
   const read = async (f: File | undefined) => {
     if (!f || busy) return;
-    setP(null); setFile(f); setMatch(null); setColumns(null); setRows([]); setAnswers({}); setSame({}); setUnsent(false);
+    setP(null); setFile(f); setMatch(null); setColumns(null); setRows([]); setAnswers({}); setSame({}); setUnsent(false); setOld(false);
     await look(f, undefined, [], {}, {});
     if (input.current) input.current.value = "";
   };
@@ -41,7 +41,7 @@ export default function ImportPage() {
     setBusy(true); setErr(null);
     try {
       const r = await modelsApi.importFile(f, { columns: with_, rows: ticked, answers: said, same: twins });
-      if ("match" in r) { setMatch(r); setP(null); } else { setP(r); setMatch(null); setUnsent(false); setColumns(with_ && with_ !== "ask" ? with_ : null); }
+      if ("match" in r) { setMatch(r); setP(null); } else { setP(r); setMatch(null); setUnsent(false); setColumns(with_ && with_ !== "ask" ? with_ : r.columns || null); }
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   const tick = (r: ImportPreview["skipped"][number]) => { const id = `${r.sheet || ""}:${r.line}`, next = rows.includes(id) ? rows.filter((x) => x !== id) : [...rows, id]; setRows(next); look(file!, columns || undefined, next); };
@@ -50,7 +50,11 @@ export default function ImportPage() {
     setBusy(true); setErr(null);
     try { setP((await modelsApi.importFile(file, { fingerprint: p.fingerprint, columns: columns || undefined, rows, answers, same })) as ImportPreview); qc.invalidateQueries({ queryKey: ["model-inventory"] }); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
-  const unsaid = p ? p.looks.filter((l) => !l.said).length : 0;
+  const unsaid = p ? p.looks.filter((l) => !l.said || l.problem).length : 0;
+  const asks = p ? p.rows.flatMap((r) => (r.asks || []).map((a) => ({ ...a, name: r.name, at: `${r.sheet || ""}:${r.line}` }))) : [], told = p ? p.rows.reduce((n, r) => n + (r.told?.length || 0), 0) : 0;
+  // Rows that would make a new entry can be linked by hand to one that this file does not name.
+  const linkable = p ? p.rows.filter((r) => r.action === "new" && !p.looks.some((l) => l.at === `${r.sheet || ""}:${r.line}`)) : [];
+  const link = (at: string, id: string) => { const s = { ...same, [at]: id }; setSame(s); look(file!, columns || undefined, rows, answers, s); };
   const nothing = !!p && !p.counts.new && !p.counts.update && !p.settings && !p.gaps && !p.tests;
   const parts = p ? [p.counts.new && count(p.counts.new, "new model"), p.counts.update && `${count(p.counts.update, "model")} to update`, p.counts.same && `${p.counts.same} with no change`, p.counts.skipped && `${count(p.counts.skipped, "row")} left out`].filter(Boolean) : [];
 
@@ -100,6 +104,13 @@ export default function ImportPage() {
             )}
           </section>
           {p.looks.length > 0 && <SameAs looks={p.looks} busy={busy || unsent} go={(s) => { setSame(s); look(file!, columns || undefined, rows, answers, s); }} />}
+          {asks.length > 0 && (
+            <section className="mi-card">
+              <h2 className="mi-h2">{count(asks.length, "change")} for an Approver</h2>
+              <p className="mi-text" style={{ marginTop: 6 }}>You cannot make {asks.length === 1 ? "this change" : "these changes"} alone. When you save, {asks.length === 1 ? "it goes" : "they go"} to an Approver, under “Waiting for me”.</p>
+              <ul className="mi-hist">{asks.map((a) => <li key={`${a.at}-${a.field}`}>{a.name}: {label(a.field)}, <span className="mi-old">{a.now || "Not set"}</span> → {a.value}</li>)}</ul>
+            </section>
+          )}
           {p.ask.length > 0 && <SayWhat key={p.ask.map((a) => a.at).join()} ask={p.ask} used={answers} busy={busy} onChange={setUnsent} go={(a) => { setAnswers(a); look(file!, columns || undefined, rows, a); }} />}
           {p.unknown.length > 0 && (
             <section className="mi-card">
@@ -118,11 +129,12 @@ export default function ImportPage() {
           {p.missing.length > 0 && (
             <section className="mi-card">
               <h2 className="mi-h2">{count(p.missing.length, "model")} in your inventory, not in this file</h2>
-              <p className="mi-text" style={{ marginTop: 6 }}>Nothing happens to {p.missing.length === 1 ? "it" : "them"}. If one is no longer used, open it and mark it Decommissioned.</p>
-              <ul className="mi-hist">{p.missing.slice(0, 20).map((m) => <li key={m.id}><Link href={`/models/${m.id}`}>{m.name}</Link> <span className="mi-soft">{m.model_ref}, {m.status}</span></li>)}</ul>
+              <p className="mi-text" style={{ marginTop: 6 }}>Nothing happens to {p.missing.length === 1 ? "it" : "them"}. If one is no longer used, open it and mark it Decommissioned.{linkable.length > 0 && " If a new row is one of them under another name, say so here."}</p>
+              <ul className="mi-hist">{p.missing.slice(0, old ? undefined : 20).map((m) => <li key={m.id}><Link href={`/models/${m.id}`}>{m.name}</Link> <span className="mi-soft">{m.model_ref}, {m.status}</span>{linkable.length > 0 && <label className="mi-field" style={{ width: 300, maxWidth: "100%", marginTop: 6 }}><span className="sr-only">The row that is {m.name}</span><select value="" disabled={busy || unsent} onChange={(e) => link(e.target.value, m.id)}><option value="">Not in this file</option>{linkable.map((r) => <option key={`${r.sheet}-${r.line}`} value={`${r.sheet || ""}:${r.line}`}>It is row {r.line}, {r.name}</option>)}</select></label>}</li>)}</ul>
               {p.missing.length > 20 && <p className="mi-soft">And {p.missing.length - 20} more. The receipt lists them all.</p>}
             </section>
           )}
+          {told > 0 && <p className="mi-soft">{count(told, "note")} on cells {told === 1 ? "is" : "are"} the same as in your last import. <button type="button" className="sp-link" aria-expanded={old} onClick={() => setOld(!old)}>{old ? "Hide them" : "Show them"}</button></p>}
           {p.rows.length > 0 && (
             <div className="mi-table">
               {p.rows.map((r) => (
@@ -131,9 +143,9 @@ export default function ImportPage() {
                     <span className="mi-name">{r.name}</span>
                     <span className="mi-soft">{[r.model_ref, r.sheet || "", r.scored ? "risk score" : "", r.claimed ? `${r.claimed} in your own list` : "", r.approval ? `${r.approval} tier approved in the workbook` : "", r.waits ? "live in the file, waits for an Approver" : ""].filter(Boolean).join(" · ")}</span>
                     {r.action === "update" && r.changed.map((k) => { const [was, will] = r.was?.[k] || [null, null]; return <span key={k} className="mi-soft" style={{ display: "block", overflowWrap: "anywhere" }}>{label(k)}{r.was?.[k] && <>: <span className="mi-old">{was || "Not set"}</span> → {will || "Not set"}</>}</span>; })}
-                    {r.warnings.map((w) => <span key={w} className="mi-soft mi-bad" style={{ display: "block" }}>{w}</span>)}
+                    {r.warnings.filter((w) => old || !r.told?.includes(w)).map((w) => <span key={w} className="mi-soft mi-bad" style={{ display: "block" }}>{w}</span>)}
                   </span>
-                  <span className={r.action === "same" ? "mi-soft" : "mi-check"}>{ACTION[r.action]}</span>
+                  <span className={r.action === "same" ? "mi-soft" : "mi-check"}>{r.asks?.length && r.action === "same" ? "For an Approver" : ACTION[r.action]}</span>
                 </div>
               ))}
             </div>

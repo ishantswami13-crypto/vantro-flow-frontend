@@ -115,9 +115,11 @@ test("a model: add it, score it and approve its risk tier", async ({ page: p }) 
   expect(await p.evaluate(() => navigator.clipboard.readText())).toMatch(/^Open work on our models for .*\n\n(Late|Open)\n1\. /);
   // And what a committee that met three months ago has missed.
   await p.goto("/models");
-  await p.getByRole("link", { name: "What changed" }).click();
+  await p.getByRole("link", { name: "Since the last meeting" }).click();
   await expect(p.getByText("Added to the inventory. Status:")).toBeVisible();
-  await saves(p, "Download (PDF)", /^what-changed-.*\.pdf$/);
+  await expect(p.getByRole("heading", { name: "What went wrong" })).toBeVisible();
+  await saves(p, "Two pages for the Board (PDF)", /^since-.*\.pdf$/);
+  await saves(p, "Every change (PDF)", /^what-changed-.*\.pdf$/);
   expect(errors).toEqual([]);
 });
 

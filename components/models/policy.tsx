@@ -8,12 +8,15 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { QuickForm } from "@/components/models/forms";
 import { FileList } from "@/components/models/proof";
+import { ErrorLine } from "@/components/models/ui";
 import { can, day, modelsApi, stamp, type Access, type PolicyRow, type PolicyView } from "@/lib/modelInventory";
 
 const KEY = ["model-inventory", "policy"];
 
 export function PolicyCard({ access }: { access: Access }) {
   const q = useQuery({ queryKey: KEY, queryFn: modelsApi.policy, retry: 1 }), qc = useQueryClient();
+  const [err, setErr] = useState<string | null>(null), [busy, setBusy] = useState(false);
+  const draft = async () => { setBusy(true); setErr(null); try { await modelsApi.downloadPolicyDraft(); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } };
   const [adding, setAdding] = useState(false), [old, setOld] = useState(false);
   const d = q.data;
   const saved = (v?: PolicyView) => { if (v) qc.setQueryData(KEY, v); else qc.invalidateQueries({ queryKey: KEY }); for (const k of [["model-inventory-gaps"], ["model-inventory", "waiting"]]) qc.invalidateQueries({ queryKey: k }); };
@@ -23,6 +26,13 @@ export function PolicyCard({ access }: { access: Access }) {
     <section id="policy" className="mi-card" style={{ maxWidth: 820 }} aria-labelledby="mi-policy-h">
       <div className="mi-row"><h2 id="mi-policy-h" className="mi-h2">Your Board&rsquo;s model risk policy</h2>{may && !adding && <button type="button" className={now ? "sp-btn" : "sp-go"} onClick={() => setAdding(true)}>{now ? "Record a new version" : "Record the policy"}</button>}</div>
       {!now && !adding && <p className="mi-text" style={{ marginTop: 10 }}>None on record. The RBI asks for a policy that the Board approves (paragraphs 8 to 10). Write down which version is in force, when it was approved and the number of the minute, and attach the signed copy. The numbers below are kept with it.{!may && " An Approver records it."}</p>}
+      {!adding && (
+        <div style={{ marginTop: 12 }}>
+          <button type="button" className={now ? "sp-link" : "sp-btn"} disabled={busy} onClick={draft}>{busy ? "Making the file…" : "Download a first draft (Word)"}</button>
+          <p className="mi-soft" style={{ marginTop: 6 }}>{now ? "A draft for the next version, from the numbers below." : "Nothing written yet? This drafts one from the numbers below, in 15 short parts that follow the guidance."} What only you know is in yellow. Your legal and risk teams check it before the Board sees it.</p>
+          <ErrorLine>{err}</ErrorLine>
+        </div>
+      )}
       {now && row && (
         <>
           <p className="mi-text" style={{ marginTop: 10 }}>Version {now.version}, approved on {day(now.approved_on)} by {now.approved_by}. Minute: {now.minute_no}. {now.review_on ? <span className={now.review_due ? "mi-bad" : undefined}>{now.review_due ? "Its review was due on" : "Next review on"} {day(now.review_on)}.</span> : "No review date is set."}</p>

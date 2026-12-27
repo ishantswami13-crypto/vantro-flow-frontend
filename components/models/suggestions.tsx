@@ -36,7 +36,7 @@ export function FieldSuggestions({ d, onSaved }: TabProps) {
       </div>
       <p className="mi-soft" style={{ marginTop: 6 }} role="status">{busy ? "The local AI model is reading. A long document can take a few minutes."
         : last ? `${last.found ? `It found ${count(last.found, "value")}.` : "It found nothing new."}${last.read < last.of ? ` It read the first ${last.read} of ${last.of} parts of the document.` : ""}${last.dropped ? ` ${count(last.dropped, "answer")} left out, because the document does not say so.` : ""}`
-        : list.length ? "Nothing here is on the record until you accept it." : `${d.ai.model}, on your own computers, reads a PDF, Word or text file and suggests values. The file is not kept.`}</p>
+        : list.length && list.every((s) => s.source.list) ? "Someone who may not make this change alone asks for it. An Approver decides." : list.length ? "Nothing here is on the record until you accept it." : `${d.ai.model}, on your own computers, reads a PDF, Word or text file and suggests values. The file is not kept.`}</p>
       <ErrorLine>{err}</ErrorLine>
       {list.length > 0 && (
         <>
@@ -68,7 +68,7 @@ function One({ s, d, by, onSaved }: TabProps & { s: FieldOne; by: string }) {
           : f.type === "long" ? <textarea id={`sug-${s.id}`} rows={2} maxLength={f.max} value={value} onChange={put} />
           : <input id={`sug-${s.id}`} type={f.type === "date" ? "date" : "text"} maxLength={f.type === "date" ? undefined : f.max} value={value} onChange={put} />}
       </div>
-      <blockquote className="mi-quote">&ldquo;{s.source.quote}&rdquo; <span className="mi-soft">{s.source.file}</span></blockquote>
+      <blockquote className="mi-quote">&ldquo;{s.source.quote}&rdquo; <span className="mi-soft">{s.source.file}{s.source.list ? `, imported by ${s.made_by}` : ""}</span></blockquote>
       <div className="mi-buttons" style={{ marginTop: 10 }}><button type="button" className="sp-go" disabled={busy || !value.trim()} onClick={() => decide(true)}>Accept</button><button type="button" className="sp-btn" disabled={busy} onClick={() => decide(false)}>Turn down</button><ErrorLine>{err}</ErrorLine></div>
     </li>
   );
@@ -82,6 +82,7 @@ export function FindingSuggestions({ d, onSaved }: TabProps) {
     <section className="mi-card" aria-labelledby="mi-sugf-h">
       <h2 id="mi-sugf-h" className="mi-h2">{count(list.length, "suggested finding")}</h2>
       <p className="mi-soft" style={{ marginTop: 6 }}>Halvor writes these when a test is not within its limits. This is a rule, not AI. One that you raise can be tied to the next validation, so it is in the report. A newer run of the same deep test replaces what the older one suggested.</p>
+      {d.model.tier === "Not scored" && <p className="mi-soft mi-bad" style={{ marginTop: 6 }}>This model has no risk tier yet. For a High model the same finding is more serious, so score it first.</p>}
       <ul className="mi-hist">{list.map((s) => {
         const p = s.payload as { title: string; severity: string; detail: string; owner: string | null };
         return (
