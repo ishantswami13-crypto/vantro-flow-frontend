@@ -11,15 +11,15 @@ import { Glyph } from "@/components/marketing/home/Glyph";
 
 export const metadata: Metadata = pageMetadata({
   path: "/pricing",
-  title: "Pricing and pilots",
+  title: "Pricing",
   description:
     "Three prices for NBFC model risk: a readiness pack at ₹75,000 one-time, a full review from ₹3 lakh, and the yearly platform from ₹12 lakh a year.",
 });
 
 export const viewport: Viewport = { themeColor: "#0F0E0D" };
 
-// Three published prices. The model inventory is a draft no NBFC uses yet, so
-// each price says where that work stands, and the page says what is not built.
+// Three published prices. The platform is launching soon, so its price and the
+// list under it say what is coming and never that lenders use it today.
 
 const PRICES: Array<{ name: string; from?: string; price: string; per: string; body: string; gets: string[]; now: string }> = [
   {
@@ -28,7 +28,7 @@ const PRICES: Array<{ name: string; from?: string; price: string; per: string; b
     per: "one-time",
     body: "See where your models stand against the RBI’s guidance, on paper you can take to your risk committee.",
     gets: ["The model list", "The gap report", "The switch-off plan"],
-    now: "Founding customer price, for the first two lenders. Our sample is for a made-up company, and no lender has taken a pack yet.",
+    now: "Founding price for the first two lenders. The full amount is credited to a later yearly contract.",
   },
   {
     name: "Full model risk review",
@@ -44,17 +44,17 @@ const PRICES: Array<{ name: string; from?: string; price: string; per: string; b
     from: "from",
     price: "₹12 lakh",
     per: "a year",
-    body: "Halvor runs inside your company and keeps the model list and its checks up to date.",
+    body: "Halvor will run inside your company and keep the model list and its checks up to date.",
     gets: ["Model inventory and risk tiers", "RBI gap tracker and Board report", "Runs on your own machines"],
-    now: "Still being finished. It runs today as a draft, tested with a made-up lender, and no NBFC uses it yet.",
+    now: "Launching soon. Ask us for a demo on sample data.",
   },
 ];
 
 const STEPS = [
-  ["Apply", "Three short steps: your company, where your models are kept, and what you need. A person reads every application."],
-  ["See the sample", "We walk your team through a made-up NBFC with 14 entries, from the import to the Board report."],
-  ["Bring your list", "Import your models from Excel or CSV, or add them by hand. Your risk team scores them and approves each tier."],
-  ["Review and choose", "Take a Board report from your own records. Then decide whether to continue."],
+  ["Talk to us", "Tell us which models you use and what your risk committee needs."],
+  ["Send your list", "A rough spreadsheet is enough. We do not need loan or customer records."],
+  ["Get the pack", "The model list, the gap report and the switch-off plan."],
+  ["Choose what is next", "Take the full review, or move to the yearly platform when it launches."],
 ];
 
 const INCLUDED: Array<[string, string, string]> = [
@@ -65,19 +65,21 @@ const INCLUDED: Array<[string, string, string]> = [
 ];
 
 const OFF: Array<[string, string]> = [
-  ["Loan system connections", "Models reach Halvor by import or by hand. There is no link to loan systems."],
-  ["Several people on one account", "An account has one sign-in today. The name of the person deciding is typed beside it."],
-  ["Single sign-on", "Not supported yet."],
+  ["A sign-in for each person", "We will give everyone on your risk team their own sign-in."],
+  ["Single sign-on", "We will add it, so your team can use the sign-in they already have."],
+  ["Loan system connections", "We will add these after launch. At launch, models come in from Excel or CSV, or by hand."],
 ];
 
 const FAQ: Array<[string, string]> = [
   ["Who gets the ₹75,000 price?", "The first two lenders who take the readiness pack. It is paid once, not every year."],
+  ["Do we lose the ₹75,000 if we take the platform later?", "No. The full amount is credited to a later yearly contract."],
+  ["When does the platform launch?", "Soon. Write to us and we will show it to you on sample data and tell you when it opens."],
   ["Why do two prices say “from”?", "They are starting prices. The work depends on your list of models, and we agree the final price with you before any work starts."],
   ["Are taxes included?", "No. Taxes such as GST are added where they apply."],
-  ["What does a pilot need from us?", "A list of your models, however rough, and a person on the risk side who will approve or change each tier."],
+  ["What do you need from us?", "A list of your models, however rough, and a person on the risk side who can answer questions about them."],
   ["Is there an RBI deadline we have to meet?", "The guidance of 3 December 2026 gives no start date. You set your own due date for each requirement."],
-  ["Do you need our customer data?", "No. The inventory holds facts about your models, such as owners and validation dates. It does not need loan or customer records."],
-  ["Is any of it done by AI?", "No. People type, score and approve, and the code adds up."],
+  ["Do you need our customer data?", "No. We need facts about your models, such as owners and validation dates, not loan or customer records."],
+  ["Does AI score our models in Halvor?", "No. People type, score and approve, and the code adds up."],
 ];
 
 const HERO_PLATES: Plate[] = [
@@ -89,21 +91,21 @@ const HERO_PLATES: Plate[] = [
 export default function PricingPage() {
   return (
     <SiteShell>
-      <JsonLd data={[breadcrumb("/pricing", "Pricing and pilots"), {
+      <JsonLd data={[breadcrumb("/pricing", "Pricing"), {
         "@context": "https://schema.org",
         "@type": "FAQPage",
         mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
       }]} />
       <PageHero
         tone="clay"
-        kicker="Pricing and pilots"
+        kicker="Pricing"
         visual={<Stack3D plates={HERO_PLATES} variant="stairs" label="Three plates rising: readiness pack at ₹75,000 one-time, full review from ₹3 lakh, yearly platform from ₹12 lakh a year." />}
         title={<>Three prices, <em>said up front.</em></>}
-        lead="We are looking for the first Non-Banking Financial Companies (NBFCs) to try model risk in Halvor. The software is a draft, tested with a made-up lender, so each price below says what is ready and what is still being built."
-        index={[["#prices", "Prices"], ["#pilot", "How a pilot would run"], ["#included", "What is included"], ["#faq", "Questions"]]}
+        lead="Model risk work for Non-Banking Financial Companies (NBFCs). Start with a one-time readiness pack or a full review. The yearly platform is launching soon."
+        index={[["#prices", "Prices"], ["#start", "How it starts"], ["#included", "The platform"], ["#faq", "Questions"]]}
       >
         <div className="f-actions">
-          <Link href="/access" className="sl-btn sl-btn-solid">Request a pilot</Link>
+          <Link href="/access" className="sl-btn sl-btn-solid">Talk to us</Link>
           <Link href="/solutions/nbfc" className="f-link">Halvor for NBFCs<span aria-hidden>→</span></Link>
         </div>
       </PageHero>
@@ -131,14 +133,14 @@ export default function PricingPage() {
         </div>
       </section>
 
-      <section id="pilot" className="f f-light" aria-labelledby="pr1-h">
+      <section id="start" className="f f-light" aria-labelledby="pr1-h">
         <div className="f-wrap">
           <div className="f-head f-head-split">
             <div>
-              <Index n="02" k="How a pilot would run" />
+              <Index n="02" k="How it starts" />
               <h2 id="pr1-h" className="f-h2">Four steps, nothing connected to your systems.</h2>
             </div>
-            <p className="f-body">You decide at the end whether Halvor earned a place, on your own list rather than a demo.</p>
+            <p className="f-body">You begin with your own list and decide on the platform later.</p>
           </div>
           <ol className="f-steps pr-steps">
             {STEPS.map(([k, b], i) => (
@@ -151,15 +153,15 @@ export default function PricingPage() {
       <section id="included" className="f f-dark f-room" aria-labelledby="pr2-h">
         <div className="f-wrap f-grid">
           <div className="f-side">
-            <Index n="03" k="What is included" />
-            <h2 id="pr2-h" className="f-h2">What a pilot covers.</h2>
-            <p className="f-body">A pilot is not a cut-down trial. What is not built yet is said here, not discovered later.</p>
+            <Index n="03" k="The platform" />
+            <h2 id="pr2-h" className="f-h2">Launching soon.</h2>
+            <p className="f-body">What the yearly platform will do, and what we will add next.</p>
           </div>
           <div className="f-main">
             <ul className="c9">
               {INCLUDED.map(([g, k, b]) => <li key={k}><Glyph name={g} size={20} /><h3>{k}</h3><p>{b}</p></li>)}
             </ul>
-            <h3 className="sg-k pr-off-k">Not built yet</h3>
+            <h3 className="sg-k pr-off-k">Coming next</h3>
             <ul className="pz-list">
               {OFF.map(([k, v]) => <li key={k}><h4 className="pz-h">{k}</h4><p>{v}</p></li>)}
             </ul>
@@ -171,7 +173,7 @@ export default function PricingPage() {
         <div className="f-wrap f-grid">
           <div className="f-side">
             <Index n="04" k="Questions" />
-            <h2 id="pr3-h" className="f-h2">Before you apply.</h2>
+            <h2 id="pr3-h" className="f-h2">Before you start.</h2>
           </div>
           <div className="f-main">
             <div className="qa">
@@ -186,7 +188,7 @@ export default function PricingPage() {
         </div>
       </section>
 
-      <CloseBand title="Apply in three short steps." secondary={["/platform", "See the product"]} />
+      <CloseBand title="Start with your model list." secondary={["/platform", "See the product"]} />
     </SiteShell>
   );
 }

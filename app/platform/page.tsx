@@ -56,7 +56,7 @@ export default function PlatformPage() {
       <section className="hx-s ink pt96 pb160" aria-label="What goes in and comes out">
         <div className="hx-w">
           <ToolLists title="What goes in, and what comes out" lists={[
-            { h: "Goes in:", items: [["Your model list", "Excel or CSV"], ["Models added by hand", "Web app"], ["Your limits and weights", "Settings"], ["Loan system connections", "Not built"]] },
+            { h: "Goes in:", items: [["Your model list", "Excel or CSV"], ["Models added by hand", "Web app"], ["Your limits and weights", "Settings"], ["Loan system connections", "Coming later"]] },
             { h: "Comes out:", items: [["Missing fields for each entry", "On screen"], ["Risk tier decisions", "On screen"], ["RBI gaps, by paragraph", "On screen"], ["Board report", "PDF"]] },
           ]} />
         </div>

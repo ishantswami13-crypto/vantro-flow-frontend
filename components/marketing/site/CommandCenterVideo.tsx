@@ -22,7 +22,7 @@ export function ModelRiskFilm() {
       src="/film/model-risk"
       duration={47}
       label="Halvor, model risk for NBFCs, a 47 second film with music: one red domino, a model nobody listed, starts a line of stone dominoes falling. Scattered blocks stand up in rows as Halvor lists every model. A person changes a risk tier and says why, the RBI gaps are tracked by paragraph, and a report goes to the Board. A stone H stops the fall."
-      caption="A draft product, shown with a made-up lender. Piano: Salamander Grand Piano by Alexander Holm, CC BY 3.0"
+      caption="Launching soon. Sample data from an example lender. Piano: Salamander Grand Piano by Alexander Holm, CC BY 3.0"
     />
   );
 }

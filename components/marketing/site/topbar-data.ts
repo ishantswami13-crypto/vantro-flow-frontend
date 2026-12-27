@@ -11,7 +11,8 @@ export type Menu = {
 };
 
 export const PLAIN: MenuLink[] = [
-  { href: "/pilots", label: "Pilots" },
+  { href: "/readiness-pack", label: "Readiness Pack" },
+  { href: "/pricing", label: "Pricing" },
   { href: "/security", label: "Security" },
 ];
 
@@ -33,7 +34,7 @@ export const MENUS: Menu[] = [
     featured: {
       href: "/solutions/nbfc",
       title: "Every Model on One List",
-      blurb: "A draft you can see today, on a made-up lender with 14 entries.",
+      blurb: "Launching soon. Shown here on an example lender with 14 entries.",
       pairs: [["Loan scorecard", "High"], ["Help chatbot", "High"], ["Call priority", "Medium"], ["Cash forecast", "Low"]],
     },
   },
@@ -55,21 +56,21 @@ export const MENUS: Menu[] = [
     id: "resources",
     label: "Resources",
     cols: [
-      { h: "Learn", links: [l("/#faq", "Questions risk teams ask"), l("/pricing#faq", "Pilot questions")] },
+      { h: "Learn", links: [l("/#faq", "Questions risk teams ask"), l("/pricing#faq", "Pricing questions")] },
       { h: "Trust", links: [l("/security#controls", "Controls"), l("/security#claims", "What we do not claim"), l("/security#disclosure", "Report a vulnerability")] },
     ],
     featured: {
       href: "/security#claims",
       title: "What We Do Not Claim",
-      blurb: "No certifications, no single sign-on yet and no promise that software makes you compliant.",
-      pairs: [["SOC 2", "Not held"], ["ISO 27001", "Not held"], ["SSO", "Not yet"], ["Your judgement", "Needed"]],
+      blurb: "No certifications, and no promise that software makes you compliant.",
+      pairs: [["SOC 2", "Not held"], ["ISO 27001", "Not held"], ["Single sign-on", "Coming"], ["Your judgement", "Needed"]],
     },
   },
   {
     id: "company",
     label: "Company",
     cols: [
-      { h: "Company", links: [l("/company", "About Fortheon"), l("/pricing", "Pricing & Pilots"), l("/access", "Request a Demo")] },
+      { h: "Company", links: [l("/company", "About Fortheon"), l("/readiness-pack", "Readiness pack"), l("/pricing", "Pricing"), l("/access", "Request a Demo")] },
       { h: "Legal", links: [l("/terms", "Terms"), l("/privacy", "Privacy"), l("/security", "Security")] },
     ],
     featured: {

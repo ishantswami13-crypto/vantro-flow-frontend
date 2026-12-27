@@ -15,7 +15,7 @@ import "./intro.css";
 
 // Halvor, public homepage. It leads with model risk for NBFCs (owner's
 // decision, 24 December 2026). Product views show a made-up lender, the page
-// says the feature is a draft, and it states no RBI deadline because the
+// says the platform is launching soon, and it states no RBI deadline because the
 // guidance gives none. No customer names, logos or results.
 
 const HOME_DESCRIPTION =
@@ -33,7 +33,7 @@ export const viewport: Viewport = { themeColor: "#0F0E0D" };
 const STRUCTURED = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "Fortheon", legalName: SITE.legalName, url: SITE_URL, logo: `${SITE_URL}/branding/fortheon-icon-light-512.png` },
+    { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: "Fortheon", url: SITE_URL, logo: `${SITE_URL}/branding/fortheon-icon-light-512.png` },
     { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: SITE_URL, name: SITE.name, description: HOME_DESCRIPTION, publisher: { "@id": `${SITE_URL}/#organization` }, inLanguage: "en" },
     { "@type": "SoftwareApplication", name: PRODUCT.name, url: SITE_URL, applicationCategory: "BusinessApplication", operatingSystem: "Web", description: HOME_DESCRIPTION, author: { "@id": `${SITE_URL}/#organization` }, publisher: { "@id": `${SITE_URL}/#organization` } },
     { "@type": "FAQPage", mainEntity: NBFC_FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
@@ -41,10 +41,10 @@ const STRUCTURED = {
 };
 
 const STEPS: Array<[string, string]> = [
-  ["See the sample lender", "Walk through a made-up NBFC with 14 entries, from the first import to the Board report. You share nothing."],
-  ["Bring your list", "Import a spreadsheet or type models in. Halvor shows every change before it saves, and names what is missing."],
-  ["Decide the tiers", "Your risk team answers eleven questions for each model, then approves the suggested tier or changes it."],
-  ["Work through the guidance", "Give each RBI requirement an owner and a date, then take the position to your Board committee."],
+  ["Send your model list", "A rough spreadsheet is enough to start. We do not need loan or customer records."],
+  ["We check it", "We go through your models against the RBI guidance of 3 December 2026, paragraph by paragraph."],
+  ["You get the pack", "The model list, the gap report and the switch-off plan, ready to take to your risk committee."],
+  ["Move to the platform", "The platform is launching soon. What you paid for the pack is credited to a later yearly contract."],
 ];
 
 export default function HomePage() {
@@ -108,13 +108,13 @@ export default function HomePage() {
 
       <section className="hx-s pt160 pb128" aria-labelledby="roll-h">
         <div className="hx-w">
-          <CenterHead title={<span id="roll-h">How a Pilot Would Run</span>} body={"Start with the sample lender. Bring your own list\nonly when you have seen enough."} />
+          <CenterHead title={<span id="roll-h">Start With the Readiness Pack</span>} body={"₹75,000, one-time. A founding price\nfor the first two lenders."} />
           <ol className="mo-roll">
             {STEPS.map(([t, d], i) => (
               <li key={t} className="hx-r"><em>Step {String(i + 1).padStart(2, "0")}</em><b>{t}</b><p>{d}</p></li>
             ))}
           </ol>
-          <p className="mo-roll-note hx-r">Fortheon, the company behind Halvor, does not yet hold SOC 2 or ISO 27001 and does not support SSO. <Link href="/security#claims">Read what we do not claim</Link>.</p>
+          <p className="mo-roll-note hx-r">See <Link href="/pricing">all three prices</Link>, or read <Link href="/security#claims">what we do not claim</Link>.</p>
         </div>
       </section>
 

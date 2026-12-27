@@ -1,3 +1,4 @@
+import { SITE_ONLY } from "@/lib/site";
 import Link from "next/link";
 import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
 
@@ -6,8 +7,8 @@ import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
 // a visitor sees is the name.
 const COLS: Array<{ h: string; links: Array<[string, string]> }> = [
   { h: "Product", links: [["/platform", "Overview"], ["/solutions/nbfc#inventory", "Model inventory"], ["/solutions/nbfc#tier", "Risk tiers"], ["/solutions/nbfc#gaps", "RBI gap tracker"], ["/solutions/nbfc#board", "Board report"]] },
-  { h: "Platform", links: [["/solutions/nbfc", "Halvor for NBFCs"], ["/security", "Security and control"], ["/pricing", "Pricing and pilots"]] },
-  { h: "Company", links: [["/company", "About Fortheon"], ["/access", "Request a pilot"], ["/login", "Sign in"]] },
+  { h: "Platform", links: [["/solutions/nbfc", "Halvor for NBFCs"], ["/security", "Security and control"], ["/readiness-pack", "Readiness pack"], ["/pricing", "Pricing"]] },
+  { h: "Company", links: [["/company", "About Fortheon"], ["/access", "Talk to us"], ...(SITE_ONLY ? [] : [["/login", "Sign in"] as [string, string]])] },
   { h: "Legal", links: [["/terms", "Terms"], ["/privacy", "Privacy"], ["/security#disclosure", "Report a vulnerability"]] },
 ];
 

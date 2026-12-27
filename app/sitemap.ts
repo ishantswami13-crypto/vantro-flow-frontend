@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 
+export const dynamic = "force-static";
+
 // The public site only, led by model risk for NBFCs. The earlier finance pages
 // still open but are no longer offered to search engines. Signed-in product pages are not listed and are
 // disallowed in robots.ts.
@@ -11,7 +13,7 @@ const PAGES: Array<[string, number, MetadataRoute.Sitemap[number]["changeFrequen
   ["/pricing", 0.8, "monthly"],
   ["/company", 0.6, "monthly"],
   ["/solutions", 0.7, "monthly"],
-  ["/pilots", 0.6, "monthly"],
+  ["/readiness-pack", 0.8, "monthly"],
   ["/access", 0.7, "monthly"],
   ["/solutions/nbfc", 0.9, "monthly"],
   ["/legal", 0.3, "yearly"],

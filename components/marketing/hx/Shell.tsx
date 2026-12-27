@@ -3,6 +3,7 @@ import { preload } from "react-dom";
 import { TopBar } from "@/components/marketing/site/TopBar";
 import StarlaneMark from "@/components/brand/StarlaneMark";
 import { Texture, type TextureTone } from "@/components/marketing/home2/Texture";
+import { SITE_ONLY } from "@/lib/site";
 import { HxMotion } from "./Interactive";
 import "@/app/topbar.css";
 import "@/app/hx.css";
@@ -15,9 +16,9 @@ const FONTS = ["newsreader-normal-latin", "hanken-grotesk-normal-latin"];
 export const FOOT: Array<{ h: string; links: Array<[string, string]> }> = [
   { h: "Platform", links: [["/platform", "Overview"], ["/#features", "Every Feature"], ["/solutions/nbfc#inventory", "Model Inventory"], ["/solutions/nbfc#tier", "Risk Tiers"], ["/solutions/nbfc#gaps", "RBI Gap Tracker"], ["/solutions/nbfc#board", "Board Report"], ["/#offline", "Runs Offline"]] },
   { h: "Solutions", links: [["/solutions/nbfc", "NBFCs"], ["/#faq", "Questions"]] },
-  { h: "Company", links: [["/pilots", "Pilots"], ["/security", "Security"], ["/company", "About"], ["/pricing", "Pricing & Pilots"], ["/access", "Request a Demo"]] },
+  { h: "Company", links: [["/readiness-pack", "Readiness Pack"], ["/security", "Security"], ["/company", "About"], ["/pricing", "Pricing"], ["/access", "Request a Demo"]] },
   { h: "Legal", links: [["/legal", "Legal"], ["/privacy", "Privacy Policy"], ["/terms", "Terms"]] },
-  { h: "Account", links: [["/login", "Sign in"], ["/signup", "Create account"], ["/download", "Download"]] },
+  ...(SITE_ONLY ? [] : [{ h: "Account", links: [["/login", "Sign in"], ["/signup", "Create account"], ["/download", "Download"]] as Array<[string, string]> }]),
 ];
 
 export function HxFooter({ cta = "See model risk for your NBFC" }: { cta?: string }) {

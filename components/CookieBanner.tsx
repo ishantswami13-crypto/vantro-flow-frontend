@@ -4,12 +4,13 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+// Without an analytics key the site sets no such cookies, so there is nothing to ask.
 // The cookie notice belongs to the public website only. Inside the signed-in
 // app (and on sign-in pages) it never shows. This is an allowlist, so any new
 // app page stays clean by default.
 const MARKETING_PREFIXES = [
   "/platform", "/integrations", "/security", "/pricing", "/company",
-  "/solutions", "/pilots", "/access", "/product", "/resources",
+  "/solutions", "/readiness-pack", "/access", "/product", "/resources",
   "/legal", "/privacy", "/terms",
 ];
 
@@ -25,7 +26,7 @@ export default function CookieBanner() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (!onMarketing) {
+    if (!onMarketing || !process.env.NEXT_PUBLIC_POSTHOG_KEY) {
       setVisible(false);
       return;
     }

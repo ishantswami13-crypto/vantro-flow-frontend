@@ -71,9 +71,9 @@ export function CloseBand({ title = "See it on your own business.", secondary = 
       <div className="ed-wrap">
         <div className="ed-close-panel ed-paint ed-paint-moss">
           <h2 id="cb-h">{title}</h2>
-          <p>We are looking for the first NBFCs to try model risk in Halvor. You see it on a made-up lender first, and nothing connects to your systems.</p>
+          <p>Start with the readiness pack: your model list, the gap report and the switch-off plan. The platform is launching soon.</p>
           <div className="ed-close-act">
-            <Link href="/access" className="ed-btn-light">Request a pilot</Link>
+            <Link href="/access" className="ed-btn-light">Talk to us</Link>
             <Link href={secondary[0]} className="ed-btn-ghost">{secondary[1]}</Link>
           </div>
         </div>

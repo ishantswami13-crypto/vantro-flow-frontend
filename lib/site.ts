@@ -6,6 +6,9 @@ import type { Metadata } from "next";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://vantro-flow-frontend.vercel.app").replace(/\/+$/, "");
 
+/** True in the public website build (scripts/build-site.mjs), which leaves the signed-in app and its links out. */
+export const SITE_ONLY = process.env.NEXT_PUBLIC_SITE_ONLY === "1";
+
 export const SITE = {
   name: "Halvor",
   /** Placeholder until the registered name is confirmed: the brand name only. */
@@ -36,9 +39,9 @@ export const LEGAL = {
   address: null as string | null,
   governingLaw: null as string | null,
   venue: null as string | null,
-  email: "ishantswami13@gmail.com",
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "ishantswami13@gmail.com",
   dataLocation: null as string | null,
-  lastUpdated: "3 November 2026",
+  lastUpdated: "27 December 2026",
 };
 
 export function pageMetadata({ path, title, description, absoluteTitle }: {

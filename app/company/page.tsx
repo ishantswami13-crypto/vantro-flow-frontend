@@ -18,7 +18,7 @@ export const metadata: Metadata = pageMetadata({
 export const viewport: Viewport = { themeColor: "#0F0E0D" };
 
 // Company. No team, funding, customer or location claims: only why the product
-// exists, the principles visible in how it is built, and an honest status.
+// exists, the principles visible in how it is built, and where it stands.
 
 const PRINCIPLES: Array<[string, string, React.ReactNode, "moss" | "slate" | "clay" | "plum" | "umber" | "stone"]> = [
   ["People decide", "The score suggests a tier. A person approves it or changes it, and writes down why.", <TierMock key="a" />, "clay"],
@@ -83,19 +83,19 @@ export default function CompanyPage() {
         <div className="hx-w hx-stack">
           <h2 id="now-h" className="hx-h2 hx-r">Where We Are</h2>
           <ul>
-            <li className="hx-r"><small>Status</small><b>A draft, looking for its first NBFCs</b><p>No NBFC uses the model inventory yet. You will not find customer logos or results here until they are real and the businesses behind them agree.</p><Link href="/pilots" className="hx-arrow hx-b2">How a pilot would run <i>→</i></Link></li>
-            <li className="hx-r"><small>Product</small><b>Every figure on this site is made up</b><p>Product views show Example Finance Limited, a lender we invented for testing.</p><Link href="/platform" className="hx-arrow hx-b2">See the platform <i>→</i></Link></li>
-            <li className="hx-r"><small>Contact</small><b>One team behind Fortheon</b><p>Questions about pilots, security or an existing account all start with the links below.</p><Link href="/security#disclosure" className="hx-arrow hx-b2">Report a vulnerability <i>→</i></Link></li>
+            <li className="hx-r"><small>Status</small><b>Launching soon</b><p>The readiness pack is open now, at a founding price for the first two lenders. The platform is launching soon. We will name a customer here only with their permission.</p><Link href="/readiness-pack" className="hx-arrow hx-b2">See the readiness pack <i>→</i></Link></li>
+            <li className="hx-r"><small>Product</small><b>Product views show sample data</b><p>Example Finance Limited is a lender we invented, so no real company’s records appear here.</p><Link href="/platform" className="hx-arrow hx-b2">See the platform <i>→</i></Link></li>
+            <li className="hx-r"><small>Contact</small><b>One team behind Fortheon</b><p>Questions about the readiness pack, the platform or security all come to the same team.</p><Link href="/security#disclosure" className="hx-arrow hx-b2">Report a vulnerability <i>→</i></Link></li>
           </ul>
         </div>
       </section>
 
       <section className="hx-s pt128 pb128" aria-labelledby="talk-h">
         <div className="hx-w">
-          <h2 id="talk-h" className="hx-split-h hx-r">Talk to us. <span>Request a pilot, or sign in to the one you have.</span></h2>
+          <h2 id="talk-h" className="hx-split-h hx-r">Talk to us. <span>Tell us which models you use, and we will show you where to start.</span></h2>
           <div className="hx-acts hx-r" style={{ marginTop: 32 }}>
-            <Link href="/access" className="hx-btn">Request a Pilot</Link>
-            <Link href="/login" className="hx-btn line">Sign In</Link>
+            <Link href="/access" className="hx-btn">Talk to Us</Link>
+            <Link href="/pricing" className="hx-btn line">See the Prices</Link>
           </div>
         </div>
       </section>

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { pageMetadata, breadcrumb } from "@/lib/site";
+import { SITE_ONLY, pageMetadata, breadcrumb } from "@/lib/site";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { HxShell } from "@/components/marketing/hx/Shell";
 import { Hero, Panel, IconCards, SplitHead, AltRows, Controls, Features } from "@/components/marketing/hx/Blocks";
@@ -12,7 +12,7 @@ import { DecisionMock, PlanMock, LedgerMock } from "@/components/marketing/hx/Mo
 // One page per team or industry, in the reference's solution-page order.
 
 export const dynamicParams = false;
-export function generateStaticParams() { return SOLUTIONS.map((s) => ({ slug: s.slug })); }
+export function generateStaticParams() { return SOLUTIONS.filter((s) => !SITE_ONLY || s.own).map((s) => ({ slug: s.slug })); }
 
 type Props = { params: Promise<{ slug: string }> };
 

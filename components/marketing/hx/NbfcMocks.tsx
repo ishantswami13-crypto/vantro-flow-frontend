@@ -58,7 +58,7 @@ export function InventoryMock({ className = "" }: { className?: string }) {
             <p className="m-title">Model inventory</p>
             <div style={{ display: "flex", gap: 6 }}><span className="m-chip">Import a list</span><span className="m-chip solid">Add a model</span></div>
           </div>
-          <small style={{ color: "var(--m-3)" }}>{LENDER} · made-up lender</small>
+          <small style={{ color: "var(--m-3)" }}>{LENDER} · sample data</small>
           <div className="m-grid m-kpis">
             {[["Entries", "14"], ["High risk", "5"], ["Tiers waiting", "1"], ["With points to fix", "8"]].map(([l, v]) => (
               <div key={l} className="m-card"><small>{l}</small><p className="m-big">{v}</p></div>

@@ -7,22 +7,23 @@ import type { TextureTone } from "@/components/marketing/home2/Texture";
 
 // Shared copy for model risk at NBFCs, the public site's lead. Facts about the
 // guidance come from the RBI's text of 3 December 2026, which gives no start
-// date: never state one. The product is a draft tested with a made-up lender:
-// say so on every page that shows it. No customers or results are named.
+// date: never state one. The software is launching soon (owner's wording,
+// 27 December 2026): write what it will do, never that lenders use it today, and
+// say that product views are sample data. No customers or results are named.
 
 export const RBI_URL = "https://www.rbi.org.in/scripts/bs_viewcontent.aspx?Id=5240";
 
-/** What is and is not true of the product today. Keep it near the top. */
+/** What a lender can take now and what is coming. Keep it near the top. */
 export function StatusLine() {
   return (
     <p className="hx-status hx-r">
-      <b>Where this stands</b>
-      <span>The model inventory is a draft. It has been tested with a made-up lender, not yet with a real one, and every view here shows that lender. <Link href="/access" style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>Ask to see it</Link>.</span>
+      <b>Launching soon</b>
+      <span>The Halvor platform is launching soon. You can start now with the <Link href="/readiness-pack" style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>readiness pack</Link>. Every view on this page shows sample data from an example lender.</span>
     </p>
   );
 }
 
-/** Every card here is in the drafts (frontend PR 137, backend PR 115). Add one only once it is built. */
+/** Every card here is built and waiting for launch (frontend PR 137, backend PR 115). Add one only once it is built. */
 const ALL_FEATURES: Array<[icon: string, title: string, body: string]> = [
   ["log", "Excel and CSV import", "Use our template or your own CSV with the same headings. You see every change before it saves, and a blank cell never erases saved data."],
   ["eye", "Missing-field checks", "Halvor checks fourteen items on each model and names every one that is empty, from the owner to past findings."],
@@ -42,7 +43,7 @@ export function FeatureGrid() {
   return (
     <section id="features" className="hx-s pt128 pb128" aria-labelledby="feat-h">
       <div className="hx-w">
-        <CenterHead title={<span id="feat-h">Every Feature in the Draft</span>} body={"All of these are built and tested with the made-up lender.\nNone needs a connection to your loan system."} />
+        <CenterHead title={<span id="feat-h">What You Will Get at Launch</span>} body={"Twelve features, launching soon.\nNone needs a connection to your loan system."} />
         <IconCards items={ALL_FEATURES} />
       </div>
     </section>
@@ -51,11 +52,11 @@ export function FeatureGrid() {
 
 const OFFLINE: Feat = {
   id: "offline", title: "Runs Inside Your Network", tone: "night", view: <OfflineMock />,
-  lead: "Halvor for NBFCs can run on one Linux machine that you control, with no internet connection.",
+  lead: "Halvor will run on one Linux machine that you control, with no internet connection. Launching soon.",
   points: [
     ["Nothing calls out", "No AI service, no email and no tracking. One command checks that the outside cannot be reached."],
     ["You hold the data", "The app, the records and the backups stay on your own machine."],
-    ["Still to do", "This is a draft too. It has not had a security scan, a team shares one sign-in, and you encrypt the machine’s disk."],
+    ["What we will do before launch", "We will run a security scan and give each person their own sign-in. You choose the machine and encrypt its disk."],
   ],
 };
 
@@ -146,7 +147,7 @@ export const NBFC_FAQ: Array<[string, string]> = [
   ["Is there a deadline?", "The guidance of 3 December 2026 gives no start date. Halvor asks you to set your own due date for each requirement."],
   ["Do vendor models count?", "Yes. You answer for the results of models you buy as well as those you build. Credit bureau scores and vendor fraud scores belong on the list."],
   ["Does Halvor use AI to score our models?", "No. Your team answers the questions, simple arithmetic adds up the score, and a person approves the tier."],
-  ["Can it run without the internet?", "Yes, in a draft version that runs on one Linux machine you control. It has not had a security scan yet."],
+  ["Can it run without the internet?", "Yes. The offline version will run on one Linux machine you control, with nothing sent outside. It is launching soon, and we will run a security scan before it does."],
   ["Will Halvor make us compliant?", "No software can promise that. Halvor keeps the list, the decisions, the open work and the evidence in one place. Your people do the work and make the judgements."],
-  ["Is this live today?", "Not yet. The model inventory is a draft, tested with a made-up lender. We are looking for the first NBFCs to try it with."],
+  ["What can we buy today?", "The readiness pack, at ₹75,000 one-time for the first two lenders, and the full model risk review, from ₹3 lakh. The yearly platform, from ₹12 lakh a year, is launching soon."],
 ];
