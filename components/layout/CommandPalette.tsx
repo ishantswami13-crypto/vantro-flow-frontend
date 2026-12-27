@@ -18,6 +18,8 @@ interface CommandPaletteProps {
   open: boolean;
   onClose: () => void;
   routes: SearchableRoute[];
+  /** Keep to these addresses: no signals, and no recent page or action outside them. */
+  only?: string[];
 }
 
 type Row = { key: string; href: string; title: string; context?: string; icon: React.ReactNode; shortcut?: string };
@@ -29,7 +31,7 @@ const ICON = { size: 16, style: { color: "#63635F" } };
 // labels, 46px rows, the selected row tinted with the user's accent.
 // Real content only: pages that exist, this browser's recent pages, live
 // intelligence signals and the create actions the product really has.
-export function CommandPalette({ open, onClose, routes }: CommandPaletteProps) {
+export function CommandPalette({ open, onClose, routes, only }: CommandPaletteProps) {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [signals, setSignals] = useState<IntelligenceSignal[] | null>(null);
@@ -44,7 +46,7 @@ export function CommandPalette({ open, onClose, routes }: CommandPaletteProps) {
     setActiveIndex(0);
     setRecents(getRecents());
     inputRef.current?.focus();
-    if (signals === null) {
+    if (signals === null && !only) {
       api.intelligence.signals()
         .then(d => setSignals((d.signals || []).filter(s => s.status === "CANDIDATE" || s.status === "ACTIVE" || s.status === "UPDATED")))
         .catch(() => setSignals([]));
@@ -54,11 +56,12 @@ export function CommandPalette({ open, onClose, routes }: CommandPaletteProps) {
   const groups = useMemo<Group[]>(() => {
     const q = query.trim().toLowerCase();
     const hit = (s: string) => !q || s.toLowerCase().includes(q);
+    const fits = (href: string) => !only || only.some(p => href === p || href.startsWith(`${p}/`) || href.startsWith(`${p}?`));
     const out: Group[] = [];
-    const recentRows = recents.filter(r => hit(r.label)).slice(0, 3)
+    const recentRows = recents.filter(r => fits(r.href) && hit(r.label)).slice(0, 3)
       .map(r => ({ key: `r:${r.href}`, href: r.href, title: r.label, context: `opened ${timeAgo(r.at)}`, icon: <IconClock {...ICON} /> }));
     if (recentRows.length) out.push({ label: "Recent", rows: recentRows });
-    const signalRows = (signals || []).filter(s => hit(s.event_title || "")).slice(0, 4)
+    const signalRows = (only ? [] : signals || []).filter(s => hit(s.event_title || "")).slice(0, 4)
       .map(s => ({ key: `s:${s.id}`, href: `/intelligence/${s.id}`, title: s.event_title || "External event", context: s.related_entity_type || "Signal", icon: <IconScan {...ICON} /> }));
     if (signalRows.length) out.push({ label: "Signals", rows: signalRows });
     const pageRows = routes.filter(r => hit(r.label)).slice(0, q ? 8 : 6)
@@ -70,10 +73,10 @@ export function CommandPalette({ open, onClose, routes }: CommandPaletteProps) {
       { key: "a:mission", href: "/missions/new", title: "New task", icon: <IconMissions {...ICON} /> },
       { key: "a:sim", href: "/simulate", title: "Scenarios", context: "Run a new what-if", icon: <IconSimulate {...ICON} /> },
       { key: "a:watchlist", href: "/watch", title: "Monitors", context: "What Halvor is watching", icon: <IconWatch {...ICON} /> },
-    ].filter(a => hit(a.title));
+    ].filter(a => fits(a.href) && hit(a.title));
     if (actions.length) out.push({ label: "Actions", rows: actions });
     return out;
-  }, [query, routes, signals, recents]);
+  }, [query, routes, signals, recents, only]);
 
   const flat = useMemo(() => groups.flatMap(g => g.rows), [groups]);
 

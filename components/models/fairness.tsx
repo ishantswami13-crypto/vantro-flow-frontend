@@ -1,0 +1,95 @@
+"use client";
+
+// Tests for unequal treatment: how often each group of customers was approved,
+// next to the group that was approved most. The server reads the file, keeps
+// the counts and drops the rows. It shows a gap; a person decides what it means.
+
+import { useRef, useState } from "react";
+import { QuickForm } from "@/components/models/forms";
+import { ErrorLine, Labelled } from "@/components/models/ui";
+import type { TabProps } from "@/components/models/validation";
+import { FAIR_WORD, day, modelsApi, type Fairness } from "@/lib/modelInventory";
+
+const pct = (v: number | null) => (v === null ? "–" : `${Math.round(v * 1000) / 10}%`);
+const tone = (f: Fairness) => (f.state === "Over" ? "mi-bad" : f.state === "Within" ? "mi-check is-good" : undefined);
+
+export function FairnessTab({ d, onSaved }: TabProps) {
+  const [adding, setAdding] = useState(false);
+  const all = d.model.life.fairness;
+  // The newest test of each kind of group is the one that counts.
+  const latest = all.filter((f, i) => all.findIndex((x) => x.attribute.toLowerCase() === f.attribute.toLowerCase()) === i);
+  const older = all.filter((f) => !latest.includes(f));
+  return (
+    <section className="mi-card" aria-labelledby="mi-fair-h">
+      <div className="mi-row"><h2 id="mi-fair-h" className="mi-h2">Equal treatment of customers</h2>{!adding && <button type="button" className="sp-go" onClick={() => setAdding(true)}>Compare groups</button>}</div>
+      <p className="mi-text" style={{ marginTop: 10 }}>{all.length ? "A gap shows where to look. It does not prove that the model is unfair, and no gap does not prove that it is fair." : "Upload a CSV of decisions to see if one group of customers is approved much less often than another, for example by gender, age band or state. The RBI asks for this in paragraph 49(3). Halvor keeps the counts and not the rows."}</p>
+      {adding && <GroupForm d={d} onCancel={() => setAdding(false)} onSaved={(r) => { setAdding(false); onSaved(r); }} />}
+      {latest.map((f) => <Result key={f.id} f={f} />)}
+      {older.length > 0 && (
+        <div className="mi-group">
+          <h3 className="mi-h3">Earlier tests</h3>
+          <div className="mi-scroll"><table className="mi-grid">
+            <thead><tr><th>Groups</th><th>Sample</th><th>Data up to</th><th>Result</th></tr></thead>
+            <tbody>{older.map((f) => <tr key={f.id}><td>{f.attribute}</td><td>{f.label}</td><td>{day(f.data_to)}</td><td className={tone(f)}>{FAIR_WORD[f.state]}</td></tr>)}</tbody>
+          </table></div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Result({ f }: { f: Fairness }) {
+  const withBad = f.result.groups.some((g) => g.bad_rate !== null);
+  const line = f.least_ratio * Math.max(...f.result.groups.map((g) => g.rate ?? 0));
+  return (
+    <div className="mi-group" role="region" aria-label={f.attribute}>
+      <div className="mi-row"><h3 className="mi-h2" style={{ fontSize: 15 }}>{f.attribute}</h3><b className={tone(f)} style={{ fontWeight: 500, fontSize: 13.5 }}>{FAIR_WORD[f.state]}</b></div>
+      <p className="mi-soft">{f.label}, data up to {day(f.data_to)}, {f.result.rows.toLocaleString("en-IN")} applications. Run by {f.run_by}.</p>
+      {f.result.reasons.map((r) => <p key={r} className="mi-text" style={{ marginTop: 8 }}>{r}</p>)}
+      <div className="mi-scroll" style={{ marginTop: 12 }}><table className="mi-grid">
+        <thead><tr><th>Group</th><th>Applications</th><th style={{ width: "38%" }}>Approved</th><th>Of the highest</th>{withBad && <th>Went bad</th>}</tr></thead>
+        <tbody>{f.result.groups.map((g) => (
+          <tr key={g.name}>
+            <td>{g.name}</td><td>{g.n.toLocaleString("en-IN")}</td>
+            <td>{g.few ? <span className="mi-soft">Too few to judge</span> : <span className="mi-rate">{pct(g.rate)}<i aria-hidden="true"><i className={g.low ? "is-low" : ""} style={{ width: pct(g.rate) }} /><u style={{ left: pct(line) }} /></i></span>}</td>
+            <td className={g.low ? "mi-bad" : undefined}>{pct(g.ratio)}</td>{withBad && <td>{pct(g.bad_rate)}</td>}
+          </tr>
+        ))}</tbody>
+      </table></div>
+      <p className="mi-soft" style={{ marginTop: 8 }}>The mark on each bar is your limit: {pct(f.least_ratio)} of the highest rate.{withBad ? " Went bad is the share of approved customers whose outcome is known." : ""}</p>
+    </div>
+  );
+}
+
+function GroupForm({ d, onSaved, onCancel }: TabProps & { onCancel: () => void }) {
+  const [file, setFile] = useState<File | null>(null);
+  const [cols, setCols] = useState<string[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const seq = useRef(0);
+  const guess = (re: RegExp) => cols?.find((h) => re.test(h)) || "";
+  const pick = async (f: File | null) => {
+    const n = ++seq.current;
+    setFile(f); setCols(null); setErr(null);
+    if (!f) return;
+    try { const r = await modelsApi.fairnessColumns(d.model.id, f); if (n === seq.current) setCols(r.headings.filter(Boolean)); } catch (x) { if (n === seq.current) setErr((x as Error).message); }
+  };
+  return (
+    <div className="mi-decide">
+      <Labelled label="Decisions (CSV)" required hint="One row per application: 1 if it was approved and 0 if not, and the customer's group. Use bands instead of exact ages. Leave out names, phone numbers and ID numbers. Up to 20 MB.">
+        {(id) => <input id={id} type="file" accept=".csv,.txt,text/csv" style={{ height: "auto" }} onChange={(e) => pick(e.target.files?.[0] || null)} />}
+      </Labelled>
+      <ErrorLine>{err}</ErrorLine>
+      {!cols && <div className="mi-buttons"><button type="button" className="sp-btn" onClick={onCancel}>Cancel</button>{file && !err && <span className="mi-soft" role="status">Reading the headings…</span>}</div>}
+      {cols && file && (
+        <QuickForm submit="Compare the groups" busyText="Comparing…" onCancel={onCancel} start={{ decision: guess(/approv|decision|accept/i), group: guess(/group|gender|age|band|state|region/i), outcome: guess(/bad|default|outcome|npa/i), least: "80" }}
+          onSubmit={async (b) => onSaved(await modelsApi.addFairness(d.model.id, file, b))}
+          fields={[
+            { key: "decision", label: "Column with the decision", type: "choice", options: cols, required: true }, { key: "group", label: "Column with the group", type: "choice", options: cols, required: true },
+            { key: "outcome", label: "Column with the outcome", type: "choice", options: cols, hint: "1 if an approved customer went bad, 0 if not. Leave it on Choose if there is none." }, { key: "attribute", label: "What the groups are", required: true, length: 60, hint: "For example: Gender, or Age band" },
+            { key: "label", label: "Name of this sample", required: true, length: 120, hint: "For example: July to December 2026" }, { key: "data_to", label: "Last date in the data", type: "date", required: true, max: d.today },
+            { key: "run_by", label: "Your name", required: true }, { key: "least", label: "Your limit, in percent of the highest rate", required: true, hint: "80 is a rule of thumb from the United States. The RBI gives no number." },
+          ]} />
+      )}
+    </div>
+  );
+}

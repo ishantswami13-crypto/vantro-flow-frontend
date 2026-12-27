@@ -1,0 +1,145 @@
+"use client";
+
+// Pieces shared by the model inventory pages: the page frame with its tabs,
+// the tier tag, form fields and the error line.
+
+import React, { useId, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import DashboardLayout from "@/components/layout/DashboardLayout";
+import { TwoStepCard } from "@/components/auth/TwoStepCard";
+import { DemoBar } from "@/components/models/demo";
+import { day, modelsApi, useShortMenu, type AnyTier, type Field, type Model } from "@/lib/modelInventory";
+import { MODEL_SECTIONS } from "@/lib/navigation";
+import "@/app/models/models.css";
+
+export function ModelsShell({ title, note, actions, back, tabs = true, children }: { title: string; note?: React.ReactNode; actions?: React.ReactNode; back?: { href: string; label: string }; tabs?: boolean; children: React.ReactNode }) {
+  const pathname = usePathname(), { short } = useShortMenu();
+  return (
+    <DashboardLayout pageTitle={title}>
+      <div className="mi flex flex-col" style={{ gap: 20 }}>
+        <DemoBar />
+        <div>
+          {back && <Link href={back.href} className="mi-back">← {back.label}</Link>}
+          <div className="flex items-start justify-between gap-4 flex-wrap">
+            <div className="min-w-0" style={{ maxWidth: 760 }}>
+              <h1 className="mi-title">{title}</h1>
+              {note && <div className="mi-lead">{note}</div>}
+            </div>
+            {actions && <div className="flex items-center gap-2 flex-wrap">{actions}</div>}
+          </div>
+          {tabs && (
+            <nav className={`mi-tabs ${short ? "is-in-rail" : ""}`} aria-label="Model inventory">
+              {MODEL_SECTIONS.map((t) => <Link key={t.href} href={t.href} aria-current={pathname === t.href ? "page" : undefined} className={`mi-tab ${pathname === t.href ? "is-on" : ""}`}>{t.label}</Link>)}
+            </nav>
+          )}
+        </div>
+        {children}
+      </div>
+    </DashboardLayout>
+  );
+}
+
+export function TierTag({ tier, approved, big = false }: { tier: AnyTier; approved?: boolean; big?: boolean }) {
+  const cls = { High: "is-high", Medium: "is-medium", Low: "is-low", "Not scored": "is-none", "Not needed": "is-none" }[tier];
+  const pending = approved === false && (tier === "High" || tier === "Medium" || tier === "Low");
+  return <span className={`mi-tier ${cls} ${big ? "is-big" : ""} ${pending ? "is-pending" : ""}`}>{tier}{pending && !big && <span className="sr-only">, not approved</span>}</span>;
+}
+
+export function ErrorLine({ children }: { children: React.ReactNode }) {
+  // A refusal already says what to do. Only an unexpected failure needs the ID to look it up.
+  const text = typeof children === "string" && !/went wrong|failed/i.test(children) ? children.replace(/\s*\(Error ID:[^)]*\)\s*$/, "") : children;
+  return text ? <p role="alert" className="mi-error">{text}</p> : null;
+}
+
+export function LoadProblem({ error, retry }: { error: unknown; retry: () => void }) {
+  if ((error as { code?: string })?.code === "NEEDS_TWO_STEP") return <div style={{ maxWidth: 820 }}><TwoStepCard needed onOn={retry} /></div>;
+  return (
+    <div className="mi-card" role="alert">
+      <p className="mi-text">{(error as Error)?.message?.replace(/\s*\(ref.*$/i, "") || "This page could not load."}</p>
+      <button type="button" className="sp-btn" style={{ marginTop: 12 }} onClick={retry}>Try again</button>
+    </div>
+  );
+}
+
+export function Labelled({ label, hint, required, wide, children }: { label: string; hint?: string; required?: boolean; wide?: boolean; children: (id: string) => React.ReactNode }) {
+  const id = useId();
+  return (
+    <div className={`mi-field ${wide ? "is-wide" : ""}`}>
+      <label htmlFor={id}>{label}{required && <span className="mi-req"> (needed)</span>}</label>
+      {children(id)}
+      {hint && <span className="mi-hint">{hint}</span>}
+    </div>
+  );
+}
+
+/** One inventory field, drawn from the server's own list of fields. */
+/** A state's own holidays, picked one at a time. The server already leaves out weekends and the three national holidays. */
+export function DaysOff({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
+  const [next, setNext] = useState("");
+  return (
+    <Labelled label="Days off" hint="Weekends, 26 January, 15 August and 2 October are already left out. Add any other public holiday." wide>{(id) => (
+      <div className="mi-filters" style={{ margin: 0 }}>
+        <input id={id} type="date" style={{ maxWidth: 200 }} value={next} onChange={(e) => setNext(e.target.value)} />
+        <button type="button" className="sp-btn" disabled={!next || value.length >= 30} onClick={() => { onChange([...new Set([...value, next])].sort()); setNext(""); }}>Add the day</button>
+        {value.map((d) => <button key={d} type="button" className="sp-link" aria-label={`Remove ${day(d)}`} onClick={() => onChange(value.filter((x) => x !== d))}>{day(d)} ×</button>)}
+      </div>
+    )}</Labelled>
+  );
+}
+
+export function FieldInput({ field, value, onChange, idPrefix = "mi-f-" }: { field: Field; value: string; onChange: (v: string) => void; idPrefix?: string }) {
+  const id = `${idPrefix}${field.key}`;
+  const common = { id, value, "aria-required": field.required || undefined };
+  return (
+    <div className={`mi-field ${field.type === "long" ? "is-wide" : ""}`}>
+      <label htmlFor={id}>{field.label}{field.required && <span className="mi-req"> (needed)</span>}</label>
+      {field.type === "choice" ? (
+        <select {...common} onChange={(e) => onChange(e.target.value)}>
+          {!field.required && <option value="">Not set</option>}
+          {field.options!.map((o) => <option key={o} value={o}>{o}</option>)}
+        </select>
+      ) : field.type === "long" ? (
+        <textarea {...common} rows={2} maxLength={field.max} onChange={(e) => onChange(e.target.value)} />
+      ) : (
+        <input {...common} type={field.type === "date" ? "date" : "text"} maxLength={field.type === "date" ? undefined : field.max} onChange={(e) => onChange(e.target.value)} />
+      )}
+    </div>
+  );
+}
+
+export function groupBy<T>(list: T[], key: (t: T) => string): [string, T[]][] {
+  const m = new Map<string, T[]>();
+  for (const x of list) { const k = key(x); if (!m.has(k)) m.set(k, []); m.get(k)!.push(x); }
+  return [...m];
+}
+
+/** A button for a download that takes a moment. */
+export function DownloadButton({ what, children, primary = false, plain = false, onError }: { what: "report" | "template" | "evidence" | "partner"; children: React.ReactNode; primary?: boolean; /** Looks like a link. */ plain?: boolean; onError: (m: string | null) => void }) {
+  const [busy, setBusy] = useState(false);
+  const go = async () => {
+    setBusy(true); onError(null);
+    try { await { report: modelsApi.downloadReport, evidence: modelsApi.downloadEvidence, partner: modelsApi.downloadPartner, template: modelsApi.downloadTemplate }[what](); } catch (e) { onError((e as Error).message); } finally { setBusy(false); }
+  };
+  return <button type="button" className={plain ? "sp-link" : primary ? "sp-go" : "sp-btn"} disabled={busy} onClick={go}>{busy ? "Preparing…" : children}</button>;
+}
+
+export function ModelRowHead() {
+  return <div className="mi-tr mi-th" aria-hidden="true"><span>Model</span><span className="mi-c-type">Type</span><span>Risk tier</span><span>Status</span><span className="mi-c-owner">Owner</span><span>To do</span></div>;
+}
+
+/** One line of the inventory. Without `link` it is a plain line, as on a past date. */
+export function ModelRow({ m, link = true }: { m: Model; link?: boolean }) {
+  const todo = [m.missing.length ? `${m.missing.length} missing` : "", m.attention.length ? `${m.attention.length} to fix` : ""].filter(Boolean);
+  const cells = (
+    <>
+      <span className="min-w-0"><span className="mi-name">{m.name}</span><span className="mi-sub">{[m.model_ref, m.business_area].filter(Boolean).join(" · ")}</span></span>
+      <span className="mi-c-type">{m.kind === "Rule" ? "Fixed rule" : m.model_type || "Not set"}</span>
+      <span><TierTag tier={m.tier} approved={m.tier_approved} /></span>
+      <span className="mi-c-status">{m.status}{m.switch && <span className="mi-bad" style={{ display: "block" }}>Switched off</span>}</span>
+      <span className="mi-c-owner truncate">{m.owner || <span className="mi-bad">Not named</span>}</span>
+      <span className="mi-c-todo">{todo.length ? todo.map((t) => <span key={t} style={{ display: "block" }}>{t}</span>) : <span className="mi-check is-good">Complete</span>}</span>
+    </>
+  );
+  return link ? <Link href={`/models/${m.id}`} className="mi-tr">{cells}</Link> : <div className="mi-tr">{cells}</div>;
+}

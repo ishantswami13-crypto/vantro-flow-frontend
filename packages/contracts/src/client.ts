@@ -131,10 +131,11 @@ export function createStarlaneClient(opts: StarlaneClientOptions) {
     baseUrl: base,
     async isSignedIn() { return !!(await current()); },
 
-    async login(email: string, password: string): Promise<LoginResponse> {
+    /** Fails with code TWO_STEP_REQUIRED when the account also has a sign-in code; call again with it. */
+    async login(email: string, password: string, code?: string): Promise<LoginResponse> {
       const res = await raw('/api/auth/native/login', {
         method: 'POST',
-        body: { email, password, client: opts.info.client, platform: opts.info.platform, deviceName: opts.info.deviceName, appVersion: opts.info.appVersion },
+        body: { email, password, ...(code && { code }), client: opts.info.client, platform: opts.info.platform, deviceName: opts.info.deviceName, appVersion: opts.info.appVersion },
       });
       const out = await parse<LoginResponse & { success: boolean }>(res);
       const { accessToken, accessExpiresAt, refreshToken, refreshExpiresAt, sessionId } = out;

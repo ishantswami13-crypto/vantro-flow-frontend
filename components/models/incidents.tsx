@@ -1,0 +1,70 @@
+"use client";
+
+// What went wrong with one model: who was affected, when it stopped, the cause
+// and what was put right. Lines are only added, so a wrong number is put right
+// by an update and a closed incident stays as it was closed.
+
+import { useState } from "react";
+import { QuickForm, type QuickField } from "@/components/models/forms";
+import type { TabProps } from "@/components/models/validation";
+import { can, count, day, modelsApi, type Incident } from "@/lib/modelInventory";
+
+type Act = "Update" | "Stopped" | "Closed";
+const num = (v: number) => v.toLocaleString("en-IN");
+const affected = (n: number | null) => (n === null ? "customers affected: not known" : n === 0 ? "no customer affected" : `${num(n)} ${n === 1 ? "customer" : "customers"} affected`);
+const CUSTOMERS: QuickField = { key: "customers", label: "Customers affected", hint: "Leave it empty when you do not know yet." };
+const NAME: QuickField = { key: "done_by", label: "Your name", required: true };
+
+export function IncidentsTab({ d, onSaved }: TabProps) {
+  const [adding, setAdding] = useState(false);
+  const [all, setAll] = useState(false);
+  const list = d.model.life.incidents, open = list.filter((i) => i.state !== "Closed"), closed = list.length - open.length;
+  return (
+    <section className="mi-card" aria-labelledby="mi-inc-h">
+      <div className="mi-row"><h2 id="mi-inc-h" className="mi-h2">{open.length ? count(open.length, "open incident") : "No open incidents"}</h2>{!adding && <button type="button" className={list.length ? "sp-btn" : "sp-go"} onClick={() => setAdding(true)}>Record an incident</button>}</div>
+      {!list.length && !adding && <p className="mi-text" style={{ marginTop: 10 }}>Record it when the model stops, gives wrong results, is misused, brings a customer complaint or nearly goes wrong. Paragraphs 56 to 59 of the RBI guidance ask you to review incidents and near misses.</p>}
+      {adding && <QuickForm submit="Record it" onCancel={() => setAdding(false)} start={{ happened_on: d.today, noticed_on: d.today }} onSubmit={async (b) => { onSaved(await modelsApi.addIncident(d.model.id, b)); setAdding(false); }} fields={[
+        { key: "title", label: "What happened", required: true, wide: true }, { key: "kind", label: "What kind it was", type: "choice", options: d.lists.incidents, required: true }, { key: "severity", label: "Severity", type: "choice", options: d.lists.severity, required: true },
+        { key: "happened_on", label: "Happened on", type: "date", required: true, max: d.today }, { key: "noticed_on", label: "Noticed on", type: "date", required: true, max: d.today }, CUSTOMERS, { key: "reported_by", label: "Reported by", required: true },
+        { key: "detail", label: "Details", type: "long", wide: true, hint: "Do not write customers' names or numbers here." }]} />}
+      <ul className="mi-hist">{(all ? list : open).map((i) => <Row key={i.id} i={i} d={d} onSaved={onSaved} />)}</ul>
+      {closed > 0 && <button type="button" className="sp-link" onClick={() => setAll(!all)}>{all ? "Hide closed" : `Show ${closed} closed`}</button>}
+    </section>
+  );
+}
+
+const ASK: Record<Act, { submit: string; fields: (today: string) => QuickField[] }> = {
+  Update: { submit: "Add the update", fields: () => [{ key: "note", label: "What is new", type: "long", required: true, wide: true }, CUSTOMERS, NAME] },
+  Stopped: { submit: "Record that it stopped", fields: (today) => [{ key: "note", label: "How it was stopped", type: "long", required: true, wide: true }, { key: "step_on", label: "Stopped on", type: "date", required: true, max: today }, NAME] },
+  Closed: { submit: "Close the incident", fields: () => [
+    { key: "cause", label: "The cause", type: "long", required: true, wide: true }, { key: "put_right", label: "What was put right for customers", type: "long", required: true, wide: true, hint: "If nothing was needed, say why." },
+    { ...CUSTOMERS, hint: "Only if the number changed." }, NAME, { key: "finding", label: "What must still change", wide: true, hint: "If you fill this in, Halvor opens a finding for it." }, { key: "owner", label: "Who will do it" }, { key: "due_on", label: "Do it by", type: "date" }] },
+};
+
+function Row({ i, d, onSaved }: TabProps & { i: Incident }) {
+  const [act, setAct] = useState<Act | null>(null);
+  const closed = i.steps.find((s) => s.kind === "Closed"), titleId = `mi-inc-${i.id}`;
+  const send = async (b: Record<string, string>) => { onSaved(await modelsApi.addIncidentStep(i.id, { ...b, kind: act })); setAct(null); };
+  return (
+    <li>
+      <article aria-labelledby={titleId}>
+        <div className="mi-row" style={{ alignItems: "flex-start" }}>
+          <div className="min-w-0" style={{ flex: "1 1 300px" }}>
+            <h3 id={titleId} style={{ fontWeight: 500, fontSize: "inherit" }}>{i.title}</h3>
+            <div className="mi-soft"><span className={i.severity === "High" ? "mi-bad" : undefined}>{i.severity}</span> · {i.kind}, {affected(i.customers_now)}</div>
+            <div className="mi-soft">Happened {day(i.happened_on)}, noticed {day(i.noticed_on)}, reported by {i.reported_by}</div>
+            {i.detail && <p className="mi-text" style={{ marginTop: 4, whiteSpace: "pre-line" }}>{i.detail}</p>}
+          </div>
+          {!closed && !act && <div className="flex gap-2 flex-wrap">
+            <button type="button" className="sp-btn" onClick={() => setAct("Update")}>Add an update</button>
+            {i.state === "Open" && <button type="button" className="sp-btn" onClick={() => setAct("Stopped")}>It has stopped</button>}
+            {can(d.access, "Approver") && <button type="button" className="sp-btn" onClick={() => setAct("Closed")}>Close it</button>}
+          </div>}
+        </div>
+        {i.steps.filter((s) => s.kind !== "Closed").map((s) => <p key={s.id} className="mi-text" style={{ marginTop: 6, whiteSpace: "pre-line" }}><b style={{ fontWeight: 500 }}>{s.kind === "Stopped" ? `Stopped ${day(s.step_on)}` : day(s.step_on)}, {s.done_by}.</b> {s.note}</p>)}
+        {closed && <dl className="mi-dl" style={{ marginTop: 10 }}><div><dt>Cause</dt><dd style={{ whiteSpace: "pre-line" }}>{closed.cause}</dd></div><div><dt>Put right</dt><dd style={{ whiteSpace: "pre-line" }}>{closed.put_right}</dd></div><div><dt>Closed</dt><dd>{day(closed.step_on)}, by {closed.done_by}</dd></div></dl>}
+        {act && <QuickForm key={act} submit={ASK[act].submit} fields={ASK[act].fields(d.today)} start={{ step_on: d.today }} onCancel={() => setAct(null)} onSubmit={send} />}
+      </article>
+    </li>
+  );
+}
