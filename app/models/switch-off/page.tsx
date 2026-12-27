@@ -65,6 +65,7 @@ function Row({ r, open, editor, onToggle }: { r: SwitchPlanRow; open: boolean; e
           {r.steps.length ? (
             <>
               <ol>{r.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
+              {r.reach && <p className="mi-soft">To reach them: {r.reach}</p>}
               {r.back_on && <p className="mi-soft">To start it again: {r.back_on}</p>}
               {r.written && <p className="mi-soft">Written down by {r.written.by} on {stamp(r.written.at)}</p>}
             </>

@@ -29,7 +29,7 @@ export function PerformanceTab({ d, onSaved }: TabProps) {
         <h2 id="mi-perf-h" className="mi-h2">Performance checks</h2>
         {!adding && <div className="flex gap-2 flex-wrap">{hasRef && <button type="button" className="sp-btn" onClick={() => setAdding("reference")}>New reference</button>}<button type="button" className="sp-go" onClick={() => setAdding(hasRef ? "check" : "reference")}>{hasRef ? "Check new scores" : "Add a reference sample"}</button></div>}
       </div>
-      {!checks.length && !adding && <p className="mi-text" style={{ marginTop: 10 }}>Upload a CSV of scores to see if the model still sees the same kind of customers and still tells good from bad. Start with a reference, such as the sample it was built on. Halvor keeps the results and not the rows.</p>}
+      {!checks.length && !adding && <p className="mi-text" style={{ marginTop: 10 }}>Upload a CSV of scores to see if the model still sees the same kind of customers and still tells good from bad. Start with a reference: the sample it was built on or, better, a later one that it was not built on. Halvor keeps the results and not the rows.</p>}
       {hasRef && !latest && !adding && <p className="mi-text" style={{ marginTop: 10 }}>The reference is ready. Check newer scores against it.</p>}
       {adding && <CheckForm key={adding} d={d} reference={adding === "reference"} onCancel={() => setAdding(null)} onSaved={(r) => { setAdding(null); onSaved(r); }} />}
       {latest && (

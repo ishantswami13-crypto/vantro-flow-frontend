@@ -4,7 +4,7 @@
 // paragraph, an owner, a due date, the evidence, and what the inventory shows
 // about it right now.
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { QuickForm } from "@/components/models/forms";
@@ -83,9 +83,12 @@ function Assign({ totals }: { totals: GapTotals }) {
 }
 
 function Row({ g, statuses, isOpen, toggle }: { g: Gap; statuses: string[]; isOpen: boolean; toggle: () => void }) {
+  const head = useRef<HTMLButtonElement>(null), [said, setSaid] = useState("");
+  // The form goes away, so the place on the page goes back to its line.
+  const close = (saved: boolean) => { setSaid(saved ? "Saved" : ""); toggle(); head.current?.focus(); };
   return (
     <div className="mi-gap" id={`mi-gap-${g.key}`}>
-      <button type="button" data-leaves aria-expanded={isOpen} onClick={toggle}>
+      <button ref={head} type="button" data-leaves aria-expanded={isOpen} onClick={() => { setSaid(""); toggle(); }}>
         <span className="mi-para">Para {g.paragraph}</span>
         <span className="mi-ask">{g.ask}</span>
         <span className="mi-owner mi-soft">{g.owner || "No owner"}{g.due_on ? <><br />Due {day(g.due_on)}</> : ""}</span>
@@ -95,7 +98,8 @@ function Row({ g, statuses, isOpen, toggle }: { g: Gap; statuses: string[]; isOp
       {g.clash && <p className="mi-gap-live mi-bad">{g.against ? "Marked not applicable, but your records show models that it applies to." : "Marked Done, but your records still show points open."} The evidence report says so too.</p>}
       {isOpen && g.lines.length > 0 && <div className="mi-gap-edit" style={{ paddingBottom: 8 }}><p className="mi-soft">What the evidence report says from your records</p><ul className="mi-plain-list">{g.lines.map((x) => <li key={x} className="mi-text">{x}</li>)}</ul>{g.key === "policy" && <Link href="/models/settings#policy" className="sp-link">Open the policy</Link>}</div>}
       {isOpen && <div className="mi-gap-edit" style={{ paddingBottom: 14 }}><BehindGap gapKey={g.key} /></div>}
-      {isOpen && <Edit g={g} statuses={statuses} done={toggle} />}
+      {isOpen && <Edit g={g} statuses={statuses} done={close} />}
+      <span role="status" className="mi-soft mi-gap-said">{said}</span>
     </div>
   );
 }
@@ -118,7 +122,7 @@ function Inspector({ groups }: { groups: InspectorGroup[] }) {
   );
 }
 
-function Edit({ g, statuses, done }: { g: Gap; statuses: string[]; done: () => void }) {
+function Edit({ g, statuses, done }: { g: Gap; statuses: string[]; done: (saved: boolean) => void }) {
   const qc = useQueryClient();
   const [v, setV] = useState({ status: g.status, owner: g.owner || "", due_on: g.due_on || "", missing: g.missing || "", evidence: g.evidence || "" });
   const [busy, setBusy] = useState(false);
@@ -130,7 +134,7 @@ function Edit({ g, statuses, done }: { g: Gap; statuses: string[]; done: () => v
       await modelsApi.updateGap(g.key, v);
       await qc.invalidateQueries({ queryKey: ["model-inventory-gaps"] });
       qc.invalidateQueries({ queryKey: ["model-inventory"], exact: true });
-      done();
+      done(true);
     } catch (x) { setErr((x as Error).message); setBusy(false); }
   };
   const need = v.status === "Done" && !v.evidence.trim() ? "Say where the evidence is, or it will show as No evidence." : v.status === "Not applicable" && !v.missing.trim() ? "Say why it does not apply." : null;
@@ -143,7 +147,7 @@ function Edit({ g, statuses, done }: { g: Gap; statuses: string[]; done: () => v
         <Labelled label={v.status === "Not applicable" ? "Why it does not apply" : "What is missing today"} wide>{(id) => <textarea id={id} rows={2} value={v.missing} maxLength={4000} onChange={(e) => setV({ ...v, missing: e.target.value })} />}</Labelled>
         <Labelled label="Where the evidence is" wide hint={need || undefined}>{(id) => <textarea id={id} rows={2} value={v.evidence} maxLength={4000} onChange={(e) => setV({ ...v, evidence: e.target.value })} />}</Labelled>
       </div>
-      <div className="mi-buttons"><button type="submit" className="sp-go" disabled={busy}>{busy ? "Saving…" : "Save"}</button><button type="button" className="sp-btn" onClick={done}>Cancel</button><ErrorLine>{err}</ErrorLine></div>
+      <div className="mi-buttons"><button type="submit" className="sp-go" disabled={busy}>{busy ? "Saving…" : "Save"}</button><button type="button" className="sp-btn" onClick={() => done(false)}>Cancel</button><ErrorLine>{err}</ErrorLine></div>
     </form>
   );
 }

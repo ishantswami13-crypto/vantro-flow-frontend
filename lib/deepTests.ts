@@ -6,7 +6,7 @@ import { API, download, readJson, type Suggestion } from "@/lib/modelInventory";
 import { saving } from "@/lib/unsaved";
 
 export type DeepState = "Within" | "Watch" | "Over" | "Cannot tell";
-export type Kind = "replay" | "weak-spots" | "retest" | "provisions";
+export type Kind = "replay" | "weak-spots" | "retest" | "provisions" | "answers";
 export type KindInfo = { kind: Kind; title: string; asks: string; paragraphs: string; files: number };
 export type Bin = { kind: "missing" | "else" | "in" | "range"; in?: string[]; from?: number | null; to?: number | null; points: number };
 export type Card = { version: string | null; base_points: number; higher_is_safer: boolean; cutoff: number | null; characteristics: { column: string; bins: Bin[] }[]; scope: { text: string }[] };

@@ -20,6 +20,13 @@ export function ModelsShell({ title, note, actions, back, tabs = true, children 
   const pathname = usePathname(), { short } = useShortMenu(), waits = useWaitingCount(true);
   // A link to one part of a page, such as #mi-live-h, whose content is still on its way.
   useEffect(() => { arrive(partInAddress()); }, [pathname]);
+  // Ten open tabs, and a screen reader, tell pages apart by this.
+  // Next puts its own title back once its part of the head arrives, so this stays on watch.
+  useEffect(() => {
+    const own = `${title} · Halvor`, set = () => { if (document.title !== own) document.title = own; }, watch = new MutationObserver(set);
+    set(); watch.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => watch.disconnect();
+  }, [title, pathname]);
   return (
     <DashboardLayout pageTitle={title}>
       <div className="mi flex flex-col" style={{ gap: 20 }}>
@@ -146,17 +153,20 @@ export function ModelRowHead() {
   return <div className="mi-tr mi-th" aria-hidden="true"><span>Model</span><span className="mi-c-type">Type</span><span>Risk tier</span><span>Status</span><span className="mi-c-owner">Owner</span><span>To do</span></div>;
 }
 
+/** The heading of a column, said before the value. Sighted people read it at the top. */
+const Says = ({ children }: { children: string }) => <span className="sr-only">, {children}: </span>;
+
 /** One line of the inventory. Without `link` it is a plain line, as on a past date. */
 export function ModelRow({ m, link = true }: { m: Model; link?: boolean }) {
   const todo = [m.missing.length ? `${m.missing.length} missing` : "", m.attention.length ? `${m.attention.length} to fix` : ""].filter(Boolean);
   const cells = (
     <>
       <span className="min-w-0"><span className="mi-name">{m.name}</span><span className="mi-sub">{[m.model_ref, m.business_area].filter(Boolean).join(" · ")}</span></span>
-      <span className="mi-c-type">{m.kind === "Rule" ? "Fixed rule" : m.model_type || "Not set"}</span>
-      <span><TierTag tier={m.tier} approved={m.tier_approved} /></span>
-      <span className="mi-c-status">{m.status}{m.switch && <span className="mi-bad" style={{ display: "block" }}>Switched off</span>}</span>
-      <span className="mi-c-owner truncate">{m.owner || <span className="mi-bad">Not named</span>}</span>
-      <span className="mi-c-todo">{todo.length ? todo.map((t) => <span key={t} style={{ display: "block" }}>{t}</span>) : <span className="mi-check is-good">Complete</span>}</span>
+      <span className="mi-c-type"><Says>Type</Says>{m.kind === "Rule" ? "Fixed rule" : m.model_type || "Not set"}</span>
+      <span><Says>Risk tier</Says><TierTag tier={m.tier} approved={m.tier_approved} /></span>
+      <span className="mi-c-status"><Says>Status</Says>{m.status}{m.switch && <span className="mi-bad" style={{ display: "block" }}>Switched off</span>}</span>
+      <span className="mi-c-owner truncate"><Says>Owner</Says>{m.owner || <span className="mi-bad">Not named</span>}</span>
+      <span className="mi-c-todo"><Says>To do</Says>{todo.length ? todo.map((t) => <span key={t} style={{ display: "block" }}>{t}</span>) : <span className="mi-check is-good">Complete</span>}</span>
     </>
   );
   return link ? <Link href={`/models/${m.id}`} className="mi-tr">{cells}</Link> : <div className="mi-tr">{cells}</div>;

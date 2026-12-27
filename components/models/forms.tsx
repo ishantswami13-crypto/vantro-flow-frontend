@@ -94,7 +94,7 @@ export function DecideForm({ model, action, onSaved, onCancel, onStale }: { mode
   );
 }
 
-export type QuickField = { key: string; label: string; type?: "text" | "long" | "date" | "choice" | "password"; /** A one-time code: offered by the phone, not remembered. */ code?: boolean; options?: readonly string[]; required?: boolean; hint?: string; wide?: boolean; max?: string; length?: number; /** Height of a long text. */ rows?: number };
+export type QuickField = { key: string; label: string; type?: "text" | "long" | "date" | "time" | "choice" | "password"; /** A one-time code: offered by the phone, not remembered. */ code?: boolean; options?: readonly string[]; required?: boolean; hint?: string; wide?: boolean; max?: string; length?: number; /** Height of a long text. */ rows?: number };
 
 /** A short form drawn from a list of fields. It stays open, with what was typed, when saving fails. */
 export function QuickForm({ fields, start = {}, submit, busyText = "Saving…", onSubmit, onCancel, ready = true, onChange, children }: {
@@ -122,7 +122,7 @@ export function QuickForm({ fields, start = {}, submit, busyText = "Saving…", 
               const put = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => { const next = { ...v, [f.key]: e.target.value }; setV(next); onChange?.(next); };
               if (f.type === "choice") return <select id={id} value={at(f)} onChange={put}><option value="">Choose</option>{f.options!.map((o) => <option key={o} value={o}>{o}</option>)}</select>;
               if (f.type === "long") return <textarea id={id} rows={f.rows || 2} value={at(f)} maxLength={f.length || 4000} onChange={put} />;
-              return <input id={id} type={f.type || "text"} autoComplete={f.code ? "one-time-code" : f.type === "password" ? "current-password" : undefined} max={f.max} list={f.key === "owner" ? "mi-people" : undefined} maxLength={f.type === "date" ? undefined : f.length || 300} value={at(f)} onChange={put} />;
+              return <input id={id} type={f.type || "text"} autoComplete={f.code ? "one-time-code" : f.type === "password" ? "current-password" : undefined} max={f.max} list={f.key === "owner" ? "mi-people" : undefined} maxLength={f.type === "date" || f.type === "time" ? undefined : f.length || 300} value={at(f)} onChange={put} />;
             }}
           </Labelled>
         ))}

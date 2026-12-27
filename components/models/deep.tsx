@@ -1,6 +1,6 @@
 "use client";
 
-// Deep tests: four questions that a lender's own files can answer. A person
+// Deep tests: questions that a lender's own files can answer. A person
 // chooses the file, says which column is which, and runs the test. Halvor
 // keeps the result and the file's fingerprint, never a row, and proposes
 // findings for a person to raise or turn down.
@@ -29,12 +29,16 @@ const COLUMNS: Record<Kind, Ask[]> = {
   provisions: [
     { key: "grade", label: "Grade", need: true }, { key: "loans", label: "Number of loans", need: true }, { key: "exposure", label: "Exposure", need: true }, { key: "pd", label: "PD used for provisions", need: true }, { key: "lgd", label: "LGD", need: true }, { key: "defaults", label: "Number of defaults seen", need: true },
   ],
+  answers: [
+    { key: "id", label: "Number of the question", need: true }, { key: "mark", label: "Mark", need: true, hint: "Each cell says right, wrong or made up." }, { key: "topic", label: "Kind of question", hint: "Such as fees, complaints or traps. It shows where the tool goes wrong." }, { key: "marker", label: "Who marked it" },
+  ],
 };
 const FILE: Record<Kind, { label: string; hint: string }> = {
   replay: { label: "Live scores (CSV)", hint: "One row per score: the loan number, the live score and every input of the approved points table. Leave out names, phone numbers and ID numbers. Up to 60 MB." },
   "weak-spots": { label: "Applications and outcomes (CSV)", hint: "One row per application: date, score, whether it went bad, and columns such as channel or product. Leave out names, phone numbers and ID numbers. Up to 60 MB." },
   retest: { label: "The same cases, sent at least twice (CSV files)", hint: "One file for each time, with the same columns. Choose them together, 2 to 12 files. Each holds the inputs and the answer." },
   provisions: { label: "Grades (CSV)", hint: "One row per grade, not per loan: loans, exposure, PD, LGD and the defaults that were seen." },
+  answers: { label: "Marked answers (CSV)", hint: "One row per question: its number and a mark, right, wrong or made up. A person marks each answer against your own documents. About 60 questions is the least that can show under 5% made up. Leave out customers' names and numbers." },
 };
 const tone = (s: DeepState) => (s === "Over" ? "mi-bad" : s === "Within" ? "mi-check is-good" : undefined);
 const plain = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== "" && v !== null && v !== undefined));
@@ -62,7 +66,7 @@ export function DeepTab({ d, onSaved }: TabProps) {
     <>
       <section className="mi-card" aria-labelledby="mi-deep-h">
         <h2 id="mi-deep-h" className="mi-h2">Deep tests</h2>
-        <p className="mi-text" style={{ marginTop: 10 }}>Four questions that your own files can answer. Halvor reads a file for the length of the test and keeps the result and the file&apos;s fingerprint, never a row.</p>
+        <p className="mi-text" style={{ marginTop: 10 }}>Questions that your own files can answer. Halvor reads a file for the length of the test and keeps the result and the file&apos;s fingerprint, never a row.</p>
         <ul className="mi-hist">{v.kinds.map((k) => {
           const last = v.tests.find((t) => t.kind === k.kind), n = v.tests.filter((t) => t.kind === k.kind).length;
           return (
@@ -133,6 +137,7 @@ function RunForm({ d, kind, table, onCancel, onDone }: { d: TabProps["d"]; kind:
     if (k === "replay") return plain({ ...cols, groups, blanks, not_blank: notBlank, units: Object.fromEntries(Object.entries(unit).map(([a, b]) => [a, b === "same" ? b : Number(b)])), rule: v.rule_at ? { column: table!.card.characteristics[Number(v.rule_at)].column, row: v.rule_row, value: v.rule_value, since: v.rule_since } : null });
     if (k === "weak-spots") return plain({ ...cols, groups, blanks, higher_is_safer: v.higher ? v.higher === "Yes" : null, outcome_months: v.outcome_months, as_of: v.as_of || v.data_to });
     if (k === "retest") return plain({ ...cols, blanks, cutoff: v.cutoff, move: v.move, drop_altered: altered === "drop" || null, runs: files.map((f, i) => ({ label: v[`label${i}`] || f.name.replace(/\.[^.]+$/, "").slice(0, 80), on: v[`on${i}`] || null })) });
+    if (k === "answers") return plain({ ...cols, made_limit: v.made_limit, bad_limit: v.bad_limit });
     return plain({ ...cols, unit: v.unit, window_months: v.window_months, pd_months: v.pd_months, pd_written: v.pd_written, lgd_written: v.lgd_written, exposure_on: v.exposure_on, defaults_from: v.defaults_from, defaults_to: v.defaults_to, confirmed: yes });
   }, [k, v, groups, blanks, notBlank, unit, yes, files, altered, table]);
   const ready = !!look && !look.missing_columns?.length && columns.every((c) => !c.need || v[c.key]) && !!v.label?.trim() && !!dataTo && !!v.run_by?.trim() && open.every((c) => mean[c.key]) && doubts.every((u) => unit[u.column]) && (!v.rule_at || !!v.rule_row)
@@ -176,6 +181,7 @@ function RunForm({ d, kind, table, onCancel, onDone }: { d: TabProps["d"]; kind:
                 {columns.map((c) => choose(c.key, c.label, look.headings, c))}
                 {k === "weak-spots" && <>{choose("higher", "Does a higher score mean a safer customer?", ["Yes", "No"], { need: true })}{type("outcome_months", "Months until the outcome is known", { need: true, type: "number", hint: "Loans younger than this are left out." })}</>}
                 {k === "retest" && <>{files.map((f, i) => <div key={i} style={{ display: "contents" }}>{type(`label${i}`, `Name of file ${i + 1}`, { hint: f.name })}{type(`on${i}`, `File ${i + 1} was sent on`, { type: "date", max: d.today })}</div>)}{type("cutoff", "Cut-off, if there is one", { hint: "Halvor then counts the cases that changed sides." })}{type("move", "Largest move that counts as the same", { hint: "For example 1, when the model rounds. Leave it empty and Halvor takes it from the files. A number typed here is printed in the result." })}</>}
+                {k === "answers" && <>{type("made_limit", "Limit for made-up answers, %", { type: "number", hint: "Your own limit. Empty means 5." })}{type("bad_limit", "Limit for wrong and made-up together, %", { type: "number", hint: "Your own limit. Empty means 10." })}</>}
                 {k === "provisions" && <>
                   {choose("unit", "The exposure is in", look.units as string[], { need: true, hint: look.average_exposure?.map((a) => `${a.unit}: ${a.text}`).join(". ") })}
                   {needsRate("pd") && choose("pd_written", "The PD is written as", [["fraction", "A share (0.05 is 5%)"], ["percent", "A percentage (5 is 5%)"]], { need: true })}{needsRate("lgd") && choose("lgd_written", "The LGD is written as", [["fraction", "A share (0.65 is 65%)"], ["percent", "A percentage (65 is 65%)"]], { need: true })}

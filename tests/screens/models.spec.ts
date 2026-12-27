@@ -225,6 +225,20 @@ test("a digital lender: pick models from the list, test one for equal treatment,
   const wrong = p.getByRole("article", { name: "Income was read as zero" });
   await expect(wrong.getByText(/customers affected: not known/)).toBeVisible();
   await expect(p.getByRole("button", { name: "Incident not closed" })).toBeVisible();
+  // It gets less serious, and somebody higher is told. The first answer stays in view.
+  await button(p, "Add an update").click();
+  await p.getByLabel(/^What is new/).fill("Only the test branch was hit");
+  await p.getByLabel(/^Severity now/).selectOption("Medium");
+  await p.getByLabel(/^Your name/).fill("Example analyst");
+  await button(p, "Add the update").click();
+  await expect(wrong.getByText(/First written down as High/)).toBeVisible();
+  await button(p, "Someone higher was told").click();
+  await p.getByLabel(/^Who was told/).fill("Chief Risk Officer");
+  await p.getByLabel(/^At what time/).fill("14:30");
+  await p.getByLabel(/^What they were told/).fill("What we know so far");
+  await p.getByLabel(/^Your name/).fill("Example analyst");
+  await button(p, "Write it down").click();
+  await expect(wrong.getByText(/Chief Risk Officer was told on .* at 14:30/)).toBeVisible();
   await button(p, "It has stopped").click();
   await p.getByLabel(/^How it was stopped/).fill("Staff decided by hand");
   await p.getByLabel(/^Your name/).fill("Example analyst");
@@ -469,11 +483,21 @@ test("the sign-in code: turn it on, sign in with it, make it a rule, and get in 
 
   // Someone who joins a team with that rule first has to turn on their own.
   await p.setViewportSize({ width: 1440, height: 1000 });
+  // A report as Halvor made it, and the same report with one bit changed.
+  await p.goto("/models/gaps");
+  const [made] = await Promise.all([p.waitForEvent("download"), button(p, "Board report (PDF)").click()]), bytes = await readFile(await made.path()), other = Buffer.from(bytes);
+  other[200] ^= 1;
+  await p.goto("/models/team");
+  const file = p.getByRole("region", { name: "Check a file" });
+  await file.getByLabel("File to check").setInputFiles({ name: "report.pdf", mimeType: "application/pdf", buffer: bytes });
+  await expect(file.getByRole("status")).toContainText("This is the file that Halvor made, byte for byte.");
+  await file.getByLabel("File to check").setInputFiles({ name: "report.pdf", mimeType: "application/pdf", buffer: other });
+  await expect(file.getByRole("status")).toContainText("this is not the file that was signed");
   await button(p, "Add a person").click();
   await p.getByLabel(/^Email they sign in with/).fill(USERS.mate);
   await p.getByLabel(/^What they may do/).selectOption("Editor");
   await button(p, "Make a code").click();
-  const invitation = await p.locator(".mi-code").first().innerText();
+  const invitation = await p.getByRole("region", { name: "People", exact: true }).locator(".mi-code").innerText();
   const mate = await (await browser.newContext()).newPage();
   await signIn(mate, USERS.mate);
   await mate.goto("/models/team");
@@ -586,9 +610,11 @@ test("proof: the detail behind a yes, its file, and an approval before a model g
   await contract.getByLabel("Clause on documents").fill("Clause 7.2");
   await contract.getByLabel("Clause on audit rights").fill("Clause 11");
   await contract.getByLabel("Clause on leaving").fill("Clause 19");
+  await contract.getByLabel("Contract ends on").fill("2030-05-03");
   await contract.getByLabel(/^Your name/).fill("Asha Rao");
   await button(p, "Save").click();
   await expect(contract).toContainText("Written down by Asha Rao");
+  await expect(contract).toContainText("3 May 2030");
   await button(p, "Attach the contract").click();
   // A renamed file is refused, and the form keeps what was typed.
   await contract.getByLabel(/^File/).setInputFiles({ name: "contract.pdf", mimeType: "application/pdf", buffer: Buffer.from("not a pdf") });
@@ -644,6 +670,15 @@ test("proof: the detail behind a yes, its file, and an approval before a model g
   await button(p, "Approve the exception").click();
   await expect(live).not.toContainText("Changed since it was approved");
   await expect(live).toContainText("Ravi Menon approved it before the committee decided.");
+  await live.getByRole("button", { name: "Add the committee's decision" }).click();
+  await live.getByLabel(/^Decided by/).fill("Model risk committee");
+  await live.getByLabel(/^Date of their decision/).fill(new Date(Date.now() - 864e5).toISOString().slice(0, 10));
+  await live.getByLabel(/^Number of the minute/).fill("15/2026");
+  await live.getByLabel(/^Your name/).fill("Ravi Menon");
+  await live.getByLabel(/^What they decided/).fill("Agreed as it stands");
+  await button(p, "Add their decision").click();
+  await expect(live).toContainText("The committee decided after the approval. Ravi Menon wrote it down");
+  await expect(live).not.toContainText("before the committee decided");
   await live.getByRole("link", { name: "Earlier approvals, 1" }).click();
   await expect(live).toContainText("Pilot with 200 loans");
   await button(p, "History").click();
@@ -947,6 +982,15 @@ test("many at once: what already runs, the scores, and one owner for every requi
   await button(p, "Set them").click();
   await expect(p.getByRole("button", { name: /^No owner 0$/ })).toBeVisible();
 
+  // Saving one requirement brings the place on the page back to its line, and says so.
+  const line = p.locator("#mi-gap-policy");
+  await line.locator("button").first().click();
+  await line.getByLabel(/^Owner/).fill("Chief Risk Officer");
+  await line.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(line.locator("button").first()).toBeFocused();
+  await expect(line.getByRole("status")).toHaveText("Saved");
+  await expect(p).toHaveTitle("RBI check · Halvor");
+
   await p.goto("/models/settings");
   await expect(p.getByText("Nobody has confirmed these numbers yet.")).toBeVisible();
   await button(p, "Save settings").click();
@@ -1028,6 +1072,13 @@ test("deep tests: put in the approved points, find the scores that differ, and c
   await expect(p.getByRole("region", { name: "Result: Same cases, sent again" }).locator(".mi-says")).toContainText(/100 of 300/);
   expect(await tidy(p)).toBe(0);
   await p.setViewportSize({ width: 390, height: 844 });
+  expect(await tidy(p), "fits a phone").toBe(0);
+  await button(p, "Run it: Marked answers").click();
+  await p.getByLabel(/^Marked answers \(CSV\)/).setInputFiles({ name: "answers.csv", mimeType: "text/csv", buffer: Buffer.from(["no,mark,kind", ...Array.from({ length: 80 }, (_, i) => `${i + 1},${i < 12 ? "made up" : "right"},${i % 2 ? "fees" : "traps"}`)].join("\n")) });
+  await p.getByLabel(/^Name of this data/).fill("Chat tool, December");
+  await p.getByLabel(/^Last date in the data/).fill("2026-12-01");
+  await button(p, "Run the test").click();
+  await expect(p.getByRole("region", { name: "Result: Marked answers" }).locator(".mi-says")).toContainText("12 of 80 answers were made up (15%)");
   expect(await tidy(p), "fits a phone").toBe(0);
   await button(p, "History").click();
   await expect(p.getByText(/ran a deep test, "Score replay"/)).toBeVisible();

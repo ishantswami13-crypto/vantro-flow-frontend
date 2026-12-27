@@ -47,11 +47,13 @@ export type KindAdvice = { suggested: string; reasons: string[]; controls: strin
 export type KindCheck = { answers: KindAnswers; suggested: string; chosen: string; reason: string; decided_by: string; account_email: string | null; created_at: string; controls: string[] };
 export type KindSigned = Pick<KindCheck, "answers" | "chosen" | "reason" | "decided_by">;
 export type GoLiveStep = {
-  step: "Asked" | "Approved" | "Refused" | "Ended"; to_status: string | null; ends_on: string | null; reason: string | null; done_by: string | null; still_open: string[] | null; account_email: string | null; created_at: string;
+  step: "Asked" | "Approved" | "Refused" | "Ended" | "Committee"; to_status: string | null; ends_on: string | null; reason: string | null; done_by: string | null; still_open: string[] | null; account_email: string | null; created_at: string;
   /** What the model was that day, and the terms. Older lines have none. */
   record: { version?: string | null; controls?: string | null; committee?: string | null; committee_on?: string | null; committee_minute?: string | null; needs_committee?: string | null; committee_later?: boolean } | null;
   /** The sign-in that approved it also scored it or asked for it. null: the record does not say. */
   same_person?: boolean | null; committee_missing?: boolean;
+  /** The committee decided after the approval, and this person wrote it down. */
+  committee_added?: { by: string | null; account_email: string | null; created_at: string; note: string | null };
 };
 export type GoLiveState = { approval: GoLiveStep | null; ask: GoLiveStep | null; refused: GoLiveStep | null; any: boolean; /** What is different from the day it was approved. */ changed: { label: string; from: string | null; to: string | null }[]; history: GoLiveStep[] };
 /** What an approval needs first, in sentences. `tier` stops every approval, `Live` only plain Live. `committee`: why a committee has to decide. */
@@ -72,8 +74,8 @@ export type Fairness = { id: string; attribute: string; label: string; data_to: 
 type Power = { gini: number; ks: number };
 export type Challenge = { id: string; other: string; label: string; data_to: string; least_gap: number; run_by: string; state: Exclude<CheckState, "Reference">; created_at: string; result: { rows: number; blank: number; bads: number; mine: Power; other: Power; gap: number; sure: boolean; caught: { share: number; mine: number; other: number }[]; reasons: string[] } };
 export type OverrideReview = { id: string; label: string; data_to: string; most: number; run_by: string; state: Exclude<CheckState, "Reference">; created_at: string; result: { rows: number; referred: number; blank: number; over: number; up: number; down: number; rate: number; up_bad: number | null; usual_bad: number | null; by_reason: { name: string; up: number; down: number }[]; reasons: string[] } };
-export type IncidentStep = { id: number; kind: "Update" | "Stopped" | "Closed"; step_on: string; note: string | null; customers: number | null; cause: string | null; put_right: string | null; done_by: string };
-export type Incident = { id: string; kind: string; severity: string; title: string; detail: string | null; happened_on: string; noticed_on: string; reported_by: string; state: "Open" | "Stopped" | "Closed"; customers_now: number | null; steps: IncidentStep[] };
+export type IncidentStep = { id: number; kind: "Update" | "Escalated" | "Stopped" | "Closed"; severity?: string | null; told?: string | null; step_at?: string | null; step_on: string; note: string | null; customers: number | null; cause: string | null; put_right: string | null; done_by: string };
+export type Incident = { id: string; kind: string; severity: string; title: string; detail: string | null; happened_on: string; noticed_on: string; reported_by: string; state: "Open" | "Stopped" | "Closed"; customers_now: number | null; steps: IncidentStep[]; /** What it was first written down as, when that changed. */ severity_first?: string | null };
 /** What is missing for one point: a `field` of the record, or something done `at` a tab of the model's page. */
 export type Point = { key: string; paragraph: string; ask: string; missing: { text: string; field?: FieldKey; at?: string }[] };
 export type PointModel = { id: string; model_ref: string; name: string; status: string; model_type: string | null; kind: string | null; tier: AnyTier; points: Point[]; missing: number; values: Partial<Record<FieldKey, string | null>> };
@@ -81,7 +83,7 @@ export type PointsView = { today: string; types: string[]; fields: Field[]; mode
 export type DrillStep = { id: number; kind: "Note" | "Stopped" | "Finished" | "Cancelled"; note: string | null; stopped: boolean | null; nothing_calls: boolean | null; fallback_worked: boolean | null; done_by: string | null; created_at: string; minute: number };
 export type Drill = { id: string; model_id: string; name: string; model_ref: string; place: string; target_minutes: number | null; started_by: string; created_at: string; stopped_at: string | null; state: "Running" | "Stopped" | "Finished" | "Cancelled"; minutes: number | null; result: string | null; steps: DrillStep[]; proofs: Proof[] };
 /** `now` is the server's clock, so a wrong clock on the laptop does not change the time shown. */
-export type SwitchPlanRow = { id: string; name: string; model_ref: string; tier: AnyTier; off: boolean; who: string | null; stand_in: string | null; takes_over: string | null; run_by: string | null; steps: string[]; target_minutes: number | null; back_on: string | null; written: { by: string; at: string } | null; test: { result: string; on: string; minutes: number | null } | null; late: boolean; open: string[] };
+export type SwitchPlanRow = { id: string; name: string; model_ref: string; tier: AnyTier; off: boolean; who: string | null; stand_in: string | null; reach?: string | null; takes_over: string | null; run_by: string | null; steps: string[]; target_minutes: number | null; back_on: string | null; written: { by: string; at: string } | null; test: { result: string; on: string; minutes: number | null } | null; late: boolean; open: string[] };
 export type SwitchPlan = { today: string; rows: SwitchPlanRow[]; counts: { live: number; named: number; takes_over: number; steps: number; passed: number } };
 export type DrillsView = { now: string; places: string[]; drills: Drill[]; models: { id: string; name: string; model_ref: string; status: string; fallback: string | null; switch_off_by: string | null; last_passed_on: string | null }[] };
 export type VendorAnswer = { status: string; on: string; note: string | null };

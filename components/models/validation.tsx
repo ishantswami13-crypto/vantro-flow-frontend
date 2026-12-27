@@ -71,7 +71,7 @@ function ValidationRow({ v, d, onSaved }: TabProps & { v: Validation }) {
       </div>
       <ProofFiles d={d} about="validation" refId={v.id} onSaved={onSaved} />
       {open && <QuickForm submit="Save" onCancel={() => setOpen(false)} start={{ reported_on: d.today }} onSubmit={async (b) => onSaved(await modelsApi.reported(v.id, b))}
-        fields={[{ key: "reported_on", label: "Reported on", type: "date", required: true, max: d.today }, { key: "reported_to", label: "Reported to", required: true, hint: "The risk committee, the model risk committee or its delegate." }]} />}
+        fields={[{ key: "reported_on", label: "Reported on", type: "date", required: true, max: d.today }, { key: "reported_to", label: "Reported to", required: true, hint: "The risk committee, the model risk committee or its delegate." }, { key: "minute", label: "Number of the minute", length: 100 }]} />}
     </li>
   );
 }

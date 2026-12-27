@@ -74,7 +74,8 @@ a.mi-tr:hover { background: #F8F7F4; }
 .mi-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .mi-field.is-wide { grid-column: 1 / -1; }
 .mi-field > label { font-size: 12.5px; color: #55524D; }
-.mi-req { color: #8F8A81; }
+.mi-req { color: #6E6A63; }
+.mi-gap-said:not(:empty) { display: block; margin: -6px 20px 14px 122px; }
 .mi-hint { font-size: 12px; line-height: 1.45; color: #77736C; }
 .mi-field input, .mi-field select, .mi-field textarea { width: 100%; padding: 8px 11px; border: 1px solid #DCD9D2; border-radius: 6px; background: #FFFFFF; font-size: 13.5px; line-height: 1.45; color: #191917; }
 .mi-field input, .mi-field select { height: 38px; }
@@ -157,7 +158,7 @@ a.mi-tr:hover { background: #F8F7F4; }
   .mi-gap > button { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 14px 16px; }
   .mi-gap > button > .mi-ask { grid-column: 1 / -1; order: 3; }
   .mi-gap > button > .mi-owner { grid-column: 1 / -1; order: 4; }
-  .mi-gap-live { margin: -4px 16px 14px; }
+  .mi-gap-live, .mi-gap-said:not(:empty) { margin: -4px 16px 14px; }
   .mi-gap-edit { padding: 4px 16px 18px; }
   .mi-set { grid-template-columns: minmax(0, 1fr) 84px 84px; gap: 10px; }
   .mi-set.is-one { grid-template-columns: minmax(0, 1fr) 96px; }

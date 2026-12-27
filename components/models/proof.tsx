@@ -79,7 +79,8 @@ type Part = { key: string; label: string; field: Omit<QuickField, "key" | "label
 const CLAIMS: Record<Exclude<ClaimKey, "agent" | "reasons">, { title: string; why: string; add: string; none: string; parts: Part[] }> = {
   contract: {
     title: "Vendor contract", add: "Write down the clauses", none: "No clause", why: "The RBI asks that the contract covers documents, audit rights and leaving the vendor (paragraph 45).",
-    parts: [{ key: "contract", label: "The contract and its date", field: { required: true, wide: true } }, { key: "documents", label: "Clause on documents", field: { hint: "The number, or empty if there is none." } }, { key: "audit", label: "Clause on audit rights", field: {} }, { key: "exit", label: "Clause on leaving", field: {} }],
+    parts: [{ key: "contract", label: "The contract and its date", field: { required: true, wide: true } }, { key: "documents", label: "Clause on documents", field: { hint: "The number, or empty if there is none." } }, { key: "audit", label: "Clause on audit rights", field: {} }, { key: "exit", label: "Clause on leaving", field: {} }, { key: "ends_on", label: "Contract ends on", field: { type: "date" } },
+      { key: "mitigants", label: "What the vendor does not give, and what you do about it", field: { type: "long", wide: true, hint: "Paragraph 45 asks for this when a clause is missing. For example: we test its output each quarter, and a second vendor is ready." } }],
   },
   notice: {
     title: "What customers are told", add: "Write down the words", none: "Not written down", why: "Customers should know that AI is used and how to reach a person (paragraph 55).",
@@ -91,7 +92,7 @@ const CLAIMS: Record<Exclude<ClaimKey, "agent" | "reasons">, { title: string; wh
   },
   switch_off: {
     title: "How to switch it off", add: "Write down the steps", none: "Not written down", why: "The steps, so that someone on duty who has never done it can follow them at night.",
-    parts: [{ key: "steps", label: "The steps", field: { type: "long", required: true, wide: true, rows: 6, hint: "One on a line, in order. End with how you check that nothing still calls it." } }, { key: "stand_in", label: "Who else may do it", field: {} }, { key: "target_minutes", label: "Target, in minutes", field: { hint: "Your own limit. The RBI gives none." } }, { key: "back_on", label: "Who agrees before it starts again", field: { wide: true } }],
+    parts: [{ key: "steps", label: "The steps", field: { type: "long", required: true, wide: true, rows: 6, hint: "One on a line, in order. End with how you check that nothing still calls it." } }, { key: "stand_in", label: "Who else may do it", field: { hint: "For when the first person is away." } }, { key: "reach", label: "How to reach them at any hour", field: { hint: "Such as the duty phone. No private numbers." } }, { key: "target_minutes", label: "Target, in minutes", field: { hint: "Your own limit. The RBI gives none." } }, { key: "back_on", label: "Who agrees before it starts again", field: { wide: true } }],
   },
 };
 
@@ -105,11 +106,11 @@ export function ClaimCard({ d, onSaved, k }: Props & { k: keyof typeof CLAIMS })
       <div className="mi-row"><h2 className="mi-h2">{t.title}</h2>{!edit && can(d.access, "Editor") && <button type="button" className={c ? "sp-btn" : "sp-go"} onClick={() => setEdit(true)}>{c ? "Change" : t.add}</button>}</div>
       {!c && !edit && <p className="mi-text" style={{ marginTop: 8 }}>{t.why} {yes ? `${yes.replace(/\.$/, "")}, with nothing behind it yet.` : "Nothing is written down yet."}</p>}
       {c && !edit && <>
-        <dl className="mi-dl" style={{ marginTop: 14 }}>{t.parts.map((p) => { const v = c.detail[p.key]; return <div key={p.key} className={p.field.wide ? "is-wide" : undefined}><dt>{p.label}</dt><dd className={v || p.key === "went" || (k === "switch_off" && p.key !== "steps") ? undefined : "is-missing"}>{(p.field.type === "date" ? day(v) : v) || (p.field.type === "date" ? "Never tried" : p.key === "went" ? "Not written down" : t.none)}</dd></div>; })}</dl>
+        <dl className="mi-dl" style={{ marginTop: 14 }}>{t.parts.map((p) => { const v = c.detail[p.key]; return <div key={p.key} className={p.field.wide ? "is-wide" : undefined}><dt>{p.label}</dt><dd className={v || ["went", "ends_on", "mitigants"].includes(p.key) || (k === "switch_off" && p.key !== "steps") ? undefined : "is-missing"}>{(p.field.type === "date" ? day(v) : v) || (p.key === "tried_on" ? "Never tried" : ["went", "ends_on", "mitigants"].includes(p.key) ? "Not written down" : t.none)}</dd></div>; })}</dl>
         <p className="mi-soft" style={{ marginTop: 12 }}>Written down by {c.said_by} on {stamp(c.created_at)}{c.account_email && `, signed in as ${c.account_email}`}</p>
       </>}
       {edit && <QuickForm submit="Save" onCancel={() => setEdit(false)} start={start} onSubmit={async (b) => { onSaved(await modelsApi.saveClaim(m.id, { ...b, claim: k })); setEdit(false); }}
-        fields={[...t.parts.map((p) => ({ key: p.key, label: p.label, ...p.field, ...(p.field.type === "date" && { max: d.today }) })), { key: "said_by", label: "Your name", required: true }]} />}
+        fields={[...t.parts.map((p) => ({ key: p.key, label: p.label, ...p.field, ...(p.key === "tried_on" && { max: d.today }) })), { key: "said_by", label: "Your name", required: true }]} />}
       {k !== "switch_off" && <ProofFiles d={d} about={k} onSaved={onSaved} />}
     </section>
   );
@@ -145,7 +146,7 @@ const stop = (t: string | null | undefined) => (t || "").replace(/[.\s]+$/, "");
 
 /** Who let it go live, on what terms, and what the record says about that decision. */
 function Approval({ a }: { a: GoLiveStep }) {
-  const r = a.record;
+  const r = a.record, met = a.committee_added;
   return (
     <>
       <p>{a.done_by} approved it to go {a.to_status!.toLowerCase()}{until(a)}, on {stamp(a.created_at)}.{r?.committee && ` Decided by ${r.committee}${r.committee_on ? ` on ${day(r.committee_on)}` : ""}${r.committee_minute ? `, minute ${r.committee_minute}` : ""}.`}</p>
@@ -153,13 +154,14 @@ function Approval({ a }: { a: GoLiveStep }) {
       {r?.controls && <p className="mi-soft" style={{ marginTop: 3 }}>Controls until then: {stop(r.controls)}.</p>}
       {!!a.still_open?.length && <p className="mi-soft" style={{ marginTop: 3 }}>Still open that day: {a.still_open.join("; ")}.</p>}
       {a.same_person && <p className="mi-soft mi-bad" style={{ marginTop: 3 }}>The sign-in that approved it also scored it or asked for it. An inspector will ask about that.</p>}
+      {met && <p className="mi-soft" style={{ marginTop: 3 }}>The committee decided after the approval. {met.by} wrote it down on {stamp(met.created_at)}: {stop(met.note)}.</p>}
       {a.committee_missing && <p className="mi-soft mi-bad" style={{ marginTop: 3 }}>{r?.needs_committee} Your rules send that to a committee{r?.committee_later ? `. ${a.done_by} approved it before the committee decided.` : ", and no committee and date are written down."}</p>}
     </>
   );
 }
 
 export function GoLive({ d, onSaved, onStale }: Props & { onStale: () => void }) {
-  const [act, setAct] = useState<"ask" | "approve" | "refuse" | null>(null), [old, setOld] = useState(false);
+  const [act, setAct] = useState<"ask" | "approve" | "refuse" | "committee" | null>(null), [old, setOld] = useState(false);
   const m = d.model, { approval: a, ask, refused, changed, history } = m.go_live, live = m.status.startsWith("Live"), approver = can(d.access, "Approver"), before = d.before_live;
   const over = !!a?.ends_on && a.ends_on < d.today, earlier = history.filter((s) => s.step === "Approved" && s.created_at !== a?.created_at);
   const done = (r: Changed) => { setAct(null); onSaved(r); };
@@ -172,6 +174,7 @@ export function GoLive({ d, onSaved, onStale }: Props & { onStale: () => void })
         <h2 id="mi-live-h" className="mi-h2">Going live</h2>
         {!act && <div className="flex gap-2 flex-wrap">
           {ask && approver && <button type="button" className="sp-btn" onClick={() => setAct("refuse")}>Refuse</button>}
+          {a?.committee_missing && approver && <button type="button" className="sp-btn" onClick={() => setAct("committee")}>Add the committee&apos;s decision</button>}
           {mayApprove && <button type="button" className={ask || again || (live && !a) ? "sp-go" : "sp-btn"} onClick={() => setAct("approve")}>{again ? "Approve again" : a ? "Decide again" : "Approve"}</button>}
           {!ask && can(d.access, "Editor") && (!approver || d.two_people) && <button type="button" className={d.two_people && (again || (live && !a)) ? "sp-go" : "sp-btn"} onClick={() => setAct("ask")}>Ask for approval</button>}
         </div>}
@@ -198,6 +201,9 @@ export function GoLive({ d, onSaved, onStale }: Props & { onStale: () => void })
         </div>
       )}
       {act === "refuse" && <QuickForm submit="Refuse" onCancel={() => setAct(null)} onSubmit={async (b) => done(await modelsApi.goLive(m.id, { ...b, step: "refuse" }))} fields={[{ key: "done_by", label: "Your name", required: true }, { key: "reason", label: "Why", type: "long", required: true, wide: true }]} />}
+      {act === "committee" && <QuickForm submit="Add their decision" onCancel={() => setAct(null)} onSubmit={async (b) => { try { done(await modelsApi.goLive(m.id, { ...b, step: "committee" })); } catch (x) { if ((x as { code?: string }).code === "STATE_CHANGED") onStale(); throw x; } }} fields={[
+        { key: "committee", label: "Decided by", required: true, hint: "The name of the committee." }, { key: "committee_on", label: "Date of their decision", type: "date", required: true, max: d.today }, { key: "committee_minute", label: "Number of the minute", required: true, length: 100 }, { key: "done_by", label: "Your name", required: true },
+        { key: "reason", label: "What they decided", type: "long", required: true, wide: true, hint: "If they said no, do not write it here. Take the model out of use instead, and say why there." }]} />}
       {(act === "ask" || act === "approve") && <LiveForm key={act} d={d} step={act} onSaved={done} onCancel={() => setAct(null)} onStale={onStale} />}
       {earlier.length > 0 && <a href="#mi-live-old" aria-expanded={old} className="sp-link" style={{ display: "inline-block", marginTop: 12 }} onClick={(e) => { e.preventDefault(); setOld(!old); }}>{old ? "Hide earlier approvals" : `Earlier approvals, ${earlier.length}`}</a>}
       {old && <ul id="mi-live-old" className="mi-hist">{[...earlier].reverse().map((s) => <li key={s.created_at}><Approval a={s} /></li>)}</ul>}
