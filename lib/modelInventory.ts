@@ -188,7 +188,7 @@ export type WaitingRow = {
 };
 export type Waiting = { today: string; access: Access; two_people: boolean; yours: WaitingRow[]; others: WaitingRow[]; held: string | null };
 /** What to do first, worked out from the record in the same order for everyone. */
-export type NextStep = { key: string; what: string; why: string; who: string | null; models: { id: string; name: string; model_ref: string }[]; more: number; href: string };
+export type NextStep = { key: string; what: string; why: string; who: string | null; due: string | null; /** Whose date it is: of a model, or of the RBI requirement it answers. */ due_from: "model" | "gap" | null; models: { id: string; name: string; model_ref: string }[]; more: number; href: string };
 export type SwitchTest = { id: string; tested_on: string; how: string | null; stopped: boolean | null; nothing_calls: boolean | null; fallback_worked: boolean | null; minutes_to_stop: number | null; tested_by: string; result: string; notes: string | null };
 export type ModelEvent = { id: string; kind: string; detail: Record<string, unknown>; account_email: string | null; created_at: string };
 export type SwitchAction = { action: "off" | "confirmed" | "on"; drill: boolean; decided_by: string; reason: string; account_email: string | null; created_at: string };
@@ -221,7 +221,13 @@ export type ImportPreview = {
   /** In the inventory, not in this file. Nothing happens to them. */
   missing: { id: string; model_ref: string; name: string; status: string }[];
   notes: string[]; settings: boolean; gaps: number; tests: number; counts: { new: number; update: number; same: number; skipped: number }; fingerprint?: string; applied?: boolean; import_id?: string; unread: string[];
+  ask: RowAsk[]; answered: { line: number; name: string; set: RowAnswer }[];
 };
+/** What a person says about a new row where the list says nothing, by "sheet:line". */
+export type RowAnswer = { kind?: string; model_type?: string; source?: string };
+export type RowAnswers = Record<string, RowAnswer>;
+export type AskKey = keyof RowAnswer;
+export type RowAsk = { at: string; line: number; sheet?: string; name: string; used_for: string | null; need: AskKey[]; /** Read from words in the row, never decided. */ suggest: Partial<Record<AskKey, { value: string; because: string }>> };
 /** A lender's own list: which column is which, as Halvor guesses it. `map`: field to column. `words`: what stands in the column, and how often. */
 export type OwnSheet = { sheet: string; row: number; lines: number; columns: { col: number; heading: string; sample: string[]; words: [string, number][] }[]; map: Partial<Record<string, number>> };
 /** `words`: field to { their word: ours }. */
@@ -263,7 +269,7 @@ export const modelsApi = {
   update: (id: string, body: Partial<Record<FieldKey, string | null>> & { was?: Partial<Record<FieldKey, string>> }) => send<Changed>("PATCH", `/models/${id}`, body),
   remove: (id: string) => request<{ success: boolean }>(`${API}/models/${id}`, { method: "DELETE" }),
   score: (id: string, body: { scores: number[]; scored_by: string; score_note: string }) => send<Changed>("PUT", `/models/${id}/scores`, body),
-  decide: (id: string, body: { action: "approve" | "change"; tier?: Tier; decided_by: string; reason: string; seen: { score: number; tier: Tier } }) => send<Changed>("POST", `/models/${id}/tier-decision`, body),
+  decide: (id: string, body: { action: "approve" | "change"; tier?: Tier; decided_by: string; reason: string; committee_on?: string; committee_minute?: string; seen: { score: number; tier: Tier; decision: string | null } }) => send<Changed>("POST", `/models/${id}/tier-decision`, body),
   switchTest: (id: string, body: Record<string, unknown>) => send<Changed>("POST", `/models/${id}/switch-tests`, body),
   switch: (id: string, body: Record<string, unknown>) => send<Changed>("POST", `/models/${id}/switch`, body),
   saveGateway: (id: string, body: { url: string; fallback_url: string; new_key?: boolean }) => send<Changed & { key: string | null }>("PUT", `/models/${id}/gateway`, body),
@@ -373,10 +379,11 @@ export const modelsApi = {
   bulkLook: (body: { what: BulkWhat; to: string; ids: string[]; ends_on?: string; as_asked?: boolean; not_as_asked?: boolean }) => send<{ rows: BulkRow[] }>("POST", "/bulk/look", body),
   bulkDecide: (body: Body) => send<{ done: number }>("POST", "/bulk/decide", body),
   saveSettings: (s: Settings) => send<{ settings: Settings }>("PUT", "/settings", s),
-  async importFile(file: File, o: { fingerprint?: string; columns?: ColumnChoice | "ask"; rows?: string[] } = {}): Promise<ImportPreview | MatchAsk> {
+  async importFile(file: File, o: { fingerprint?: string; columns?: ColumnChoice | "ask"; rows?: string[]; answers?: RowAnswers } = {}): Promise<ImportPreview | MatchAsk> {
     const form = new FormData();
     form.append("file", file);
     if (o.columns) form.append("columns", o.columns === "ask" ? o.columns : JSON.stringify(o.columns));
+    if (o.answers && Object.keys(o.answers).length) form.append("answers", JSON.stringify(o.answers));
     if (o.rows?.length) form.append("rows", JSON.stringify(o.rows));
     if (o.fingerprint) form.append("fingerprint", o.fingerprint);
     return readJson(await authenticatedFetch(`${API}/import${o.fingerprint ? "?apply=1" : ""}`, { method: "POST", body: form }));

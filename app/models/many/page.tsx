@@ -22,7 +22,7 @@ const known = (v: string | null | undefined) => (v && v !== "Not public" ? v : n
 
 const FITS: Record<Do, (m: Model) => boolean> = {
   names: () => true,
-  model: (m) => m.kind === "Unsure",
+  model: (m) => m.kind !== "Model" && m.kind !== "Rule",
   rule: (m) => m.kind !== "Rule",
   tier: (m) => m.kind !== "Rule" && !!m.calc && !m.tier_approved,
   live: (m) => m.kind !== "Rule" && (!!m.go_live.ask || ["Live without approval", "Changed since approval", "Exception has ended"].some((x) => m.attention.includes(x))),

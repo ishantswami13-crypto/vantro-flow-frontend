@@ -675,11 +675,26 @@ test("a lender's own list: match its words, keep the receipt, join one person's 
   await button(p, "Check the result").click();
   await expect(p.getByText("3 new models", { exact: false })).toBeVisible();
   await expect(p.getByText("High in your own list", { exact: false })).toBeVisible();
+  // What the list leaves out is suggested from the words of the row, and counts once a person takes it over.
+  const say = p.getByRole("region", { name: /^Say what these 3 rows are/ });
+  await expect(say).toContainText('Suggested from "scorecard" in the name');
+  await button(p, /^Fill in the suggestions for/).click();
+  await expect(say.getByLabel("How it works, Retail scorecard")).toHaveValue("Statistical");
+  await expect(button(p, "Save these changes")).toBeDisabled();
+  await say.getByLabel("Who built it, Retail scorecard").selectOption("In-house");
+  if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/say-what.png`, fullPage: true });
+  await button(p, "Use these answers").click();
+  await expect(say).toContainText("are part of this import");
+  await p.setViewportSize({ width: 390, height: 900 });
+  expect(await tidy(p)).toBeLessThanOrEqual(0);
+  if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/say-what-phone.png`, fullPage: true });
+  await p.setViewportSize({ width: 1280, height: 900 });
   await button(p, "Save these changes").click();
   await expect(p.getByRole("heading", { name: "Import saved" })).toBeVisible();
   const [receipt] = await Promise.all([p.waitForEvent("download"), button(p, "Download the receipt (CSV)").first().click()]);
   const csv = await readFile((await receipt.path())!, "utf8");
   expect(csv).toContain("Added,,2,S-1,Retail scorecard,Tier in your own list,,High");
+  expect(csv).toContain("Answered on the screen,,2,S-1,Retail scorecard,Where it came from,,In-house");
   await expect(p.getByRole("region", { name: "Earlier imports" })).toContainText("our models.csv");
 
   // One person, typed in two ways.

@@ -5,7 +5,7 @@
 
 import { useState } from "react";
 import { ErrorLine, Labelled, TierTag } from "@/components/models/ui";
-import { modelsApi, previewScore, type Detail, type Factor, type Model, type Settings, type Tier, type Changed } from "@/lib/modelInventory";
+import { modelsApi, previewScore, todayIST, type Detail, type Factor, type Model, type Settings, type Tier, type Changed } from "@/lib/modelInventory";
 import { isMine, keepName, lastName, startsAsMe } from "@/lib/myName";
 
 type Saved = (r: Changed) => void;
@@ -62,13 +62,17 @@ export function DecideForm({ model, action, onSaved, onCancel, onStale }: { mode
   const [why, setWhy] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const ready = by.trim() && why.trim() && (action === "approve" || tier);
+  const [met, setMet] = useState(""), [minute, setMinute] = useState("");
+  // Fewer checks for a model than its score asks for: that takes a decision on paper, not one sign-in.
+  const RANK: Record<string, number> = { Low: 1, Medium: 2, High: 3 }, next = action === "approve" ? calc.tier : tier;
+  const lower = !!next && (RANK[next] < RANK[calc.tier] || (model.tier_approved && RANK[next] < RANK[model.tier]));
+  const ready = by.trim() && why.trim() && (action === "approve" || tier) && (!lower || (met && minute.trim()));
   const samePerson = !!by.trim() && by.trim().toLowerCase() === (model.scored_by || "").trim().toLowerCase();
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true); setErr(null);
-    try { onSaved(await modelsApi.decide(model.id, { action, tier: tier || undefined, decided_by: by, reason: why, seen: { score: calc.score, tier: calc.tier } })); } catch (x) {
+    try { onSaved(await modelsApi.decide(model.id, { action, tier: tier || undefined, decided_by: by, reason: why, ...(lower && { committee_on: met, committee_minute: minute }), seen: { score: calc.score, tier: calc.tier, decision: model.decision?.id ?? null } })); } catch (x) {
       setErr((x as Error).message); setBusy(false);
       if ((x as { status?: number }).status === 409) onStale();
     }
@@ -77,9 +81,12 @@ export function DecideForm({ model, action, onSaved, onCancel, onStale }: { mode
     <form onSubmit={save} className="mi-decide">
       <p className="mi-text" style={{ marginBottom: 14 }}>{action === "approve" ? `You are approving ${calc.tier}, from a score of ${calc.score}.` : `The score gives ${calc.tier}. Choose the tier that should count instead.`}</p>
       {action === "change" && <div className="mi-seg" role="group" aria-label="New tier" style={{ marginBottom: 14 }}>{(["High", "Medium", "Low"] as Tier[]).filter((t) => t !== calc.tier).map((t) => <button key={t} type="button" aria-pressed={tier === t} onClick={() => setTier(t)}>{t}</button>)}</div>}
+      {lower && <p className="mi-text" style={{ marginBottom: 14 }}>{next} is lower than {RANK[next!] < RANK[calc.tier] ? "the score gives" : "the tier that was approved"}, so the model will be checked less often. Write down the decision behind it. The Board report shows it on the first page.</p>}
       <div className="mi-form">
         <Labelled label="Who is deciding" required hint={samePerson ? "The same person scored this model. A second person makes the approval stronger." : "The person with the authority. Reports also print the sign-in that recorded it."}>{(id) => <input id={id} value={by} maxLength={300} autoFocus onChange={(e) => setBy(e.target.value)} />}</Labelled>
         <Labelled label="Why" required hint="This goes in the tier history and the Board report.">{(id) => <textarea id={id} rows={2} value={why} maxLength={4000} onChange={(e) => setWhy(e.target.value)} />}</Labelled>
+        {lower && <><Labelled label="Date of the decision" required>{(id) => <input id={id} type="date" min={model.scored_on || undefined} max={todayIST()} value={met} onChange={(e) => setMet(e.target.value)} />}</Labelled>
+          <Labelled label="Number of the minute or note" required>{(id) => <input id={id} value={minute} maxLength={100} onChange={(e) => setMinute(e.target.value)} />}</Labelled></>}
       </div>
       <div className="mi-buttons"><button type="submit" className="sp-go" disabled={busy || !ready}>{busy ? "Saving…" : action === "approve" ? `Approve ${calc.tier}` : tier ? `Change to ${tier}` : "Change the tier"}</button><button type="button" className="sp-btn" onClick={onCancel}>Cancel</button><ErrorLine>{err}</ErrorLine></div>
       <p className="mi-soft" style={{ marginTop: 10 }}>A decision cannot be edited later. To correct one, decide again.</p>

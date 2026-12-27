@@ -7,8 +7,9 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { NeedsLevel } from "@/components/models/level";
+import { SayWhat } from "@/components/models/sayWhat";
 import { DownloadButton, ErrorLine, ModelsShell } from "@/components/models/ui";
-import { can, count, modelsApi, stamp, useOverview, type ColumnChoice, type ImportPreview, type MatchAsk } from "@/lib/modelInventory";
+import { can, count, modelsApi, stamp, useOverview, type ColumnChoice, type ImportPreview, type MatchAsk, type RowAnswers } from "@/lib/modelInventory";
 
 const OWN_TIER = "Tier in your own list";
 const ACTION = { new: "New", update: "Changes", same: "No change" };
@@ -22,6 +23,7 @@ export default function ImportPage() {
   const [match, setMatch] = useState<MatchAsk | null>(null), [columns, setColumns] = useState<ColumnChoice | null>(null);
   const [busy, setBusy] = useState(false);
   const [rows, setRows] = useState<string[]>([]);
+  const [answers, setAnswers] = useState<RowAnswers>({}), [unsent, setUnsent] = useState(false);
   const [over, setOver] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const may = !overview.data || can(overview.data.access, "Editor");
@@ -29,22 +31,22 @@ export default function ImportPage() {
 
   const read = async (f: File | undefined) => {
     if (!f || busy) return;
-    setP(null); setFile(f); setMatch(null); setColumns(null); setRows([]);
+    setP(null); setFile(f); setMatch(null); setColumns(null); setRows([]); setAnswers({}); setUnsent(false);
     await look(f);
     if (input.current) input.current.value = "";
   };
-  const look = async (f: File, with_?: ColumnChoice | "ask", ticked: string[] = rows) => {
+  const look = async (f: File, with_?: ColumnChoice | "ask", ticked: string[] = rows, said: RowAnswers = answers) => {
     setBusy(true); setErr(null);
     try {
-      const r = await modelsApi.importFile(f, { columns: with_, rows: ticked });
-      if ("match" in r) { setMatch(r); setP(null); } else { setP(r); setMatch(null); setColumns(with_ && with_ !== "ask" ? with_ : null); }
+      const r = await modelsApi.importFile(f, { columns: with_, rows: ticked, answers: said });
+      if ("match" in r) { setMatch(r); setP(null); } else { setP(r); setMatch(null); setUnsent(false); setColumns(with_ && with_ !== "ask" ? with_ : null); }
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   const tick = (r: ImportPreview["skipped"][number]) => { const id = `${r.sheet || ""}:${r.line}`, next = rows.includes(id) ? rows.filter((x) => x !== id) : [...rows, id]; setRows(next); look(file!, columns || undefined, next); };
   const save = async () => {
     if (!file || !p?.fingerprint) return;
     setBusy(true); setErr(null);
-    try { setP((await modelsApi.importFile(file, { fingerprint: p.fingerprint, columns: columns || undefined, rows })) as ImportPreview); qc.invalidateQueries({ queryKey: ["model-inventory"] }); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
+    try { setP((await modelsApi.importFile(file, { fingerprint: p.fingerprint, columns: columns || undefined, rows, answers })) as ImportPreview); qc.invalidateQueries({ queryKey: ["model-inventory"] }); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   const nothing = !!p && !p.counts.new && !p.counts.update && !p.settings && !p.gaps && !p.tests;
   const parts = p ? [p.counts.new && count(p.counts.new, "new model"), p.counts.update && `${count(p.counts.update, "model")} to update`, p.counts.same && `${p.counts.same} with no change`, p.counts.skipped && `${count(p.counts.skipped, "row")} left out`].filter(Boolean) : [];
@@ -61,7 +63,7 @@ export default function ImportPage() {
       )}
       <ErrorLine>{err}</ErrorLine>
 
-      {match && file && <Match key={file.name + file.lastModified} ask={match} chosen={columns} busy={busy} go={(c) => { setColumns(c); look(file, c); }} />}
+      {match && file && <Match key={file.name + file.lastModified} ask={match} chosen={columns} busy={busy} go={(c) => { setColumns(c); setAnswers({}); look(file, c, rows, {}); }} />}
 
       {p?.applied && (
         <section className="mi-card" role="status">
@@ -78,9 +80,9 @@ export default function ImportPage() {
             <div className="mi-row">
               <div>
                 <h2 className="mi-h2">{nothing ? "Nothing to import" : "Check before saving"}</h2>
-                <p className="mi-text" style={{ marginTop: 6 }}>{parts.join(", ") || "This file has no models in it"}.{nothing ? "" : " Nothing is saved yet."}</p>
+                <p className="mi-text" style={{ marginTop: 6 }}>{parts.join(", ") || "This file has no models in it"}.{nothing ? "" : " Nothing is saved yet."}{unsent && " Press “Use these answers” below first."}</p>
               </div>
-              {!nothing && <button type="button" className="sp-go" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save these changes"}</button>}
+              {!nothing && <button type="button" className="sp-go" disabled={busy || unsent} onClick={save}>{busy ? "Saving…" : "Save these changes"}</button>}
             </div>
             {file && (columns || p.unread.length > 0) && (
               <p className="mi-soft" style={{ marginTop: 10 }}>{p.unread.length > 0 && <>Columns that were not read: {p.unread.join(", ")}. </>}<button type="button" className="sp-link" disabled={busy} onClick={() => look(file, "ask")}>{columns || p.unknown.length ? "Change the columns" : "Match the columns yourself"}</button></p>
@@ -94,6 +96,7 @@ export default function ImportPage() {
               </ul>
             )}
           </section>
+          {p.ask.length > 0 && <SayWhat key={p.ask.map((a) => a.at).join()} ask={p.ask} used={answers} busy={busy} onChange={setUnsent} go={(a) => { setAnswers(a); look(file!, columns || undefined, rows, a); }} />}
           {p.unknown.length > 0 && (
             <section className="mi-card">
               <h2 className="mi-h2">Words that Halvor does not know</h2>

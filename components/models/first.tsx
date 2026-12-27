@@ -6,7 +6,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { modelsApi, type NextStep } from "@/lib/modelInventory";
+import { day, modelsApi, todayIST, type NextStep } from "@/lib/modelInventory";
 
 const FIRST = 3;
 /** Which models it is about, unless the line names them already. */
@@ -26,7 +26,7 @@ export function FirstSteps({ onError }: { onError: (m: string | null) => void })
         {(all ? d.steps : d.steps.slice(0, FIRST)).map((s) => (
           <li key={s.key}><Link href={s.href}>
             <span className="min-w-0"><span className="mi-name">{s.what}</span><span className="mi-soft" style={{ display: "block" }}>{s.why}</span>{about(s) && <span className="mi-soft" style={{ display: "block" }}>{about(s)}</span>}</span>
-            <span className="mi-soft mi-who">{s.who}</span>
+            <span className="mi-soft mi-who">{s.who}{s.due && <span className={s.due < todayIST() ? "mi-bad" : undefined} style={{ display: "block" }}>{s.due < todayIST() ? `was due ${day(s.due)}` : `by ${day(s.due)}`}{s.due_from === "gap" ? ", the date of the RBI requirement" : ""}</span>}</span>
           </Link></li>
         ))}
       </ol>

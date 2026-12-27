@@ -148,8 +148,8 @@ function RunForm({ d, kind, table, onCancel, onDone }: { d: TabProps["d"]; kind:
       if (k === "retest" && /leave these cases out/.test(said) && !altered) setAltered("ask");
     }
   };
-  const choose = (key: string, label: string, list: readonly (string | [string, string])[], o: { need?: boolean; hint?: string } = {}) => (
-    <Labelled key={key} label={label} required={o.need} hint={o.hint}>{(i) => <select id={i} value={v[key] || ""} onChange={(e) => put(key, e.target.value)}><option value="">{o.need ? "Choose" : "Not in the file"}</option>{list.map((x) => (typeof x === "string" ? [x, x] : x)).map(([a, b]) => <option key={a} value={a}>{b}</option>)}</select>}</Labelled>
+  const choose = (key: string, label: string, list: readonly (string | [string, string])[], o: { need?: boolean; hint?: string; none?: string } = {}) => (
+    <Labelled key={key} label={label} required={o.need} hint={o.hint}>{(i) => <select id={i} value={v[key] || ""} onChange={(e) => put(key, e.target.value)}><option value="">{o.need ? "Choose" : o.none || "Not in the file"}</option>{list.map((x) => (typeof x === "string" ? [x, x] : x)).map(([a, b]) => <option key={a} value={a}>{b}</option>)}</select>}</Labelled>
   );
   const type = (key: string, label: string, o: { need?: boolean; hint?: string; type?: string; max?: string } = {}) => (
     <Labelled key={key} label={label} required={o.need} hint={o.hint}>{(i) => <input id={i} type={o.type || "text"} max={o.max} min={o.type === "number" ? 1 : undefined} maxLength={o.type ? undefined : 120} value={v[key] || ""} onChange={(e) => put(key, e.target.value)} />}</Labelled>
@@ -175,7 +175,7 @@ function RunForm({ d, kind, table, onCancel, onDone }: { d: TabProps["d"]; kind:
               <div className="mi-form" style={{ marginTop: 14 }}>
                 {columns.map((c) => choose(c.key, c.label, look.headings, c))}
                 {k === "weak-spots" && <>{choose("higher", "Does a higher score mean a safer customer?", ["Yes", "No"], { need: true })}{type("outcome_months", "Months until the outcome is known", { need: true, type: "number", hint: "Loans younger than this are left out." })}</>}
-                {k === "retest" && <>{files.map((f, i) => <div key={i} style={{ display: "contents" }}>{type(`label${i}`, `Name of file ${i + 1}`, { hint: f.name })}{type(`on${i}`, `File ${i + 1} was sent on`, { type: "date", max: d.today })}</div>)}{type("cutoff", "Cut-off, if there is one", { hint: "Halvor then counts the cases that changed sides." })}{type("move", "Largest move that counts as the same", { hint: "For example 1, when the model rounds. Leave it empty and Halvor takes it from the files." })}</>}
+                {k === "retest" && <>{files.map((f, i) => <div key={i} style={{ display: "contents" }}>{type(`label${i}`, `Name of file ${i + 1}`, { hint: f.name })}{type(`on${i}`, `File ${i + 1} was sent on`, { type: "date", max: d.today })}</div>)}{type("cutoff", "Cut-off, if there is one", { hint: "Halvor then counts the cases that changed sides." })}{type("move", "Largest move that counts as the same", { hint: "For example 1, when the model rounds. Leave it empty and Halvor takes it from the files. A number typed here is printed in the result." })}</>}
                 {k === "provisions" && <>
                   {choose("unit", "The exposure is in", look.units as string[], { need: true, hint: look.average_exposure?.map((a) => `${a.unit}: ${a.text}`).join(". ") })}
                   {needsRate("pd") && choose("pd_written", "The PD is written as", [["fraction", "A share (0.05 is 5%)"], ["percent", "A percentage (5 is 5%)"]], { need: true })}{needsRate("lgd") && choose("lgd_written", "The LGD is written as", [["fraction", "A share (0.65 is 65%)"], ["percent", "A percentage (65 is 65%)"]], { need: true })}
@@ -199,8 +199,8 @@ function RunForm({ d, kind, table, onCancel, onDone }: { d: TabProps["d"]; kind:
                 <div className="mi-group" role="group" aria-label="Check one rule"><h3 className="mi-h3">Check one rule of your own</h3><p className="mi-soft" style={{ margin: "4px 0 8px" }}>If you already suspect something, say what. Halvor answers for exactly those loans, next to what it finds by itself.</p>
                   <div className="mi-form">
                     <Labelled label="Input">{(i) => <select id={i} value={v.rule_at || ""} onChange={(e) => setV((o) => ({ ...o, rule_at: e.target.value, rule_row: "", rule_value: "" }))}><option value="">No rule to check</option>{table.card.characteristics.map((c, n) => <option key={c.column} value={n}>{c.column}</option>)}</select>}</Labelled>
-                    {v.rule_at && <><Labelled label="Row of the points table" required>{(i) => <select id={i} value={v.rule_row || ""} onChange={(e) => put("rule_row", e.target.value)}><option value="">Choose</option>{table.card.characteristics[Number(v.rule_at)].bins.map((b, n) => <option key={n} value={n}>{binText(b)}</option>)}</select>}</Labelled>
-                      {type("rule_value", "Only this value", { hint: "For example Rented, when the row holds more than one." })}{type("rule_since", "Since", { type: "date", max: d.today, hint: "Leave it empty for the whole file." })}</>}
+                    {v.rule_at && <><Labelled label="Row of the points table" required>{(i) => <select id={i} value={v.rule_row || ""} onChange={(e) => setV((o) => ({ ...o, rule_row: e.target.value, rule_value: "" }))}><option value="">Choose</option>{table.card.characteristics[Number(v.rule_at)].bins.map((b, n) => <option key={n} value={n}>{binText(b)}</option>)}</select>}</Labelled>
+                      {(table.card.characteristics[Number(v.rule_at)].bins[Number(v.rule_row)]?.in?.length || 0) > 1 && v.rule_row ? choose("rule_value", "Only this value", table.card.characteristics[Number(v.rule_at)].bins[Number(v.rule_row)].in!, { none: "Every value of the row" }) : null}{type("rule_since", "Since", { type: "date", max: d.today, hint: "Leave it empty for the whole file." })}</>}
                   </div></div>
               )}
               {k === "provisions" && <div className="mi-group" role="group" aria-label="Please confirm"><h3 className="mi-h3">Please confirm</h3><p className="mi-soft" style={{ margin: "4px 0 8px" }}>Without all four, the test gives counts but no amount in rupees.</p><div className="mi-ticks">{look.confirm!.map((c) => <label key={c.key}><input type="checkbox" checked={!!yes[c.key]} onChange={(e) => setYes({ ...yes, [c.key]: e.target.checked })} /><span>{c.text}</span></label>)}</div></div>}
@@ -228,6 +228,7 @@ function Result({ t: { test: t, scorecard }, kind, again, onClose }: { t: OneTes
       <p className="mi-soft">{t.label}, data up to {day(t.data_to)}. Run by {t.run_by} on {day(t.on)}{scorecard ? `, against version ${scorecard.version} of the points table` : ""}.</p>
       <p className="mi-says" style={{ marginTop: 14 }}>{r.headline}</p>
       <dl className="mi-nums">{r.numbers.map((n) => <div key={n.label}><dt>{n.label}</dt><dd>{n.value}</dd>{n.note && <dd className="mi-soft">{n.note}</dd>}</div>)}</dl>
+      {!!t.by_hand?.length && <div className="mi-group"><h3 className="mi-h3">Set by hand before the run</h3><p className="mi-soft" style={{ marginTop: 4 }}>Another choice can give another result, so the report prints these too.</p><dl className="mi-nums">{t.by_hand.map(([k, v]) => <div key={k}><dt>{k}</dt><dd style={{ fontSize: 13.5 }}>{v}</dd></div>)}</dl></div>}
       {r.points.map((p) => <p key={p} className="mi-text" style={{ marginTop: 10 }}>{p}</p>)}
       {r.tables.map((x) => (
         <div key={x.title} className="mi-group"><h3 className="mi-h3">{x.title}</h3>{x.note && <p className="mi-soft" style={{ marginTop: 4 }}>{x.note}</p>}
