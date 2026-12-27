@@ -24,7 +24,7 @@ export type Model = Record<FieldKey, string | null> & {
   id: string; model_ref: string; name: string; status: string;
   scores: number[] | null; scored_by: string | null; scored_on: string | null; score_note: string | null;
   tier: AnyTier; tier_approved: boolean; calc: Calc | null; decision: TierDecision | null; route: string;
-  next_validation_on: string | null; last_switch_test_on: string | null; next_switch_test_on: string | null; tier_review_due: string | null;
+  next_validation_on: string | null; last_switch_test_on: string | null; /** The latest one, whatever came of it. */ last_switch_test: { on: string; result: "Pass" | "Partly" | "Fail" } | null; next_switch_test_on: string | null; tier_review_due: string | null;
   builtin: string | null; switch: SwitchedOff | null; signals: { open: number; overdue: number; waiting: number; incidents: number; check: { state: CheckState; data_to: string } | null } | null; missing: string[]; attention: string[]; created_at: string; updated_at: string;
   proofs: Proof[]; claims: Partial<Record<ClaimKey, Claim>>; kind_check: KindCheck | null; go_live: GoLiveState;
   /** The tier in the lender's own list, as the last import gave it. */
@@ -65,7 +65,7 @@ export type ModelChange = { id: string; size: "Small" | "Big"; what: string; why
 export type Check = {
   id: string; is_reference: boolean; reference_id: string | null; label: string; data_to: string; higher_is_safer: boolean; run_by: string; state: CheckState; created_at: string;
   limits: { psiWatch: number; psiOver: number; giniDrop: number };
-  result: { rows: number; blank: number; /** Rows left out because their score is a code for no score. */ coded?: number; /** The range that holds the true Gini 19 times out of 20. */ giniRange?: [number, number] | null; edges: number[]; spread: number[]; known: number; bads: number; gini: number | null; ks: number | null; powerNote: string | null; psi: number | null; giniChange: number | null; reasons: string[] };
+  result: { rows: number; blank: number; /** Rows left out because their score is a code for no score. */ coded?: number; /** The range that holds the true Gini 19 times out of 20. */ giniRange?: [number, number] | null; edges: number[]; spread: number[]; known: number; bads: number; gini: number | null; ks: number | null; powerNote: string | null; psi: number | null; /** The most that chance alone gives with this many rows. */ psiLuck?: number | null; giniChange: number | null; reasons: string[] };
 };
 export type FairGroup = { name: string; n: number; approved: number; rate: number | null; ratio: number | null; known: number; bad_rate: number | null; few: boolean; low: boolean };
 export type Fairness = { id: string; attribute: string; label: string; data_to: string; least_ratio: number; run_by: string; state: Exclude<CheckState, "Reference">; created_at: string; result: { rows: number; blank: number; top: string; groups: FairGroup[]; reasons: string[] } };
@@ -221,8 +221,11 @@ export type ImportPreview = {
   /** In the inventory, not in this file. Nothing happens to them. */
   missing: { id: string; model_ref: string; name: string; status: string }[];
   notes: string[]; settings: boolean; gaps: number; tests: number; counts: { new: number; update: number; same: number; skipped: number }; fingerprint?: string; applied?: boolean; import_id?: string; unread: string[];
+  /** New rows that look like an entry that is here. `said`: the id of that entry, "new", or null while nobody has said. */
+  looks: RowLook[];
   ask: RowAsk[]; answered: { line: number; name: string; set: RowAnswer }[];
 };
+export type RowLook = { at: string; line: number; sheet?: string; name: string; model_ref: string | null; like: { id: string; model_ref: string; name: string; because: string }[]; said: string | null };
 /** What a person says about a new row where the list says nothing, by "sheet:line". */
 export type RowAnswer = { kind?: string; model_type?: string; source?: string };
 export type RowAnswers = Record<string, RowAnswer>;
@@ -379,11 +382,12 @@ export const modelsApi = {
   bulkLook: (body: { what: BulkWhat; to: string; ids: string[]; ends_on?: string; as_asked?: boolean; not_as_asked?: boolean }) => send<{ rows: BulkRow[] }>("POST", "/bulk/look", body),
   bulkDecide: (body: Body) => send<{ done: number }>("POST", "/bulk/decide", body),
   saveSettings: (s: Settings) => send<{ settings: Settings }>("PUT", "/settings", s),
-  async importFile(file: File, o: { fingerprint?: string; columns?: ColumnChoice | "ask"; rows?: string[]; answers?: RowAnswers } = {}): Promise<ImportPreview | MatchAsk> {
+  async importFile(file: File, o: { fingerprint?: string; columns?: ColumnChoice | "ask"; rows?: string[]; answers?: RowAnswers; same?: Record<string, string> } = {}): Promise<ImportPreview | MatchAsk> {
     const form = new FormData();
     form.append("file", file);
     if (o.columns) form.append("columns", o.columns === "ask" ? o.columns : JSON.stringify(o.columns));
     if (o.answers && Object.keys(o.answers).length) form.append("answers", JSON.stringify(o.answers));
+    if (o.same && Object.keys(o.same).length) form.append("same", JSON.stringify(o.same));
     if (o.rows?.length) form.append("rows", JSON.stringify(o.rows));
     if (o.fingerprint) form.append("fingerprint", o.fingerprint);
     return readJson(await authenticatedFetch(`${API}/import${o.fingerprint ? "?apply=1" : ""}`, { method: "POST", body: form }));
@@ -504,7 +508,7 @@ export const can = (have: Access | undefined, need: Access) => LEVELS.indexOf(ha
 /** What the result of a test for unequal treatment is called on screen. */
 export const SECOND_WORD: Record<CheckState, string> = { Reference: "", Within: "The second score is not better", Watch: "The second score may be better", Over: "The second score does better" };
 export const OVERRIDE_WORD: Record<CheckState, string> = { Reference: "", Within: "Within your limit", Watch: "Worth a look", Over: "People often decide against it" };
-export const FAIR_WORD: Record<CheckState, string> = { Reference: "", Within: "No large gap", Watch: "A gap that could be chance", Over: "One group is approved much less often" };
+export const FAIR_WORD: Record<CheckState, string> = { Reference: "", Within: "No large gap", Watch: "A gap to look into", Over: "One group is approved much less often" };
 /** What the state of a performance check is called on screen. */
 export const CHECK_WORD: Record<CheckState, string> = { Reference: "Reference", Within: "Within its limits", Watch: "Watch", Over: "Outside its limits" };
 /** Without outcomes, nothing says whether the score tells good from bad. */

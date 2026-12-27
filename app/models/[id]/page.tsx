@@ -160,7 +160,7 @@ export default function ModelPage() {
 
           <div className="mi-row">
             <ErrorLine>{err}</ErrorLine>
-            {!m.decision && !m.kind_check && !m.builtin && d.tests.length === 0 && !d.events.some((e) => e.kind === "gateway") && !m.switch && !Object.values(m.life).some((l) => l.length) && <Delete onYes={remove} />}
+            {!m.decision && !m.kind_check && !m.builtin && d.tests.length === 0 && !d.events.some((e) => e.kind === "gateway") && !m.switch && !Object.values(m.life).some((l) => l.length) && (approver || !(/^Live/.test(m.status) || m.calc)) && <Delete onYes={remove} />}
           </div>
           </>}
         </fieldset>

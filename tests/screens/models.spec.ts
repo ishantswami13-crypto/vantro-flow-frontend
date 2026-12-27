@@ -697,6 +697,25 @@ test("a lender's own list: match its words, keep the receipt, join one person's 
   expect(csv).toContain("Answered on the screen,,2,S-1,Retail scorecard,Where it came from,,In-house");
   await expect(p.getByRole("region", { name: "Earlier imports" })).toContainText("our models.csv");
 
+  // The list comes back with a name spelled another way and new IDs. A person says which rows are entries that are here.
+  await button(p, "Import another file").click();
+  await p.getByLabel("File to import").setInputFiles({ name: "our models 2.csv", mimeType: "text/csv", buffer: Buffer.from(["Model ID,Model name,Owner", "R-1,Retail score-card,Priya Nair", "R-2,Bounce predictions,P. Nair", "R-3,Tractor pricing,Arun Das"].join("\n")) });
+  await expect(p.getByRole("heading", { name: /Check before saving|Match your columns/ })).toBeVisible();
+  if (await button(p, "Check the result").count()) await button(p, "Check the result").click();
+  const twin = p.getByRole("region", { name: "Do you have these 2 already?" });
+  await expect(twin).toContainText("2 rows still to answer");
+  await expect(button(p, "Save these changes")).toBeDisabled();
+  await twin.getByLabel("This row is, Retail score-card").selectOption({ label: "The same as S-1, Retail scorecard" });
+  await expect(twin).toContainText("1 row still to answer");
+  if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/same-as.png`, fullPage: true });
+  await p.setViewportSize({ width: 390, height: 900 });
+  expect(await tidy(p)).toBeLessThanOrEqual(0);
+  if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/same-as-phone.png`, fullPage: true });
+  await p.setViewportSize({ width: 1280, height: 900 });
+  await twin.getByLabel("This row is, Bounce predictions").selectOption("new");
+  await expect(twin).toContainText("All answered");
+  await expect(p.getByText("2 new models, 1 model to update", { exact: false })).toBeVisible();
+
   // One person, typed in two ways.
   await p.goto("/models/reviews");
   await button(p, "By person").click();

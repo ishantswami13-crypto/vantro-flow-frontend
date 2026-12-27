@@ -32,10 +32,10 @@ export function PerformanceTab({ d, onSaved }: TabProps) {
       {latest && (
         <>
           <p style={{ marginTop: 14, fontSize: 15 }}><b className={tone(latest)} style={{ fontWeight: 500, fontSize: 15 }}>{checkWord(latest.state, latest.result.gini)}</b></p>
-          <p className="mi-soft">{latest.label}, data up to {day(latest.data_to)}, {latest.result.rows.toLocaleString("en-IN")} scores.{latest.result.coded ? ` ${latest.result.coded.toLocaleString("en-IN")} rows with a code for no score were left out.` : ""}</p>
+          <p className="mi-soft">{latest.label}, data up to {day(latest.data_to)}, {latest.result.rows.toLocaleString("en-IN")} scores{latest.result.known ? `, ${latest.result.known.toLocaleString("en-IN")} with a known outcome, ${latest.result.bads.toLocaleString("en-IN")} of them bad` : ""}.{latest.result.coded ? ` ${latest.result.coded.toLocaleString("en-IN")} rows with a code for no score were left out.` : ""}</p>
           {latest.result.reasons.map((r) => <p key={r} className="mi-text" style={{ marginTop: 6 }}>{r}</p>)}
           <dl className="mi-dl mi-three" style={{ marginTop: 18 }}>
-            <div><dt>Shift in scores (PSI)</dt><dd>{two(latest.result.psi)}<span className="mi-soft">, watch from {latest.limits.psiWatch}, limit {latest.limits.psiOver}</span></dd></div>
+            <div><dt>Shift in scores (PSI)</dt><dd>{two(latest.result.psi)}<span className="mi-soft">, watch from {latest.limits.psiWatch}, limit {latest.limits.psiOver}</span>{!!latest.result.psiLuck && <span className="mi-soft" style={{ display: "block" }}>chance alone reaches {two(latest.result.psiLuck)}</span>}</dd></div>
             <div><dt>Tells good from bad (Gini)</dt><dd>{two(latest.result.gini)}{ref && <span className="mi-soft">, reference {two(ref.result.gini)}</span>}{latest.result.giniRange && <span className="mi-soft" style={{ display: "block" }}>95% range {two(latest.result.giniRange[0])} to {two(latest.result.giniRange[1])}</span>}</dd></div>
             <div><dt>Widest gap (KS)</dt><dd>{two(latest.result.ks)}{ref && <span className="mi-soft">, reference {two(ref.result.ks)}</span>}</dd></div>
           </dl>
@@ -48,7 +48,7 @@ export function PerformanceTab({ d, onSaved }: TabProps) {
           <h3 className="mi-h3">All checks</h3>
           <div className="mi-scroll"><table className="mi-grid">
             <thead><tr><th>Sample</th><th>Data up to</th><th>Scores</th><th>PSI</th><th>Gini</th><th>KS</th><th>Result</th></tr></thead>
-            <tbody>{checks.map((c) => <tr key={c.id}><td>{c.label}<span className="mi-soft" style={{ display: "block" }}>by {c.run_by}</span></td><td>{day(c.data_to)}</td><td>{c.result.rows.toLocaleString("en-IN")}</td><td>{two(c.result.psi)}</td><td>{two(c.result.gini)}</td><td>{two(c.result.ks)}</td><td className={tone(c)}>{checkWord(c.state, c.result.gini)}</td></tr>)}</tbody>
+            <tbody>{checks.map((c) => <tr key={c.id}><td>{c.label}<span className="mi-soft" style={{ display: "block" }}>by {c.run_by}</span></td><td>{day(c.data_to)}</td><td>{c.result.rows.toLocaleString("en-IN")}{c.result.known ? <span className="mi-soft" style={{ display: "block" }}>{c.result.bads.toLocaleString("en-IN")} of {c.result.known.toLocaleString("en-IN")} bad</span> : null}</td><td>{two(c.result.psi)}</td><td>{two(c.result.gini)}</td><td>{two(c.result.ks)}</td><td className={tone(c)}>{checkWord(c.state, c.result.gini)}</td></tr>)}</tbody>
           </table></div>
         </div>
       )}

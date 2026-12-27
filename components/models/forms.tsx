@@ -174,7 +174,7 @@ export const NO_SCORE: QuickField = { key: "no_score", label: "Codes that mean n
 export const BAD_MEANS: QuickField = { key: "bad_means", label: "What counts as a bad loan", hint: "For example: 90 days late within 12 months. It is printed with the result." };
 
 /** Runs an upload. When Halvor doubts the numbers, a person can say that they are right. */
-const DOUBTS: Record<string, { field: string; say: string }> = { ODD_SCORES: { field: "real_scores", say: "These numbers are real scores. Count them." }, GUESSING: { field: "sure", say: "The column and the direction are right. Save it as it is." } };
+const DOUBTS: Record<string, { field: string; say: string }> = { ODD_SCORES: { field: "real_scores", say: "These numbers are real scores. Count them." }, GUESSING: { field: "sure", say: "The column and the direction are right. Save it as it is." }, OLDER: { field: "older", say: "The date is right. This sample is older than the reference." } };
 export function useRealScores() {
   const [asked, setAsked] = useState<string[]>([]), [yes, setYes] = useState<string[]>([]);
   const run = async (fn: (extra: Record<string, string>) => Promise<void>) => {

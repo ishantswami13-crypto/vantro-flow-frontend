@@ -54,7 +54,7 @@ function Result({ f }: { f: Fairness }) {
         <tbody>{f.result.groups.map((g) => (
           <tr key={g.name}>
             <td>{g.name}</td><td>{g.n.toLocaleString("en-IN")}</td>
-            <td>{g.few ? <span className="mi-soft">Too few to judge</span> : <span className="mi-rate">{pct(rate(g))}<i aria-hidden="true"><i className={g.low ? "is-low" : ""} style={{ width: pct(rate(g)) }} /><u style={{ left: pct(line) }} /></i></span>}</td>
+            <td>{g.few ? <span className="mi-soft">{pct(rate(g))}, too few to judge</span> : <span className="mi-rate">{pct(rate(g))}<i aria-hidden="true"><i className={g.low ? "is-low" : ""} style={{ width: pct(rate(g)) }} /><u style={{ left: pct(line) }} /></i></span>}</td>
             <td className={g.low ? "mi-bad" : undefined}>{pct(g.few || !highest ? null : rate(g) / highest)}</td>{withBad && <td>{pct(g.bad_rate)}</td>}
           </tr>
         ))}</tbody>
