@@ -422,3 +422,21 @@ form.mi-card > .mi-factor:first-child { border-top: 0; padding-top: 0; }
 .mi-plan { margin: 6px 0 0; padding-left: 18px; list-style: disc; font-size: 14px; line-height: 1.6; max-width: 74ch; }
 .mi-plan li { margin-top: 4px; }
 .mi-plan li::marker { color: #B9B4A8; }
+
+/* The switch-off plan: one line per live model, with its steps below when asked for. */
+.mi-stat b small { font-size: 17px; color: #77736C; }
+div.mi-stat:hover { background: #EFEEEA; }
+.mi-tr.mi-swp { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.1fr) minmax(0, 1.35fr) 64px 150px 48px; align-items: start; border-bottom: 0; line-height: 1.45; }
+.mi-swp-item { border-top: 1px solid #F0EEEA; }
+.mi-swp .mi-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mi-swp-steps { padding: 0 20px 18px; }
+.mi-swp-steps ol { list-style: decimal; margin: 0 0 8px; padding: 14px 18px 14px 38px; background: #F8F7F4; border-radius: 8px; font-size: 13.5px; line-height: 1.7; color: #2B2926; overflow-wrap: anywhere; }
+.mi-swp-steps ol li::marker { color: #77736C; }
+@media (max-width: 1000px) {
+  .mi-tr.mi-swp { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+  .mi-swp.mi-th { display: none; }
+  .mi-swp > :first-child { grid-column: 1 / -1; }
+  .mi-swp > [data-k]::before { content: attr(data-k); display: block; font-size: 12px; color: #77736C; }
+  .mi-swp > button { justify-self: start; }
+}
+#mi-list { scroll-margin-top: 90px; outline: 0; }

@@ -48,23 +48,40 @@ test("the made-up lender: every tour stop and every tab opens, on a laptop and o
   const errors = watch(p);
   await p.goto("/models");
   await button(p, "See it filled in, with a made-up lender").click();
-  await expect(p.getByRole("heading", { name: /^1 of 7\. / })).toBeVisible();
+  await expect(p.getByRole("heading", { name: /^1 of 8\. / })).toBeVisible();
   await expect(p.getByText("Application fraud score").first()).toBeVisible();
   for (let stop = 2; ; stop++) {
     await button(p, "Next").click();
-    await expect(p.getByRole("heading", { name: new RegExp(`^${stop} of 7\\. `) })).toBeVisible();
+    await expect(p.getByRole("heading", { name: new RegExp(`^${stop} of 8\\. `) })).toBeVisible();
     await expect(p.getByRole("status").filter({ hasText: "Loading" })).toHaveCount(0);
     if (!(await button(p, "Next").count())) { expect(stop).toBeGreaterThan(5); break; }
   }
   for (const width of [1440, 390]) {
     await p.setViewportSize({ width, height: 900 });
-    for (const path of ["/models", "/models/waiting", "/models/reviews", "/models/vendors", "/models/start", "/models/in-use", "/models/scoring", "/models/points", "/models/drills", "/models/compare", "/models/gaps", "/models/readiness", "/models/full-review", "/models/team", "/models/settings", "/models/licence"]) {
+    for (const path of ["/models", "/models/waiting", "/models/reviews", "/models/vendors", "/models/start", "/models/in-use", "/models/scoring", "/models/points", "/models/switch-off", "/models/drills", "/models/compare", "/models/gaps", "/models/readiness", "/models/full-review", "/models/team", "/models/settings", "/models/licence"]) {
       await p.goto(path);
       await expect(p.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(p.getByText("Loading…")).toHaveCount(0);
       expect(await tidy(p), `${path} is wider than a ${width} px screen`).toBeLessThanOrEqual(0);
     }
   }
+  // The switch-off plan: a gap is said, the steps open, and new steps written on the model show up in it.
+  await p.setViewportSize({ width: 1440, height: 900 });
+  await p.goto("/models/switch-off");
+  await expect(p.getByRole("article", { name: "Face match at onboarding" }).getByText("Nobody named")).toBeVisible();
+  await button(p, "Show the steps for Payment reminder writer").click();
+  await expect(p.getByText("Empty the queue of messages that wait to go out.")).toBeVisible();
+  await saves(p, "Download the plan (PDF)", /^switch-off-plan.*\.pdf$/);
+  await p.getByRole("link", { name: "Customer help chatbot" }).click();
+  await button(p, "Write down the steps").click();
+  await p.getByLabel(/^The steps/).fill("Turn the chat window off\nCheck that no new chat starts");
+  await p.getByLabel(/^Your name/).fill("Example person");
+  await button(p, "Save").click();
+  await expect(p.getByText("wrote down how to switch it off").or(p.getByText("Check that no new chat starts")).first()).toBeVisible();
+  await p.goto("/models/switch-off");
+  await button(p, "Show the steps for Customer help chatbot").click();
+  await expect(p.getByText("Turn the chat window off")).toBeVisible();
+  await p.setViewportSize({ width: 390, height: 900 });
   await p.getByRole("navigation", { name: "Model inventory" }).getByRole("link", { name: "Full review" }).click();
   await p.getByText("Led by Example reviewer").click();
   await expect(p.getByRole("heading", { name: "For the Board", exact: true })).toBeVisible();

@@ -13,7 +13,7 @@ import { FormerMember } from "@/components/models/former";
 import { UnsavedGuard } from "@/components/models/unsaved";
 import { day, modelsApi, todayIST, useOverview, useShortMenu, useWaitingCount, type AnyTier, type Field, type Model } from "@/lib/modelInventory";
 import { arrive, partInAddress } from "@/lib/arrive";
-import { MODEL_SECTIONS, RBI_SECTIONS, modelSection } from "@/lib/navigation";
+import { MODEL_SECTIONS, MODEL_VIEWS, modelSection } from "@/lib/navigation";
 import "@/app/models/models.css";
 
 export function ModelsShell({ title, note, actions, back, tabs = true, children }: { title: string; note?: React.ReactNode; actions?: React.ReactNode; back?: { href: string; label: string }; tabs?: boolean; children: React.ReactNode }) {
@@ -39,9 +39,9 @@ export function ModelsShell({ title, note, actions, back, tabs = true, children 
               {MODEL_SECTIONS.map((t) => <Link key={t.href} href={t.href} aria-current={modelSection(pathname) === t.href ? "page" : undefined} className={`mi-tab ${modelSection(pathname) === t.href ? "is-on" : ""}`}>{t.label}{t.href === "/models/waiting" && waits > 0 && <span className="mi-count">{waits}</span>}</Link>)}
             </nav>
           )}
-          {RBI_SECTIONS.some((t) => t.href === pathname) && (
-            <nav className="mi-views" aria-label="RBI check">{RBI_SECTIONS.map((t) => <Link key={t.href} href={t.href} aria-current={pathname === t.href ? "page" : undefined}>{t.label}</Link>)}</nav>
-          )}
+          {MODEL_VIEWS.filter((v) => v.pages.some((t) => t.href === pathname)).map((v) => (
+            <nav key={v.name} className="mi-views" aria-label={v.name}>{v.pages.map((t) => <Link key={t.href} href={t.href} aria-current={pathname === t.href ? "page" : undefined}>{t.label}</Link>)}</nav>
+          ))}
         </div>
         {children}
       </div>
@@ -133,11 +133,11 @@ export function groupBy<T>(list: T[], key: (t: T) => string): [string, T[]][] {
 }
 
 /** A button for a download that takes a moment. */
-export function DownloadButton({ what, children, primary = false, plain = false, onError }: { what: "report" | "template" | "evidence" | "partner"; children: React.ReactNode; primary?: boolean; /** Looks like a link. */ plain?: boolean; onError: (m: string | null) => void }) {
+export function DownloadButton({ what, children, primary = false, plain = false, onError }: { what: "report" | "template" | "evidence" | "partner" | "plan"; children: React.ReactNode; primary?: boolean; /** Looks like a link. */ plain?: boolean; onError: (m: string | null) => void }) {
   const [busy, setBusy] = useState(false);
   const go = async () => {
     setBusy(true); onError(null);
-    try { await { report: modelsApi.downloadReport, evidence: modelsApi.downloadEvidence, partner: modelsApi.downloadPartner, template: modelsApi.downloadTemplate }[what](); } catch (e) { onError((e as Error).message); } finally { setBusy(false); }
+    try { await { report: modelsApi.downloadReport, evidence: modelsApi.downloadEvidence, partner: modelsApi.downloadPartner, plan: modelsApi.downloadSwitchPlan, template: modelsApi.downloadTemplate }[what](); } catch (e) { onError((e as Error).message); } finally { setBusy(false); }
   };
   return <button type="button" className={plain ? "sp-link" : primary ? "sp-go" : "sp-btn"} disabled={busy} onClick={go}>{busy ? "Preparing…" : children}</button>;
 }

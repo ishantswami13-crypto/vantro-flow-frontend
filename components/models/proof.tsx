@@ -89,24 +89,28 @@ const CLAIMS: Record<Exclude<ClaimKey, "agent" | "reasons">, { title: string; wh
     title: "What takes over when it is off", add: "Write down the fallback", none: "Not written down", why: "Who runs the work by hand, and when that was last tried.",
     parts: [{ key: "what", label: "What takes over", field: { type: "long", required: true, wide: true } }, { key: "run_by", label: "Who runs it by hand", field: { required: true } }, { key: "tried_on", label: "Last tried on", field: { type: "date" } }, { key: "went", label: "How it went", field: { type: "long", wide: true } }],
   },
+  switch_off: {
+    title: "How to switch it off", add: "Write down the steps", none: "Not written down", why: "The steps, so that someone on duty who has never done it can follow them at night.",
+    parts: [{ key: "steps", label: "The steps", field: { type: "long", required: true, wide: true, rows: 6, hint: "One on a line, in order. End with how you check that nothing still calls it." } }, { key: "stand_in", label: "Who else may do it", field: {} }, { key: "target_minutes", label: "Target, in minutes", field: { hint: "Your own limit. The RBI gives none." } }, { key: "back_on", label: "Who agrees before it starts again", field: { wide: true } }],
+  },
 };
 
-function ClaimCard({ d, onSaved, k }: Props & { k: keyof typeof CLAIMS }) {
+export function ClaimCard({ d, onSaved, k }: Props & { k: keyof typeof CLAIMS }) {
   const [edit, setEdit] = useState(false);
   const t = CLAIMS[k], c: Claim | undefined = d.model.claims[k], m = d.model;
-  const yes = k === "contract" ? m.vendor_contract === "Yes" && "The record says Yes" : k === "notice" ? m.customers_told === "Yes" && "The record says Yes" : m.fallback && `The record says: ${m.fallback}`;
+  const yes = k === "contract" ? m.vendor_contract === "Yes" && "The record says Yes" : k === "notice" ? m.customers_told === "Yes" && "The record says Yes" : k === "fallback" && m.fallback && `The record says: ${m.fallback}`;
   const start = c ? Object.fromEntries(t.parts.map((p) => [p.key, c.detail[p.key] || ""])) : k === "fallback" ? { what: m.fallback || "" } : {};
   return (
     <section className="mi-card" aria-label={t.title}>
       <div className="mi-row"><h2 className="mi-h2">{t.title}</h2>{!edit && can(d.access, "Editor") && <button type="button" className={c ? "sp-btn" : "sp-go"} onClick={() => setEdit(true)}>{c ? "Change" : t.add}</button>}</div>
       {!c && !edit && <p className="mi-text" style={{ marginTop: 8 }}>{t.why} {yes ? `${yes.replace(/\.$/, "")}, with nothing behind it yet.` : "Nothing is written down yet."}</p>}
       {c && !edit && <>
-        <dl className="mi-dl" style={{ marginTop: 14 }}>{t.parts.map((p) => { const v = c.detail[p.key]; return <div key={p.key} className={p.field.wide ? "is-wide" : undefined}><dt>{p.label}</dt><dd className={v || p.key === "went" ? undefined : "is-missing"}>{(p.field.type === "date" ? day(v) : v) || (p.field.type === "date" ? "Never tried" : p.key === "went" ? "Not written down" : t.none)}</dd></div>; })}</dl>
+        <dl className="mi-dl" style={{ marginTop: 14 }}>{t.parts.map((p) => { const v = c.detail[p.key]; return <div key={p.key} className={p.field.wide ? "is-wide" : undefined}><dt>{p.label}</dt><dd className={v || p.key === "went" || (k === "switch_off" && p.key !== "steps") ? undefined : "is-missing"}>{(p.field.type === "date" ? day(v) : v) || (p.field.type === "date" ? "Never tried" : p.key === "went" ? "Not written down" : t.none)}</dd></div>; })}</dl>
         <p className="mi-soft" style={{ marginTop: 12 }}>Written down by {c.said_by} on {stamp(c.created_at)}{c.account_email && `, signed in as ${c.account_email}`}</p>
       </>}
       {edit && <QuickForm submit="Save" onCancel={() => setEdit(false)} start={start} onSubmit={async (b) => { onSaved(await modelsApi.saveClaim(m.id, { ...b, claim: k })); setEdit(false); }}
         fields={[...t.parts.map((p) => ({ key: p.key, label: p.label, ...p.field, ...(p.field.type === "date" && { max: d.today }) })), { key: "said_by", label: "Your name", required: true }]} />}
-      <ProofFiles d={d} about={k} onSaved={onSaved} />
+      {k !== "switch_off" && <ProofFiles d={d} about={k} onSaved={onSaved} />}
     </section>
   );
 }

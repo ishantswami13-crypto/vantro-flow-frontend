@@ -123,7 +123,7 @@ function Inventory() {
           </div>
 
           {(differ > 0 || f.own) && <p className="mi-soft">{count(differ, "model has", "models have")} a different tier here than in your own list. <button type="button" className="sp-link" onClick={() => set({ own: f.own ? "" : "differs" })}>{f.own ? "Show all models" : "Show them"}</button></p>}
-          <div className="mi-row" style={{ marginBottom: -8 }}>
+          <div id="mi-list" className="mi-row" style={{ marginBottom: -8 }}>
             <span className="mi-soft" role="status">{filtered ? `${shown.length} of ${count(d.models.length, "entry", "entries")}` : count(d.models.length, "entry", "entries")}{s.rules > 0 && !filtered ? `, of which ${count(s.rules, "is a fixed rule", "are fixed rules")}` : ""}{f.type ? `, ${f.type} only` : ""}{filtered && <> · <button type="button" className="sp-link" onClick={() => { setText(""); router.replace("/models", { scroll: false }); }}>Clear filters</button></>}</span>
             <span className="flex gap-4 flex-wrap">{can(d.access, "Editor") && <Link href="/models/many" className="sp-link">Change several at once</Link>}<Link href="/models/compare" className="sp-link">Since the last meeting</Link><Link href="/models/as-of" className="sp-link">See a past date</Link><button type="button" className="sp-link" onClick={exportCsv}>Download this list (CSV)</button><DownloadButton what="partner" plain onError={setErr}>Summary for investors and partners (PDF)</DownloadButton></span>
           </div>

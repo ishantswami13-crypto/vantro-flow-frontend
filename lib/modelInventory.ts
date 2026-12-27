@@ -37,7 +37,7 @@ export type Proof = {
   taken_back: { by: string; reason: string; account_email: string | null; created_at: string } | null;
 };
 /** What stands behind a yes: clause numbers, the words customers see, who runs the fallback, what an AI agent may do, or the reasons for a refusal. */
-export type ClaimKey = "contract" | "notice" | "fallback" | "agent" | "reasons";
+export type ClaimKey = "contract" | "notice" | "fallback" | "agent" | "reasons" | "switch_off";
 export type Claim = { detail: Record<string, string | null>; said_by: string; account_email: string | null; created_at: string };
 export type KindAnswers = Record<string, "yes" | "no" | "unsure">;
 export type KindQuestion = { key: string; ask: string; hint: string | null };
@@ -81,6 +81,8 @@ export type PointsView = { today: string; types: string[]; fields: Field[]; mode
 export type DrillStep = { id: number; kind: "Note" | "Stopped" | "Finished" | "Cancelled"; note: string | null; stopped: boolean | null; nothing_calls: boolean | null; fallback_worked: boolean | null; done_by: string | null; created_at: string; minute: number };
 export type Drill = { id: string; model_id: string; name: string; model_ref: string; place: string; target_minutes: number | null; started_by: string; created_at: string; stopped_at: string | null; state: "Running" | "Stopped" | "Finished" | "Cancelled"; minutes: number | null; result: string | null; steps: DrillStep[]; proofs: Proof[] };
 /** `now` is the server's clock, so a wrong clock on the laptop does not change the time shown. */
+export type SwitchPlanRow = { id: string; name: string; model_ref: string; tier: AnyTier; off: boolean; who: string | null; stand_in: string | null; takes_over: string | null; run_by: string | null; steps: string[]; target_minutes: number | null; back_on: string | null; written: { by: string; at: string } | null; test: { result: string; on: string; minutes: number | null } | null; late: boolean; open: string[] };
+export type SwitchPlan = { today: string; rows: SwitchPlanRow[]; counts: { live: number; named: number; takes_over: number; steps: number; passed: number } };
 export type DrillsView = { now: string; places: string[]; drills: Drill[]; models: { id: string; name: string; model_ref: string; status: string; fallback: string | null; switch_off_by: string | null; last_passed_on: string | null }[] };
 export type VendorAnswer = { status: string; on: string; note: string | null };
 export type VendorModel = { id: string; name: string; model_ref: string; tier: AnyTier; status: string; live: boolean };
@@ -307,6 +309,8 @@ export const modelsApi = {
   addOverrides: (id: string, file: File, fields: Record<string, string>) => upload<Changed>(`/models/${id}/overrides`, file, fields),
   points: () => request<PointsView>(`${API}/points`),
   addPointModel: (body: { name: string; model_type: string; live: boolean }) => send<PointsView & { id: string }>("POST", "/points/models", body),
+  switchPlan: () => request<SwitchPlan>(`${API}/switch-plan`),
+  downloadSwitchPlan: () => download(`${API}/switch-plan`, "POST", "switch-off-plan.pdf"),
   drills: () => request<DrillsView>(`${API}/drills`),
   startDrill: (id: string, body: Body) => send<DrillsView>("POST", `/models/${id}/drills`, body),
   drillStep: (id: string, body: Body) => send<DrillsView>("POST", `/drills/${id}/steps`, body),

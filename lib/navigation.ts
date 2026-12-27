@@ -39,7 +39,7 @@ export const MODEL_SECTIONS: PrimaryNavItem[] = [
   { href: "/models",             label: "Inventory",         icon: IconMemory },
   { href: "/models/waiting",     label: "Waiting for me",    icon: IconBell },
   { href: "/models/points",      label: "RBI check",         icon: IconDecision },
-  { href: "/models/drills",      label: "Switch-off drills", icon: IconControl },
+  { href: "/models/switch-off",  label: "Switch-off plan",   icon: IconControl },
   { href: "/models/reviews",     label: "Reviews",           icon: IconWatch },
   { href: "/models/vendors",     label: "Vendors",           icon: IconSources },
   { href: "/models/full-review", label: "Full review",       icon: IconPrepared },
@@ -54,8 +54,15 @@ export const RBI_SECTIONS = [
   { href: "/models/gaps",      label: "Whole company" },
   { href: "/models/readiness", label: "Quick check" },
 ];
+// The plan and the timed drills that prove it.
+export const SWITCH_SECTIONS = [
+  { href: "/models/switch-off", label: "Plan" },
+  { href: "/models/drills",     label: "Drills" },
+];
+/** Menu entries that hold more than one page. The first page stands for all of them. */
+export const MODEL_VIEWS = [{ name: "RBI check", pages: RBI_SECTIONS }, { name: "Switch-off", pages: SWITCH_SECTIONS }];
 /** The menu entry that a page belongs to. */
-export const modelSection = (path: string) => (RBI_SECTIONS.some((s) => s.href === path) ? RBI_SECTIONS[0].href : path);
+export const modelSection = (path: string) => MODEL_VIEWS.find((v) => v.pages.some((s) => s.href === path))?.pages[0].href || path;
 
 // Under Spaces, after the business itself.
 export const V32_SECONDARY_NAV_ITEMS: PrimaryNavItem[] = [

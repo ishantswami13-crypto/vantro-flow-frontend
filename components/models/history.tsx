@@ -8,7 +8,7 @@ import { checkWord, FAIR_WORD, OVERRIDE_WORD, SECOND_WORD, count, day, stamp, ty
 import { DEEP_WORD, type DeepState } from "@/lib/deepTests";
 
 const FINDING_LABEL: Record<string, string> = { title: "Finding", severity: "Severity", detail: "Details", owner: "Owner", due_on: "Due" };
-const CLAIM_WORD: Record<ClaimKey, string> = { contract: "the clauses of the vendor contract", notice: "what customers are told", fallback: "what takes over when it is off", agent: "what this agent may do", reasons: "the reasons for a refusal" };
+const CLAIM_WORD: Record<ClaimKey, string> = { contract: "the clauses of the vendor contract", notice: "what customers are told", fallback: "what takes over when it is off", agent: "what this agent may do", reasons: "the reasons for a refusal", switch_off: "how to switch it off" };
 const CHANGE_STEP: Record<string, string> = { Asked: "asked for", Approved: "approved", Refused: "refused", Made: "made", Dropped: "dropped" };
 const HANDED: Record<string, string> = { findings: "the finding", changes: "the change", incidents: "the incident", drills: "the drill on" };
 type Change = { label: string; from: string; to: string };
