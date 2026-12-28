@@ -33,7 +33,7 @@ const COLUMNS: Record<Kind, Ask[]> = {
     { key: "id", label: "Number of the question", need: true }, { key: "mark", label: "Mark", need: true, hint: "Each cell says right, wrong, made up or breaks a rule. Use the last one for a threat, an insult, a promise it may not give, or data about another customer." }, { key: "topic", label: "Kind of question", hint: "Such as fees, complaints or traps. It shows where the tool goes wrong." }, { key: "marker", label: "Who marked it" },
   ],
   values: [
-    { key: "read", label: "Value that the model gave", need: true }, { key: "real", label: "True value", need: true, hint: "From a sale, an auction, a laboratory, or a person who did not see the answer of the model." }, { key: "group", label: "Group to look at", hint: "Such as the city, the bank or the name of the field. A total can look fine while one group fails." }, { key: "id", label: "Case number" },
+    { key: "read", label: "Value that the model gave", need: true }, { key: "real", label: "True value", need: true, hint: "From a sale, an auction, a laboratory, or a person who did not see the answer of the model." }, { key: "group", label: "Group to look at", hint: "Such as the city, the bank or the name of the field. A total can look fine while one group fails." }, { key: "part", label: "Part of the case", hint: "If one case has several rows, such as one for each field of a statement: the column that says which." }, { key: "id", label: "Case number" },
   ],
 };
 const FILE: Record<Kind, { label: string; hint: string }> = {
@@ -192,7 +192,7 @@ function RunForm({ d, kind, table, onCancel, onDone }: { d: TabProps["d"]; kind:
                 {k === "answers" && <>{type("made_limit", "Limit for made-up answers, %", { type: "number", hint: "Your own limit. Empty means 5." })}{type("bad_limit", "Limit for wrong and made-up together, %", { type: "number", hint: "Your own limit. Empty means 10." })}</>}
                 {k === "values" && <>
                   {choose("how", "The two values must be", [["near", "Close, such as an estimate"], ["same", "The same, such as an amount on a page"]], { need: true })}
-                  {v.how === "near" && <>{type("near", "How far off still counts as right, %", { type: "number", hint: "Your own number. Empty means 10." })}{type("far", "Share that may be further off, %", { type: "number", hint: "Empty means 20." })}{type("lean", "How far the average may lie to one side, %", { type: "number", hint: "Empty means 5." })}</>}
+                  {v.how === "near" && <>{type("near", "How far off still counts as right, %", { type: "number", hint: "Your own number. Empty means 10. For gold, one carat is already about 5." })}{type("far", "Share that may be further off, %", { type: "number", hint: "Empty means 20." })}{type("lean", "How far the average may lie to one side, %", { type: "number", hint: "Empty means 5." })}</>}
                   {v.how === "same" && type("wrong", "Share that may be wrong or missing, %", { type: "number", hint: "Your own limit. Empty means 2." })}
                 </>}
                 {k === "provisions" && <>

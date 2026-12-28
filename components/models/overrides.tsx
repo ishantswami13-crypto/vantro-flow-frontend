@@ -90,7 +90,7 @@ function CountForm({ d, onSaved, onCancel }: TabProps & { onCancel: () => void }
             { key: "model_said", label: "Column with what the model said", type: "choice", options: cols, required: true }, { key: "decided", label: "Column with the final decision", type: "choice", options: cols, required: true },
             { key: "reason", label: "Column with the reason", type: "choice", options: cols, hint: "Only a short list of reasons, not free text. Leave it on Choose if there is none." }, { key: "outcome", label: "Column with the outcome", type: "choice", options: cols, hint: "1 if an approved loan went bad, 0 if not. Leave it on Choose if there is none." }, { key: "where", label: "Column with the branch or team", type: "choice", options: cols, hint: "Optional. Shows a branch that goes its own way while the total looks fine. Use codes, not names of people." },
             { key: "label", label: "Name of this sample", required: true, length: 120, hint: "For example: July to December 2026" }, { key: "data_to", label: "Last date in the data", type: "date", required: true, max: d.today },
-            { key: "run_by", label: "Your name", required: true }, { key: "most", label: "Your limit, in percent of decisions", required: true, hint: "10 is only a place to start. The RBI gives no number." },
+            { key: "run_by", label: "Your name", required: true }, { key: "most", label: "Your limit, in percent of decisions", required: true, hint: "10 is only a place to start. The RBI gives no number." }, { key: "most_why", label: "Why the limit is raised", hint: "Needed only when it is higher than the last one, or higher than 10. It is printed with the result." },
           ]} />
       )}
     </div>

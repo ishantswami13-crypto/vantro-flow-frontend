@@ -85,7 +85,7 @@ function SecondForm({ d, onSaved, onCancel }: TabProps & { onCancel: () => void 
             { key: "outcome", label: "Column with the outcome", type: "choice", options: cols, required: true }, { key: "other", label: "Name of the second score", required: true, length: 80, hint: "For example: Our own scorecard" },
             NO_SCORE, BAD_MEANS,
             { key: "label", label: "Name of this sample", required: true, length: 120, hint: "For example: Loans given in 2025" }, { key: "data_to", label: "Last date in the data", type: "date", required: true, max: d.today },
-            { key: "run_by", label: "Your name", required: true }, { key: "least", label: "Gap in Gini that matters to you", required: true, hint: "0.05 is only a place to start. The RBI gives no number." },
+            { key: "run_by", label: "Your name", required: true }, { key: "least", label: "Gap in Gini that matters to you", required: true, hint: "0.05 is only a place to start. The RBI gives no number." }, { key: "least_why", label: "Why the gap is raised", hint: "Needed only when it is higher than the last one, or higher than 0.05. It is printed with the result." },
           ]}>{odd.ask}</QuickForm>
       )}
     </div>

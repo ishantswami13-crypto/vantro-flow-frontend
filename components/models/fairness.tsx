@@ -50,7 +50,7 @@ function Result({ f }: { f: Fairness }) {
       <p className="mi-soft">{f.label}, data up to {day(f.data_to)}, {f.result.rows.toLocaleString("en-IN")} applications. Run by {f.run_by}.</p>
       {f.result.reasons.map((r) => <p key={r} className="mi-text" style={{ marginTop: 8 }}>{r}</p>)}
       <div className="mi-scroll" style={{ marginTop: 12 }}><table className="mi-grid">
-        <thead><tr><th>Group</th><th>Applications</th><th style={{ width: "38%" }}>Approved</th><th>Of the highest</th>{withBad && <th>Went bad</th>}</tr></thead>
+        <thead><tr><th>Group</th><th>Applications</th><th style={{ width: "38%" }}>{f.result.flags ? "Not flagged" : "Approved"}</th><th>Of the highest</th>{withBad && <th>Went bad</th>}</tr></thead>
         <tbody>{f.result.groups.map((g) => (
           <tr key={g.name}>
             <td>{g.name}</td><td>{g.n.toLocaleString("en-IN")}</td>
@@ -59,7 +59,7 @@ function Result({ f }: { f: Fairness }) {
           </tr>
         ))}</tbody>
       </table></div>
-      <p className="mi-soft" style={{ marginTop: 8 }}>The mark on each bar is your limit: {pct(f.least_ratio)} of the highest rate.{withBad ? " Went bad is the share of approved customers whose outcome is known." : ""}</p>
+      <p className="mi-soft" style={{ marginTop: 8 }}>The mark on each bar is your limit: {pct(f.least_ratio)} of the highest rate.{withBad ? " Went bad is the share of customers who got a loan and whose outcome is known." : ""}</p>
       {f.result.price && <>
         <div className="mi-scroll" style={{ marginTop: 14 }}><table className="mi-grid" aria-label={`What each group pays, ${f.attribute}`}>
           <thead><tr><th>Group</th><th>Loans with a price</th><th>Pays on average</th><th>Against</th><th>Times as much</th></tr></thead>
@@ -98,7 +98,7 @@ function GroupForm({ d, onSaved, onCancel }: TabProps & { onCancel: () => void }
             { key: "outcome", label: "Column with the outcome", type: "choice", options: cols, hint: "1 if an approved customer went bad, 0 if not. Leave it on Choose if there is none." }, { key: "attribute", label: "What the groups are", required: true, length: 60, hint: "For example: Gender, or Age band" },
             { key: "price", label: "Column with the price", type: "choice", options: cols, hint: "Optional. The interest rate or the charge, to see if one group pays more than another." }, { key: "band", label: "Column with the risk band", type: "choice", options: cols, hint: "With the price. Halvor then compares only people of the same risk." },
             { key: "label", label: "Name of this sample", required: true, length: 120, hint: "For example: July to December 2026" }, { key: "data_to", label: "Last date in the data", type: "date", required: true, max: d.today },
-            { key: "run_by", label: "Your name", required: true }, { key: "least", label: "Your limit, in percent of the highest rate", required: true, hint: "80 is a rule of thumb from the United States. The RBI gives no number." },
+            { key: "run_by", label: "Your name", required: true }, { key: "least", label: "Your limit, in percent of the highest rate", required: true, hint: "80 is a rule of thumb from the United States. The RBI gives no number." }, { key: "least_why", label: "Why the limit is lowered", hint: "Needed only when it is lower than the last one, or lower than 80. It is printed with the result." },
           ]} />
       )}
     </div>
