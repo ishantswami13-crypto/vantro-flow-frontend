@@ -14,6 +14,7 @@ import { ChangesTab } from "@/components/models/changes";
 import { PerformanceTab } from "@/components/models/performance";
 import { SecondScore } from "@/components/models/challenger";
 import { IncidentsTab } from "@/components/models/incidents";
+import { ForUsers, Problems } from "@/components/models/users";
 import { Overrides } from "@/components/models/overrides";
 import { DeepTab } from "@/components/models/deep";
 import { FairnessTab } from "@/components/models/fairness";
@@ -112,6 +113,7 @@ export default function ModelPage() {
           {tab === "performance" && <Overrides d={d} onSaved={saved} />}
           {tab === "fairness" && <FairnessTab d={d} onSaved={saved} />}
           {tab === "deep" && <DeepTab d={d} onSaved={saved} />}
+          {tab === "incidents" && <Problems d={d} onSaved={saved} />}
           {tab === "incidents" && <IncidentsTab d={d} onSaved={saved} />}
           {tab === "switch" && <SwitchOff d={d} panel={panel} setPanel={setPanel} onSaved={saved} onStale={() => q.refetch()} />}
           {tab === "history" && <History d={d} />}
@@ -189,6 +191,7 @@ export default function ModelPage() {
             </dl>
             {!isRule && <Files id={id} inUse={m.status !== "Decommissioned"} />}
           </section>
+          {!isRule && m.status !== "Decommissioned" && <ForUsers d={d} onSaved={saved} />}
         </aside>
       </div>
     </ModelsShell>

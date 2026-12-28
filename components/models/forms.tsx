@@ -3,7 +3,7 @@
 // The three things people do to a model: score it, approve or change its tier,
 // and record a switch-off test.
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ErrorLine, Labelled, TierTag } from "@/components/models/ui";
 import { modelsApi, previewScore, todayIST, type Detail, type Factor, type Model, type Settings, type Tier, type Changed } from "@/lib/modelInventory";
 import { isMine, keepName, lastName, startsAsMe } from "@/lib/myName";
@@ -107,23 +107,31 @@ export function QuickForm({ fields, start = {}, submit, busyText = "Saving…", 
   const at = (f: QuickField) => v[f.key] ?? first(f);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [bad, setBad] = useState<string | null>(null);
+  const form = useRef<HTMLFormElement>(null);
   const whole = fields.every((f) => !f.required || at(f).trim());
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
-    setBusy(true); setErr(null);
+    setBusy(true); setErr(null); setBad(null);
     const mine = fields.find((f) => isMine(f.label));
-    try { await onSubmit({ ...v, ...Object.fromEntries(fields.map((f) => [f.key, at(f)])) }); keepName(mine && at(mine)); } catch (x) { setErr((x as Error).message); setBusy(false); }
+    try { await onSubmit({ ...v, ...Object.fromEntries(fields.map((f) => [f.key, at(f)])) }); keepName(mine && at(mine)); } catch (x) {
+      setErr((x as Error).message); setBusy(false);
+      // The server names the field that it could not take. Go there.
+      const wrong = (x as { field?: string; body?: { field?: string } }).body?.field || (x as { field?: string }).field;
+      if (wrong && fields.some((f) => f.key === wrong)) { setBad(wrong); setTimeout(() => form.current?.querySelector<HTMLElement>(`[data-field="${wrong}"]`)?.focus(), 0); }
+    }
   };
   return (
-    <form onSubmit={save} className="mi-decide">
+    <form ref={form} onSubmit={save} className="mi-decide">
       <div className="mi-form">
         {fields.map((f) => (
           <Labelled key={f.key} label={f.label} required={f.required} hint={f.hint} wide={f.wide}>
             {(id) => {
               const put = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => { const next = { ...v, [f.key]: e.target.value }; setV(next); onChange?.(next); };
-              if (f.type === "choice") return <select id={id} value={at(f)} onChange={put}><option value="">Choose</option>{f.options!.map((o) => <option key={o} value={o}>{o}</option>)}</select>;
-              if (f.type === "long") return <textarea id={id} rows={f.rows || 2} value={at(f)} maxLength={f.length || 4000} onChange={put} />;
-              return <input id={id} type={f.type || "text"} autoComplete={f.code ? "one-time-code" : f.type === "password" ? (f.newPassword ? "new-password" : "current-password") : undefined} max={f.max} list={f.key === "owner" ? "mi-people" : undefined} maxLength={f.type === "date" || f.type === "time" ? undefined : f.length || 300} value={at(f)} onChange={put} />;
+              const mark = { "data-field": f.key, "aria-invalid": bad === f.key || undefined };
+              if (f.type === "choice") return <select {...mark} id={id} value={at(f)} onChange={put}><option value="">Choose</option>{f.options!.map((o) => <option key={o} value={o}>{o}</option>)}</select>;
+              if (f.type === "long") return <textarea {...mark} id={id} rows={f.rows || 2} value={at(f)} maxLength={f.length || 4000} onChange={put} />;
+              return <input {...mark} id={id} type={f.type || "text"} autoComplete={f.code ? "one-time-code" : f.type === "password" ? (f.newPassword ? "new-password" : "current-password") : undefined} max={f.max} list={f.key === "owner" ? "mi-people" : undefined} maxLength={f.type === "date" || f.type === "time" ? undefined : f.length || 300} value={at(f)} onChange={put} />;
             }}
           </Labelled>
         ))}

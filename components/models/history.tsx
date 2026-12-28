@@ -80,6 +80,9 @@ function lines(d: Detail): Line[] {
       case "model_document": return { ...at, text: `The model document was downloaded, with ${count(x.found || 0, "part")} left to fill in.` };
       case "validation_report": return { ...at, text: `The validation report was downloaded${x.as === "Word" ? " as a Word file" : ""}.` };
       case "changed": return { ...at, text: x.same_person ? `The names ${x.same_person.join(", ")} were joined into one, because they are one person.` : (x.together || 1) > 1 ? `Changed, in one step for ${count(x.together!, "entry", "entries")}.` : "Changed.", changes: changes(x.changes) };
+      case "problem": return { ...at, text: `${x.by} reported a problem: ${x.title}` };
+      case "problem_answer": return { ...at, text: `${x.by} answered the reported problem "${x.title}": ${x.outcome === "Incident" ? "it is an incident" : "it is not an incident"}.`, extra: `Why: ${x.why}` };
+      case "staff_page": return { ...at, text: "The page for the people who use it was downloaded." };
       default: return { ...at, text: "Changed.", changes: changes(x.changes) };
     }
   });

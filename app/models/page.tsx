@@ -4,7 +4,7 @@
 // missing from its record and what needs fixing. Filters live in the address
 // so that the gap tracker can link to exactly the models it is talking about.
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { PillSelect, downloadCsv } from "@/components/command/Charts";
@@ -29,13 +29,22 @@ function Inventory() {
   const params = useSearchParams();
   const asked = params.get("q") || "";
   const [text, setText] = useState(asked);
-  useEffect(() => { if (asked) setText(asked); }, [asked]);
+  // Only an address that this page did not write itself changes what is typed.
+  const wrote = useRef(asked);
+  useEffect(() => { if (asked !== wrote.current) { wrote.current = asked; setText(asked); } }, [asked]);
   const [err, setErr] = useState<string | null>(null);
   const f = { status: params.get("status") || "", tier: params.get("tier") || "", type: params.get("type") || "", missing: params.get("missing") || "", attention: params.get("attention") || "", own: params.get("own") || "", used: params.get("used") || "", sort: params.get("sort") || "" };
   const set = (next: Partial<typeof f>) => {
-    const p = new URLSearchParams(Object.entries({ ...f, ...next }).filter(([, v]) => v));
+    const p = new URLSearchParams(Object.entries({ ...f, q: text.trim(), ...next }).filter(([, v]) => v));
     router.replace(p.size ? `/models?${p}` : "/models", { scroll: false });
   };
+  useEffect(() => {
+    if (text.trim() === wrote.current) return;
+    const t = setTimeout(() => { wrote.current = text.trim(); set({}); }, 400);
+    return () => clearTimeout(t);
+  }, [text]); // eslint-disable-line react-hooks/exhaustive-deps
+  // "Back to the inventory" on a model returns to this very list.
+  useEffect(() => { try { sessionStorage.setItem("halvor_model_list", window.location.search); } catch { /* private window */ } }, [params]);
   const d = q.data, waits = useWaitingCount(!!d?.models.length);
 
   const shown = useMemo(() => {
@@ -48,7 +57,7 @@ function Inventory() {
       && (!f.own || otherTier(m)) && (!f.used || usedFor(m).some((x) => x.toLowerCase() === f.used.toLowerCase()))
       && (!f.missing || (f.missing === "any" ? m.missing.length > 0 : m.missing.includes(f.missing) && m.status !== "Decommissioned"))
       && (!f.attention || (f.attention === "any" ? m.attention.length > 0 : m.attention.some((a) => wanted.includes(a))))
-      && words.every((w) => [m.name, m.model_ref, m.owner, m.vendor, m.business_area].some((v) => v?.toLowerCase().includes(w))));
+      && words.every((w) => [m.name, m.model_ref, m.owner, m.vendor, m.business_area, m.used_for, m.intended_use, m.developer, m.validator].some((v) => v?.toLowerCase().includes(w))));
     return f.sort === "tier" ? [...list].sort((a, b) => (TIER[a.tier] ?? 4) - (TIER[b.tier] ?? 4) || todo(b) - todo(a)) : f.sort === "todo" ? [...list].sort((a, b) => todo(b) - todo(a)) : f.sort === "name" ? [...list].sort((a, b) => a.name.localeCompare(b.name)) : list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [d, text, params]);
@@ -87,7 +96,7 @@ function Inventory() {
         <section className="mi-card">
           <h2 className="mi-h2">Start your inventory</h2>
           <p className="mi-text" style={{ marginTop: 6 }}>Begin with the models that decide who gets a loan, at what price, and who is called about a late payment. Bought models count too, such as credit bureau scores and fraud scores.</p>
-          <p className="mi-soft" style={{ marginTop: 6 }}>Not sure where you stand? <Link href="/models/readiness" className="sp-link">Take the quick RBI check</Link>.{!d.member && !d.demo && <> Were you given a code? <Link href="/models/team" className="sp-link">Join your team</Link>.</>}</p>
+          <p className="mi-soft" style={{ marginTop: 6 }}>Not sure where you stand? <Link href="/models/readiness" className="sp-link">Take the quick RBI check</Link>.{!d.member && !d.demo && <> Were you given a code? <Link href="/models/team#mi-join-h" className="sp-link">Join your team</Link>.</>}</p>
           <div className="mi-buttons" style={{ marginTop: 12 }}><DemoButton>See it filled in, with a made-up lender</DemoButton></div>
           <div className="mi-item mi-row"><div style={{ maxWidth: 560 }}><h3 className="mi-h2" style={{ fontSize: 14 }}>Quickest: pick from a list</h3><p className="mi-soft">Twenty models that digital lenders often use. Tick yours, and they are on your list as drafts to confirm.</p></div><Link href="/models/start" className="sp-go">Pick your models</Link></div>
           <div className="mi-start">
@@ -101,7 +110,7 @@ function Inventory() {
       {d && s && d.models.length > 0 && (
         <>
           <div className="mi-stats">
-            {stat(s.byTier.High, raw ? `High risk, and ${raw} more by your own list, not scored yet` : "High risk", f.tier === "High", { tier: "High" })}
+            {stat(s.byTier.High, raw ? `High risk, and ${raw} more by your own list, not scored yet` : s.byTier["Not scored"] ? `High risk, and ${s.byTier["Not scored"]} not scored yet` : "High risk", f.tier === "High", { tier: "High" })}
             {stat(s.attention["Tier not approved by the risk team"], "Tiers waiting for approval", f.tier === "unapproved", { tier: "unapproved" })}
             {stat(s.withMissing, `With something missing, ${count(s.missingFields, "empty field")} in all`, f.missing === "any", { missing: "any" })}
             {stat(s.withAttention, "With points to fix", f.attention === "any", { attention: "any" })}
@@ -121,7 +130,7 @@ function Inventory() {
           )}
 
           <div className="mi-filters">
-            <input className="mi-search" type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Search name, ID, owner or vendor" aria-label="Search the inventory" />
+            <input className="mi-search" type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Search name, owner, vendor or use" aria-label="Search the inventory" />
             <PillSelect label="Status" value={f.status} onChange={(v) => set({ status: v })} options={[{ value: "", label: "Any status" }, ...d.lists.status.map((v) => ({ value: v, label: v }))]} />
             <PillSelect label="Risk tier" value={f.tier} onChange={(v) => set({ tier: v })} options={[{ value: "", label: "Any tier" }, ...[...d.lists.tiers, "Not scored"].map((v) => ({ value: v, label: v })), { value: "unapproved", label: "Waiting for approval" }]} />
             <PillSelect label="Missing field" value={f.missing} onChange={(v) => set({ missing: v })} options={[{ value: "", label: "Missing: any or none" }, { value: "any", label: "Something missing" }, ...d.lists.missing.filter((k) => s.missing[k]).map((k) => ({ value: k, label: `No ${k.toLowerCase()} (${s.missing[k]})` }))]} />

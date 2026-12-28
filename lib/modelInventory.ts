@@ -229,7 +229,9 @@ export type Compared = {
 };
 export type AsOf = { today: string; date: string; first: string | null; models: Model[] };
 export type Overview = { today: string; models: Model[]; summary: Summary; settings: Settings; /** False until somebody here saved them: they are only starting values. */ settings_saved: boolean; defaults: Settings; ai: AiState; access: Access; /** In somebody else's inventory, by a code. */ member: boolean; demo: boolean; gapTotals: GapTotals; lists: Lists };
-export type Detail = { model: Model & { life: Life }; settings: Settings; decisions: TierDecision[]; tests: SwitchTest[]; deep_tests: { id: string; title: string; label: string; data_to: string; state: "Within" | "Watch" | "Over" | "Cannot tell"; run_by: string }[]; events: ModelEvent[]; switches: SwitchAction[]; gateway: Gateway; suggestions: Suggestion[]; two_people: boolean; ai: AiState; access: Access; lists: Lists; today: string; /** Null for a fixed rule. */ validation_plan: ValidationPlan | null; /** Live models with an exception, this one counted in. */ exceptions: { count: number; of: number; limit: number }; /** What would still be open if this model were live today. */ open_if_live: Record<string, string[]>; before_live: BeforeLive };
+/** Something that a user of the model reported, and the answer. */
+export type Problem = { id: string; what: string; seen_on: string; example: string | null; reported_by: string; account_email: string | null; created_at: string; outcome: "Incident" | "No incident" | null; answer: string | null; answered_by: string | null; answered_at: string | null };
+export type Detail = { model: Model & { life: Life }; problems: Problem[]; settings: Settings; decisions: TierDecision[]; tests: SwitchTest[]; deep_tests: { id: string; title: string; label: string; data_to: string; state: "Within" | "Watch" | "Over" | "Cannot tell"; run_by: string }[]; events: ModelEvent[]; switches: SwitchAction[]; gateway: Gateway; suggestions: Suggestion[]; two_people: boolean; ai: AiState; access: Access; lists: Lists; today: string; /** Null for a fixed rule. */ validation_plan: ValidationPlan | null; /** Live models with an exception, this one counted in. */ exceptions: { count: number; of: number; limit: number }; /** What would still be open if this model were live today. */ open_if_live: Record<string, string[]>; before_live: BeforeLive };
 /** A field a column can fill. The tier in the lender's own list is not a field of the record. */
 export type ImportField = Omit<Field, "key"> & { key: FieldKey | "claimed_tier" };
 type RowAt = { line: number; sheet?: string; model_ref: string | null; name: string | null };
@@ -311,6 +313,9 @@ export const modelsApi = {
   reported: (id: string, body: Body) => send<Changed>("POST", `/validations/${id}/reported`, body),
   addFinding: (id: string, body: Body) => send<Changed>("POST", `/models/${id}/findings`, body),
   updateFinding: (id: string, body: Body) => send<Changed>("PATCH", `/findings/${id}`, body),
+  reportProblem: (id: string, body: Body) => send<Changed>("POST", `/models/${id}/problems`, body),
+  answerProblem: (id: string, body: Body) => send<Changed>("POST", `/problems/${id}/answer`, body),
+  downloadStaffPage: (id: string) => download(`${API}/models/${id}/staff-page`, "POST", "for-users.pdf"),
   addIncident: (id: string, body: Body) => send<Changed>("POST", `/models/${id}/incidents`, body),
   addIncidentStep: (id: string, body: Body) => send<Changed>("POST", `/incidents/${id}/steps`, body),
   askChange: (id: string, body: Body) => send<Changed>("POST", `/models/${id}/changes`, body),
@@ -461,7 +466,7 @@ async function upload<T>(path: string, file: File, fields: Record<string, string
 
 export async function readJson<T>(res: Response, limitMb = 5): Promise<T> {
   const data = await res.json().catch(() => null);
-  if (!res.ok) throw Object.assign(new Error(data?.error || (res.status === 413 ? `The file is too large. The limit is ${limitMb} MB.` : `Request failed (HTTP ${res.status}).`)), { code: data?.code as string | undefined });
+  if (!res.ok) throw Object.assign(new Error(data?.error || (res.status === 413 ? `The file is too large. The limit is ${limitMb} MB.` : `Request failed (HTTP ${res.status}).`)), { code: data?.code as string | undefined, field: data?.field as string | undefined });
   return data as T;
 }
 

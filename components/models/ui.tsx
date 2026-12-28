@@ -18,6 +18,9 @@ import { MODEL_SECTIONS, MODEL_VIEWS, modelSection } from "@/lib/navigation";
 import "@/app/models/models.css";
 
 export function ModelsShell({ title, note, actions, back, tabs = true, children }: { title: string; note?: React.ReactNode; actions?: React.ReactNode; back?: { href: string; label: string }; tabs?: boolean; children: React.ReactNode }) {
+  // The list as it was left: with its search, its filters and its order.
+  const [list, setList] = useState("/models");
+  useEffect(() => { try { setList(`/models${sessionStorage.getItem("halvor_model_list") || ""}`); } catch { /* private window */ } }, []);
   const pathname = usePathname(), { short } = useShortMenu(), waits = useWaitingCount(true);
   // A link to one part of a page, such as #mi-live-h, whose content is still on its way.
   useEffect(() => { arrive(partInAddress()); }, [pathname]);
@@ -36,7 +39,7 @@ export function ModelsShell({ title, note, actions, back, tabs = true, children 
         <UnsavedGuard />
         <DemoBar />
         <div>
-          {back && <Link href={back.href} className="mi-back">← {back.label}</Link>}
+          {back && <Link href={back.href === "/models" ? list : back.href} className="mi-back">← {back.label}</Link>}
           <div className="flex items-start justify-between gap-4 flex-wrap">
             <div className="min-w-0" style={{ maxWidth: 760 }}>
               <h1 className="mi-title">{title}</h1>
@@ -67,6 +70,7 @@ export function TierTag({ tier, approved, big = false }: { tier: AnyTier; approv
 
 export function ErrorLine({ children }: { children: React.ReactNode }) {
   // A refusal already says what to do. Only an unexpected failure needs the ID to look it up.
+  if (typeof children === "string" && /failed to fetch|networkerror|load failed/i.test(children)) children = "Halvor could not be reached. Nothing was saved, and what you typed is still here. Check that Halvor is running and that you are connected, then try again.";
   const text = typeof children === "string" && !/went wrong|failed/i.test(children) ? children.replace(/\s*\(Error ID:[^)]*\)\s*$/, "") : children;
   return text ? <p role="alert" className="mi-error">{text}</p> : null;
 }

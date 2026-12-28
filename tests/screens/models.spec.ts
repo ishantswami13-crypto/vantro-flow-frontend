@@ -355,7 +355,7 @@ test("a paid review: proposal, plan, documents, interview, tests and judgements"
   await button(p, "Save the dates").click();
   await expect(p.getByRole("listitem").filter({ hasText: "Checked by a second person" })).not.toHaveText(before);
   await p.getByText("Model risk policy, with the Board minute").click();
-  await p.locator('input[type="file"]').setInputFiles({ name: "policy.pdf", mimeType: "application/pdf", buffer: Buffer.from("policy") });
+  await p.locator('input[type="file"]').setInputFiles({ name: "policy.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.7\npolicy\nstartxref\n0\n%%EOF") });
   await expect(p.getByText(/fingerprint [0-9a-f]{64}/)).toBeVisible();
 
   await button(p, /^People ?\d/).click();
@@ -530,11 +530,11 @@ test("RBI points and a timed drill: add an AI agent, fill in what is missing, st
   await p.getByLabel("Type", { exact: true }).selectOption("Agentic AI");
   await button(p, "Add it").click();
   const row = p.getByRole("button", { name: /Reminder agent/ });
-  await expect(row).toContainText("16 of 21 missing");
+  await expect(row).toContainText("17 of 22 missing");
   await p.getByLabel("Who may switch it off").fill("Head of collections");
   await p.getByLabel("What happens when it is switched off").fill("Staff call from the same list");
   await button(p, "Save").click();
-  await expect(row).toContainText("15 of 21 missing");
+  await expect(row).toContainText("16 of 22 missing");
   await p.getByRole("link", { name: "a switch-off drill that passed" }).click();
   await expect(p.getByText("Who may switch it off: Head of collections.", { exact: false })).toBeVisible();
   await p.getByLabel(/^Your name/).fill("Risk manager");
@@ -556,7 +556,7 @@ test("RBI points and a timed drill: add an AI agent, fill in what is missing, st
     for (const path of ["/models/drills", "/models/points"]) { await p.goto(path); await expect(p.getByText("Reminder agent").filter({ visible: true }).first()).toBeVisible(); expect(await tidy(p)).toBeLessThanOrEqual(0); if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}${path.replaceAll("/", "_")}_${width}.png`, fullPage: true }); }
   }
   await row.click();
-  await expect(row).toContainText("14 of 21 missing");
+  await expect(row).toContainText("15 of 22 missing");
   expect(errors).toEqual([]);
 });
 
@@ -1157,6 +1157,21 @@ test("early warnings: loans by quarter, a loss in rupees, an answer to a custome
   await expect(one).toContainText("Loss ₹1,25,000");
   if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/early-incident.png`, fullPage: true });
 
+  // Somebody at a branch reports a problem. The answer makes it an incident.
+  const users = p.getByRole("region", { name: "For the people who use it" });
+  const [page] = await Promise.all([p.waitForEvent("download"), users.getByRole("button", { name: "Download the page" }).click()]);
+  expect(page.suggestedFilename()).toMatch(/^for-users-.*\.pdf$/);
+  await users.getByRole("button", { name: "Report a problem" }).click();
+  await users.getByLabel(/^What looks wrong/).fill("The same score for everybody since the morning"); await users.getByLabel(/^Your name/).fill("Example officer");
+  await users.getByRole("button", { name: "Report it" }).click();
+  await expect(users.getByRole("status")).toContainText("It waits for");
+  const said = p.getByRole("region", { name: "1 reported by users, without an answer" });
+  await said.getByRole("button", { name: "It is an incident" }).click();
+  await said.getByLabel(/^What you know so far/).fill("The bureau feed stopped"); await said.getByLabel(/^What kind it was/).selectOption("Wrong results"); await said.getByLabel(/^Severity/).selectOption("Medium"); await said.getByLabel(/^Your name/).fill("Example analyst");
+  await said.getByRole("button", { name: "Record the incident" }).click();
+  await expect(p.getByRole("article", { name: "The same score for everybody since the morning" })).toBeVisible();
+  if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/early-users.png`, fullPage: true });
+
   // Out of use for good, with a reason.
   await tab(/^Proof/);
   const gone = p.getByRole("region", { name: "Taking it out of use for good" });
@@ -1172,6 +1187,12 @@ test("early warnings: loans by quarter, a loss in rupees, an answer to a custome
   await button(p, "Write it down").first().click();
   await expect(p.getByText(/^Written down for|^Optional\. One person/)).toBeVisible();
   if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/early-settings.png`, fullPage: true });
+  await p.goto("/models/as-of");
+  const [book] = await Promise.all([p.waitForEvent("download"), button(p, "Download the history (Excel)").click()]);
+  expect(book.suggestedFilename()).toMatch(/^model-history-.*\.xlsx$/);
+  await p.goto("/models/gaps");
+  const [pack] = await Promise.all([p.waitForEvent("download"), button(p, "Report with its files (zip)").click()]);
+  expect(pack.suggestedFilename()).toMatch(/^rbi-evidence-pack-.*\.zip$/);
   await p.goto("/models/compare");
   await button(p, "Last financial year").click();
   await expect(p.getByLabel("Until the end of")).toHaveValue(/-03-31$/);
