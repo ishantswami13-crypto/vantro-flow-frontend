@@ -9,6 +9,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DaysOff, ErrorLine, Labelled, LoadProblem, ModelsShell } from "@/components/models/ui";
 import { FinalReview, WorkingReview } from "@/components/models/review";
 import { can, count, day, modelsApi, type FullReview, type FullReviews } from "@/lib/modelInventory";
+import { lastName } from "@/lib/myName";
 
 const LIST = ["model-inventory", "full-reviews"];
 
@@ -81,7 +82,7 @@ function Start({ d, onCancel }: { d: FullReviews; onCancel?: () => void }) {
 
 /** For our own team. The server keeps nothing of it. */
 function Proposal({ d, close }: { d: FullReviews; close: () => void }) {
-  const [f, setF] = useState({ company: "", contact: "", seller: "", from: "", fee: "", start: d.today });
+  const [f, setF] = useState({ company: "", contact: "", seller: "", from: lastName(), fee: "", start: d.today });
   const [off, setOff] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);

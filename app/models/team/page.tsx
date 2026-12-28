@@ -5,13 +5,18 @@
 // a copy of everything, then its deletion.
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { TwoStepCard } from "@/components/auth/TwoStepCard";
+import { AccessReviewCard } from "@/components/models/accessReview";
+import { useFreshInventory } from "@/components/models/former";
+import { CheckFile } from "@/components/models/fileCheck";
 import { QuickForm } from "@/components/models/forms";
+import { SignInsCard } from "@/components/models/signIns";
+import { Leaver } from "@/components/models/leaver";
 import { ErrorLine, Labelled, LoadProblem, ModelsShell } from "@/components/models/ui";
 import { OFFLINE } from "@/lib/offline";
-import { count, modelsApi, stamp, type Access, type Team, type Trust } from "@/lib/modelInventory";
+import { can, count, modelsApi, stamp, type Access, type Team, type Trust } from "@/lib/modelInventory";
+import { lastName } from "@/lib/myName";
 
 const MAY: Record<Access, string> = { Viewer: "looks at everything", Editor: "also keeps the record", Approver: "also approves and switches models off", Admin: "also manages settings, the AI switch and the team" };
 const KEY = ["model-inventory", "team"];
@@ -23,7 +28,7 @@ export default function TeamPage() {
     <ModelsShell title="Team and security" note="Give each person their own sign-in, so the history shows who did what.">
       {q.isLoading && <p className="mi-soft" role="status">Loading…</p>}
       {q.isError && <LoadProblem error={q.error} retry={() => q.refetch()} />}
-      {q.data && <div className="mi-col" style={{ maxWidth: 820 }}><People t={q.data} />{q.data.me.access === "Admin" && <TwoPeople t={q.data} />}<TwoStepCard onOn={() => q.refetch()} />{q.data.me.access === "Admin" && <NeedCode t={q.data} />}<RecordCheck />{q.data.me.access === "Admin" && <Handover />}{!q.data.me.member && !q.data.members.length && <Join />}</div>}
+      {q.data && <div className="mi-col" style={{ maxWidth: 820 }}><People t={q.data} />{can(q.data.me.access, "Approver") && <Leaving access={q.data.me.access} />}<AccessReviewCard access={q.data.me.access} />{q.data.me.access === "Admin" && <TwoPeople t={q.data} />}<TwoStepCard onOn={() => q.refetch()} />{q.data.me.access === "Admin" && <NeedCode t={q.data} />}{q.data.me.access === "Admin" && <SignInsCard />}<RecordCheck /><CheckFile />{q.data.me.access === "Admin" && <Handover />}{!q.data.me.member && !q.data.members.length && <Join />}</div>}
     </ModelsShell>
   );
 }
@@ -58,7 +63,7 @@ function People({ t }: { t: Team }) {
           <div key={m.id} className="mi-tr mi-people">
             <span style={{ overflowWrap: "anywhere" }}>{m.email}<span className="mi-sub">Joined {stamp(m.joined_at)}. {codeWord(m.code_on)}</span></span>
             <span>{admin ? <select aria-label={`What ${m.email} may do`} value={m.access} disabled={busy} onChange={(e) => run(() => modelsApi.setAccess(m.id, e.target.value))}>{t.levels.map((l) => <option key={l}>{l}</option>)}</select> : m.access}</span>
-            <span>{admin && (sure === m.id ? <button type="button" className="sp-btn" disabled={busy} onClick={() => run(() => modelsApi.removeMember(m.id))}>Yes, remove</button> : <button type="button" className="sp-link" onClick={() => setSure(m.id)}>Remove</button>)}</span>
+            <span>{admin && (sure === m.id ? <><button type="button" className="sp-btn" disabled={busy} onClick={() => run(() => modelsApi.removeMember(m.id))}>Yes, remove</button><span className="mi-sub">Hand over their work first, under <a href="#mi-lvb-h">Someone is leaving</a>.</span></> : <button type="button" className="sp-link" onClick={() => setSure(m.id)}>Remove</button>)}</span>
           </div>
         ))}
         {t.invites.map((i) => <div key={i.id} className="mi-tr mi-people"><span style={{ overflowWrap: "anywhere" }}>{i.email}<span className="mi-sub">Has not joined. The code ends {stamp(i.expires_at)}</span></span><span>{i.access}</span><span><button type="button" className="sp-link" disabled={busy} onClick={() => run(() => modelsApi.cancelInvite(i.id))}>Take back</button></span></div>)}
@@ -67,10 +72,21 @@ function People({ t }: { t: Team }) {
       {t.log.length > 0 && (
         <div className="mi-group">
           <h3 className="mi-h3" style={{ margin: 0 }}>What changed in the team</h3>
-          <ul className="mi-hist" style={{ marginTop: 6 }}>{(all ? t.log : t.log.slice(0, 5)).map((l, i) => <li key={i}>{l.detail.did.charAt(0).toUpperCase() + l.detail.did.slice(1)}{l.detail.email ? `: ${l.detail.email}` : ""}{l.detail.access ? `, ${l.detail.was ? `${l.detail.was} to ` : ""}${l.detail.access}` : ""}<div className="mi-soft">{stamp(l.created_at)}{l.account_email ? `, by ${l.account_email}` : ""}</div></li>)}</ul>
+          <ul className="mi-hist" style={{ marginTop: 6 }}>{(all ? t.log : t.log.slice(0, 5)).map((l, i) => <li key={i}>{l.detail.did.charAt(0).toUpperCase() + l.detail.did.slice(1)}{l.detail.email ? `: ${l.detail.email}` : ""}{l.detail.access ? `, ${l.detail.was ? `${l.detail.was} to ` : ""}${l.detail.access}` : ""}<div className="mi-soft">{stamp(l.created_at)}{l.account_email ? `, by ${l.account_email}` : ""}{l.detail.why ? `. Why: ${l.detail.why}` : ""}</div></li>)}</ul>
           {t.log.length > 5 && !all && <button type="button" className="sp-link" onClick={() => setAll(true)}>Show all {t.log.length}</button>}
         </div>
       )}
+    </section>
+  );
+}
+
+function Leaving({ access }: { access: Access }) {
+  const [open, setOpen] = useState(false);
+  if (open) return <Leaver access={access} onClose={() => setOpen(false)} />;
+  return (
+    <section className="mi-card" aria-labelledby="mi-lvb-h">
+      <div className="mi-row"><h2 id="mi-lvb-h" className="mi-h2">Someone is leaving</h2><button type="button" className="sp-btn" onClick={() => setOpen(true)}>Hand over their work</button></div>
+      <p className="mi-text" style={{ marginTop: 10 }}>See every model, finding and requirement in one person&rsquo;s name, and give them to others in one step.</p>
     </section>
   );
 }
@@ -79,11 +95,13 @@ function TwoPeople({ t }: { t: Team }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const flip = async () => { setBusy(true); setErr(null); try { qc.setQueryData(KEY, await modelsApi.twoPeople(!t.two_people)); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } };
+  const [why, setWhy] = useState(false);
+  const flip = async () => { if (t.two_people) { setWhy(true); return; } setBusy(true); setErr(null); try { qc.setQueryData(KEY, await modelsApi.twoPeople(true)); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } };
   return (
     <section className="mi-card" aria-labelledby="mi-two-h">
       <div className="mi-row"><h2 id="mi-two-h" className="mi-h2">A second person must approve: {t.two_people ? "on" : "off"}</h2><button type="button" className="sp-btn" disabled={busy} onClick={flip}>{t.two_people ? "Turn it off" : "Turn it on"}</button></div>
-      <p className="mi-text" style={{ marginTop: 10 }}>When it is on, the sign-in that scored a model cannot approve its tier, and the sign-in that asked for a change cannot approve it.</p>
+      <p className="mi-text" style={{ marginTop: 10 }}>When it is on, the sign-in that scored a model cannot approve its tier, and the sign-in that asked for a change cannot approve it. Neither the scorer nor the developer lets a model go live, and whoever switched a model off cannot start it again alone.</p>
+      {why && <QuickForm submit="Turn it off" onCancel={() => setWhy(false)} onSubmit={async (b) => { qc.setQueryData(KEY, await modelsApi.twoPeople(false, b.why)); setWhy(false); }} fields={[{ key: "why", label: "Why one person may now approve alone", type: "long", required: true, wide: true, hint: "It stays in the history, and the list for an inspector names the days without the rule." }]} />}
       <ErrorLine>{err}</ErrorLine>
     </section>
   );
@@ -105,11 +123,11 @@ function NeedCode({ t }: { t: Team }) {
 }
 
 const WHAT: Record<Trust["problems"][number]["problem"], string> = {
-  chain: "The chain is broken here", changed: "A line of history was changed", missing: "A line of history is gone", added: "A line was put in without Halvor", record: "A record does not match its history", file: "An attached file was changed or is gone",
+  chain: "The chain is broken here", changed: "A line of history was changed", missing: "A line of history is gone", added: "A line was put in without Halvor", record: "A record does not match its history", file: "An attached file was changed or is gone", signature: "A signature in the history was changed", rewritten: "The history is not the one that was signed",
 };
 const TABLE: Record<string, string> = {
   mi_tier_decisions: "tier decisions", mi_events: "history", mi_switch_actions: "switch-offs", mi_switch_tests: "switch-off tests", mi_model_versions: "model versions", mi_lifecycle_versions: "versions of validations, findings, changes and checks", mi_report_sections: "validation reports",
-  mi_ai_drafts: "AI drafts", mi_ai_draft_decisions: "decisions on AI drafts", mi_ai_switch: "the AI switch", mi_suggestions: "suggestions", mi_suggestion_decisions: "decisions on suggestions", mi_readiness: "readiness checks", mi_models: "models", mi_validations: "validations", mi_findings: "findings", mi_changes: "changes", mi_checks: "performance checks", mi_incidents: "incidents", mi_incident_steps: "steps on incidents", mi_proofs: "proof files", mi_proof_withdrawals: "files taken back", mi_claims: "the detail behind each yes", mi_go_live: "approvals to go live",
+  mi_ai_drafts: "AI drafts", mi_ai_draft_decisions: "decisions on AI drafts", mi_ai_switch: "the AI switch", mi_suggestions: "suggestions", mi_suggestion_decisions: "decisions on suggestions", mi_readiness: "readiness checks", mi_models: "models", mi_validations: "validations", mi_findings: "findings", mi_changes: "changes", mi_checks: "performance checks", mi_incidents: "incidents", mi_incident_steps: "steps on incidents", mi_proofs: "proof files", mi_proof_withdrawals: "files taken back", mi_claims: "the detail behind each yes", mi_go_live: "approvals to go live", mi_imports: "imports", mi_policies: "the Board policy", mi_settings: "settings", mi_kind_checks: "answers on model or rule", mi_access_reviews: "sign-offs of who has access",
 };
 
 function RecordCheck() {
@@ -130,6 +148,8 @@ function RecordCheck() {
             <><p className="mi-error">{r.problems.length === 200 ? "200 or more problems" : count(r.problems.length, "problem")} found. Tell your security team before anyone changes more.</p>
               <ul className="mi-hist">{r.problems.slice(0, 20).map((p, i) => <li key={i}>{WHAT[p.problem]}: {TABLE[p.line_table] || p.line_table}{p.seq ? `, line ${p.seq}` : ""}<div className="mi-soft">{p.line_id}</div></li>)}</ul></>
           )}
+          {r.signed.compared > 0 && <p className="mi-soft" style={{ marginTop: 8 }}>{`${count(r.signed.compared, "signature")} ${r.signed.compared === 1 ? "was" : "were"} compared with this history, too.`} They are made with a secret that is not in the database.</p>}
+          {r.signed.other > 0 && <p className="mi-error" style={{ marginTop: 8 }}>{`${count(r.signed.other, "line")} ${r.signed.other === 1 ? "is" : "are"} signed with another key, so ${r.signed.other === 1 ? "it was" : "they were"} not compared.`} That is right if Halvor moved to another computer without its secrets file. If it did not, somebody else wrote {r.signed.other === 1 ? "it" : "them"}. <span className="mi-print">{r.signed.other_keys.join(", ")}</span></p>}
           {r.seal && <><p className="mi-soft" style={{ margin: "12px 0 6px" }}>Today&rsquo;s seal: {r.seal.entries} lines. It is also printed on each Board report.</p><code className="mi-code">{r.seal.hash}</code></>}
         </div>
       )}
@@ -140,7 +160,7 @@ function RecordCheck() {
         )}
         {answer && <p className="mi-text" style={{ marginTop: 10 }} role="status">{answer}</p>}
       </div>
-      <p className="mi-soft" style={{ marginTop: 12 }}>Someone with full control of the database could rebuild every fingerprint. Keep the Board reports somewhere else, so an old seal can prove it.</p>
+      <p className="mi-soft" style={{ marginTop: 12 }}>The check covers the history, the models with everything about them, the proof files and the settings. It does not cover the notes in the RBI check. Somebody with the database alone cannot make the signatures. Somebody with the whole computer could. Keep the Board reports somewhere else, so an old seal can prove it.</p>
     </section>
   );
 }
@@ -150,7 +170,7 @@ function Handover() {
   const key = ["model-inventory", "handover"];
   const q = useQuery({ queryKey: key, queryFn: modelsApi.handover, retry: 1 });
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ confirm: "", erased_by: "", elsewhere: "" });
+  const [f, setF] = useState(() => ({ confirm: "", erased_by: lastName(), elsewhere: "" }));
   const [busy, setBusy] = useState<"copy" | "erase" | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [gone, setGone] = useState(false);
@@ -189,13 +209,12 @@ function Handover() {
 }
 
 function Join() {
-  const qc = useQueryClient();
-  const router = useRouter();
+  const fresh = useFreshInventory();
   const [open, setOpen] = useState(false);
   return (
     <section className="mi-card" aria-labelledby="mi-join-h">
       <div className="mi-row"><h2 id="mi-join-h" className="mi-h2">Were you given a code?</h2>{!open && <button type="button" className="sp-btn" onClick={() => setOpen(true)}>Join a team</button>}</div>
-      {open && <QuickForm submit="Join" busyText="Joining…" onCancel={() => setOpen(false)} fields={[{ key: "code", label: "Code", required: true, wide: true }]} onSubmit={async (b) => { await modelsApi.join(b.code); await qc.invalidateQueries({ queryKey: ["model-inventory"] }); router.push("/models"); }} />}
+      {open && <QuickForm submit="Join" busyText="Joining…" onCancel={() => setOpen(false)} fields={[{ key: "code", label: "Code", required: true, wide: true }]} onSubmit={async (b) => { await modelsApi.join(b.code); await fresh(); }} />}
     </section>
   );
 }

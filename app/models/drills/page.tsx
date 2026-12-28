@@ -12,6 +12,7 @@ import { ASKS, YesNo } from "@/components/models/forms";
 import { FileList } from "@/components/models/proof";
 import { ErrorLine, Labelled, LoadProblem, ModelsShell } from "@/components/models/ui";
 import { can, day, modelsApi, stamp, useOverview, type Drill, type DrillsView } from "@/lib/modelInventory";
+import { keepName, lastName } from "@/lib/myName";
 
 const KEY = ["model-inventory-drills"];
 const WORD: Record<string, string> = { Pass: "Passed", Partly: "Partly passed", Fail: "Not passed" };
@@ -43,7 +44,7 @@ function Drills() {
           {editor && <Start d={d} asked={asked} busyWith={new Set(running.map((x) => x.model_id))} onSaved={saved} />}
           <section aria-labelledby="mi-dr-h">
             <h2 id="mi-dr-h" className="mi-h2" style={{ marginBottom: 12 }}>Records</h2>
-            {ended.length ? ended.map((x) => <Record key={x.id} x={x} />) : <p className="mi-soft">No drills yet. The record of each one stays here, and nobody can change it later.</p>}
+            {ended.length ? <>{ended.map((x) => <Record key={x.id} x={x} />)}{d?.more && <p className="mi-soft" style={{ marginTop: 10 }}>The newest 500 drills are shown here. Older ones are on the page of each model.</p>}</> : <p className="mi-soft">No drills yet. The record of each one stays here, and nobody can change it later.</p>}
           </section>
           <p className="mi-soft">Paragraph 50(ii) of the RBI guidance asks you to test that switching off works. It gives no number of minutes, so the target is yours.</p>
         </>
@@ -54,14 +55,14 @@ function Drills() {
 
 function Start({ d, asked, busyWith, onSaved }: { d: DrillsView; asked: string; busyWith: Set<string>; onSaved: (v: DrillsView) => void }) {
   const free = d.models.filter((m) => !busyWith.has(m.id));
-  const [v, setV] = useState({ model: asked, place: d.places[0], target_minutes: "15", started_by: "" });
+  const [v, setV] = useState({ model: asked, place: d.places[0], target_minutes: "15", started_by: lastName() });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const m = free.find((x) => x.id === v.model);
   const go = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true); setErr(null);
-    try { onSaved(await modelsApi.startDrill(v.model, { place: v.place, target_minutes: v.target_minutes, started_by: v.started_by })); setV({ ...v, model: "" }); } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
+    try { onSaved(await modelsApi.startDrill(v.model, { place: v.place, target_minutes: v.target_minutes, started_by: v.started_by })); keepName(v.started_by); setV({ ...v, model: "" }); } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
   };
   if (!d.models.length) return <p className="mi-text">Add a model first, on <Link href="/models/points" className="sp-link">the RBI check</Link>.</p>;
   return (

@@ -70,6 +70,7 @@ function Open({ v, d, editor, put, onKept }: { v: Vendor; d: Vendors; editor: bo
       <h3 className="mi-h3" style={{ margin: "16px 0 8px" }}>Models</h3>
       {v.models.length === 0 && <p className="mi-soft">No model names this company yet.</p>}
       {v.models.map((m) => <p key={m.id} className="mi-row" style={{ justifyContent: "flex-start", padding: "5px 0" }}><Link href={`/models/${m.id}`} className="sp-link">{m.name}</Link><TierTag tier={m.tier} /><span className="mi-soft">{m.status}</span></p>)}
+      {v.fed.length > 0 && <><h3 className="mi-h3" style={{ margin: "16px 0 8px" }}>Models that take a result from it</h3>{v.fed.map((m) => <p key={m.id} className="mi-row" style={{ justifyContent: "flex-start", padding: "5px 0" }}><Link href={`/models/${m.id}`} className="sp-link">{m.name}</Link><TierTag tier={m.tier} /><span className="mi-soft">{m.model_ref}</span></p>)}</>}
       <ErrorLine>{err}</ErrorLine>
       {!v.id && editor && <div className="mi-buttons"><button type="button" className="sp-go" disabled={busy} onClick={keep}>{busy ? "Saving…" : "Keep track of what it sends"}</button></div>}
       {v.id && (

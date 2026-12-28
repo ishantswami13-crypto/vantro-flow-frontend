@@ -9,8 +9,10 @@ import { useQuery } from "@tanstack/react-query";
 import { saveCalendar } from "@/lib/calendarFile";
 import { downloadCsv } from "@/components/command/Charts";
 import { People } from "@/components/models/people";
+import { SameNames } from "@/components/models/sameNames";
+import { Leaver } from "@/components/models/leaver";
 import { LoadProblem, ModelsShell, TierTag } from "@/components/models/ui";
-import { count, csvCell, day, modelsApi, type Review } from "@/lib/modelInventory";
+import { can, count, csvCell, day, modelsApi, useOverview, type Review } from "@/lib/modelInventory";
 
 const late = (r: Review) => r.state !== "Due";
 const TAB: Record<string, string> = { Validation: "?tab=validation", Finding: "?tab=validation", "Report to committee": "?tab=validation", "Switch-off test": "?tab=switch" };
@@ -25,6 +27,8 @@ export default function ReviewsPage() {
   const q = useQuery({ queryKey: ["model-inventory", "reviews"], queryFn: modelsApi.reviews, retry: 1, staleTime: 0 });
   const [view, setView] = useState<string | null>(null);
   const [byPerson, setByPerson] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const access = useOverview().data?.access;
   const list = q.data?.reviews || [];
   // Open on what is late. If nothing is, open on everything.
   const now = view || (list.some(late) ? "late" : "all");
@@ -41,7 +45,7 @@ export default function ReviewsPage() {
       {q.isLoading && <p className="mi-soft" role="status">Loading…</p>}
       {q.isError && <LoadProblem error={q.error} retry={() => q.refetch()} />}
       {q.data && <div className="mi-seg" role="group" aria-label="Show by">{[false, true].map((b) => <button key={String(b)} type="button" aria-pressed={byPerson === b} onClick={() => setByPerson(b)}>{b ? "By person" : "By date"}</button>)}</div>}
-      {q.data && byPerson && <><p className="mi-soft">What each person has to do now or in the next 30 days. Copy a list and send it yourself: Halvor sends nothing.</p><People people={q.data.people} /></>}
+      {q.data && byPerson && <><div className="mi-row"><p className="mi-soft" style={{ flex: "1 1 300px" }}>What each person has to do now or in the next 30 days. Copy a list and send it yourself: Halvor sends nothing.</p>{!leaving && can(access, "Approver") && <button type="button" className="sp-btn" onClick={() => setLeaving(true)}>Someone is leaving</button>}</div>{leaving && access && <Leaver access={access} onClose={() => setLeaving(false)} />}{can(access, "Editor") && <SameNames groups={q.data.same_names} />}<People people={q.data.people} /></>}
       {q.data && !byPerson && list.length === 0 && <div className="mi-card"><p className="mi-text">No review has a date yet. Dates appear here once models are scored and have a last validated date.</p></div>}
       {!byPerson && list.length > 0 && (
         <>

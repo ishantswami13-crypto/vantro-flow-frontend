@@ -5,8 +5,10 @@
 
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { PolicyCard } from "@/components/models/policy";
 import { DemoButton } from "@/components/models/demo";
-import { ErrorLine, LoadProblem, ModelsShell } from "@/components/models/ui";
+import { Backups } from "@/components/models/backups";
+import { ErrorLine, Labelled, LoadProblem, ModelsShell } from "@/components/models/ui";
 import { QuickForm } from "@/components/models/forms";
 import { OFFLINE } from "@/lib/offline";
 import { can, modelsApi, stamp, useOverview, type AiState, type Settings, type Tier } from "@/lib/modelInventory";
@@ -19,11 +21,13 @@ const fromPct = (v: number) => Math.round(v * 10) / 1000;
 export default function ModelSettingsPage() {
   const q = useOverview();
   const qc = useQueryClient();
-  const [s, setS] = useState<Settings | null>(null);
+  // What the page showed when it was opened, so that nobody writes over what a colleague saved since.
+  const [s, setS] = useState<Settings | null>(null), [seen, setSeen] = useState<Settings | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  useEffect(() => { if (q.data && !s) setS(structuredClone(q.data.settings)); }, [q.data, s]);
+  const [why, setWhy] = useState<string | null>(null), [words, setWords] = useState(false);
+  useEffect(() => { if (q.data && !s) { setS(structuredClone(q.data.settings)); setSeen(q.data.settings); } }, [q.data, s]);
   const edit = (f: (x: Settings) => void) => { const x = structuredClone(s!); f(x); setS(x); setMsg(null); };
   const admin = can(q.data?.access, "Admin");
   const sum = s ? Math.round((s.weights.Materiality + s.weights.Complexity + s.weights.Other) * 1000) / 10 : 100;
@@ -32,10 +36,15 @@ export default function ModelSettingsPage() {
     e.preventDefault();
     setBusy(true); setErr(null); setMsg(null);
     try {
-      await modelsApi.saveSettings(s!);
+      const saved = await modelsApi.saveSettings(s!, why?.trim() || undefined, seen || undefined);
+      setSeen(saved.settings); setWhy(null);
       await Promise.all([qc.invalidateQueries({ queryKey: ["model-inventory"] }), qc.invalidateQueries({ queryKey: ["model-inventory-gaps"] })]);
       setMsg("Saved. Every tier and due date now follows these.");
-    } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
+    } catch (x) {
+      // Asking for less than before needs a reason, and only the server knows what was there.
+      if ((x as { code?: string }).code === "NEEDS_REASON") setWhy((w) => w ?? "");
+      setErr((x as Error).message);
+    } finally { setBusy(false); }
   };
   const num = (label: string, value: number, put: (n: number) => void, max = 100, step = 1) => (
     <input type="number" min={0} max={max} step={step} aria-label={label} value={Number.isNaN(value) ? "" : value} onChange={(e) => put(e.target.value === "" ? NaN : Number(e.target.value))} required />
@@ -44,6 +53,8 @@ export default function ModelSettingsPage() {
   return (
     <ModelsShell title="Settings" note="Take these numbers from your Board-approved model risk policy. The RBI guidance does not give any. The ones you see first are Fortheon's starting points.">
       {q.isError && <LoadProblem error={q.error} retry={() => q.refetch()} />}
+      {q.data && <PolicyCard access={q.data.access} />}
+      {q.data && !q.data.settings_saved && <p className="mi-text" style={{ maxWidth: 820 }}><b style={{ fontWeight: 500 }}>Nobody has confirmed these numbers yet.</b> They are Halvor&rsquo;s starting values, and your Board report says so. Change what your policy sets differently, then save, even if you change nothing.</p>}
       {s && (
         <form onSubmit={save} className="flex flex-col" style={{ gap: 20, maxWidth: 820 }}>
           <section className="mi-card">
@@ -63,10 +74,15 @@ export default function ModelSettingsPage() {
             </div>
           </section>
           <section className="mi-card">
+            <div className="mi-row"><h2 className="mi-h2">What the points mean in your company</h2><button type="button" className="sp-btn" aria-expanded={words} onClick={() => setWords(!words)}>{words ? "Hide" : Object.keys(s.meanings || {}).length ? "Change" : "Write it down"}</button></div>
+            <p className="mi-text" style={{ marginTop: 10 }}>{Object.keys(s.meanings || {}).length ? `Written down for ${Object.keys(s.meanings!).length} of ${q.data!.lists.factors.length} questions.` : "Optional. One person's 3 is another's 2, so say what each point means here, such as an amount in rupees. It shows next to the question and in the reports."}</p>
+            {words && <div className="mi-form" style={{ marginTop: 14 }}>{q.data!.lists.factors.map((f) => <Labelled key={f.name} label={f.name} wide hint={f.levels.map((l, i) => `${i + 1}: ${l}`).join(". ")}>{(id) => <textarea id={id} rows={2} maxLength={400} value={s.meanings?.[f.name] || ""} onChange={(e) => edit((x) => { const m = { ...x.meanings, [f.name]: e.target.value }; if (!e.target.value) delete m[f.name]; x.meanings = m; })} />}</Labelled>)}</div>}
+          </section>
+          <section className="mi-card">
             <h2 className="mi-h2" style={{ marginBottom: 14 }}>How often to check, in months</h2>
-            <div className="mi-set">
-              <span className="mi-soft">Risk tier</span><span className="mi-soft">Validate again</span><span className="mi-soft">Test switch-off</span>
-              {TIERS.map((t) => [<span key={t}>{t}</span>, <span key={`${t}v`}>{num(`${t}: validate again after months`, s.months[t].validate, (n) => edit((x) => { x.months[t].validate = n; }), 120)}</span>, <span key={`${t}s`}>{num(`${t}: test switch-off after months`, s.months[t].switchOff, (n) => edit((x) => { x.months[t].switchOff = n; }), 120)}</span>])}
+            <div className="mi-set is-three">
+              <span className="mi-soft">Risk tier</span><span className="mi-soft">Validate again</span><span className="mi-soft">Test switch-off</span><span className="mi-soft">Check results</span>
+              {TIERS.map((t) => [<span key={t}>{t}</span>, <span key={`${t}v`}>{num(`${t}: validate again after months`, s.months[t].validate, (n) => edit((x) => { x.months[t].validate = n; }), 120)}</span>, <span key={`${t}s`}>{num(`${t}: test switch-off after months`, s.months[t].switchOff, (n) => edit((x) => { x.months[t].switchOff = n; }), 120)}</span>, <span key={`${t}c`}>{num(`${t}: check results after months`, s.months[t].check, (n) => edit((x) => { x.months[t].check = n; }), 120)}</span>])}
             </div>
             <p className="mi-soft" style={{ marginTop: 12 }}>The tier itself is reviewed every 12 months. Paragraph 17 asks for at least once a year.</p>
           </section>
@@ -76,17 +92,21 @@ export default function ModelSettingsPage() {
               <span>With validation missing or overdue, %</span>{num("Missing or overdue validation limit, percent", toPct(s.limits.overdueValidation), (n) => edit((x) => { x.limits.overdueValidation = fromPct(n); }), 100, 0.1)}
               <span>Running with an exception, %</span>{num("Exceptions limit, percent", toPct(s.limits.exceptions), (n) => edit((x) => { x.limits.exceptions = fromPct(n); }), 100, 0.1)}
               <span>Relying on one vendor, %</span>{num("One vendor limit, percent", toPct(s.limits.oneVendor), (n) => edit((x) => { x.limits.oneVendor = fromPct(n); }), 100, 0.1)}
+              <span>Outside their performance limits, %</span>{num("Outside performance limits, percent", toPct(s.limits.outside), (n) => edit((x) => { x.limits.outside = fromPct(n); }), 100, 0.1)}
+              <span>With a serious or repeated incident in 12 months, %</span>{num("Incidents limit, percent", toPct(s.limits.incidents), (n) => edit((x) => { x.limits.incidents = fromPct(n); }), 100, 0.1)}
             </div>
           </section>
+          {why !== null && <section className="mi-card"><Labelled label="Why it is changed" required hint="This is printed in the Board report with your sign-in.">{(id) => <textarea id={id} rows={2} maxLength={1000} value={why} onChange={(e) => setWhy(e.target.value)} autoFocus />}</Labelled></section>}
           <div className="mi-buttons" style={{ marginTop: 0 }}>
-            <button type="submit" className="sp-go" disabled={busy || sum !== 100 || !admin}>{busy ? "Saving…" : "Save settings"}</button>
-            <button type="button" className="sp-btn" onClick={() => { setS(structuredClone(q.data!.defaults)); setMsg("Starting points filled in. Save to use them."); }}>Use the starting points</button>
+            <button type="submit" className="sp-go" disabled={busy || (why !== null && !why.trim()) || sum !== 100 || !admin}>{busy ? "Saving…" : "Save settings"}</button>
+            <button type="button" className="sp-btn" onClick={() => { setS({ ...structuredClone(q.data!.defaults), ...(s.meanings && { meanings: s.meanings }) }); setMsg("Starting points filled in. Save to use them."); }}>Use the starting points</button>
             <span role="status" className="mi-soft">{msg}</span><ErrorLine>{err}</ErrorLine>
             {!admin && <span className="mi-soft">Only an Admin can change these.</span>}
           </div>
           <p className="mi-soft">A change here can move a model to another tier. Any tier that moves needs approving again.</p>
         </form>
       )}
+      {q.data && <Backups access={q.data.access} />}
       {q.data && !q.data.demo && (
         <section className="mi-card" style={{ maxWidth: 820 }} aria-labelledby="mi-demo-h">
           <div className="mi-row"><h2 id="mi-demo-h" className="mi-h2">Demo lender</h2><DemoButton /></div>

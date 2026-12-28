@@ -91,8 +91,13 @@ function Row({ m, d, editor, open, onToggle }: { m: PointModel; d: PointsView; e
           )}
           {editor && Object.keys(m.values).length > 0 && <Fill key={Object.keys(m.values).join()} m={m} d={d} />}
           {!m.model_type && m.kind !== "Rule" && <p className="mi-soft" style={{ marginTop: 14 }}>Set its type first. More points apply if it is AI.</p>}
-          {m.model_type === "Agentic AI" && <p className="mi-soft" style={{ marginTop: 14 }}>Paragraph 54(ii) also asks for limits on what an agent may do and a trace of each action. Halvor cannot see that from this record, so keep it in the <Link href="/models/gaps" className="sp-link">company list</Link>.</p>}
-{met.length > 0 && <>
+          {m.model_type === "Agentic AI" && <p className="mi-soft" style={{ marginTop: 14 }}>Paragraph 54(ii) also asks for a trace of each action. Halvor keeps the limits that you write down, but it does not see what the agent does.</p>}
+{m.other.length > 0 && <>
+            <h3 className="mi-h3" style={{ margin: "20px 0 8px" }}>Other RBI rules to read</h3>
+            <ul className="mi-plain-list">{m.other.map((o) => <li key={o.about}>The rules on {o.about}. {o.why}</li>)}</ul>
+            <p className="mi-soft" style={{ marginTop: 8 }}>Halvor does not check these. Ask your compliance team which ones apply.</p>
+          </>}
+          {met.length > 0 && <>
             <h3 className="mi-h3" style={{ margin: "20px 0 8px" }}>On record</h3>
             <ul className="mi-points">{met.map((p) => <PointLine key={p.key} m={m} p={p} />)}</ul>
           </>}

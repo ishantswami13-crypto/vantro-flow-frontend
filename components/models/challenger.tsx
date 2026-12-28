@@ -5,7 +5,7 @@
 // keeps the results and drops the rows.
 
 import { useRef, useState } from "react";
-import { QuickForm } from "@/components/models/forms";
+import { BAD_MEANS, NO_SCORE, QuickForm, useRealScores } from "@/components/models/forms";
 import { ErrorLine, Labelled } from "@/components/models/ui";
 import type { TabProps } from "@/components/models/validation";
 import { SECOND_WORD, day, modelsApi, type Challenge } from "@/lib/modelInventory";
@@ -16,13 +16,16 @@ const word = (c: Challenge) => (c.state === "Over" && c.result.mine.gini <= 0 ? 
 
 export function SecondScore({ d, onSaved }: TabProps) {
   const [adding, setAdding] = useState(false);
-  const [now, ...older] = d.model.life.challenges;
+  // The newest test of each second score, the worst first. A weak second score must not hide a strong one.
+  const all = d.model.life.challenges, key = (c: Challenge) => c.other.trim().toLowerCase(), RANK = ["Over", "Watch", "Within"];
+  const latest = all.filter((c, i) => all.findIndex((x) => key(x) === key(c)) === i).sort((a, b) => RANK.indexOf(a.state) - RANK.indexOf(b.state));
+  const now = latest[0], older = all.filter((c) => !latest.includes(c));
   return (
     <section className="mi-card" aria-labelledby="mi-second-h">
       <div className="mi-row"><h2 id="mi-second-h" className="mi-h2">Against a second score</h2>{!adding && <button type="button" className={now ? "sp-btn" : "sp-go"} onClick={() => setAdding(true)}>Compare two scores</button>}</div>
       {!now && !adding && <p className="mi-text" style={{ marginTop: 10 }}>Put this score next to another one, such as your own or a second bureau’s, on loans whose outcome you know. Halvor shows which one finds the bad loans better. This helps with a bought score that the vendor will not explain, as paragraph 43 of the RBI guidance asks.</p>}
       {adding && <SecondForm d={d} onCancel={() => setAdding(false)} onSaved={(r) => { setAdding(false); onSaved(r); }} />}
-      {now && <Result c={now} model={d.model.name} />}
+      {latest.map((c) => <Result key={c.id} c={c} model={d.model.name} />)}
       {older.length > 0 && (
         <div className="mi-group">
           <h3 className="mi-h3">Earlier tests</h3>
@@ -60,7 +63,7 @@ function SecondForm({ d, onSaved, onCancel }: TabProps & { onCancel: () => void 
   const [file, setFile] = useState<File | null>(null);
   const [cols, setCols] = useState<string[] | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const seq = useRef(0);
+  const seq = useRef(0), odd = useRealScores();
   const pick = async (f: File | null) => {
     const n = ++seq.current;
     setFile(f); setCols(null); setErr(null);
@@ -78,14 +81,15 @@ function SecondForm({ d, onSaved, onCancel }: TabProps & { onCancel: () => void 
       {!cols && <div className="mi-buttons"><button type="button" className="sp-btn" onClick={onCancel}>Cancel</button>{file && !err && <span className="mi-soft" role="status">Reading the headings…</span>}</div>}
       {cols && file && (
         <QuickForm submit="Compare the scores" busyText="Comparing…" onCancel={onCancel} start={{ score: scores.length === 2 ? "" : scores[0] || "", outcome: cols.find((h) => /bad|default|outcome|npa/i.test(h)) || "", least: "0.05" }}
-          onSubmit={async ({ safer, other_safer, ...b }) => onSaved(await modelsApi.addSecond(d.model.id, file, { ...b, higher_is_safer: String(safer === SAFER), other_higher_is_safer: String(other_safer === SAFER) }))}
+          onSubmit={({ safer, other_safer, ...b }) => odd.run(async (x) => onSaved(await modelsApi.addSecond(d.model.id, file, { ...b, ...x, higher_is_safer: String(safer === SAFER), other_higher_is_safer: String(other_safer === SAFER) })))}
           fields={[
             { key: "score", label: "Column with this model's score", type: "choice", options: cols, required: true }, { key: "safer", label: "In this model, a higher score means", type: "choice", options: [SAFER, RISKIER], required: true },
             { key: "other_score", label: "Column with the second score", type: "choice", options: cols, required: true }, { key: "other_safer", label: "In the second score, a higher score means", type: "choice", options: [SAFER, RISKIER], required: true },
             { key: "outcome", label: "Column with the outcome", type: "choice", options: cols, required: true }, { key: "other", label: "Name of the second score", required: true, length: 80, hint: "For example: Our own scorecard" },
+            NO_SCORE, BAD_MEANS,
             { key: "label", label: "Name of this sample", required: true, length: 120, hint: "For example: Loans given in 2025" }, { key: "data_to", label: "Last date in the data", type: "date", required: true, max: d.today },
-            { key: "run_by", label: "Your name", required: true }, { key: "least", label: "Gap in Gini that matters to you", required: true, hint: "0.05 is only a place to start. The RBI gives no number." },
-          ]} />
+            { key: "run_by", label: "Your name", required: true }, { key: "least", label: "Gap in Gini that matters to you", required: true, hint: "0.05 is only a place to start. The RBI gives no number." }, { key: "least_why", label: "Why the gap is raised", hint: "Needed only when it is higher than the last one, or higher than 0.05. It is printed with the result." },
+          ]}>{odd.ask}</QuickForm>
       )}
     </div>
   );

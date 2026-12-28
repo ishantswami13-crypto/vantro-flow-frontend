@@ -5,6 +5,8 @@
 //
 // Set at build time, so a normal build carries none of this.
 export const OFFLINE = process.env.NEXT_PUBLIC_HALVOR_OFFLINE === "true";
+/** The server refuses shorter ones; see lib/auth/passwordRule.js there. */
+export const MIN_PASSWORD = OFFLINE ? 12 : 8;
 
 // Where a signed-in person starts.
 export const APP_HOME = OFFLINE ? "/models" : "/bridge";

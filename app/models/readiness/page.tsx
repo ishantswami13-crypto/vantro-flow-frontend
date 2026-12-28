@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ErrorLine, Labelled, LoadProblem, ModelsShell } from "@/components/models/ui";
 import { count, day, modelsApi, type Readiness, type ReadinessCheck } from "@/lib/modelInventory";
+import { keepName, lastName } from "@/lib/myName";
 
 const KEY = ["model-inventory", "readiness"];
 
@@ -30,7 +31,7 @@ export default function ReadinessPage() {
 
 function Questions({ d, onSaved, onCancel }: { d: Readiness; onSaved: (c: ReadinessCheck) => void; onCancel?: () => void }) {
   const [company, setCompany] = useState(d.company);
-  const [by, setBy] = useState("");
+  const [by, setBy] = useState(lastName);
   const [a, setA] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -39,7 +40,7 @@ function Questions({ d, onSaved, onCancel }: { d: Readiness; onSaved: (c: Readin
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true); setErr(null);
-    try { onSaved(await modelsApi.saveReadiness({ company, answered_by: by, answers: a })); } catch (x) { setErr((x as Error).message); setBusy(false); }
+    try { onSaved(await modelsApi.saveReadiness({ company, answered_by: by, answers: a })); keepName(by); } catch (x) { setErr((x as Error).message); setBusy(false); }
   };
   return (
     <form onSubmit={save} className="mi-card" style={{ maxWidth: 820 }}>

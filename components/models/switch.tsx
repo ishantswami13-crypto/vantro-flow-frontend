@@ -7,8 +7,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ErrorLine, Labelled } from "@/components/models/ui";
+import { ClaimCard } from "@/components/models/proof";
 import { ASKS, SwitchTestForm, YesNo } from "@/components/models/forms";
 import { can, count, day, modelsApi, stamp, type Detail, type Changed } from "@/lib/modelInventory";
+import { lastName } from "@/lib/myName";
 
 export type Panel = "score" | "approve" | "change" | "edit" | "test" | "off" | "confirm" | "on" | "gateway" | null;
 type Saved = (r: Changed) => void;
@@ -19,6 +21,14 @@ export function SwitchOff({ d, panel, setPanel, onSaved, onStale }: Props) {
   const idle = panel === null, decide = idle && can(d.access, "Approver");
   const c = d.gateway.counts;
   return (
+    <>
+    <section className="mi-card" aria-label="Who stops it, and what takes over">
+      <dl className="mi-dl">
+        <div><dt>Who may switch it off</dt><dd className={m.switch_off_by ? undefined : "is-missing"}>{m.switch_off_by || "Nobody is named"}</dd></div>
+        <div><dt>What takes over</dt><dd className={m.fallback ? undefined : "is-missing"}>{m.fallback || "Not written down"}{m.claims.fallback?.detail.run_by && <span className="mi-soft" style={{ display: "block" }}>Run by hand by {m.claims.fallback.detail.run_by}</span>}</dd></div>
+      </dl>
+    </section>
+    {m.kind !== "Rule" && !m.builtin && <ClaimCard d={d} k="switch_off" onSaved={onSaved} />}
     <section className="mi-card" aria-labelledby="mi-off-h">
       <div className="mi-row">
         <h2 id="mi-off-h" className="mi-h2">Switch-off</h2>
@@ -59,11 +69,13 @@ export function SwitchOff({ d, panel, setPanel, onSaved, onStale }: Props) {
 
       {!m.builtin && (d.gateway.available || routed) && <GatewayPart d={d} editing={panel === "gateway"} idle={idle && can(d.access, "Admin")} onEdit={() => setPanel("gateway")} onSaved={onSaved} onCancel={() => setPanel(null)} />}
     </section>
+    </>
   );
 }
 
 function SwitchForm({ d, what, onSaved, onCancel, onStale }: { d: Detail; what: "off" | "on" | "confirm"; onSaved: Saved; onCancel: () => void; onStale: () => void }) {
-  const [by, setBy] = useState("");
+  // Whoever checked that it stopped is often somebody else, so that name is typed.
+  const [by, setBy] = useState(() => (what === "confirm" ? "" : lastName()));
   const [why, setWhy] = useState("");
   const [drill, setDrill] = useState(false);
   const [yn, setYn] = useState<Record<string, boolean | null>>({ stopped: null, nothing_calls: null, fallback_worked: null });
