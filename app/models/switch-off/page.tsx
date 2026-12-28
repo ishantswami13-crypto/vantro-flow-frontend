@@ -54,7 +54,7 @@ function Row({ r, open, editor, onToggle }: { r: SwitchPlanRow; open: boolean; e
     <article aria-label={r.name} className="mi-swp-item">
       <div className="mi-tr mi-swp">
         <span className="min-w-0"><Link href={`/models/${r.id}?tab=switch`} className="mi-name">{r.name}</Link><span className="mi-soft flex items-center gap-2" style={{ marginTop: 5 }}>{r.model_ref} <TierTag tier={r.tier} /></span>{r.off && <span className="mi-bad" style={{ display: "block" }}>Switched off</span>}</span>
-        <span data-k="Who may stop it">{r.who || none("Nobody named")}{r.stand_in && <span className="mi-soft" style={{ display: "block" }}>or {r.stand_in}</span>}</span>
+        <span data-k="Who may stop it">{r.who || none("Nobody named")}{r.stand_in ? <span className="mi-soft" style={{ display: "block" }}>or {r.stand_in}</span> : r.who && <span className="mi-bad" style={{ display: "block" }}>No stand-in named</span>}</span>
         <span data-k="What takes over">{r.takes_over || none("Not written down")}{r.run_by && <span className="mi-soft" style={{ display: "block" }}>Run by {r.run_by}</span>}</span>
         <span data-k="Target">{r.target_minutes ? `${r.target_minutes} min` : <span className="mi-soft">None</span>}</span>
         <span data-k="Last test">{t ? <><span className={`mi-check ${t.result === "Pass" ? "is-good" : "is-bad"}`}>{WORD[t.result]}</span><span className="mi-soft" style={{ display: "block" }}>{day(t.on)}{t.minutes !== null && `, ${t.minutes} min`}</span>{r.late && none("The next one is overdue")}</> : none("Never tried")}</span>

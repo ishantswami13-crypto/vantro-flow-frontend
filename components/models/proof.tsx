@@ -269,7 +269,7 @@ export function GoLive({ d, onSaved, onStale }: Props & { onStale: () => void })
         )}
         {ask && <p style={{ marginTop: 8 }}>{ask.done_by} asked on {stamp(ask.created_at)} to make it {ask.to_status!.toLowerCase()}{until(ask)}: {stop(ask.reason)}.{ask.record?.controls && ` Controls until then: ${stop(ask.record.controls)}.`}</p>}
         {ask && approver && d.two_people && <p className="mi-soft" style={{ marginTop: 3 }}>Two people must stand behind it, so whoever asked cannot approve it too.</p>}
-        {refused && <p style={{ marginTop: 8 }}>{refused.done_by} refused on {stamp(refused.created_at)}: {refused.reason}</p>}
+        {refused && <p style={{ marginTop: 8 }} className={refused.committee_refused ? "mi-bad" : undefined}>{refused.committee_refused ? `${refused.reason} Written down by ${refused.done_by}.` : `${refused.done_by} refused on ${stamp(refused.created_at)}: ${refused.reason}`}</p>}
       </div>
       {!act && !a && (before.tier.length > 0 || before.Live.length > 0) && (
         <div className="mi-behind">
@@ -280,7 +280,7 @@ export function GoLive({ d, onSaved, onStale }: Props & { onStale: () => void })
       {act === "refuse" && <QuickForm submit="Refuse" onCancel={() => setAct(null)} onSubmit={async (b) => done(await modelsApi.goLive(m.id, { ...b, step: "refuse" }))} fields={[{ key: "done_by", label: "Your name", required: true }, { key: "reason", label: "Why", type: "long", required: true, wide: true }]} />}
       {act === "committee" && <QuickForm submit="Add their decision" onCancel={() => setAct(null)} onSubmit={async (b) => { try { done(await modelsApi.goLive(m.id, { ...b, step: "committee" })); } catch (x) { if ((x as { code?: string }).code === "STATE_CHANGED") onStale(); throw x; } }} fields={[
         { key: "committee", label: "Decided by", required: true, hint: "The name of the committee." }, { key: "committee_on", label: "Date of their decision", type: "date", required: true, max: d.today }, { key: "committee_minute", label: "Number of the minute", required: true, length: 100 }, { key: "done_by", label: "Your name", required: true },
-        { key: "reason", label: "What they decided", type: "long", required: true, wide: true, hint: "If they said no, do not write it here. Take the model out of use instead, and say why there." }]} />}
+        { key: "outcome", label: "Did they agree?", required: true, options: ["Agreed", "Not agreed"], hint: "If they did not, the approval ends that day, and a model that is live shows as live without approval." }, { key: "reason", label: "What they decided", type: "long", required: true, wide: true }]} />}
       {(act === "ask" || act === "approve") && <LiveForm key={act} d={d} step={act} onSaved={done} onCancel={() => setAct(null)} onStale={onStale} />}
       {earlier.length > 0 && <a href="#mi-live-old" aria-expanded={old} className="sp-link" style={{ display: "inline-block", marginTop: 12 }} onClick={(e) => { e.preventDefault(); setOld(!old); }}>{old ? "Hide earlier approvals" : `Earlier approvals, ${earlier.length}`}</a>}
       {old && <ul id="mi-live-old" className="mi-hist">{[...earlier].reverse().map((s) => <li key={s.created_at}><Approval a={s} /></li>)}</ul>}

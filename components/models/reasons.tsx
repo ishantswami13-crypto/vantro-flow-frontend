@@ -42,7 +42,7 @@ export function Reasons({ d, onSaved }: { d: Detail; onSaved: (r: Changed) => vo
         <p className="mi-soft" style={{ marginTop: 12 }}>Written down by {c.said_by} on {stamp(c.created_at)}{c.account_email && `, signed in as ${c.account_email}`}</p>
         {can(d.access, "Editor") && <Letter id={m.id} first={codes[0]?.[0] || ""} />}
       </>}
-      {edit && <QuickForm submit="Save the reasons" onCancel={() => setEdit(false)} start={Object.fromEntries(FIELDS.map((f) => [f.key, v[f.key] || ""]))}
+      {edit && <QuickForm submit="Save the reasons" onCancel={() => setEdit(false)} start={Object.fromEntries(FIELDS.map((f) => [f.key, f.key === "checked_on" && c?.model_version && c.model_version !== m.version ? "" : v[f.key] || ""]))}
         onSubmit={async (b) => { onSaved(await modelsApi.saveClaim(m.id, { ...b, claim: "reasons" })); setEdit(false); }}
         fields={[...FIELDS.map((f) => (f.type === "date" ? { ...f, max: d.today } : f)), { key: "said_by", label: "Your name", required: true }]} />}
       <ProofFiles d={d} about="reasons" onSaved={onSaved} />

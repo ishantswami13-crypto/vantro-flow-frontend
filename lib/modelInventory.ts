@@ -53,7 +53,7 @@ export type GoLiveStep = {
   /** What the model was that day, and the terms. Older lines have none. */
   record: { version?: string | null; controls?: string | null; committee?: string | null; committee_on?: string | null; committee_minute?: string | null; needs_committee?: string | null; committee_later?: boolean } | null;
   /** The sign-in that approved it also scored it or asked for it. null: the record does not say. */
-  same_person?: boolean | null; committee_missing?: boolean;
+  same_person?: boolean | null; committee_missing?: boolean; /** The committee said no afterwards. */ committee_refused?: boolean;
   /** The committee decided after the approval, and this person wrote it down. */
   committee_added?: { by: string | null; account_email: string | null; created_at: string; note: string | null };
 };

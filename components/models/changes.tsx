@@ -29,7 +29,7 @@ export function ChangesTab({ d, onSaved }: TabProps) {
 function Row({ c, d, onSaved }: TabProps & { c: ModelChange }) {
   const [to, setTo] = useState<"Approved" | "Refused" | "Made" | "Dropped" | null>(null);
   const decide = (label: string): QuickField[] => [{ key: "by", label: "Who is deciding", required: true }, { key: "reason", label, type: "long", required: true }];
-  const met: QuickField[] = [{ key: "committee", label: "Decided by", hint: "The committee, when it was not you alone." }, { key: "committee_on", label: "Date of their decision", type: "date", max: d.today }, { key: "minute", label: "Number of the minute", length: 100 }];
+  const met: QuickField[] = [{ key: "committee", label: "Decided by", hint: c.size === "Big" ? "A big change to a model that your rules send to a committee goes there too, with the date and the minute." : "The committee, when it was not you alone." }, { key: "committee_on", label: "Date of their decision", type: "date", max: d.today }, { key: "minute", label: "Number of the minute", length: 100 }];
   const form = {
     Approved: { submit: "Approve", fields: [...decide("Why, and what was tested"), ...met] }, Refused: { submit: "Refuse", fields: decide("Why") }, Dropped: c.status === "Refused" ? { submit: "Record it as taken back", fields: [{ key: "by", label: "Who took it back", required: true }, { key: "reason", label: "What was done, and when", type: "long" as const, required: true }] } : { submit: "Drop it", fields: decide("Why") },
     Made: { submit: "Record it as made", fields: [{ key: "version_after", label: "New version", required: true }, { key: "made_on", label: "Made on", type: "date" as const, required: true, max: d.today }, { key: "by", label: "Made by", required: true }] },
