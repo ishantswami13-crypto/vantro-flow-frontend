@@ -29,6 +29,7 @@ export function Reasons({ d, onSaved }: { d: Detail; onSaved: (r: Changed) => vo
       <div className="mi-row"><h2 id="mi-why-h" className="mi-h2">Reasons for a refusal</h2>{!edit && can(d.access, "Editor") && <button type="button" className={c ? "sp-btn" : "sp-go"} onClick={() => setEdit(true)}>{c ? "Change" : "Write down the reasons"}</button>}</div>
       {!c && !edit && <p className="mi-text" style={{ marginTop: 8 }}>Its scores say that it can refuse or harm a customer. The RBI asks for results that can be explained (paragraph 49), and a customer should hear the main reasons in plain words. Nothing is written down yet.</p>}
       {c && !edit && <>
+        {c.model_version && m.version && c.model_version !== m.version && <p className="mi-text mi-bad" style={{ marginTop: 10 }}>Written for version {c.model_version}. Version {m.version} is in use now, so the letter waits until someone checks the list and saves it again.</p>}
         <dl className="mi-dl" style={{ marginTop: 14 }}>
           {show("How the main reasons are found", v.method, true)}
           <div className="is-wide"><dt>{count(codes.length, "reason")}, in the words a customer sees</dt><dd><ul className="mi-points" style={{ marginTop: 6 }}>{codes.map(([code, words]) => <li key={code}><span className="mi-para">{code}</span><div>{words}</div></li>)}</ul></dd></div>

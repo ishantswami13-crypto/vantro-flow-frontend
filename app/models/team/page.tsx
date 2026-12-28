@@ -63,7 +63,7 @@ function People({ t }: { t: Team }) {
           <div key={m.id} className="mi-tr mi-people">
             <span style={{ overflowWrap: "anywhere" }}>{m.email}<span className="mi-sub">Joined {stamp(m.joined_at)}. {codeWord(m.code_on)}</span></span>
             <span>{admin ? <select aria-label={`What ${m.email} may do`} value={m.access} disabled={busy} onChange={(e) => run(() => modelsApi.setAccess(m.id, e.target.value))}>{t.levels.map((l) => <option key={l}>{l}</option>)}</select> : m.access}</span>
-            <span>{admin && (sure === m.id ? <button type="button" className="sp-btn" disabled={busy} onClick={() => run(() => modelsApi.removeMember(m.id))}>Yes, remove</button> : <button type="button" className="sp-link" onClick={() => setSure(m.id)}>Remove</button>)}</span>
+            <span>{admin && (sure === m.id ? <><button type="button" className="sp-btn" disabled={busy} onClick={() => run(() => modelsApi.removeMember(m.id))}>Yes, remove</button><span className="mi-sub">Hand over their work first, under <a href="#mi-lvb-h">Someone is leaving</a>.</span></> : <button type="button" className="sp-link" onClick={() => setSure(m.id)}>Remove</button>)}</span>
           </div>
         ))}
         {t.invites.map((i) => <div key={i.id} className="mi-tr mi-people"><span style={{ overflowWrap: "anywhere" }}>{i.email}<span className="mi-sub">Has not joined. The code ends {stamp(i.expires_at)}</span></span><span>{i.access}</span><span><button type="button" className="sp-link" disabled={busy} onClick={() => run(() => modelsApi.cancelInvite(i.id))}>Take back</button></span></div>)}

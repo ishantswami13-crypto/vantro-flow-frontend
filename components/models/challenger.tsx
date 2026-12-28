@@ -16,13 +16,16 @@ const word = (c: Challenge) => (c.state === "Over" && c.result.mine.gini <= 0 ? 
 
 export function SecondScore({ d, onSaved }: TabProps) {
   const [adding, setAdding] = useState(false);
-  const [now, ...older] = d.model.life.challenges;
+  // The newest test of each second score, the worst first. A weak second score must not hide a strong one.
+  const all = d.model.life.challenges, key = (c: Challenge) => c.other.trim().toLowerCase(), RANK = ["Over", "Watch", "Within"];
+  const latest = all.filter((c, i) => all.findIndex((x) => key(x) === key(c)) === i).sort((a, b) => RANK.indexOf(a.state) - RANK.indexOf(b.state));
+  const now = latest[0], older = all.filter((c) => !latest.includes(c));
   return (
     <section className="mi-card" aria-labelledby="mi-second-h">
       <div className="mi-row"><h2 id="mi-second-h" className="mi-h2">Against a second score</h2>{!adding && <button type="button" className={now ? "sp-btn" : "sp-go"} onClick={() => setAdding(true)}>Compare two scores</button>}</div>
       {!now && !adding && <p className="mi-text" style={{ marginTop: 10 }}>Put this score next to another one, such as your own or a second bureau’s, on loans whose outcome you know. Halvor shows which one finds the bad loans better. This helps with a bought score that the vendor will not explain, as paragraph 43 of the RBI guidance asks.</p>}
       {adding && <SecondForm d={d} onCancel={() => setAdding(false)} onSaved={(r) => { setAdding(false); onSaved(r); }} />}
-      {now && <Result c={now} model={d.model.name} />}
+      {latest.map((c) => <Result key={c.id} c={c} model={d.model.name} />)}
       {older.length > 0 && (
         <div className="mi-group">
           <h3 className="mi-h3">Earlier tests</h3>
