@@ -16,6 +16,13 @@ const PARTS: ["wrong" | "looser" | "undone" | "decided", string, string][] = [["
 const FIRST = 8;
 const colour = { bad: "mi-bad", good: "mi-good" };
 
+/** The last whole quarter and the last whole financial year, which in India ends on 31 March. */
+function lastSpans(today: string) {
+  const y = Number(today.slice(0, 4)), m = Number(today.slice(5, 7)), end = (yy: number, mm: number) => new Date(Date.UTC(yy, mm, 0)).toISOString().slice(0, 10);
+  const q = Math.floor((m - 1) / 3) * 3, fy = m >= 4 ? y : y - 1;
+  return [{ name: "Last quarter", from: end(y, q - 3), to: end(y, q) }, { name: "Last financial year", from: end(fy - 1, 3), to: end(fy, 3) }];
+}
+
 export default function ComparePage() {
   const today = todayIST();
   const [from, setFrom] = useState(ago(today, 90));
@@ -25,6 +32,7 @@ export default function ComparePage() {
   const chosen = useRef(false), last = meetings[0]?.on;
   useEffect(() => { if (last && !chosen.current) setFrom(last); }, [last]);
   const pick = (v: string) => { chosen.current = true; setFrom(v); };
+  const span = (l: { from: string; to: string }) => { pick(l.from); setTo(l.to); };
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const ok = (v: string) => /^20\d\d-\d\d-\d\d$/.test(v) && v <= today;
@@ -45,6 +53,7 @@ export default function ComparePage() {
         </div>
         <button type="button" className="sp-btn" disabled={busy || !valid || !d || q.isPlaceholderData} onClick={save}>{busy ? "Making the PDF…" : "Every change (PDF)"}</button>
       </div>
+      <div className="flex gap-4 flex-wrap">{lastSpans(today).map((l) => <button key={l.name} type="button" className="sp-link" aria-pressed={from === l.from && to === l.to} onClick={() => span(l)}>{l.name}</button>)}</div>
       <ErrorLine>{err || (from && to && !valid ? "The first date must be before the second, and neither may be in the future." : null)}</ErrorLine>
       {valid && to === today && <SinceCard from={from} />}
       {q.isLoading && valid && <p className="mi-soft" role="status">Loading…</p>}

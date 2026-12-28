@@ -60,6 +60,13 @@ function Result({ f }: { f: Fairness }) {
         ))}</tbody>
       </table></div>
       <p className="mi-soft" style={{ marginTop: 8 }}>The mark on each bar is your limit: {pct(f.least_ratio)} of the highest rate.{withBad ? " Went bad is the share of approved customers whose outcome is known." : ""}</p>
+      {f.result.price && <>
+        <div className="mi-scroll" style={{ marginTop: 14 }}><table className="mi-grid" aria-label={`What each group pays, ${f.attribute}`}>
+          <thead><tr><th>Group</th><th>Loans with a price</th><th>Pays on average</th><th>Against</th><th>Times as much</th></tr></thead>
+          <tbody>{f.result.price.groups.map((g) => <tr key={g.name}><td>{g.name}</td>{g.few ? <td colSpan={4} className="mi-soft">Too few to compare</td> : <><td>{g.n!.toLocaleString("en-IN")}</td><td>{g.mean}</td><td>{g.other} for {g.against}</td><td className={g.far ? "mi-bad" : undefined}>{g.times}</td></>}</tr>)}</tbody>
+        </table></div>
+        {f.result.price.why.map((w) => <p key={w} className="mi-soft" style={{ marginTop: 8 }}>{w}</p>)}
+      </>}
     </div>
   );
 }
@@ -84,11 +91,12 @@ function GroupForm({ d, onSaved, onCancel }: TabProps & { onCancel: () => void }
       <ErrorLine>{err}</ErrorLine>
       {!cols && <div className="mi-buttons"><button type="button" className="sp-btn" onClick={onCancel}>Cancel</button>{file && !err && <span className="mi-soft" role="status">Reading the headings…</span>}</div>}
       {cols && file && (
-        <QuickForm submit="Compare the groups" busyText="Comparing…" onCancel={onCancel} start={{ decision: guess(/approv|decision|accept/i), group: guess(/group|gender|age|band|state|region/i), outcome: guess(/bad|default|outcome|npa/i), least: "80" }}
+        <QuickForm submit="Compare the groups" busyText="Comparing…" onCancel={onCancel} start={{ decision: guess(/approv|decision|accept/i), group: guess(/group|gender|age|band|state|region/i), outcome: guess(/bad|default|outcome|npa/i), price: guess(/interest|^rate|roi|\bapr\b|price/i), band: guess(/risk.?(band|grade|class)/i), least: "80" }}
           onSubmit={async (b) => onSaved(await modelsApi.addFairness(d.model.id, file, b))}
           fields={[
             { key: "decision", label: "Column with the decision", type: "choice", options: cols, required: true }, { key: "group", label: "Column with the group", type: "choice", options: cols, required: true },
             { key: "outcome", label: "Column with the outcome", type: "choice", options: cols, hint: "1 if an approved customer went bad, 0 if not. Leave it on Choose if there is none." }, { key: "attribute", label: "What the groups are", required: true, length: 60, hint: "For example: Gender, or Age band" },
+            { key: "price", label: "Column with the price", type: "choice", options: cols, hint: "Optional. The interest rate or the charge, to see if one group pays more than another." }, { key: "band", label: "Column with the risk band", type: "choice", options: cols, hint: "With the price. Halvor then compares only people of the same risk." },
             { key: "label", label: "Name of this sample", required: true, length: 120, hint: "For example: July to December 2026" }, { key: "data_to", label: "Last date in the data", type: "date", required: true, max: d.today },
             { key: "run_by", label: "Your name", required: true }, { key: "least", label: "Your limit, in percent of the highest rate", required: true, hint: "80 is a rule of thumb from the United States. The RBI gives no number." },
           ]} />

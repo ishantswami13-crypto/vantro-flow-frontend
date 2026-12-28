@@ -71,6 +71,7 @@ export default function ScoringPage() {
             <>
               <p className="mi-soft">Question {at + 1} of {factors.length}, {f.group.toLowerCase()}{waiting.length > list.length + out.length ? `. These are the first ${list.length} of ${waiting.length} models, the most important on top` : ""}.</p>
               <h2 className="mi-h2" style={{ marginTop: 4 }}>{f.name}</h2>
+              {d!.settings.meanings?.[f.name] && <p className="mi-text" style={{ marginTop: 8, whiteSpace: "pre-line" }}>In your company: {d!.settings.meanings[f.name]}</p>}
               <div className="mi-scale">{f.levels.map((t, k) => <div key={t}><b>{k + 1}</b>{t}</div>)}</div>
               <ul className="mi-bulk">
                 {list.map((m) => (

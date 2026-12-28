@@ -25,7 +25,7 @@ export default function ModelSettingsPage() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [why, setWhy] = useState<string | null>(null);
+  const [why, setWhy] = useState<string | null>(null), [words, setWords] = useState(false);
   useEffect(() => { if (q.data && !s) setS(structuredClone(q.data.settings)); }, [q.data, s]);
   const edit = (f: (x: Settings) => void) => { const x = structuredClone(s!); f(x); setS(x); setMsg(null); };
   const admin = can(q.data?.access, "Admin");
@@ -73,10 +73,15 @@ export default function ModelSettingsPage() {
             </div>
           </section>
           <section className="mi-card">
+            <div className="mi-row"><h2 className="mi-h2">What the points mean in your company</h2><button type="button" className="sp-btn" aria-expanded={words} onClick={() => setWords(!words)}>{words ? "Hide" : Object.keys(s.meanings || {}).length ? "Change" : "Write it down"}</button></div>
+            <p className="mi-text" style={{ marginTop: 10 }}>{Object.keys(s.meanings || {}).length ? `Written down for ${Object.keys(s.meanings!).length} of ${q.data!.lists.factors.length} questions.` : "Optional. One person's 3 is another's 2, so say what each point means here, such as an amount in rupees. It shows next to the question and in the reports."}</p>
+            {words && <div className="mi-form" style={{ marginTop: 14 }}>{q.data!.lists.factors.map((f) => <Labelled key={f.name} label={f.name} wide hint={f.levels.map((l, i) => `${i + 1}: ${l}`).join(". ")}>{(id) => <textarea id={id} rows={2} maxLength={400} value={s.meanings?.[f.name] || ""} onChange={(e) => edit((x) => { const m = { ...x.meanings, [f.name]: e.target.value }; if (!e.target.value) delete m[f.name]; x.meanings = m; })} />}</Labelled>)}</div>}
+          </section>
+          <section className="mi-card">
             <h2 className="mi-h2" style={{ marginBottom: 14 }}>How often to check, in months</h2>
-            <div className="mi-set">
-              <span className="mi-soft">Risk tier</span><span className="mi-soft">Validate again</span><span className="mi-soft">Test switch-off</span>
-              {TIERS.map((t) => [<span key={t}>{t}</span>, <span key={`${t}v`}>{num(`${t}: validate again after months`, s.months[t].validate, (n) => edit((x) => { x.months[t].validate = n; }), 120)}</span>, <span key={`${t}s`}>{num(`${t}: test switch-off after months`, s.months[t].switchOff, (n) => edit((x) => { x.months[t].switchOff = n; }), 120)}</span>])}
+            <div className="mi-set is-three">
+              <span className="mi-soft">Risk tier</span><span className="mi-soft">Validate again</span><span className="mi-soft">Test switch-off</span><span className="mi-soft">Check results</span>
+              {TIERS.map((t) => [<span key={t}>{t}</span>, <span key={`${t}v`}>{num(`${t}: validate again after months`, s.months[t].validate, (n) => edit((x) => { x.months[t].validate = n; }), 120)}</span>, <span key={`${t}s`}>{num(`${t}: test switch-off after months`, s.months[t].switchOff, (n) => edit((x) => { x.months[t].switchOff = n; }), 120)}</span>, <span key={`${t}c`}>{num(`${t}: check results after months`, s.months[t].check, (n) => edit((x) => { x.months[t].check = n; }), 120)}</span>])}
             </div>
             <p className="mi-soft" style={{ marginTop: 12 }}>The tier itself is reviewed every 12 months. Paragraph 17 asks for at least once a year.</p>
           </section>
@@ -93,7 +98,7 @@ export default function ModelSettingsPage() {
           {why !== null && <section className="mi-card"><Labelled label="Why it is changed" required hint="This is printed in the Board report with your sign-in.">{(id) => <textarea id={id} rows={2} maxLength={1000} value={why} onChange={(e) => setWhy(e.target.value)} autoFocus />}</Labelled></section>}
           <div className="mi-buttons" style={{ marginTop: 0 }}>
             <button type="submit" className="sp-go" disabled={busy || (why !== null && !why.trim()) || sum !== 100 || !admin}>{busy ? "Saving…" : "Save settings"}</button>
-            <button type="button" className="sp-btn" onClick={() => { setS(structuredClone(q.data!.defaults)); setMsg("Starting points filled in. Save to use them."); }}>Use the starting points</button>
+            <button type="button" className="sp-btn" onClick={() => { setS({ ...structuredClone(q.data!.defaults), ...(s.meanings && { meanings: s.meanings }) }); setMsg("Starting points filled in. Save to use them."); }}>Use the starting points</button>
             <span role="status" className="mi-soft">{msg}</span><ErrorLine>{err}</ErrorLine>
             {!admin && <span className="mi-soft">Only an Admin can change these.</span>}
           </div>

@@ -530,11 +530,11 @@ test("RBI points and a timed drill: add an AI agent, fill in what is missing, st
   await p.getByLabel("Type", { exact: true }).selectOption("Agentic AI");
   await button(p, "Add it").click();
   const row = p.getByRole("button", { name: /Reminder agent/ });
-  await expect(row).toContainText("14 of 19 missing");
+  await expect(row).toContainText("16 of 21 missing");
   await p.getByLabel("Who may switch it off").fill("Head of collections");
   await p.getByLabel("What happens when it is switched off").fill("Staff call from the same list");
   await button(p, "Save").click();
-  await expect(row).toContainText("13 of 19 missing");
+  await expect(row).toContainText("15 of 21 missing");
   await p.getByRole("link", { name: "a switch-off drill that passed" }).click();
   await expect(p.getByText("Who may switch it off: Head of collections.", { exact: false })).toBeVisible();
   await p.getByLabel(/^Your name/).fill("Risk manager");
@@ -556,7 +556,7 @@ test("RBI points and a timed drill: add an AI agent, fill in what is missing, st
     for (const path of ["/models/drills", "/models/points"]) { await p.goto(path); await expect(p.getByText("Reminder agent").filter({ visible: true }).first()).toBeVisible(); expect(await tidy(p)).toBeLessThanOrEqual(0); if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}${path.replaceAll("/", "_")}_${width}.png`, fullPage: true }); }
   }
   await row.click();
-  await expect(row).toContainText("12 of 19 missing");
+  await expect(row).toContainText("14 of 21 missing");
   expect(errors).toEqual([]);
 });
 
@@ -1086,5 +1086,94 @@ test("deep tests: put in the approved points, find the scores that differ, and c
   expect(await tidy(p), "fits a phone").toBe(0);
   await button(p, "History").click();
   await expect(p.getByText(/ran a deep test, "Score replay"/)).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("early warnings: loans by quarter, a loss in rupees, an answer to a customer, and a model that is retired", async ({ page: p }) => {
+  await signIn(p, USERS.early);
+  const errors = watch(p, /status of 40[039]/);
+  await p.goto("/models");
+  await button(p, "See it filled in, with a made-up lender").click();
+  await expect(p.getByRole("region", { name: "Do this first" })).toBeVisible();
+  await p.goto("/models?q=FR-01");
+  await p.locator("a.mi-tr").first().click();
+  const tab = (name: RegExp) => p.getByRole("navigation", { name: "This model" }).getByRole("button", { name }).click();
+
+  // A new reference with dates, decisions and one input, then newer loans against it.
+  let seed = 7;
+  const dice = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const loans = (n: number, year: number, gone: number) => Array.from({ length: n }, (_, i) => { const m = (i % 12) + 1, bad = dice() < 0.12, on = `${year}-${String(m).padStart(2, "0")}-10`; return [`${year}-${i}`, Math.round(300 + dice() * 600), i % 5 ? "Approved" : "Refused", on, i % 5 && bad ? `${m > 8 ? year + 1 : year}-${String(((m + 3) % 12) + 1).padStart(2, "0")}-20` : "", i % 5 && bad ? 1 : 0, dice() < gone ? "" : Math.round(20000 + dice() * 40000)].join(","); });
+  const file = (rows: string[]) => ({ name: "loans.csv", mimeType: "text/csv", buffer: Buffer.from(`loan_id,score,decision,given_on,bad_on,went_bad,income\n${rows.join("\n")}`) });
+  const fill = async (label: string, upTo: string) => {
+    for (const [l, v] of [[/^Column with the score/, "score"], [/^Column with the outcome/, "went_bad"], [/^Column with the loan number/, "loan_id"], [/^Column with the decision/, "decision"], [/^Column with the day the loan was given/, "given_on"], [/^Column with the day it went bad/, "bad_on"]] as const) await p.getByLabel(l).selectOption(v);
+    await p.getByLabel(/^Bad within how many months/).fill("6");
+    await p.getByLabel(/^Name of this sample/).fill(label);
+    await p.getByLabel(/^Last date in the data/).fill(upTo);
+    await p.getByLabel(/^Your name/).fill("Example analyst");
+  };
+  await tab(/^Performance/);
+  await p.getByRole("button", { name: /^(New reference|Add a reference sample)$/ }).click();
+  await p.locator('input[type="file"]').first().setInputFiles(file(loans(3000, 2023, 0.01)));
+  await button(p, "Add dates, decisions and inputs").click();
+  await fill("Loans of 2023", "2024-12-31");
+  await p.getByLabel(/^A higher score means/).selectOption("A riskier customer");
+  await p.getByRole("group", { name: /^What goes into the score/ }).getByLabel("income", { exact: true }).check();
+  const why = p.getByLabel(/^Why another reference takes its place/);
+  if (await why.count()) await why.fill("The model was built again on the loans of 2023");
+  const save = async (name: string) => { await button(p, name).click(); const sure = p.getByLabel("The column and the direction are right. Save it as it is."); await expect(sure.or(p.getByRole("cell", { name: /^Loans of/ }).first())).toBeVisible(); if (await sure.isVisible()) { await sure.check(); await button(p, name).click(); } };
+  await save("Save as the reference");
+  await expect(p.getByRole("cell", { name: /^Loans of 2023/ })).toBeVisible();
+  await button(p, "Check new scores").click();
+  await p.locator('input[type="file"]').first().setInputFiles(file(loans(2400, 2025, 0.4)));
+  // The columns the reference used are filled in already.
+  await expect(p.getByLabel(/^Column with the loan number/)).toHaveValue("loan_id");
+  await fill("Loans of 2025", new Date().toISOString().slice(0, 10));
+  await button(p, "Run the check").click();
+  await expect(p.getByRole("table", { name: "Went bad, by when the loan was given" })).toBeVisible();
+  await expect(p.getByRole("table", { name: "What goes into the score" })).toContainText("Look at the feed");
+  await expect(p.getByText(/people were refused/)).toBeVisible();
+  await p.setViewportSize({ width: 390, height: 800 }); expect(await tidy(p)).toBeLessThanOrEqual(0); await p.setViewportSize({ width: 1280, height: 900 });
+  if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/early-performance.png`, fullPage: true });
+
+  // A complaint with a day for the answer, then what it cost.
+  await tab(/^Incidents/);
+  await button(p, "Record an incident").click();
+  await p.getByLabel(/^What happened/).fill("Refused by mistake");
+  await p.getByLabel(/^What kind it was/).selectOption("Customer complaint");
+  await p.getByLabel(/^Severity/).selectOption("Low");
+  await p.getByLabel(/^Happened on/).fill("2026-06-01"); await p.getByLabel(/^Noticed on/).fill("2026-06-02");
+  await p.getByLabel("Complaint number").fill("C-77"); await p.getByLabel(/^An answer is due on/).fill("2026-06-20");
+  await p.getByLabel(/^Reported by/).fill("Example analyst");
+  await button(p, "Record it").click();
+  const one = p.getByRole("article", { name: "Refused by mistake" });
+  await expect(one).toContainText("An answer was due on 20 Jun 2026");
+  await one.getByRole("button", { name: "The customer was answered" }).click();
+  await one.getByLabel(/^What the customer was told/).fill("We looked again and approved it"); await one.getByLabel(/^Your name/).fill("Example analyst");
+  await one.getByRole("button", { name: "Record the answer" }).click();
+  await expect(one).not.toContainText("An answer was due on");
+  await one.getByRole("button", { name: "Add the loss" }).click();
+  await one.getByLabel(/^Loss so far, in rupees/).fill("1,25,000"); await one.getByLabel(/^What the loss was/).fill("The refund and the interest");
+  await one.getByRole("button", { name: "Record the loss" }).click();
+  await expect(one).toContainText("Loss ₹1,25,000");
+  if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/early-incident.png`, fullPage: true });
+
+  // Out of use for good, with a reason.
+  await tab(/^Proof/);
+  const gone = p.getByRole("region", { name: "Taking it out of use for good" });
+  await gone.getByRole("button", { name: "Take it out of use" }).click();
+  await gone.getByLabel(/^Out of use since/).fill("2026-07-01"); await gone.getByLabel(/^Approved by/).fill("Risk committee");
+  await gone.getByLabel(/^Why/).fill("A new score took over"); await gone.getByLabel(/^How you know that nothing still uses it/).fill("No call in the log for 60 days"); await gone.getByLabel(/^Your name/).fill("Example analyst");
+  await gone.getByRole("button", { name: "Take it out of use for good" }).click();
+  await expect(gone).toContainText("Risk committee");
+  if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/early-proof.png`, fullPage: true });
+
+  // What the points mean here, and the last quarter in one press.
+  await p.goto("/models/settings");
+  await button(p, "Write it down").first().click();
+  await expect(p.getByText(/^Written down for|^Optional\. One person/)).toBeVisible();
+  if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/early-settings.png`, fullPage: true });
+  await p.goto("/models/compare");
+  await button(p, "Last financial year").click();
+  await expect(p.getByLabel("Until the end of")).toHaveValue(/-03-31$/);
   expect(errors).toEqual([]);
 });

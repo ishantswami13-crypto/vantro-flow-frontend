@@ -24,7 +24,7 @@ export type Model = Record<FieldKey, string | null> & {
   id: string; model_ref: string; name: string; status: string;
   scores: number[] | null; scored_by: string | null; scored_on: string | null; score_note: string | null;
   tier: AnyTier; tier_approved: boolean; calc: Calc | null; decision: TierDecision | null; route: string;
-  next_validation_on: string | null; last_switch_test_on: string | null; /** The latest one, whatever came of it. */ last_switch_test: { on: string; result: "Pass" | "Partly" | "Fail" } | null; next_switch_test_on: string | null; tier_review_due: string | null;
+  next_validation_on: string | null; last_switch_test_on: string | null; /** The latest one, whatever came of it. */ last_switch_test: { on: string; result: "Pass" | "Partly" | "Fail" } | null; next_switch_test_on: string | null; tier_review_due: string | null; /** When the results must be checked again. */ next_check_on: string | null; /** Why the tier must be looked at again before its date. */ tier_again: string[];
   builtin: string | null; switch: SwitchedOff | null; signals: { open: number; overdue: number; waiting: number; incidents: number; check: { state: CheckState; data_to: string } | null } | null; missing: string[]; attention: string[]; created_at: string; updated_at: string;
   /** Which cards belong on its page. Only with one model. */
   cards?: { agent: boolean; reasons: boolean };
@@ -33,14 +33,14 @@ export type Model = Record<FieldKey, string | null> & {
   claimed_tier: Tier | null;
 };
 /** One attached file. `sha256` is its fingerprint, made when it was added. */
-export type About = "validation" | "finding" | "incident" | "drill" | "contract" | "notice" | "fallback" | "agent" | "reasons" | "go_live" | "policy" | "gap";
+export type About = "validation" | "finding" | "incident" | "drill" | "contract" | "notice" | "fallback" | "agent" | "reasons" | "stress" | "explain" | "retired" | "go_live" | "policy" | "gap";
 export type Proof = {
   id: string; about: About; ref_id: string | null; file_name: string; size: number; sha256: string; note: string | null; added_by: string; account_email: string | null; created_at: string;
   taken_back: { by: string; reason: string; account_email: string | null; created_at: string } | null;
 };
 /** What stands behind a yes: clause numbers, the words customers see, who runs the fallback, what an AI agent may do, or the reasons for a refusal. */
-export type ClaimKey = "contract" | "notice" | "fallback" | "agent" | "reasons" | "switch_off";
-export type Claim = { detail: Record<string, string | null>; said_by: string; account_email: string | null; created_at: string };
+export type ClaimKey = "contract" | "notice" | "fallback" | "agent" | "reasons" | "switch_off" | "stress" | "explain" | "retired";
+export type Claim = { detail: Record<string, string | null>; /** The version of the model it was written for. */ model_version?: string | null; said_by: string; account_email: string | null; created_at: string };
 export type KindAnswers = Record<string, "yes" | "no" | "unsure">;
 export type KindQuestion = { key: string; ask: string; hint: string | null };
 /** What the answers point to. `controls`: what to put around it if it is a rule. */
@@ -65,20 +65,22 @@ export type Behind = { written: { text: string; owner: string | null } | null; i
 export type CheckState = "Reference" | "Within" | "Watch" | "Over";
 export type Validation = { id: string; reason: string; version: string | null; finished_on: string; validator: string; independent: boolean; outcome: "Fit for use" | "Fit with conditions" | "Not fit for use"; summary: string; evidence: string | null; reported_on: string | null; reported_to: string | null };
 export type Finding = { id: string; validation_id: string | null; source: string; severity: "High" | "Medium" | "Low"; title: string; detail: string | null; raised_on: string; raised_by: string; owner: string | null; due_on: string | null; status: "Open" | "Fixed" | "Risk accepted"; closed_on: string | null; closed_by: string | null; closing_note: string | null };
-export type ModelChange = { id: string; size: "Small" | "Big"; what: string; why: string; asked_by: string; asked_on: string; status: "Asked" | "Approved" | "Refused" | "Made" | "Dropped"; decided_by: string | null; decided_on: string | null; decision_reason: string | null; made_on: string | null; made_by: string | null; version_before: string | null; version_after: string | null };
+export type ModelChange = { id: string; size: "Small" | "Big"; what: string; why: string; asked_by: string; asked_on: string; status: "Asked" | "Approved" | "Refused" | "Made" | "Dropped"; decided_by: string | null; decided_on: string | null; decision_reason: string | null; made_on: string | null; made_by: string | null; version_before: string | null; version_after: string | null; /** Made before anybody approved it. */ already_on?: string | null };
+export type Feed = { name: string; rows: number; blank: number; was?: number; psi?: number | null; state?: "Within" | "Watch" | "Over" | null; why?: string | null };
 export type Check = {
   id: string; is_reference: boolean; reference_id: string | null; label: string; data_to: string; higher_is_safer: boolean; run_by: string; state: CheckState; created_at: string;
   limits: { psiWatch: number; psiOver: number; giniDrop: number; cutoff?: number };
-  result: { rows: number; /** What the cut-off does. `own`: a yes or no score, which has its own. */ cut?: { at: number; own: boolean; flagged: number; share: number; caught: number | null; right: number | null } | null; blank: number; /** Rows left out because their score is a code for no score. */ coded?: number; /** The range that holds the true Gini 19 times out of 20. */ giniRange?: [number, number] | null; edges: number[]; spread: number[]; known: number; bads: number; gini: number | null; ks: number | null; powerNote: string | null; psi: number | null; /** The most that chance alone gives with this many rows. */ psiLuck?: number | null; giniChange: number | null; /** The file by name and the columns that were read. */ source?: { file: string | null; columns: Record<string, string | null> }; /** The same check for each product, when the file names them. */ by_product?: ProductCheck[]; reasons: string[] };
+  result: { rows: number; /** What the cut-off does. `own`: a yes or no score, which has its own. */ cut?: { at: number; own: boolean; flagged: number; share: number; caught: number | null; right: number | null } | null; blank: number; /** Rows left out because their score is a code for no score. */ coded?: number; /** The range that holds the true Gini 19 times out of 20. */ giniRange?: [number, number] | null; edges: number[]; spread: number[]; known: number; bads: number; gini: number | null; ks: number | null; powerNote: string | null; psi: number | null; /** The most that chance alone gives with this many rows. */ psiLuck?: number | null; giniChange: number | null; /** The file by name and the columns that were read. */ source?: { file: string | null; columns: Record<string, string | null>; version?: string | null }; /** Rows that do not count, in words. */ left?: { within: number | null; said?: string[] }; /** The share that went bad by age, for the loans of each quarter. */ vintage?: { ages: number[]; rows: { name: string; loans: number; bad: (number | null)[] }[] }; /** How early the warning came before a loan went bad. */ notice?: { bads: number; before: number; share: number; days: number | null }; /** What goes into the score, against the reference. */ feeds?: Feed[]; /** The reference it took the place of, after an alarm. */ replaces?: { label: string; data_to: string; state: CheckState; why: string }; /** The same check for each product, when the file names them. */ by_product?: ProductCheck[]; reasons: string[] };
 };
 export type ProductCheck = { name: string; rows: number; few?: boolean; known?: number; bads?: number; gini?: number | null; psi?: number | null; state?: CheckState | null; was?: { gini: number | null } };
 export type FairGroup = { name: string; n: number; approved: number; rate: number | null; ratio: number | null; known: number; bad_rate: number | null; few: boolean; low: boolean };
-export type Fairness = { id: string; attribute: string; label: string; data_to: string; least_ratio: number; run_by: string; state: Exclude<CheckState, "Reference">; created_at: string; result: { rows: number; blank: number; top: string; groups: FairGroup[]; reasons: string[] } };
+export type PriceGroup = { name: string; few?: boolean; n?: number; mean?: number; against?: string; other?: number; times?: number; far?: boolean };
+export type Fairness = { id: string; attribute: string; label: string; data_to: string; least_ratio: number; run_by: string; state: Exclude<CheckState, "Reference">; created_at: string; result: { rows: number; blank: number; top: string; groups: FairGroup[]; reasons: string[]; price?: { banded: boolean; tested: boolean; state: string; why: string[]; groups: PriceGroup[] } } };
 type Power = { gini: number; ks: number };
 export type Challenge = { id: string; other: string; label: string; data_to: string; least_gap: number; run_by: string; state: Exclude<CheckState, "Reference">; created_at: string; result: { rows: number; blank: number; bads: number; mine: Power; other: Power; gap: number; sure: boolean; caught: { share: number; mine: number; other: number }[]; reasons: string[] } };
 export type OverrideReview = { id: string; label: string; data_to: string; most: number; run_by: string; state: Exclude<CheckState, "Reference">; created_at: string; result: { rows: number; referred: number; blank: number; over: number; up: number; down: number; rate: number; up_bad: number | null; usual_bad: number | null; by_reason: { name: string; up: number; down: number }[]; /** Branch by branch, the highest share first. */ by_place?: { name: string; n: number; over: number; rate: number; few: boolean; far: boolean }[]; place_count?: number; reasons: string[] } };
-export type IncidentStep = { id: number; kind: "Update" | "Escalated" | "Stopped" | "Closed"; severity?: string | null; told?: string | null; step_at?: string | null; step_on: string; note: string | null; customers: number | null; cause: string | null; put_right: string | null; done_by: string };
-export type Incident = { id: string; kind: string; severity: string; title: string; detail: string | null; happened_on: string; noticed_on: string; reported_by: string; state: "Open" | "Stopped" | "Closed"; customers_now: number | null; steps: IncidentStep[]; /** What it was first written down as, when that changed. */ severity_first?: string | null };
+export type IncidentStep = { id: number; kind: "Update" | "Escalated" | "Stopped" | "Closed" | "Money" | "Answered" | "Mistake"; severity?: string | null; told?: string | null; step_at?: string | null; step_on: string; note: string | null; customers: number | null; cause: string | null; put_right: string | null; loss?: number | null; recovered?: number | null; loss_type?: string | null; risk_ref?: string | null; done_by: string };
+export type Incident = { id: string; kind: string; severity: string; title: string; detail: string | null; happened_on: string; noticed_on: string; reported_by: string; state: "Open" | "Stopped" | "Closed" | "Mistake"; complaint_no?: string | null; reply_due_on?: string | null; answered_on?: string | null; answer?: string | null; loss?: number | null; recovered?: number | null; loss_type?: string | null; risk_ref?: string | null; customers_now: number | null; steps: IncidentStep[]; /** What it was first written down as, when that changed. */ severity_first?: string | null };
 /** What is missing for one point: a `field` of the record, or something done `at` a tab of the model's page. */
 export type Point = { key: string; paragraph: string; ask: string; missing: { text: string; field?: FieldKey; at?: string }[] };
 export type PointModel = { id: string; model_ref: string; name: string; status: string; model_type: string | null; kind: string | null; tier: AnyTier; points: Point[]; missing: number; /** Other RBI rules that a word in the record points to. */ other: { about: string; why: string }[]; values: Partial<Record<FieldKey, string | null>> };
@@ -168,15 +170,16 @@ export type FullReview = {
 export type Field = { key: FieldKey; heading: string; label: string; group: string; type: "short" | "long" | "choice" | "date"; max: number; required?: boolean; options?: string[]; /** A date that has already happened. */ past?: boolean };
 export type Factor = { group: string; name: string; levels: string[] };
 export type Settings = {
-  months: Record<Tier, { validate: number; switchOff: number }>;
+  months: Record<Tier, { validate: number; switchOff: number; /** Months until the results are checked again. */ check: number }>;
   weights: { Materiality: number; Complexity: number; Other: number };
   cutoffs: { High: number; Medium: number };
   alwaysHigh: { decidesAndHarms: boolean; bigMoneyRegulated: boolean };
+  /** What a level of a factor means here, by the name of the factor. */ meanings?: Record<string, string>;
   limits: { overdueValidation: number; exceptions: number; oneVendor: number; outside: number; incidents: number };
 };
 export type Lists = {
   status: string[]; types: string[]; tiers: Tier[]; results: string[]; gapStatus: string[]; fields: Field[]; factors: Factor[];
-  reasons: string[]; outcomes: string[]; sources: string[]; severity: string[]; incidents: string[]; missing: string[]; missingField: Record<string, FieldKey | "tier">; checks: string[]; rbi: { title: string; date: string; url: string }; kindQuestions: KindQuestion[];
+  reasons: string[]; outcomes: string[]; sources: string[]; severity: string[]; incidents: string[]; lossTypes: string[]; explain: string[]; missing: string[]; missingField: Record<string, FieldKey | "tier">; checks: string[]; rbi: { title: string; date: string; url: string }; kindQuestions: KindQuestion[];
 };
 export type Limit = { key: string; name: string; count: number; of: number; now: number; limit: number; over: boolean; vendor?: string | null; /** What Settings says, where the policy of the Board is stricter and counts instead. */ in_settings?: number; note?: string };
 export type Summary = { entries: number; models: number; rules: number; live: number; byTier: Record<string, number>; withMissing: number; missingFields: number; withAttention: number; missing: Record<string, number>; attention: Record<string, number>; limits: Limit[] };
@@ -211,7 +214,9 @@ export type Gateway = { available: boolean; path: string; set: { url: string; fa
 export type PersonWork = { name: string | null; late: number; text: string; items: { what: string; model: string | null; model_id: string | null; gap_key: string | null; tab: string | null; due_on: string | null; late: boolean; note: string | null }[] };
 export type Review = { what: string; due_on: string | null; days: number | null; state: "Never done" | "No date" | "Overdue" | "Due"; who: string | null; model_id: string | null; model_ref: string | null; name: string; tier: AnyTier | null; gap_key: string | null };
 /** Today's date in India. */
-export const todayIST = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+/** The day in India of a moment, as 2026-12-31. */
+export const istDay = (at: string | Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(at));
+export const todayIST = () => istDay(new Date());
 
 export type SinceRow = { what: string; model: { name: string; model_ref: string } | null; text: string; on: string | null; who: string | null; n?: number };
 export type Since = { from: string; to: string; met: boolean; first: string | null; wrong: SinceRow[]; looser: SinceRow[]; decided: SinceRow[]; undone: SinceRow[]; totals: Compared["totals"] };

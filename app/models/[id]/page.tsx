@@ -28,7 +28,7 @@ import { applies, can, day, modelsApi, stamp, type Detail, type FieldKey, type C
 const TABS = [["overview", "Overview"], ["validation", "Validation"], ["proof", "Proof"], ["changes", "Changes"], ["performance", "Performance"], ["fairness", "Fairness"], ["deep", "Deep tests"], ["incidents", "Incidents"], ["switch", "Switch-off"], ["history", "History"]] as const;
 type Tab = (typeof TABS)[number][0];
 // Where each point to fix is put right: a tab, a field of the record, or a part of the overview.
-const FIX_AT: [RegExp, Tab][] = [[/^Switch-off/, "switch"], [/^Incident/, "incidents"], [/^Change waiting/, "changes"], [/^Performance/, "performance"], [/^One group/, "fairness"], [/^(Finding|Validation (missing|overdue|not reported)|Not fit|Not validated|This version)/, "validation"]];
+const FIX_AT: [RegExp, Tab][] = [[/^Switch-off/, "switch"], [/^(Incident|Customer not answered)/, "incidents"], [/^Change (waiting|made before)/, "changes"], [/^Retired/, "proof"], [/^Performance/, "performance"], [/^One group/, "fairness"], [/^(Finding|Validation (missing|overdue|not reported)|Not fit|Not validated|This version)/, "validation"]];
 const FIELD_AT: Record<string, FieldKey> = { "Validator is not independent": "validator", "Validation date is in the future": "last_validated_on", "No fallback": "fallback", "Nobody named to switch it off": "switch_off_by", "Customers not told it is AI": "customers_told", "Vendor contract gap": "vendor_contract" };
 const PART_AT: [RegExp, string][] = [[/^Tier/, "mi-tier-h"], [/^Still to decide/, "mi-kind-h"], [/^(Live|Changed|Waiting|Exception)/, "mi-live-h"]];
 
@@ -143,6 +143,7 @@ export default function ModelPage() {
                         : <span className="mi-bad">Not approved yet.</span>} The score is {m.calc.score} of 100, which gives {m.calc.tier}.{m.calc.forced ? ` Always High, because: ${m.calc.forced.charAt(0).toLowerCase()}${m.calc.forced.slice(1)}` : ""}</p>
                       {!m.tier_approved && m.decision && m.tier !== m.calc.tier && <p className="mi-soft" style={{ marginTop: 3 }}>{m.tier} was approved before, so it counts until someone decides again.</p>}
                       {m.tier_approved && m.decision && <p className="mi-soft" style={{ marginTop: 3 }}>Why: {m.decision.reason}</p>}
+                      {m.tier_again.length > 0 && <p className="mi-soft" style={{ marginTop: 3 }}><span className="mi-bad">Look at it again.</span> Since it was approved: {m.tier_again.join(". ")}.</p>}
                     </div>
                   </div>
                   <p className="mi-soft" style={{ marginTop: 12 }}>Scored by {m.scored_by} on {day(m.scored_on)}{m.tier_review_due ? `. Review due by ${day(m.tier_review_due)}` : ""}. {m.score_note}</p>
@@ -183,6 +184,7 @@ export default function ModelPage() {
               <div><dt>Who should approve it</dt><dd>{m.route}</dd></div>
               <Due label="Next validation" on={m.next_validation_on} today={d.today} />
               <Due label="Next switch-off test" on={m.next_switch_test_on} today={d.today} />
+              <Due label="Next check of its results" on={m.next_check_on} today={d.today} />
               <Due label="Tier review" on={m.tier_review_due} today={d.today} />
             </dl>
             {!isRule && <Files id={id} inUse={m.status !== "Decommissioned"} />}

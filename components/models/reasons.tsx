@@ -15,6 +15,8 @@ const FIELDS: QuickField[] = [
   { key: "codes", label: "The list of reasons", type: "long", required: true, wide: true, rows: 8, length: 12000, hint: "One on each line, 3 to 40, with the exact words the customer sees. For example, R01: Your income is too low for this loan amount." },
   { key: "who", label: "Who can explain a single case" },
   { key: "kept", label: "How long the reasons are kept" },
+  { key: "officer", label: "Grievance officer, and how to reach them", hint: "Printed in the refusal letter, so give the office's phone or email." },
+  { key: "reply_days", label: "Days to answer a complaint", length: 3, hint: "Your own number, such as 30." },
   { key: "checked_on", label: "Last checked against real cases", type: "date" },
 ];
 
@@ -32,6 +34,8 @@ export function Reasons({ d, onSaved }: { d: Detail; onSaved: (r: Changed) => vo
           <div className="is-wide"><dt>{count(codes.length, "reason")}, in the words a customer sees</dt><dd><ul className="mi-points" style={{ marginTop: 6 }}>{codes.map(([code, words]) => <li key={code}><span className="mi-para">{code}</span><div>{words}</div></li>)}</ul></dd></div>
           {show("Who can explain a single case", v.who)}
           {show("How long the reasons are kept", v.kept)}
+          {show("Grievance officer", v.officer)}
+          {show("Days to answer a complaint", v.reply_days)}
           {show("Last checked against real cases", day(v.checked_on))}
         </dl>
         <p className="mi-soft" style={{ marginTop: 12 }}>Written down by {c.said_by} on {stamp(c.created_at)}{c.account_email && `, signed in as ${c.account_email}`}</p>

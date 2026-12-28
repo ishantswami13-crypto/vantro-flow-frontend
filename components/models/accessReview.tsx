@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { downloadCsv } from "@/components/command/Charts";
 import { ErrorLine, Labelled } from "@/components/models/ui";
-import { can, count, csvCell, day, modelsApi, stamp, type Access, type AccessReview, type AccessReviews } from "@/lib/modelInventory";
+import { can, count, csvCell, day, istDay, modelsApi, stamp, type Access, type AccessReview, type AccessReviews } from "@/lib/modelInventory";
 import { keepName, lastName } from "@/lib/myName";
 
 const KEY = ["model-inventory", "access-reviews"];
@@ -85,7 +85,7 @@ function Going({ d, onCancel, onDone }: { d: AccessReviews; onCancel: () => void
 function Past({ r }: { r: AccessReview }) {
   const [open, setOpen] = useState(false);
   const changed = r.people.filter((p) => p.did !== "Keep").length;
-  const csv = () => downloadCsv(`who-has-access-${r.created_at.slice(0, 10)}`, ["Email", "Level", "Joined", "Last wrote in the record", "Sign-in code", "Decision", "Level after", "Signed by", "Signed in as", "Signed on", "Note"],
+  const csv = () => downloadCsv(`who-has-access-${istDay(r.created_at)}`, ["Email", "Level", "Joined", "Last wrote in the record", "Sign-in code", "Decision", "Level after", "Signed by", "Signed in as", "Signed on", "Note"],
     r.people.map((p) => [csvCell(p.email), p.level, p.owner ? "Owns this inventory" : at(p.joined_at), at(p.last_wrote_at), p.code_on ? "Yes" : "No", p.did, p.level_after || "None", csvCell(r.signed_by), csvCell(r.account_email), at(r.created_at), csvCell(r.note)]));
   return (
     <li>

@@ -19,7 +19,7 @@ export function ChangesTab({ d, onSaved }: TabProps) {
       <p className="mi-text" style={{ marginTop: 10 }}>Version now: {d.model.version || "not set"}.</p>
       {adding && <QuickForm submit="Ask for approval" onCancel={() => setAdding(false)} onSubmit={async (b) => { onSaved(await modelsApi.askChange(d.model.id, b)); setAdding(false); }} fields={[
         { key: "what", label: "What will change", type: "long", required: true, wide: true }, { key: "why", label: "Why", type: "long", required: true, wide: true },
-        { key: "size", label: "Size", type: "choice", options: ["Small", "Big"], required: true, hint: "Big: new data, a new method, a new use, or different decisions. It must be validated again. Your policy decides the line." }, { key: "asked_by", label: "Who is asking", required: true }]} />}
+        { key: "size", label: "Size", type: "choice", options: ["Small", "Big"], required: true, hint: "Big: new data, a new method, a new use, or different decisions. It must be validated again. Your policy decides the line." }, { key: "asked_by", label: "Who is asking", required: true }, { key: "already_on", label: "If it is already made: on which day", type: "date", max: d.today, hint: "Leave it empty for a change that is still to come. A change made before its approval is shown as that." }]} />}
       {!list.length && !adding && <p className="mi-soft" style={{ marginTop: 8 }}>No change has been recorded.</p>}
       <ul className="mi-hist">{list.map((c) => <Row key={c.id} c={c} d={d} onSaved={onSaved} />)}</ul>
     </section>
@@ -41,6 +41,7 @@ function Row({ c, d, onSaved }: TabProps & { c: ModelChange }) {
           <b style={{ fontWeight: 500 }}>{c.what}</b>
           <div className="mi-soft">{c.size} · <span className={c.status === "Asked" ? "mi-bad" : undefined}>{WORD[c.status]}</span>{c.made_on && ` on ${day(c.made_on)} by ${c.made_by}, version ${c.version_before || "not set"} to ${c.version_after}`}</div>
           <div className="mi-soft" style={{ marginTop: 4 }}>Asked by {c.asked_by} on {day(c.asked_on)}: {c.why}</div>
+          {c.already_on && <div className="mi-soft mi-bad">Made on {day(c.already_on)}, before it was approved.</div>}
           {c.decided_by && <div className="mi-soft">{c.status === "Made" ? "Approved" : c.status} by {c.decided_by} on {day(c.decided_on)}: {c.decision_reason}</div>}
         </div>
         {!to && (c.status === "Asked" || c.status === "Approved") && (
@@ -50,7 +51,7 @@ function Row({ c, d, onSaved }: TabProps & { c: ModelChange }) {
           </div>
         )}
       </div>
-      {to && <QuickForm key={to} {...form[to]} start={{ made_on: d.today }} onCancel={() => setTo(null)} onSubmit={async (b) => { onSaved(await modelsApi.stepChange(c.id, { ...b, status: to })); setTo(null); }} />}
+      {to && <QuickForm key={to} {...form[to]} start={{ made_on: c.already_on || d.today }} onCancel={() => setTo(null)} onSubmit={async (b) => { onSaved(await modelsApi.stepChange(c.id, { ...b, status: to })); setTo(null); }} />}
     </li>
   );
 }

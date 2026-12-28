@@ -34,6 +34,7 @@ export function Scorecard({ model, factors, settings, onSaved, onCancel }: { mod
           {(i === 0 || factors[i - 1].group !== f.group) && <h3 className="mi-h3" style={{ margin: "14px 0 10px" }}>{f.group}, {Math.round(settings.weights[f.group as keyof Settings["weights"]] * 100)}% of the score</h3>}
           <fieldset className="mi-factor">
             <legend>{f.name}</legend>
+            {settings.meanings?.[f.name] && <p className="mi-soft" style={{ marginBottom: 8, whiteSpace: "pre-line" }}>In your company: {settings.meanings[f.name]}</p>}
             <div className="mi-levels">
               {f.levels.map((t, k) => (
                 <label key={t} className="mi-level"><input id={`mi-score-${i}-${k + 1}`} type="radio" name={`mi-score-${i}`} checked={scores[i] === k + 1} onChange={() => setScores(scores.map((s, j) => (j === i ? k + 1 : s)))} /><b>{k + 1}</b><span>{t}</span></label>

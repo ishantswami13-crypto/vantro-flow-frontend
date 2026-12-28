@@ -8,7 +8,7 @@ import { checkWord, FAIR_WORD, OVERRIDE_WORD, SECOND_WORD, count, day, stamp, ty
 import { DEEP_WORD, type DeepState } from "@/lib/deepTests";
 
 const FINDING_LABEL: Record<string, string> = { title: "Finding", severity: "Severity", detail: "Details", owner: "Owner", due_on: "Due" };
-const CLAIM_WORD: Record<ClaimKey, string> = { contract: "the clauses of the vendor contract", notice: "what customers are told", fallback: "what takes over when it is off", agent: "what this agent may do", reasons: "the reasons for a refusal", switch_off: "how to switch it off" };
+const CLAIM_WORD: Record<ClaimKey, string> = { contract: "the clauses of the vendor contract", notice: "what customers are told", fallback: "what takes over when it is off", agent: "what this agent may do", reasons: "the reasons for a refusal", switch_off: "how to switch it off", stress: "a test with wrong, extreme or hostile input", explain: "how far its results can be explained", retired: "that it is out of use for good" };
 const CHANGE_STEP: Record<string, string> = { Asked: "asked for", Approved: "approved", Refused: "refused", Made: "made", Dropped: "dropped" };
 const HANDED: Record<string, string> = { findings: "the finding", changes: "the change", incidents: "the incident", drills: "the drill on" };
 type Change = { label: string; from: string; to: string };
@@ -65,7 +65,7 @@ function lines(d: Detail): Line[] {
       case "overrides": return { ...at, text: `${x.by} counted the decisions against it, "${x.label}": ${OVERRIDE_WORD[x.state as CheckState].toLowerCase()}.` };
       case "drill": return { ...at, text: x.did === "cancelled" ? "A switch-off drill was cancelled." : `${x.by} started a switch-off drill.` };
       case "incident": return { ...at, text: `${x.by} recorded an incident, ${x.severity}: ${x.title}` };
-      case "incident_step": return { ...at, text: `${x.by} ${x.step === "Closed" ? "closed an incident" : x.step === "Stopped" ? "recorded that an incident had stopped" : x.step === "Escalated" ? `wrote down that ${x.told} was told of an incident` : "added an update to an incident"}: ${x.title}`, extra: x.step === "Closed" ? `Cause: ${x.why}` : x.why };
+      case "incident_step": return { ...at, text: `${x.by} ${x.step === "Closed" ? "closed an incident" : x.step === "Stopped" ? "recorded that an incident had stopped" : x.step === "Money" ? "wrote down the loss of an incident" : x.step === "Answered" ? "wrote down the answer to a customer" : x.step === "Mistake" ? "marked an incident as entered by mistake" : x.step === "Escalated" ? `wrote down that ${x.told} was told of an incident` : "added an update to an incident"}: ${x.title}`, extra: x.step === "Closed" ? `Cause: ${x.why}` : x.why };
       case "proof": return { ...at, text: `${x.by} ${x.did === "added" ? "attached" : "took back"} a file: ${x.file}.`, extra: x.why ? `Why: ${x.why}` : undefined };
       case "claim": return { ...at, text: `${x.by} wrote down ${CLAIM_WORD[x.claim as ClaimKey]}.`, changes: changes(x.changes) };
       case "kind_check": return { ...at, text: `${x.by} answered the questions on "is this a model?" and chose ${x.chosen}.${x.chosen === x.suggested ? "" : ` The answers pointed to ${x.suggested}.`}`, extra: x.why ? `Why: ${x.why}` : undefined, changes: changes(x.changes) };

@@ -67,16 +67,30 @@ export function FileList<R>({ files, access, what = "Attach a file", onAdd, onSa
   );
 }
 
-const ASK: Partial<Record<About, string>> = { validation: "Attach the signed report", finding: "Attach the proof", incident: "Attach a file", contract: "Attach the contract", notice: "Attach a screenshot or the approved text", fallback: "Attach the test record", agent: "Attach the approval or the list of access", reasons: "Attach the check against real cases", go_live: "Attach the signed approval" };
+const ASK: Partial<Record<About, string>> = { validation: "Attach the signed report", finding: "Attach the proof", incident: "Attach a file", contract: "Attach the contract", notice: "Attach a screenshot or the approved text", fallback: "Attach the test record", agent: "Attach the approval or the list of access", reasons: "Attach the check against real cases", stress: "Attach the results", explain: "Attach an example", retired: "Attach the approval", go_live: "Attach the signed approval" };
 export function ProofFiles({ d, about, refId, onSaved }: Props & { about: About; refId?: string }) {
   const files = d.model.proofs.filter((p) => p.about === about && (!refId || p.ref_id === refId));
   return <FileList files={files} access={d.access} what={ASK[about]} onSaved={(r) => onSaved(r as Changed)} onAdd={(f, v) => modelsApi.addProof(d.model.id, f, { ...v, about, ...(refId && { ref_id: refId }) })} />;
 }
 
 // ---- the detail behind each yes -------------------------------------------
-type Part = { key: string; label: string; field: Omit<QuickField, "key" | "label"> };
+type Part = { key: string; label: string; field: Omit<QuickField, "key" | "label">; /** The choices come from the server. */ explain?: boolean };
+/** Parts that may stay empty without anything being wrong. */
+const MAY_BE_EMPTY = ["went", "ends_on", "mitigants", "next", "controls", "told", "replaced_by", "keep_until"];
 // The limits of an agent and the reasons for a refusal have cards of their own.
-const CLAIMS: Record<Exclude<ClaimKey, "agent" | "reasons">, { title: string; why: string; add: string; none: string; parts: Part[] }> = {
+const CLAIMS: Record<Exclude<ClaimKey, "agent" | "reasons">, { title: string; why: string; add: string; none: string; submit?: string; parts: Part[] }> = {
+  stress: {
+    title: "Test with wrong, extreme or hostile input", add: "Write down the test", none: "Not written down", why: "What it does with missing, extreme or false values, or with somebody who tries to trick it (paragraph 50).",
+    parts: [{ key: "tried", label: "What was tried", field: { type: "long", required: true, wide: true, hint: "For example: income left empty, income of 1 crore, a PAN used twice, and an instruction hidden in a document." } }, { key: "found", label: "What happened", field: { type: "long", required: true, wide: true } }, { key: "tested_on", label: "Tested on", field: { type: "date", required: true } }, { key: "tested_by", label: "Tested by", field: { required: true } }, { key: "held", label: "Did it hold up?", field: { type: "choice", options: ["Yes", "Partly", "No"], required: true } }, { key: "next", label: "What must change", field: { type: "long", wide: true, hint: "Needed when it did not hold up fully." } }],
+  },
+  explain: {
+    title: "How far its results can be explained", add: "Write it down", none: "Not written down", why: "A model that refuses people needs more than one that sorts a list. Paragraph 49 asks for results that can be explained as far as the use needs.",
+    parts: [{ key: "needed", label: "What its use needs", explain: true, field: { type: "choice", required: true } }, { key: "reached", label: "What it can do now", explain: true, field: { type: "choice", required: true } }, { key: "why", label: "Why that is enough for its use", field: { type: "long", required: true, wide: true } }, { key: "controls", label: "What you do about the difference", field: { type: "long", wide: true, hint: "Needed when it explains less than its use needs. For example, a person decides each case." } }],
+  },
+  retired: {
+    title: "Taking it out of use for good", add: "Take it out of use", none: "Not written down", submit: "Take it out of use for good", why: "When it is no longer needed. The record stays, with the reason and how you know that nothing still uses it.",
+    parts: [{ key: "retired_on", label: "Out of use since", field: { type: "date", required: true } }, { key: "approved_by", label: "Approved by", field: { required: true } }, { key: "why", label: "Why", field: { type: "long", required: true, wide: true } }, { key: "checked", label: "How you know that nothing still uses it", field: { type: "long", required: true, wide: true } }, { key: "told", label: "Who was told", field: {} }, { key: "replaced_by", label: "What took its place", field: {} }, { key: "keep_until", label: "Its records are kept until", field: { type: "date" } }],
+  },
   contract: {
     title: "Vendor contract", add: "Write down the clauses", none: "No clause", why: "The RBI asks that the contract covers documents, audit rights, keeping the service running and leaving the vendor (paragraph 45).",
     parts: [{ key: "contract", label: "The contract and its date", field: { required: true, wide: true } }, { key: "documents", label: "Clause on documents", field: { hint: "The number, or empty if there is none." } }, { key: "audit", label: "Clause on audit rights", field: {} }, { key: "continuity", label: "Clause on keeping the service running", field: {} }, { key: "exit", label: "Clause on leaving", field: {} }, { key: "ends_on", label: "Contract ends on", field: { type: "date" } }, { key: "register", label: "Line in your outsourcing register", field: { hint: "If you treat it as an outsourcing. Halvor does not decide that." } },
@@ -98,25 +112,25 @@ const CLAIMS: Record<Exclude<ClaimKey, "agent" | "reasons">, { title: string; wh
 
 export function ClaimCard({ d, onSaved, k }: Props & { k: keyof typeof CLAIMS }) {
   const [edit, setEdit] = useState(false);
-  const t = CLAIMS[k], c: Claim | undefined = d.model.claims[k], m = d.model;
+  const t = CLAIMS[k], c: Claim | undefined = d.model.claims[k], m = d.model, may = can(d.access, k === "retired" ? "Approver" : "Editor");
   const yes = k === "contract" ? m.vendor_contract === "Yes" && "The record says Yes" : k === "notice" ? m.customers_told === "Yes" && "The record says Yes" : k === "fallback" && m.fallback && `The record says: ${m.fallback}`;
   const start = c ? Object.fromEntries(t.parts.map((p) => [p.key, c.detail[p.key] || ""])) : k === "fallback" ? { what: m.fallback || "" } : {};
   return (
     <section className="mi-card" aria-label={t.title}>
-      <div className="mi-row"><h2 className="mi-h2">{t.title}</h2>{!edit && can(d.access, "Editor") && <button type="button" className={c ? "sp-btn" : "sp-go"} onClick={() => setEdit(true)}>{c ? "Change" : t.add}</button>}</div>
-      {!c && !edit && <p className="mi-text" style={{ marginTop: 8 }}>{t.why} {yes ? `${yes.replace(/\.$/, "")}, with nothing behind it yet.` : "Nothing is written down yet."}</p>}
+      <div className="mi-row"><h2 className="mi-h2">{t.title}</h2>{!edit && may && <button type="button" className={c || k === "retired" ? "sp-btn" : "sp-go"} onClick={() => setEdit(true)}>{c ? "Change" : t.add}</button>}</div>
+      {!c && !edit && <p className="mi-text" style={{ marginTop: 8 }}>{t.why} {yes ? `${yes.replace(/\.$/, "")}, with nothing behind it yet.` : k === "retired" ? (may ? "" : "An Approver does this.") : "Nothing is written down yet."}</p>}
       {c && !edit && <>
-        <dl className="mi-dl" style={{ marginTop: 14 }}>{t.parts.map((p) => { const v = c.detail[p.key]; return <div key={p.key} className={p.field.wide ? "is-wide" : undefined}><dt>{p.label}</dt><dd className={v || ["went", "ends_on", "mitigants"].includes(p.key) || (k === "switch_off" && p.key !== "steps") ? undefined : "is-missing"}>{(p.field.type === "date" ? day(v) : v) || (p.key === "tried_on" ? "Never tried" : ["went", "ends_on", "mitigants"].includes(p.key) ? "Not written down" : t.none)}</dd></div>; })}</dl>
-        <p className="mi-soft" style={{ marginTop: 12 }}>Written down by {c.said_by} on {stamp(c.created_at)}{c.account_email && `, signed in as ${c.account_email}`}</p>
+        <dl className="mi-dl" style={{ marginTop: 14 }}>{t.parts.map((p) => { const v = c.detail[p.key]; return <div key={p.key} className={p.field.wide ? "is-wide" : undefined}><dt>{p.label}</dt><dd className={v || MAY_BE_EMPTY.includes(p.key) || (k === "switch_off" && p.key !== "steps") ? undefined : "is-missing"}>{(p.field.type === "date" ? day(v) : v) || (p.key === "tried_on" ? "Never tried" : MAY_BE_EMPTY.includes(p.key) ? "Not written down" : t.none)}</dd></div>; })}</dl>
+        <p className="mi-soft" style={{ marginTop: 12 }}>Written down by {c.said_by} on {stamp(c.created_at)}{c.account_email && `, signed in as ${c.account_email}`}{c.model_version && `, for version ${c.model_version}`}</p>
       </>}
-      {edit && <QuickForm submit="Save" onCancel={() => setEdit(false)} start={start} onSubmit={async (b) => { onSaved(await modelsApi.saveClaim(m.id, { ...b, claim: k })); setEdit(false); }}
-        fields={[...t.parts.map((p) => ({ key: p.key, label: p.label, ...p.field, ...(p.key === "tried_on" && { max: d.today }) })), { key: "said_by", label: "Your name", required: true }]} />}
-      {k !== "switch_off" && <ProofFiles d={d} about={k} onSaved={onSaved} />}
+      {edit && <QuickForm submit={t.submit || "Save"} onCancel={() => setEdit(false)} start={start} onSubmit={async (b) => { onSaved(await modelsApi.saveClaim(m.id, { ...b, claim: k })); setEdit(false); }}
+        fields={[...t.parts.map((p) => ({ key: p.key, label: p.label, ...p.field, ...(p.explain && { options: d.lists.explain }), ...(["tried_on", "tested_on", "retired_on"].includes(p.key) && { max: d.today }) })), { key: "said_by", label: "Your name", required: true }]} />}
+      {k !== "switch_off" && (k !== "retired" || c) && <ProofFiles d={d} about={k} onSaved={onSaved} />}
     </section>
   );
 }
 
-const PLACE: Record<About, string> = { validation: "Validation", finding: "Finding", incident: "Incident", drill: "Switch-off drill", contract: "Vendor contract", notice: "What customers are told", fallback: "What takes over", agent: "What this agent may do", reasons: "Reasons for a refusal", go_live: "Approval to go live", policy: "Board policy", gap: "Whole company" };
+const PLACE: Record<About, string> = { validation: "Validation", finding: "Finding", incident: "Incident", drill: "Switch-off drill", contract: "Vendor contract", notice: "What customers are told", fallback: "What takes over", agent: "What this agent may do", reasons: "Reasons for a refusal", stress: "Test with hostile input", explain: "How far results can be explained", retired: "Taken out of use", go_live: "Approval to go live", policy: "Board policy", gap: "Whole company" };
 export function ProofTab({ d, onSaved }: Props) {
   const m = d.model, vendor = m.source === "Vendor" || m.source === "In-house on a vendor model";
   // Shown where it applies, and where something was written down before the record changed.
@@ -130,6 +144,9 @@ export function ProofTab({ d, onSaved }: Props) {
       {vendor && <ClaimCard d={d} k="contract" onSaved={onSaved} />}
       <ClaimCard d={d} k="notice" onSaved={onSaved} />
       <ClaimCard d={d} k="fallback" onSaved={onSaved} />
+      {(m.model_type || m.claims.stress) && <ClaimCard d={d} k="stress" onSaved={onSaved} />}
+      <ClaimCard d={d} k="explain" onSaved={onSaved} />
+      {(m.status !== "Under development" || m.claims.retired) && <ClaimCard d={d} k="retired" onSaved={onSaved} />}
       <section className="mi-card" aria-labelledby="mi-pf-h">
         <h2 id="mi-pf-h" className="mi-h2">{rest.length ? `${count(rest.length, "file")} on other lines` : "Files on other lines"}</h2>
         <p className="mi-soft" style={{ marginTop: 6 }}>Attach a file where it belongs: on a validation, a finding, an incident or a drill.</p>
