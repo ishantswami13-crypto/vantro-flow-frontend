@@ -16,7 +16,7 @@ export type TierDecision = {
   reason: string; decided_by: string; decided_on: string; account_email: string | null; created_at: string;
 };
 export type FieldKey =
-  | "model_ref" | "name" | "version" | "kind" | "kind_reason" | "status" | "business_area" | "intended_use" | "model_type" | "source" | "vendor" | "vendor_contract"
+  | "model_ref" | "name" | "version" | "kind" | "kind_reason" | "status" | "business_area" | "intended_use" | "used_for" | "model_type" | "acts_alone" | "source" | "vendor" | "vendor_contract"
   | "customer_facing" | "customers_told" | "owner" | "developer" | "validator" | "approver" | "commissioned_on" | "last_validated_on" | "exception_ends_on" | "decommissioned_on"
   | "inputs_from" | "feeds_into" | "fallback" | "switch_off_by" | "past_findings";
 export type SwitchedOff = { on: string; at: string; by: string; reason: string; drill: boolean; confirmed: { on: string; by: string } | null };
@@ -26,6 +26,8 @@ export type Model = Record<FieldKey, string | null> & {
   tier: AnyTier; tier_approved: boolean; calc: Calc | null; decision: TierDecision | null; route: string;
   next_validation_on: string | null; last_switch_test_on: string | null; /** The latest one, whatever came of it. */ last_switch_test: { on: string; result: "Pass" | "Partly" | "Fail" } | null; next_switch_test_on: string | null; tier_review_due: string | null;
   builtin: string | null; switch: SwitchedOff | null; signals: { open: number; overdue: number; waiting: number; incidents: number; check: { state: CheckState; data_to: string } | null } | null; missing: string[]; attention: string[]; created_at: string; updated_at: string;
+  /** Which cards belong on its page. Only with one model. */
+  cards?: { agent: boolean; reasons: boolean };
   proofs: Proof[]; claims: Partial<Record<ClaimKey, Claim>>; kind_check: KindCheck | null; go_live: GoLiveState;
   /** The tier in the lender's own list, as the last import gave it. */
   claimed_tier: Tier | null;
@@ -66,8 +68,8 @@ export type Finding = { id: string; validation_id: string | null; source: string
 export type ModelChange = { id: string; size: "Small" | "Big"; what: string; why: string; asked_by: string; asked_on: string; status: "Asked" | "Approved" | "Refused" | "Made" | "Dropped"; decided_by: string | null; decided_on: string | null; decision_reason: string | null; made_on: string | null; made_by: string | null; version_before: string | null; version_after: string | null };
 export type Check = {
   id: string; is_reference: boolean; reference_id: string | null; label: string; data_to: string; higher_is_safer: boolean; run_by: string; state: CheckState; created_at: string;
-  limits: { psiWatch: number; psiOver: number; giniDrop: number };
-  result: { rows: number; blank: number; /** Rows left out because their score is a code for no score. */ coded?: number; /** The range that holds the true Gini 19 times out of 20. */ giniRange?: [number, number] | null; edges: number[]; spread: number[]; known: number; bads: number; gini: number | null; ks: number | null; powerNote: string | null; psi: number | null; /** The most that chance alone gives with this many rows. */ psiLuck?: number | null; giniChange: number | null; reasons: string[] };
+  limits: { psiWatch: number; psiOver: number; giniDrop: number; cutoff?: number };
+  result: { rows: number; /** What the cut-off does. `own`: a yes or no score, which has its own. */ cut?: { at: number; own: boolean; flagged: number; share: number; caught: number | null; right: number | null } | null; blank: number; /** Rows left out because their score is a code for no score. */ coded?: number; /** The range that holds the true Gini 19 times out of 20. */ giniRange?: [number, number] | null; edges: number[]; spread: number[]; known: number; bads: number; gini: number | null; ks: number | null; powerNote: string | null; psi: number | null; /** The most that chance alone gives with this many rows. */ psiLuck?: number | null; giniChange: number | null; reasons: string[] };
 };
 export type FairGroup = { name: string; n: number; approved: number; rate: number | null; ratio: number | null; known: number; bad_rate: number | null; few: boolean; low: boolean };
 export type Fairness = { id: string; attribute: string; label: string; data_to: string; least_ratio: number; run_by: string; state: Exclude<CheckState, "Reference">; created_at: string; result: { rows: number; blank: number; top: string; groups: FairGroup[]; reasons: string[] } };
@@ -85,11 +87,11 @@ export type Drill = { id: string; model_id: string; name: string; model_ref: str
 /** `now` is the server's clock, so a wrong clock on the laptop does not change the time shown. */
 export type SwitchPlanRow = { id: string; name: string; model_ref: string; tier: AnyTier; off: boolean; who: string | null; stand_in: string | null; reach?: string | null; takes_over: string | null; run_by: string | null; steps: string[]; target_minutes: number | null; back_on: string | null; written: { by: string; at: string } | null; test: { result: string; on: string; minutes: number | null } | null; late: boolean; open: string[] };
 export type SwitchPlan = { today: string; rows: SwitchPlanRow[]; counts: { live: number; named: number; takes_over: number; steps: number; passed: number } };
-export type DrillsView = { now: string; places: string[]; drills: Drill[]; models: { id: string; name: string; model_ref: string; status: string; fallback: string | null; switch_off_by: string | null; last_passed_on: string | null }[] };
+export type DrillsView = { now: string; /** Older ones are not sent. */ more?: boolean; places: string[]; drills: Drill[]; models: { id: string; name: string; model_ref: string; status: string; fallback: string | null; switch_off_by: string | null; last_passed_on: string | null }[] };
 export type VendorAnswer = { status: string; on: string; note: string | null };
 export type VendorModel = { id: string; name: string; model_ref: string; tier: AnyTier; status: string; live: boolean };
 /** `id` is null for a company that is only named in the inventory so far. */
-export type Vendor = { id: string | null; key: string; name: string; role: string | null; covers: string[]; contact: string | null; note: string | null; items: Record<string, VendorAnswer>; models: VendorModel[]; live: number; share: number; received: number; points: string[] };
+export type Vendor = { id: string | null; key: string; name: string; role: string | null; covers: string[]; contact: string | null; note: string | null; items: Record<string, VendorAnswer>; models: VendorModel[]; live: number; /** Live models that take a result from it as an input. */ fed: { id: string; name: string; model_ref: string; tier: AnyTier }[]; share: number; received: number; points: string[] };
 export type Vendors = { today: string; vendors: Vendor[]; roles: string[]; statuses: string[]; items: { key: string; paragraph: string; name: string }[]; limit: number };
 export type Starter = { list: { key: string; area: string; name: string; use: string; type: string | null; source: string | null; have: boolean }[]; sources: string[]; types: string[] };
 export type Life = { validations: Validation[]; findings: Finding[]; changes: ModelChange[]; checks: Check[]; fairness: Fairness[]; challenges: Challenge[]; overrides: OverrideReview[]; incidents: Incident[] };
@@ -175,7 +177,7 @@ export type Lists = {
   status: string[]; types: string[]; tiers: Tier[]; results: string[]; gapStatus: string[]; fields: Field[]; factors: Factor[];
   reasons: string[]; outcomes: string[]; sources: string[]; severity: string[]; incidents: string[]; missing: string[]; missingField: Record<string, FieldKey | "tier">; checks: string[]; rbi: { title: string; date: string; url: string }; kindQuestions: KindQuestion[];
 };
-export type Limit = { key: string; name: string; count: number; of: number; now: number; limit: number; over: boolean; vendor?: string | null; /** What Settings says, where the policy of the Board is stricter and counts instead. */ in_settings?: number };
+export type Limit = { key: string; name: string; count: number; of: number; now: number; limit: number; over: boolean; vendor?: string | null; /** What Settings says, where the policy of the Board is stricter and counts instead. */ in_settings?: number; note?: string };
 export type Summary = { entries: number; models: number; rules: number; live: number; byTier: Record<string, number>; withMissing: number; missingFields: number; withAttention: number; missing: Record<string, number>; attention: Record<string, number>; limits: Limit[] };
 export type GapTotals = { total: number; open: number; done: number; shown: number; written: number; notApplicable: number; clashes: number; overdue: number; noOwner: number; noDueDate: number };
 export type Gap = {
@@ -341,7 +343,7 @@ export const modelsApi = {
   vendorQuestions: (id: string) => download(`${API}/vendors/${id}/questions`, "GET", "questions-for-the-vendor.docx"),
   starter: () => request<Starter>(`${API}/starter`),
   addStarter: (picks: Body[]) => send<{ added: number; already: number }>("POST", "/starter", { picks }),
-  downloadPartner: () => download(`${API}/partner-summary`, "POST", "model-risk-summary.pdf"),
+  downloadPartner: (usedFor?: string) => download(`${API}/partner-summary`, "POST", "model-risk-summary.pdf", usedFor ? { used_for: usedFor } : undefined),
   report: (validationId: string) => request<WrittenReport>(`${API}/validations/${validationId}`),
   saveSection: (validationId: string, body: { section: string; body: string; written_by: string; draft_id?: string }) => send<WrittenReport>("PUT", `/validations/${validationId}/sections`, body),
   askDraft: (validationId: string, body: { section: string; asked_by: string }) => slow(send<WrittenReport | Job>("POST", `/validations/${validationId}/drafts`, body)),
@@ -542,6 +544,8 @@ export function applies(key: FieldKey, v: Partial<Record<FieldKey, string | null
   if (v[key]) return true;
   if (key === "vendor" || key === "vendor_contract") return v.source !== "In-house";
   if (key === "customers_told") return v.customer_facing !== "No" && v.customer_facing !== "Not applicable";
+  // A scorecard cannot act. A language model may have been given the power to.
+  if (key === "acts_alone") return v.model_type === "Generative AI" || v.model_type === "Other AI";
   if (key === "decommissioned_on") return v.status === "Decommissioned";
   return true;
 }

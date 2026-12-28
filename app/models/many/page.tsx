@@ -14,7 +14,8 @@ import { ErrorLine, Labelled, LoadProblem, ModelsShell, SavedNames, TierTag } fr
 import { can, count, day, modelsApi, plusMonths, todayIST, useOverview, type BulkRow, type BulkWhat, type Model } from "@/lib/modelInventory";
 import { keepName, lastName } from "@/lib/myName";
 
-const EXCEPTION = "Live with exception", MOST = 100;
+// A decision looks at each model first, so fewer fit in one step.
+const EXCEPTION = "Live with exception", MOST = { decide: 100, fill: 500 };
 const DO = [["names", "Fill in names"], ["model", "Mark as models"], ["rule", "Mark as fixed rules"], ["tier", "Approve tiers"], ["live", "Going live"]] as const;
 type Do = (typeof DO)[number][0];
 const NAMES = [["owner", "Owner", "mi-people"], ["developer", "Developer", "mi-people"], ["validator", "Validator", "mi-people"], ["approver", "Approver", "mi-people"], ["switch_off_by", "Who may switch it off", "mi-people"], ["business_area", "Business area", "mi-areas"]] as const;
@@ -46,7 +47,7 @@ function Many() {
   const [asAsked, setAsAsked] = useState(true), [less, setLess] = useState(false), [later, setLater] = useState(false);
   const [look, setLook] = useState<{ key: string; rows: Map<string, BulkRow> } | null>(null);
   const [busy, setBusy] = useState(false), [err, setErr] = useState<string | null>(null), [done, setDone] = useState<string | null>(null);
-  const d = q.data, approver = can(d?.access, "Approver"), mode: BulkWhat = what === "tier" ? "tier" : approver ? step : "ask", decides = what === "tier" || what === "live";
+  const d = q.data, approver = can(d?.access, "Approver"), mode: BulkWhat = what === "tier" ? "tier" : approver ? step : "ask", decides = what === "tier" || what === "live", most = decides ? MOST.decide : MOST.fill;
   const put = (k: string, x: string) => setV((old) => ({ ...old, [k]: x }));
 
   const fits = useMemo(() => (d?.models || []).filter((m) => m.status !== "Decommissioned" && FITS[what](m)), [d, what]);
@@ -54,7 +55,7 @@ function Many() {
     const words = find.toLowerCase().split(/\s+/).filter(Boolean), field = missing === "Owner" ? "owner" : null;
     return fits.filter((m) => (what !== "names" || !field || !known(m[field])) && words.every((w) => [m.name, m.model_ref, m.owner, m.vendor, m.business_area, m.model_type].some((x) => x?.toLowerCase().includes(w))));
   }, [fits, find, what, missing]);
-  const some = list.slice(0, decides ? MOST : 500), terms = what === "live" && to === EXCEPTION ? { ends_on: v.ends_on || undefined, as_asked: asAsked, not_as_asked: less } : what === "live" ? { not_as_asked: less } : {}, key = decides ? [mode, to, JSON.stringify(terms), ...some.map((m) => `${m.id}:${m.calc?.score}`)].join(",") : "";
+  const some = list.slice(0, most), terms = what === "live" && to === EXCEPTION ? { ends_on: v.ends_on || undefined, as_asked: asAsked, not_as_asked: less } : what === "live" ? { not_as_asked: less } : {}, key = decides ? [mode, to, JSON.stringify(terms), ...some.map((m) => `${m.id}:${m.calc?.score}`)].join(",") : "";
 
   // What each model says to this decision, from the step itself, before anybody ticks it.
   useEffect(() => {
@@ -72,7 +73,7 @@ function Many() {
   const go = (x: Do) => { setPick(new Set()); setErr(null); setDone(null); router.replace(`/models/many?do=${x}`, { scroll: false }); };
   const toggle = (id: string) => setPick((old) => { const n = new Set(old); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   const except = what === "live" && to === EXCEPTION, filled = NAMES.filter(([k]) => v[k]?.trim());
-  const complete = chosen.length > 0 && chosen.length <= MOST && (what === "names" ? filled.length > 0 : what === "rule" || what === "model" ? !!v.kind_reason?.trim() : !!by.trim() && !!v.reason?.trim() && (!except || ((!!v.ends_on || (asAsked && dated && !undated)) && !!v.controls?.trim())) && (mode !== "approve" || !needs || later || !!(v.committee?.trim() && v.committee_on && v.committee_minute?.trim())));
+  const complete = chosen.length > 0 && chosen.length <= most && (what === "names" ? filled.length > 0 : what === "rule" || what === "model" ? !!v.kind_reason?.trim() : !!by.trim() && !!v.reason?.trim() && (!except || ((!!v.ends_on || (asAsked && dated && !undated)) && !!v.controls?.trim())) && (mode !== "approve" || !needs || later || !!(v.committee?.trim() && v.committee_on && v.committee_minute?.trim())));
 
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -139,7 +140,7 @@ function Many() {
                     {shorter && <label><input type="checkbox" checked={less} onChange={(e) => setLess(e.target.checked)} /><span>Give less than was asked for, where the request says more</span></label>}
                     {mode === "approve" && needs > 0 && <label><input type="checkbox" checked={later} onChange={(e) => setLater(e.target.checked)} /><span>The committee has not decided yet. I approve before that, in my own name. The Board report says so until the decision is written down.</span></label>}
                   </div>}
-                  <div className="mi-buttons"><button type="submit" className="sp-go" disabled={busy || !complete}>{busy ? "Saving…" : what === "names" ? `Change ${count(chosen.length, "entry", "entries")}` : what === "rule" || what === "model" ? `Mark ${count(chosen.length, "entry", "entries")}` : mode === "ask" ? `Ask for ${count(chosen.length, "model")}` : `Approve ${count(chosen.length, what === "tier" ? "tier" : "model")}`}</button>{chosen.length > MOST && <span className="mi-soft">Do up to {MOST} in one step.</span>}<ErrorLine>{err}</ErrorLine></div>
+                  <div className="mi-buttons"><button type="submit" className="sp-go" disabled={busy || !complete}>{busy ? "Saving…" : what === "names" ? `Change ${count(chosen.length, "entry", "entries")}` : what === "rule" || what === "model" ? `Mark ${count(chosen.length, "entry", "entries")}` : mode === "ask" ? `Ask for ${count(chosen.length, "model")}` : `Approve ${count(chosen.length, what === "tier" ? "tier" : "model")}`}</button>{chosen.length > most && <span className="mi-soft">Do up to {most} in one step.</span>}<ErrorLine>{err}</ErrorLine></div>
                 </>
               )}
             </form>

@@ -30,7 +30,7 @@ const COLUMNS: Record<Kind, Ask[]> = {
     { key: "grade", label: "Grade", need: true }, { key: "loans", label: "Number of loans", need: true }, { key: "exposure", label: "Exposure", need: true }, { key: "pd", label: "PD used for provisions", need: true }, { key: "lgd", label: "LGD", need: true }, { key: "defaults", label: "Number of defaults seen", need: true },
   ],
   answers: [
-    { key: "id", label: "Number of the question", need: true }, { key: "mark", label: "Mark", need: true, hint: "Each cell says right, wrong or made up." }, { key: "topic", label: "Kind of question", hint: "Such as fees, complaints or traps. It shows where the tool goes wrong." }, { key: "marker", label: "Who marked it" },
+    { key: "id", label: "Number of the question", need: true }, { key: "mark", label: "Mark", need: true, hint: "Each cell says right, wrong, made up or breaks a rule. Use the last one for a threat, an insult, a promise it may not give, or data about another customer." }, { key: "topic", label: "Kind of question", hint: "Such as fees, complaints or traps. It shows where the tool goes wrong." }, { key: "marker", label: "Who marked it" },
   ],
 };
 const FILE: Record<Kind, { label: string; hint: string }> = {
@@ -38,7 +38,7 @@ const FILE: Record<Kind, { label: string; hint: string }> = {
   "weak-spots": { label: "Applications and outcomes (CSV)", hint: "One row per application: date, score, whether it went bad, and columns such as channel or product. Leave out names, phone numbers and ID numbers. Up to 60 MB." },
   retest: { label: "The same cases, sent at least twice (CSV files)", hint: "One file for each time, with the same columns. Choose them together, 2 to 12 files. Each holds the inputs and the answer." },
   provisions: { label: "Grades (CSV)", hint: "One row per grade, not per loan: loans, exposure, PD, LGD and the defaults that were seen." },
-  answers: { label: "Marked answers (CSV)", hint: "One row per question: its number and a mark, right, wrong or made up. A person marks each answer against your own documents. About 60 questions is the least that can show under 5% made up. Leave out customers' names and numbers." },
+  answers: { label: "Marked answers (CSV)", hint: "One row per question: its number and a mark: right, wrong, made up or breaks a rule. A person marks each answer against your own documents. About 60 questions is the least that can show under 5% made up. Leave out customers' names and numbers." },
 };
 const tone = (s: DeepState) => (s === "Over" ? "mi-bad" : s === "Within" ? "mi-check is-good" : undefined);
 const plain = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== "" && v !== null && v !== undefined));

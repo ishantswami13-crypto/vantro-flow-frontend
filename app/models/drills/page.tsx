@@ -44,7 +44,7 @@ function Drills() {
           {editor && <Start d={d} asked={asked} busyWith={new Set(running.map((x) => x.model_id))} onSaved={saved} />}
           <section aria-labelledby="mi-dr-h">
             <h2 id="mi-dr-h" className="mi-h2" style={{ marginBottom: 12 }}>Records</h2>
-            {ended.length ? ended.map((x) => <Record key={x.id} x={x} />) : <p className="mi-soft">No drills yet. The record of each one stays here, and nobody can change it later.</p>}
+            {ended.length ? <>{ended.map((x) => <Record key={x.id} x={x} />)}{d?.more && <p className="mi-soft" style={{ marginTop: 10 }}>The newest 500 drills are shown here. Older ones are on the page of each model.</p>}</> : <p className="mi-soft">No drills yet. The record of each one stays here, and nobody can change it later.</p>}
           </section>
           <p className="mi-soft">Paragraph 50(ii) of the RBI guidance asks you to test that switching off works. It gives no number of minutes, so the target is yours.</p>
         </>

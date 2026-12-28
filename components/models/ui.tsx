@@ -27,6 +27,8 @@ export function ModelsShell({ title, note, actions, back, tabs = true, children 
     set(); watch.observe(document.head, { childList: true, subtree: true, characterData: true });
     return () => watch.disconnect();
   }, [title, pathname]);
+  // On a phone the tabs run off the side, so the one in use is brought into view.
+  useEffect(() => { const t = document.querySelector<HTMLElement>(".mi-tabs[aria-label='Model inventory'] .mi-tab.is-on"); if (t?.parentElement) t.parentElement.scrollLeft = t.offsetLeft - t.parentElement.offsetLeft - (t.parentElement.clientWidth - t.offsetWidth) / 2; }, [pathname]);
   return (
     <DashboardLayout pageTitle={title}>
       <div className="mi flex flex-col" style={{ gap: 20 }}>
@@ -140,11 +142,11 @@ export function groupBy<T>(list: T[], key: (t: T) => string): [string, T[]][] {
 }
 
 /** A button for a download that takes a moment. */
-export function DownloadButton({ what, children, primary = false, plain = false, onError }: { what: "report" | "template" | "evidence" | "partner" | "plan"; children: React.ReactNode; primary?: boolean; /** Looks like a link. */ plain?: boolean; onError: (m: string | null) => void }) {
+export function DownloadButton({ what, arg, children, primary = false, plain = false, onError }: { what: "report" | "template" | "evidence" | "partner" | "plan"; /** For the partner summary: only the models used for this. */ arg?: string; children: React.ReactNode; primary?: boolean; /** Looks like a link. */ plain?: boolean; onError: (m: string | null) => void }) {
   const [busy, setBusy] = useState(false);
   const go = async () => {
     setBusy(true); onError(null);
-    try { await { report: modelsApi.downloadReport, evidence: modelsApi.downloadEvidence, partner: modelsApi.downloadPartner, plan: modelsApi.downloadSwitchPlan, template: modelsApi.downloadTemplate }[what](); } catch (e) { onError((e as Error).message); } finally { setBusy(false); }
+    try { await { report: modelsApi.downloadReport, evidence: modelsApi.downloadEvidence, partner: () => modelsApi.downloadPartner(arg), plan: modelsApi.downloadSwitchPlan, template: modelsApi.downloadTemplate }[what](); } catch (e) { onError((e as Error).message); } finally { setBusy(false); }
   };
   return <button type="button" className={plain ? "sp-link" : primary ? "sp-go" : "sp-btn"} disabled={busy} onClick={go}>{busy ? "Preparing…" : children}</button>;
 }
@@ -165,7 +167,7 @@ export function ModelRow({ m, link = true }: { m: Model; link?: boolean }) {
       <span className="mi-c-type"><Says>Type</Says>{m.kind === "Rule" ? "Fixed rule" : m.model_type || "Not set"}</span>
       <span><Says>Risk tier</Says><TierTag tier={m.tier} approved={m.tier_approved} /></span>
       <span className="mi-c-status"><Says>Status</Says>{m.status}{m.switch && <span className="mi-bad" style={{ display: "block" }}>Switched off</span>}</span>
-      <span className="mi-c-owner truncate"><Says>Owner</Says>{m.owner || <span className="mi-bad">Not named</span>}</span>
+      <span className="mi-c-owner"><Says>Owner</Says>{m.owner || <span className="mi-bad">Not named</span>}</span>
       <span className="mi-c-todo"><Says>To do</Says>{todo.length ? todo.map((t) => <span key={t} style={{ display: "block" }}>{t}</span>) : <span className="mi-check is-good">Complete</span>}</span>
     </>
   );

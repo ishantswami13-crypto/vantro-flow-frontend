@@ -42,7 +42,8 @@ export function PerformanceTab({ d, onSaved }: TabProps) {
             <div><dt>Tells good from bad (Gini)</dt><dd>{two(latest.result.gini)}{ref && <span className="mi-soft">, reference {two(ref.result.gini)}</span>}{latest.result.giniRange && <span className="mi-soft" style={{ display: "block" }}>95% range {two(latest.result.giniRange[0])} to {two(latest.result.giniRange[1])}</span>}</dd></div>
             <div><dt>Widest gap (KS)</dt><dd>{two(latest.result.ks)}{ref && <span className="mi-soft">, reference {two(ref.result.ks)}</span>}</dd></div>
           </dl>
-          {ref && <p className="mi-soft" style={{ marginTop: 8 }}>{without(latest) !== null && without(ref) !== null && <>Without a score: {pct(without(latest)!)} of the rows, reference {pct(without(ref)!)}. </>}{!!latest.result.known && !!ref.result.known && <>Went bad: {pct(latest.result.bads / latest.result.known)} of the known outcomes, reference {pct(ref.result.bads / ref.result.known)}.</>}</p>}
+          {ref && <p className="mi-soft" style={{ marginTop: 8 }}>{without(latest) !== null && without(ref) !== null && <>Without a score: {pct(without(latest)!)} of the rows, reference {pct(without(ref)!)}. </>}{!!latest.result.known && !!ref.result.known && <>Turned out bad: {pct(latest.result.bads / latest.result.known)} of the known outcomes, reference {pct(ref.result.bads / ref.result.known)}.</>}</p>}
+          {latest.result.cut && <p className="mi-soft" style={{ marginTop: 8 }}>{latest.result.cut.own ? "Flagged" : `On the risky side of the cut-off, ${latest.result.cut.at.toLocaleString("en-IN")}`}: {pct(latest.result.cut.share)} of the scores{ref?.result.cut ? `, reference ${pct(ref.result.cut.share)}` : ""}.{latest.result.cut.caught !== null && ` It finds ${pct(latest.result.cut.caught)} of the bad ones${ref?.result.cut && ref.result.cut.caught !== null ? `, reference ${pct(ref.result.cut.caught)}` : ""}.`}{latest.result.cut.right !== null && ` ${pct(latest.result.cut.right)} of those it flags are bad.`}</p>}
           {latest.result.powerNote && <p className="mi-soft" style={{ marginTop: 8 }}>Gini and KS: {latest.result.powerNote}</p>}
           {ref && <Spread latest={latest} reference={ref} />}
         </>
@@ -98,7 +99,7 @@ function CheckForm({ d, reference, onSaved, onCancel }: TabProps & { reference: 
   const SAFER = "A safer customer", RISKIER = "A riskier customer";
   return (
     <div className="mi-decide">
-      <Labelled label={reference ? "Reference sample (CSV)" : "New scores (CSV)"} required hint="One row per customer, with a score. Add a column with 1 for those that went bad and 0 for the rest, if you know it. Leave out names, phone numbers and ID numbers: they are not needed. Up to 20 MB.">
+      <Labelled label={reference ? "Reference sample (CSV)" : "New scores (CSV)"} required hint="One row per customer, with a score. Add a column with 1 for those that turned out bad, such as a default or a fraud, and 0 for the rest, if you know it. Leave out names, phone numbers and ID numbers: they are not needed. Up to 20 MB.">
         {(id) => <input id={id} type="file" accept=".csv,.txt,text/csv" style={{ height: "auto" }} onChange={(e) => pick(e.target.files?.[0] || null)} />}
       </Labelled>
       <ErrorLine>{err}</ErrorLine>
@@ -109,7 +110,7 @@ function CheckForm({ d, reference, onSaved, onCancel }: TabProps & { reference: 
           fields={[
             { key: "score", label: "Column with the score", type: "choice", options: cols, required: true }, { key: "outcome", label: "Column with the outcome", type: "choice", options: cols, hint: "Leave it on Choose if there is none. Then only the shift is checked." }, NO_SCORE, BAD_MEANS,
             { key: "label", label: "Name of this sample", required: true, length: 120, hint: reference ? "For example: build sample, 2024" : "For example: October to December 2026" }, { key: "data_to", label: "Last date in the data", type: "date", required: true, max: d.today }, { key: "run_by", label: "Your name", required: true },
-            ...(reference ? [{ key: "safer", label: "A higher score means", type: "choice" as const, options: [SAFER, RISKIER], required: true }, { key: "psiWatch", label: "Watch from this PSI", required: true }, { key: "psiOver", label: "PSI limit", required: true }, { key: "giniDrop", label: "Largest allowed fall in Gini", required: true, hint: "The starting limits are common practice in credit scoring. The RBI gives none, so use your own policy's." }] : []),
+            ...(reference ? [{ key: "safer", label: "A higher score means", type: "choice" as const, options: [SAFER, RISKIER], required: true }, { key: "cutoff", label: "Cut-off in use", hint: "If the score refuses or flags at one number, write it here. Halvor then watches how many fall on the risky side, and how many of the bad ones that finds." }, { key: "psiWatch", label: "Watch from this PSI", required: true }, { key: "psiOver", label: "PSI limit", required: true }, { key: "giniDrop", label: "Largest allowed fall in Gini", required: true, hint: "The starting limits are common practice in credit scoring. The RBI gives none, so use your own policy's." }] : []),
           ]}>
           {odd.ask}
           {file.size > 5e6 && <p className="mi-soft" style={{ marginTop: 10 }}>This is a large file, so it can take a few seconds.</p>}

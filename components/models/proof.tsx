@@ -121,7 +121,7 @@ export function ProofTab({ d, onSaved }: Props) {
   const m = d.model, vendor = m.source === "Vendor" || m.source === "In-house on a vendor model";
   // Shown where it applies, and where something was written down before the record changed.
   const has = (k: "agent" | "reasons") => !!m.claims[k] || m.proofs.some((p) => p.about === k);
-  const agent = m.model_type === "Agentic AI" || has("agent"), refuses = (!!m.scores && m.scores[0] >= 2 && m.scores[2] === 3) || has("reasons");
+  const agent = !!m.cards?.agent || has("agent"), refuses = !!m.cards?.reasons || has("reasons");
   const rest = m.proofs.filter((p) => !(p.about in CLAIMS) && p.about !== "agent" && p.about !== "reasons");
   return (
     <>

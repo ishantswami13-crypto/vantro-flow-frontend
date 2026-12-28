@@ -20,6 +20,9 @@ export default function ModelsPage() {
   return <Suspense><Inventory /></Suspense>;
 }
 
+/** The products and partners that a model works for, one by one. */
+const usedFor = (m: Model) => (m.used_for || "").split(/[,;\n]/).map((x) => x.trim()).filter((x) => x && x !== "Not public");
+
 function Inventory() {
   const q = useOverview();
   const router = useRouter();
@@ -28,7 +31,7 @@ function Inventory() {
   const [text, setText] = useState(asked);
   useEffect(() => { if (asked) setText(asked); }, [asked]);
   const [err, setErr] = useState<string | null>(null);
-  const f = { status: params.get("status") || "", tier: params.get("tier") || "", type: params.get("type") || "", missing: params.get("missing") || "", attention: params.get("attention") || "", own: params.get("own") || "" };
+  const f = { status: params.get("status") || "", tier: params.get("tier") || "", type: params.get("type") || "", missing: params.get("missing") || "", attention: params.get("attention") || "", own: params.get("own") || "", used: params.get("used") || "", sort: params.get("sort") || "" };
   const set = (next: Partial<typeof f>) => {
     const p = new URLSearchParams(Object.entries({ ...f, ...next }).filter(([, v]) => v));
     router.replace(p.size ? `/models?${p}` : "/models", { scroll: false });
@@ -38,13 +41,15 @@ function Inventory() {
   const shown = useMemo(() => {
     const words = text.toLowerCase().split(/\s+/).filter(Boolean);
     const wanted = f.attention.split(",").filter(Boolean);
-    return (d?.models || []).filter((m) =>
+    const TIER: Record<string, number> = { High: 0, "Not scored": 1, Medium: 2, Low: 3 }, todo = (m: Model) => m.missing.length + m.attention.length;
+    const list = (d?.models || []).filter((m) =>
       (!f.status || m.status === f.status) && (!f.type || m.model_type === f.type)
       && (!f.tier || (f.tier === "unapproved" ? !m.tier_approved && m.tier !== "Not scored" : m.tier === f.tier) && m.status !== "Decommissioned")
-      && (!f.own || otherTier(m))
+      && (!f.own || otherTier(m)) && (!f.used || usedFor(m).some((x) => x.toLowerCase() === f.used.toLowerCase()))
       && (!f.missing || (f.missing === "any" ? m.missing.length > 0 : m.missing.includes(f.missing) && m.status !== "Decommissioned"))
       && (!f.attention || (f.attention === "any" ? m.attention.length > 0 : m.attention.some((a) => wanted.includes(a))))
       && words.every((w) => [m.name, m.model_ref, m.owner, m.vendor, m.business_area].some((v) => v?.toLowerCase().includes(w))));
+    return f.sort === "tier" ? [...list].sort((a, b) => (TIER[a.tier] ?? 4) - (TIER[b.tier] ?? 4) || todo(b) - todo(a)) : f.sort === "todo" ? [...list].sort((a, b) => todo(b) - todo(a)) : f.sort === "name" ? [...list].sort((a, b) => a.name.localeCompare(b.name)) : list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [d, text, params]);
 
@@ -59,7 +64,8 @@ function Inventory() {
     </>
   );
   const s = d?.summary, raw = (d?.models || []).filter((m) => m.status !== "Decommissioned" && m.tier === "Not scored" && m.claimed_tier === "High").length, differ = (d?.models || []).filter(otherTier).length;
-  const filtered = !!(text || f.status || f.tier || f.type || f.missing || f.attention || f.own);
+  const filtered = !!(text || f.status || f.tier || f.type || f.missing || f.attention || f.own || f.used);
+  const uses = [...new Map((d?.models || []).flatMap(usedFor).map((x) => [x.toLowerCase(), x])).values()].sort((a, b) => a.localeCompare(b));
   const stat = (n: number, label: string, on: boolean, next: Partial<typeof f>) => (
     <button type="button" className="mi-stat" aria-pressed={on} onClick={() => set(on ? { tier: "", missing: "", attention: "", own: "" } : { status: "", type: "", tier: "", missing: "", attention: "", own: "", ...next })}><b>{n}</b><span>{label}</span></button>
   );
@@ -106,12 +112,12 @@ function Inventory() {
           {!filtered && <FirstSteps onError={setErr} />}
 
           {s.limits.some((l) => l.over) && (
-            <section className="mi-card" aria-label="Your limits">
-              <h2 className="mi-h2">Over your limits</h2>
+            <details className="mi-card mi-how">
+              <summary><h2 className="mi-h2">Over your limits</h2><span className="mi-soft">{s.limits.filter((l) => l.over).map((l) => `${l.name.replace(/^Live models /, "")} ${Math.round(l.now * 100)}%`).join(", ")}</span></summary>
               {s.limits.filter((l) => l.over).map((l) => (
-                <p key={l.key} className="mi-text" style={{ marginTop: 8 }}>{l.name}{l.vendor ? ` (${l.vendor})` : ""}: <b className="mi-bad" style={{ fontWeight: 500 }}>{Math.round(l.now * 100)}%</b>, {l.count} of {l.of}. {l.in_settings === undefined ? `Your limit is ${Math.round(l.limit * 100)}%.` : `The limit in your policy is ${Math.round(l.limit * 100)}%. Settings says ${Math.round(l.in_settings * 100)}%, and the stricter one counts.`}</p>
+                <p key={l.key} className="mi-text" style={{ marginTop: 8 }}>{l.name}{l.vendor ? ` (${l.vendor})` : ""}: <b className="mi-bad" style={{ fontWeight: 500 }}>{Math.round(l.now * 100)}%</b>, {l.count} of {l.of}. {l.in_settings === undefined ? `Your limit is ${Math.round(l.limit * 100)}%.` : `The limit in your policy is ${Math.round(l.limit * 100)}%. Settings says ${Math.round(l.in_settings * 100)}%, and the stricter one counts.`}{l.note && ` ${l.note.charAt(0).toUpperCase()}${l.note.slice(1)}.`}</p>
               ))}
-            </section>
+            </details>
           )}
 
           <div className="mi-filters">
@@ -120,12 +126,14 @@ function Inventory() {
             <PillSelect label="Risk tier" value={f.tier} onChange={(v) => set({ tier: v })} options={[{ value: "", label: "Any tier" }, ...[...d.lists.tiers, "Not scored"].map((v) => ({ value: v, label: v })), { value: "unapproved", label: "Waiting for approval" }]} />
             <PillSelect label="Missing field" value={f.missing} onChange={(v) => set({ missing: v })} options={[{ value: "", label: "Missing: any or none" }, { value: "any", label: "Something missing" }, ...d.lists.missing.filter((k) => s.missing[k]).map((k) => ({ value: k, label: `No ${k.toLowerCase()} (${s.missing[k]})` }))]} />
             <PillSelect label="Point to fix" value={f.attention} onChange={(v) => set({ attention: v })} options={[{ value: "", label: "To fix: any or none" }, { value: "any", label: "Something to fix" }, ...(f.attention.includes(",") ? [{ value: f.attention, label: f.attention.split(",").join(" or ") }] : []), ...d.lists.checks.filter((k) => s.attention[k]).map((k) => ({ value: k, label: `${k} (${s.attention[k]})` }))]} />
+            {uses.length > 0 && <PillSelect label="Used for" value={f.used} onChange={(v) => set({ used: v })} options={[{ value: "", label: "Used for: anything" }, ...uses.map((x) => ({ value: x, label: x }))]} />}
+            <PillSelect label="Order" value={f.sort} onChange={(v) => set({ sort: v })} options={[{ value: "", label: "In your order" }, { value: "tier", label: "Riskiest first" }, { value: "todo", label: "Most to do first" }, { value: "name", label: "By name" }]} />
           </div>
 
           {(differ > 0 || f.own) && <p className="mi-soft">{count(differ, "model has", "models have")} a different tier here than in your own list. <button type="button" className="sp-link" onClick={() => set({ own: f.own ? "" : "differs" })}>{f.own ? "Show all models" : "Show them"}</button></p>}
           <div id="mi-list" className="mi-row" style={{ marginBottom: -8 }}>
-            <span className="mi-soft" role="status">{filtered ? `${shown.length} of ${count(d.models.length, "entry", "entries")}` : count(d.models.length, "entry", "entries")}{s.rules > 0 && !filtered ? `, of which ${count(s.rules, "is a fixed rule", "are fixed rules")}` : ""}{f.type ? `, ${f.type} only` : ""}{filtered && <> · <button type="button" className="sp-link" onClick={() => { setText(""); router.replace("/models", { scroll: false }); }}>Clear filters</button></>}</span>
-            <span className="flex gap-4 flex-wrap">{can(d.access, "Editor") && <Link href="/models/many" className="sp-link">Change several at once</Link>}<Link href="/models/compare" className="sp-link">Since the last meeting</Link><Link href="/models/as-of" className="sp-link">See a past date</Link><button type="button" className="sp-link" onClick={exportCsv}>Download this list (CSV)</button><DownloadButton what="partner" plain onError={setErr}>Summary for investors and partners (PDF)</DownloadButton></span>
+            <span className="mi-soft" role="status">{filtered ? `${shown.length} of ${count(d.models.length, "entry", "entries")}` : count(d.models.length, "entry", "entries")}{s.rules > 0 && !filtered ? `, of which ${count(s.rules, "is a fixed rule", "are fixed rules")}` : ""}{f.type ? `, ${f.type} only` : ""}{filtered && <> · <button type="button" className="sp-link" onClick={() => { setText(""); router.replace(f.sort ? `/models?sort=${f.sort}` : "/models", { scroll: false }); }}>Clear filters</button></>}</span>
+            <span className="flex gap-4 flex-wrap">{can(d.access, "Editor") && <Link href="/models/many" className="sp-link">Change several at once</Link>}<Link href="/models/compare" className="sp-link">Since the last meeting</Link><Link href="/models/as-of" className="sp-link">See a past date</Link><button type="button" className="sp-link" onClick={exportCsv}>Download this list (CSV)</button><DownloadButton what="partner" arg={f.used} plain onError={setErr}>{f.used ? `Summary for ${f.used} (PDF)` : "Summary for investors and partners (PDF)"}</DownloadButton></span>
           </div>
           <div className="mi-table">
             <ModelRowHead />
