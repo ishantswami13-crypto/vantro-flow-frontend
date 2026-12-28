@@ -176,7 +176,7 @@ test("a digital lender: pick models from the list, test one for equal treatment,
   await p.getByLabel(/^Your name/).fill("Example analyst");
   await button(p, "Compare the groups").click();
   const result = p.getByRole("region", { name: "Gender" });
-  await expect(result.getByText("One group is approved much less often")).toBeVisible();
+  await expect(result.getByText("One group is treated much worse")).toBeVisible();
   await expect(result.getByText(/^Women: 30% approved, against 65% for Men/)).toBeVisible();
 
   // The bought score next to the lender's own, on 1,000 made-up loans.

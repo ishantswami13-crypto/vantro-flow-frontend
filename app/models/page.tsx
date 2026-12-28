@@ -10,6 +10,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { PillSelect, downloadCsv } from "@/components/command/Charts";
 import { DemoButton } from "@/components/models/demo";
 import { FirstSteps } from "@/components/models/first";
+import { OverLimits } from "@/components/models/limits";
 import { DownloadButton, ErrorLine, LoadProblem, ModelRow, ModelRowHead, ModelsShell } from "@/components/models/ui";
 import { can, count, csvCell as guard, useOverview, useWaitingCount, type Model } from "@/lib/modelInventory";
 
@@ -120,14 +121,7 @@ function Inventory() {
 
           {!filtered && <FirstSteps onError={setErr} />}
 
-          {s.limits.some((l) => l.over) && (
-            <details className="mi-card mi-how">
-              <summary><h2 className="mi-h2">Over your limits</h2><span className="mi-soft">{s.limits.filter((l) => l.over).map((l) => `${l.name.replace(/^Live models /, "")} ${Math.round(l.now * 100)}%`).join(", ")}</span></summary>
-              {s.limits.filter((l) => l.over).map((l) => (
-                <p key={l.key} className="mi-text" style={{ marginTop: 8 }}>{l.name}{l.vendor ? ` (${l.vendor})` : ""}: <b className="mi-bad" style={{ fontWeight: 500 }}>{Math.round(l.now * 100)}%</b>, {l.count} of {l.of}. {l.in_settings === undefined ? `Your limit is ${Math.round(l.limit * 100)}%.` : `The limit in your policy is ${Math.round(l.limit * 100)}%. Settings says ${Math.round(l.in_settings * 100)}%, and the stricter one counts.`}{l.note && ` ${l.note.charAt(0).toUpperCase()}${l.note.slice(1)}.`}</p>
-              ))}
-            </details>
-          )}
+          <OverLimits limits={s.limits} access={d.access} today={d.today} />
 
           <div className="mi-filters">
             <input className="mi-search" type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Search name, owner, vendor or use" aria-label="Search the inventory" />

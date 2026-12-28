@@ -182,7 +182,9 @@ export type Lists = {
   status: string[]; types: string[]; tiers: Tier[]; results: string[]; gapStatus: string[]; fields: Field[]; factors: Factor[];
   reasons: string[]; outcomes: string[]; sources: string[]; severity: string[]; incidents: string[]; replies: string[]; rulings: string[]; lossTypes: string[]; explain: string[]; missing: string[]; missingField: Record<string, FieldKey | "tier">; checks: string[]; rbi: { title: string; date: string; url: string }; kindQuestions: KindQuestion[];
 };
-export type Limit = { key: string; name: string; count: number; of: number; now: number; limit: number; over: boolean; vendor?: string | null; /** What Settings says, where the policy of the Board is stricter and counts instead. */ in_settings?: number; note?: string };
+export type Limit = { key: string; name: string; count: number; of: number; now: number; limit: number; over: boolean; vendor?: string | null; /** What Settings says, where the policy of the Board is stricter and counts instead. */ in_settings?: number; note?: string; decision?: LimitDecision };
+/** The newest decision about a limit that is passed. Late: its day has passed. Worse: the share has grown since. */
+export type LimitDecision = { decision: string; plan: string; owner: string; due_on: string; decided_by: string; decided_on: string; minute_no: string | null; account_email: string | null; was_now: number; state: "Stands" | "Late" | "Worse" };
 export type Summary = { entries: number; models: number; rules: number; live: number; byTier: Record<string, number>; withMissing: number; missingFields: number; withAttention: number; missing: Record<string, number>; attention: Record<string, number>; limits: Limit[] };
 export type GapTotals = { total: number; open: number; done: number; shown: number; written: number; notApplicable: number; clashes: number; overdue: number; noOwner: number; noDueDate: number };
 export type Gap = {
@@ -443,6 +445,7 @@ export const modelsApi = {
   policy: () => request<PolicyView>(`${API}/policy`),
   downloadPolicyDraft: () => download(`${API}/policy/draft`, "GET", "model-risk-policy-draft.docx"),
   downloadPlan: (id: string) => download(`${API}/models/${id}/validation-plan`, "POST", "validation-plan.docx"),
+  decideLimit: (key: string, body: Body) => send<{ limits: Limit[] }>("POST", `/limits/${key}/decision`, body),
   savePolicy: (body: Body) => send<PolicyView>("POST", "/policy", body),
   addPolicyFile: (id: string, file: File, fields: Record<string, string>) => upload<PolicyView>(`/policy/${id}/proofs`, file, fields),
   downloadPaper: (id: string) => download(`${API}/models/${id}/paper`, "POST", "approval-paper.pdf"),
@@ -550,7 +553,7 @@ export const can = (have: Access | undefined, need: Access) => LEVELS.indexOf(ha
 /** What the result of a test for unequal treatment is called on screen. */
 export const SECOND_WORD: Record<CheckState, string> = { Reference: "", Within: "The second score is not better", Watch: "The second score may be better", Over: "The second score does better" };
 export const OVERRIDE_WORD: Record<CheckState, string> = { Reference: "", Within: "Within your limit", Watch: "Worth a look", Over: "People often decide against it" };
-export const FAIR_WORD: Record<CheckState, string> = { Reference: "", Within: "No large gap", Watch: "A gap to look into", Over: "One group is approved much less often" };
+export const FAIR_WORD: Record<CheckState, string> = { Reference: "", Within: "No large gap", Watch: "A gap to look into", Over: "One group is treated much worse" };
 /** What the state of a performance check is called on screen. */
 export const CHECK_WORD: Record<CheckState, string> = { Reference: "Reference", Within: "Within its limits", Watch: "Watch", Over: "Outside its limits" };
 /** Without outcomes, nothing says whether the score tells good from bad. */
