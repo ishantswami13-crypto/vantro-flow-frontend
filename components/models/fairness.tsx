@@ -85,16 +85,16 @@ function GroupForm({ d, onSaved, onCancel }: TabProps & { onCancel: () => void }
   };
   return (
     <div className="mi-decide">
-      <Labelled label="Decisions (CSV)" required hint="One row per application: 1 if it was approved and 0 if not, and the customer's group. Use bands instead of exact ages. Leave out names, phone numbers and ID numbers. Up to 20 MB.">
+      <Labelled label="Decisions (CSV)" required hint="One row per application: 1 or 0 for the decision, and the customer's group. Use bands instead of exact ages. Leave out names, phone numbers and ID numbers. Up to 20 MB.">
         {(id) => <input id={id} type="file" accept=".csv,.txt,text/csv" style={{ height: "auto" }} onChange={(e) => pick(e.target.files?.[0] || null)} />}
       </Labelled>
       <ErrorLine>{err}</ErrorLine>
       {!cols && <div className="mi-buttons"><button type="button" className="sp-btn" onClick={onCancel}>Cancel</button>{file && !err && <span className="mi-soft" role="status">Reading the headings…</span>}</div>}
       {cols && file && (
-        <QuickForm submit="Compare the groups" busyText="Comparing…" onCancel={onCancel} start={{ decision: guess(/approv|decision|accept/i), group: guess(/group|gender|age|band|state|region/i), outcome: guess(/bad|default|outcome|npa/i), price: guess(/interest|^rate|roi|\bapr\b|price/i), band: guess(/risk.?(band|grade|class)/i), least: "80" }}
+        <QuickForm submit="Compare the groups" busyText="Comparing…" onCancel={onCancel} start={{ decision: guess(/approv|decision|accept/i) || guess(/flag|alert|reject|refus|declin/i), means: guess(/approv|decision|accept/i) || !guess(/flag|alert|reject|refus|declin/i) ? "Approved" : "Flagged or refused", group: guess(/group|gender|age|band|state|region/i), outcome: guess(/bad|default|outcome|npa/i), price: guess(/interest|^rate|roi|\bapr\b|price/i), band: guess(/risk.?(band|grade|class)/i), least: "80" }}
           onSubmit={async (b) => onSaved(await modelsApi.addFairness(d.model.id, file, b))}
           fields={[
-            { key: "decision", label: "Column with the decision", type: "choice", options: cols, required: true }, { key: "group", label: "Column with the group", type: "choice", options: cols, required: true },
+            { key: "decision", label: "Column with the decision", type: "choice", options: cols, required: true }, { key: "means", label: "What 1 means in it", type: "choice", options: ["Approved", "Flagged or refused"], required: true, hint: "For a fraud or alert list, 1 is often the one that was stopped." }, { key: "group", label: "Column with the group", type: "choice", options: cols, required: true },
             { key: "outcome", label: "Column with the outcome", type: "choice", options: cols, hint: "1 if an approved customer went bad, 0 if not. Leave it on Choose if there is none." }, { key: "attribute", label: "What the groups are", required: true, length: 60, hint: "For example: Gender, or Age band" },
             { key: "price", label: "Column with the price", type: "choice", options: cols, hint: "Optional. The interest rate or the charge, to see if one group pays more than another." }, { key: "band", label: "Column with the risk band", type: "choice", options: cols, hint: "With the price. Halvor then compares only people of the same risk." },
             { key: "label", label: "Name of this sample", required: true, length: 120, hint: "For example: July to December 2026" }, { key: "data_to", label: "Last date in the data", type: "date", required: true, max: d.today },

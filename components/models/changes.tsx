@@ -31,7 +31,7 @@ function Row({ c, d, onSaved }: TabProps & { c: ModelChange }) {
   const decide = (label: string): QuickField[] => [{ key: "by", label: "Who is deciding", required: true }, { key: "reason", label, type: "long", required: true }];
   const met: QuickField[] = [{ key: "committee", label: "Decided by", hint: "The committee, when it was not you alone." }, { key: "committee_on", label: "Date of their decision", type: "date", max: d.today }, { key: "minute", label: "Number of the minute", length: 100 }];
   const form = {
-    Approved: { submit: "Approve", fields: [...decide("Why, and what was tested"), ...met] }, Refused: { submit: "Refuse", fields: decide("Why") }, Dropped: { submit: "Drop it", fields: decide("Why") },
+    Approved: { submit: "Approve", fields: [...decide("Why, and what was tested"), ...met] }, Refused: { submit: "Refuse", fields: decide("Why") }, Dropped: c.status === "Refused" ? { submit: "Record it as taken back", fields: [{ key: "by", label: "Who took it back", required: true }, { key: "reason", label: "What was done, and when", type: "long" as const, required: true }] } : { submit: "Drop it", fields: decide("Why") },
     Made: { submit: "Record it as made", fields: [{ key: "version_after", label: "New version", required: true }, { key: "made_on", label: "Made on", type: "date" as const, required: true, max: d.today }, { key: "by", label: "Made by", required: true }] },
   };
   return (
@@ -41,9 +41,10 @@ function Row({ c, d, onSaved }: TabProps & { c: ModelChange }) {
           <b style={{ fontWeight: 500 }}>{c.what}</b>
           <div className="mi-soft">{c.size} · <span className={c.status === "Asked" ? "mi-bad" : undefined}>{WORD[c.status]}</span>{c.made_on && ` on ${day(c.made_on)} by ${c.made_by}, version ${c.version_before || "not set"} to ${c.version_after}`}</div>
           <div className="mi-soft" style={{ marginTop: 4 }}>Asked by {c.asked_by} on {day(c.asked_on)}: {c.why}</div>
-          {c.already_on && <div className="mi-soft mi-bad">Made on {day(c.already_on)}, before it was approved.</div>}
+          {c.already_on && <div className="mi-soft mi-bad">Made on {day(c.already_on)}, before it was approved.{c.status === "Refused" ? " It was refused, and it stays on the list of points to fix until it is taken back." : c.status === "Approved" ? " Mark it as made to close it." : ""}</div>}
           {c.decided_by && <div className="mi-soft">{c.status === "Made" ? "Approved" : c.status} by {c.decided_by} on {day(c.decided_on)}: {c.decision_reason}</div>}
         </div>
+        {!to && c.status === "Refused" && c.already_on && <button type="button" className="sp-btn" onClick={() => setTo("Dropped")}>It was taken back</button>}
         {!to && (c.status === "Asked" || c.status === "Approved") && (
           <div className="flex gap-2 flex-wrap">
             <button type="button" className="sp-btn" onClick={() => setTo("Dropped")}>Drop</button>
