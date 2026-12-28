@@ -10,7 +10,7 @@ import { isMine, keepName, lastName, startsAsMe } from "@/lib/myName";
 
 type Saved = (r: Changed) => void;
 
-export function Scorecard({ model, factors, settings, onSaved, onCancel }: { model: Model; factors: Factor[]; settings: Settings; onSaved: Saved; onCancel: () => void }) {
+export function Scorecard({ model, factors, settings, onSaved, onCancel, onStale }: { model: Model; factors: Factor[]; settings: Settings; onSaved: Saved; onCancel: () => void; onStale?: () => void }) {
   const [scores, setScores] = useState<(number | null)[]>(() => model.scores || factors.map(() => null));
   const [was] = useState(model.scores), [by, setBy] = useState(lastName);
   const [note, setNote] = useState(model.score_note || "");
@@ -24,7 +24,7 @@ export function Scorecard({ model, factors, settings, onSaved, onCancel }: { mod
     if (left) return;
     setBusy(true); setErr(null);
     keepName(by);
-    try { onSaved(await modelsApi.score(model.id, { scores: scores as number[], scored_by: by, score_note: note, was })); } catch (x) { setErr((x as Error).message); setBusy(false); }
+    try { onSaved(await modelsApi.score(model.id, { scores: scores as number[], scored_by: by, score_note: note, was })); } catch (x) { setErr((x as Error).message); setBusy(false); if ((x as { code?: string }).code === "STATE_CHANGED") onStale?.(); }
   };
   return (
     <form onSubmit={save} className="mi-decide">

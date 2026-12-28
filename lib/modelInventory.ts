@@ -40,7 +40,7 @@ export type Proof = {
 };
 /** What stands behind a yes: clause numbers, the words customers see, who runs the fallback, what an AI agent may do, or the reasons for a refusal. */
 export type ClaimKey = "contract" | "notice" | "fallback" | "agent" | "reasons" | "switch_off" | "stress" | "explain" | "retired" | "built_on" | "data_place" | "exit_plan" | "training" | "document" | "approved_file";
-export type Claim = { detail: Record<string, string | null>; /** The version of the model it was written for. */ model_version?: string | null; said_by: string; account_email: string | null; created_at: string };
+export type Claim = { earlier?: Record<string, string>[]; changed_on?: string | null; detail: Record<string, string | null>; /** The version of the model it was written for. */ model_version?: string | null; said_by: string; account_email: string | null; created_at: string };
 export type KindAnswers = Record<string, "yes" | "no" | "unsure">;
 export type KindQuestion = { key: string; ask: string; hint: string | null };
 /** What the answers point to. `controls`: what to put around it if it is a rule. */

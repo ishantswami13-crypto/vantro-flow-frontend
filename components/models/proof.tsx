@@ -165,6 +165,8 @@ export function ClaimCard({ d, onSaved, k }: Props & { k: keyof typeof CLAIMS })
       {!c && !edit && <p className="mi-text" style={{ marginTop: 8 }}>{t.why} {yes ? `${yes.replace(/\.$/, "")}, with nothing behind it yet.` : k === "retired" ? (may ? "" : "An Approver does this.") : "Nothing is written down yet."}</p>}
       {c && !edit && <>
         <dl className="mi-dl" style={{ marginTop: 14 }}>{t.parts.map((p) => { const v = c.detail[p.key]; return <div key={p.key} className={p.field.wide ? "is-wide" : undefined}><dt>{p.label}</dt><dd className={v || MAY_BE_EMPTY.includes(p.key) || (k === "switch_off" && p.key !== "steps") ? undefined : "is-missing"}>{(p.field.type === "date" ? day(v) : v) || (p.key === "tried_on" ? "Never tried" : MAY_BE_EMPTY.includes(p.key) ? "Not written down" : t.none)}</dd></div>; })}</dl>
+        {!!c.earlier?.length && <div style={{ marginTop: 12 }}><h3 className="mi-h3">Earlier</h3><ul className="mi-hist">{c.earlier.map((e, i) => <li key={i} className="mi-text">{day(e.trained_on)}: {e.who}{e.by ? `, trained by ${e.by}` : ""}</li>)}</ul></div>}
+        {c.changed_on && <p className="mi-soft" style={{ marginTop: 12 }}>This changed on {day(c.changed_on)}. A validation from before that day was of something else.</p>}
         <p className="mi-soft" style={{ marginTop: 12 }}>Written down by {c.said_by} on {stamp(c.created_at)}{c.account_email && `, signed in as ${c.account_email}`}{c.model_version && `, for version ${c.model_version}`}</p>
       </>}
       {edit && <QuickForm submit={t.submit || "Save"} onCancel={() => setEdit(false)} start={start} onSubmit={async (b) => { onSaved(await modelsApi.saveClaim(m.id, { ...b, claim: k })); setEdit(false); }}

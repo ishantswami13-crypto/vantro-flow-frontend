@@ -17,7 +17,7 @@ type EventDetail = {
   changes?: Record<string, [unknown, unknown]>; now?: { score?: number; tier?: string; url?: string; fallback_url?: string | null } | null; was?: { score?: number; tier?: string; url?: string } | null;
   did?: string; points?: [string, number | null, number][]; by?: string; result?: string; tested_on?: string; file?: string; new_key?: boolean;
   on?: string; to?: string; finished_on?: string; outcome?: string; findings?: number; runs?: unknown[]; title?: string; severity?: string; source?: string; why?: string; fields?: Record<string, [unknown, unknown]>; softer?: boolean; reworded?: boolean; gini?: number | null;
-  told?: string; controls?: string | null; committee?: string | null; committee_on?: string | null; same_person?: string[];
+  said?: string; told?: string; controls?: string | null; committee?: string | null; committee_on?: string | null; same_person?: string[];
   from?: string; handed?: { kind: string; title: string; to: string }[];
   together?: number; version?: string; approved_by?: string; test?: string; gap_key?: string; claim?: string; suggested?: string; chosen?: string; ends_on?: string | null; open?: string[];
   step?: string; size?: string; what?: string; label?: string; state?: string; attribute?: string; other?: string; accepted?: boolean; made_by?: string; found?: number; section?: string; model?: string; from_draft?: boolean; as?: string;
@@ -67,7 +67,7 @@ function lines(d: Detail): Line[] {
       case "incident": return { ...at, text: `${x.by} recorded an incident, ${x.severity}: ${x.title}` };
       case "incident_step": return { ...at, text: `${x.by} ${x.step === "Closed" ? "closed an incident" : x.step === "Stopped" ? "recorded that an incident had stopped" : x.step === "Money" ? "wrote down the loss of an incident" : x.step === "Answered" ? "wrote down the answer to a customer" : x.step === "Mistake" ? "marked an incident as entered by mistake" : x.step === "Escalated" ? `wrote down that ${x.told} was told of an incident` : "added an update to an incident"}: ${x.title}`, extra: x.step === "Closed" ? `Cause: ${x.why}` : x.why };
       case "proof": return { ...at, text: `${x.by} ${x.did === "added" ? "attached" : "took back"} a file: ${x.file}.`, extra: x.why ? `Why: ${x.why}` : undefined };
-      case "claim": return { ...at, text: `${x.by} wrote down ${CLAIM_WORD[x.claim as ClaimKey]}.`, changes: changes(x.changes) };
+      case "claim": return { ...at, text: `${x.by} wrote down ${CLAIM_WORD[x.claim as ClaimKey]}.`, extra: x.said, changes: changes(x.changes) };
       case "kind_check": return { ...at, text: `${x.by} answered the questions on "is this a model?" and chose ${x.chosen}.${x.chosen === x.suggested ? "" : ` The answers pointed to ${x.suggested}.`}`, extra: x.why ? `Why: ${x.why}` : undefined, changes: changes(x.changes) };
       case "agent_card": return { ...at, text: "The page \"What this agent may do\" was downloaded." };
       case "validation_plan": return { ...at, text: "The validation plan was downloaded." };

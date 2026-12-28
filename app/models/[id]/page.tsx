@@ -153,7 +153,7 @@ export default function ModelPage() {
               )}
             {!isRule && m.claimed_tier && <p className="mi-soft" style={{ marginTop: 10 }}>Your own list says {m.claimed_tier}{m.tier === "Not scored" ? ". That is not an approval: score it here first." : m.claimed_tier === m.tier ? ", the same." : `, and here it is ${m.tier}.`}</p>}
             {(panel === "approve" || panel === "change") && m.calc && <DecideForm key={panel} model={m} action={panel} onSaved={saved} onCancel={() => setPanel(null)} onStale={() => q.refetch()} />}
-            {panel === "score" && <Scorecard model={m} factors={d.lists.factors} settings={d.settings} onSaved={saved} onCancel={() => setPanel(null)} />}
+            {panel === "score" && <Scorecard model={m} factors={d.lists.factors} settings={d.settings} onSaved={saved} onCancel={() => setPanel(null)} onStale={() => q.refetch()} />}
           </section>
 
           {!isRule && m.status !== "Decommissioned" && <GoLive d={d} onSaved={saved} onStale={() => q.refetch()} />}

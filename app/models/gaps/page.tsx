@@ -138,7 +138,7 @@ function Edit({ g, statuses, done }: { g: Gap; statuses: string[]; done: (saved:
       await qc.invalidateQueries({ queryKey: ["model-inventory-gaps"] });
       qc.invalidateQueries({ queryKey: ["model-inventory"], exact: true });
       done(true);
-    } catch (x) { setErr((x as Error).message); setBusy(false); }
+    } catch (x) { setErr((x as Error).message); setBusy(false); if ((x as { code?: string }).code === "STATE_CHANGED") void qc.invalidateQueries({ queryKey: ["model-inventory-gaps"] }); }
   };
   const need = v.status === "Done" && !v.evidence.trim() ? "Say where the evidence is, or it will show as No evidence." : v.status === "Not applicable" && !v.missing.trim() ? "Say why it does not apply." : null;
   return (
