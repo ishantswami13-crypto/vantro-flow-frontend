@@ -45,6 +45,12 @@ export function PerformanceTab({ d, onSaved }: TabProps) {
           {ref && <p className="mi-soft" style={{ marginTop: 8 }}>{without(latest) !== null && without(ref) !== null && <>Without a score: {pct(without(latest)!)} of the rows, reference {pct(without(ref)!)}. </>}{!!latest.result.known && !!ref.result.known && <>Turned out bad: {pct(latest.result.bads / latest.result.known)} of the known outcomes, reference {pct(ref.result.bads / ref.result.known)}.</>}</p>}
           {latest.result.cut && <p className="mi-soft" style={{ marginTop: 8 }}>{latest.result.cut.own ? "Flagged" : `On the risky side of the cut-off, ${latest.result.cut.at.toLocaleString("en-IN")}`}: {pct(latest.result.cut.share)} of the scores{ref?.result.cut ? `, reference ${pct(ref.result.cut.share)}` : ""}.{latest.result.cut.caught !== null && ` It finds ${pct(latest.result.cut.caught)} of the bad ones${ref?.result.cut && ref.result.cut.caught !== null ? `, reference ${pct(ref.result.cut.caught)}` : ""}.`}{latest.result.cut.right !== null && ` ${pct(latest.result.cut.right)} of those it flags are bad.`}</p>}
           {latest.result.powerNote && <p className="mi-soft" style={{ marginTop: 8 }}>Gini and KS: {latest.result.powerNote}</p>}
+          {!!latest.result.by_product?.length && (
+            <div className="mi-scroll" style={{ marginTop: 18 }}><table className="mi-grid" aria-label="Product by product">
+              <thead><tr><th>Product</th><th>Scores</th><th>PSI</th><th>Gini</th><th>Reference</th><th>Result</th></tr></thead>
+              <tbody>{latest.result.by_product.map((p) => <tr key={p.name}><td>{p.name}</td><td>{p.rows.toLocaleString("en-IN")}</td><td>{two(p.psi ?? null)}</td><td>{two(p.gini ?? null)}</td><td>{two(p.was?.gini ?? null)}</td><td className={p.state === "Over" ? "mi-bad" : undefined}>{p.few ? "Too few to judge" : p.state ? checkWord(p.state, p.gini ?? null) : "No reference"}</td></tr>)}</tbody>
+            </table></div>
+          )}
           {ref && <Spread latest={latest} reference={ref} />}
         </>
       )}
@@ -96,6 +102,7 @@ function CheckForm({ d, reference, onSaved, onCancel }: TabProps & { reference: 
     if (!f) return;
     try { const r = await modelsApi.checkColumns(d.model.id, f); if (n === seq.current) setCols(r.headings.filter(Boolean)); } catch (x) { if (n === seq.current) setErr((x as Error).message); }
   };
+  const lastProduct = d.model.life.checks.find((c) => c.is_reference)?.result.source?.columns.product;
   const SAFER = "A safer customer", RISKIER = "A riskier customer";
   return (
     <div className="mi-decide">
@@ -105,10 +112,10 @@ function CheckForm({ d, reference, onSaved, onCancel }: TabProps & { reference: 
       <ErrorLine>{err}</ErrorLine>
       {!cols && <div className="mi-buttons"><button type="button" className="sp-btn" onClick={onCancel}>Cancel</button>{file && !err && <span className="mi-soft" role="status">Reading the headings…</span>}</div>}
       {cols && file && (
-        <QuickForm submit={reference ? "Save as the reference" : "Run the check"} busyText="Checking…" onCancel={onCancel} start={{ score: guess(cols, /score/i), outcome: guess(cols, /bad|default|outcome|npa/i), psiWatch: "0.1", psiOver: "0.25", giniDrop: "0.1" }}
+        <QuickForm submit={reference ? "Save as the reference" : "Run the check"} busyText="Checking…" onCancel={onCancel} start={{ score: guess(cols, /score/i), outcome: guess(cols, /bad|default|outcome|npa/i), product: lastProduct ? cols.find((c) => c.toLowerCase() === lastProduct.toLowerCase()) || "" : "", psiWatch: "0.1", psiOver: "0.25", giniDrop: "0.1" }}
           onSubmit={({ safer, ...b }) => odd.run(async (x) => onSaved(await modelsApi.addCheck(d.model.id, file, { ...b, ...x, ...(reference ? { reference: "true", higher_is_safer: String(safer === SAFER) } : {}) })))}
           fields={[
-            { key: "score", label: "Column with the score", type: "choice", options: cols, required: true }, { key: "outcome", label: "Column with the outcome", type: "choice", options: cols, hint: "Leave it on Choose if there is none. Then only the shift is checked." }, NO_SCORE, BAD_MEANS,
+            { key: "score", label: "Column with the score", type: "choice", options: cols, required: true }, { key: "outcome", label: "Column with the outcome", type: "choice", options: cols, hint: "Leave it on Choose if there is none. Then only the shift is checked." }, { key: "product", label: "Column with the product", type: "choice", options: cols, hint: "Optional. Halvor then checks each product by itself, against its own part of the reference, so a good one cannot hide a bad one." }, NO_SCORE, BAD_MEANS,
             { key: "label", label: "Name of this sample", required: true, length: 120, hint: reference ? "For example: build sample, 2024" : "For example: October to December 2026" }, { key: "data_to", label: "Last date in the data", type: "date", required: true, max: d.today }, { key: "run_by", label: "Your name", required: true },
             ...(reference ? [{ key: "safer", label: "A higher score means", type: "choice" as const, options: [SAFER, RISKIER], required: true }, { key: "cutoff", label: "Cut-off in use", hint: "If the score refuses or flags at one number, write it here. Halvor then watches how many fall on the risky side, and how many of the bad ones that finds." }, { key: "psiWatch", label: "Watch from this PSI", required: true }, { key: "psiOver", label: "PSI limit", required: true }, { key: "giniDrop", label: "Largest allowed fall in Gini", required: true, hint: "The starting limits are common practice in credit scoring. The RBI gives none, so use your own policy's." }] : []),
           ]}>

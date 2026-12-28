@@ -61,7 +61,7 @@ export default function GapsPage() {
             </section>
           ))}
           {shown.length === 0 && <div className="mi-table"><div className="mi-empty">Nothing here.</div></div>}
-          <p className="mi-soft">This is our short version, not legal advice. Completing it does not by itself make a lender compliant.</p>
+          <p className="mi-soft">This is our short version, not legal advice. Completing it does not by itself make a lender compliant. It covers the guidance on model risk only. Other RBI rules, such as those on digital lending, outsourcing, recovery and customer data, are not checked here. Where they differ, they come first (paragraph 5).</p>
         </>
       )}
     </ModelsShell>

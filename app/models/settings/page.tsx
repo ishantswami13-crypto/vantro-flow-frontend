@@ -8,7 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { PolicyCard } from "@/components/models/policy";
 import { DemoButton } from "@/components/models/demo";
 import { Backups } from "@/components/models/backups";
-import { ErrorLine, LoadProblem, ModelsShell } from "@/components/models/ui";
+import { ErrorLine, Labelled, LoadProblem, ModelsShell } from "@/components/models/ui";
 import { QuickForm } from "@/components/models/forms";
 import { OFFLINE } from "@/lib/offline";
 import { can, modelsApi, stamp, useOverview, type AiState, type Settings, type Tier } from "@/lib/modelInventory";
@@ -25,6 +25,7 @@ export default function ModelSettingsPage() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [why, setWhy] = useState<string | null>(null);
   useEffect(() => { if (q.data && !s) setS(structuredClone(q.data.settings)); }, [q.data, s]);
   const edit = (f: (x: Settings) => void) => { const x = structuredClone(s!); f(x); setS(x); setMsg(null); };
   const admin = can(q.data?.access, "Admin");
@@ -34,10 +35,15 @@ export default function ModelSettingsPage() {
     e.preventDefault();
     setBusy(true); setErr(null); setMsg(null);
     try {
-      await modelsApi.saveSettings(s!);
+      await modelsApi.saveSettings(s!, why?.trim() || undefined);
+      setWhy(null);
       await Promise.all([qc.invalidateQueries({ queryKey: ["model-inventory"] }), qc.invalidateQueries({ queryKey: ["model-inventory-gaps"] })]);
       setMsg("Saved. Every tier and due date now follows these.");
-    } catch (x) { setErr((x as Error).message); } finally { setBusy(false); }
+    } catch (x) {
+      // Asking for less than before needs a reason, and only the server knows what was there.
+      if ((x as { code?: string }).code === "NEEDS_REASON") setWhy((w) => w ?? "");
+      setErr((x as Error).message);
+    } finally { setBusy(false); }
   };
   const num = (label: string, value: number, put: (n: number) => void, max = 100, step = 1) => (
     <input type="number" min={0} max={max} step={step} aria-label={label} value={Number.isNaN(value) ? "" : value} onChange={(e) => put(e.target.value === "" ? NaN : Number(e.target.value))} required />
@@ -80,10 +86,13 @@ export default function ModelSettingsPage() {
               <span>With validation missing or overdue, %</span>{num("Missing or overdue validation limit, percent", toPct(s.limits.overdueValidation), (n) => edit((x) => { x.limits.overdueValidation = fromPct(n); }), 100, 0.1)}
               <span>Running with an exception, %</span>{num("Exceptions limit, percent", toPct(s.limits.exceptions), (n) => edit((x) => { x.limits.exceptions = fromPct(n); }), 100, 0.1)}
               <span>Relying on one vendor, %</span>{num("One vendor limit, percent", toPct(s.limits.oneVendor), (n) => edit((x) => { x.limits.oneVendor = fromPct(n); }), 100, 0.1)}
+              <span>Outside their performance limits, %</span>{num("Outside performance limits, percent", toPct(s.limits.outside), (n) => edit((x) => { x.limits.outside = fromPct(n); }), 100, 0.1)}
+              <span>With a serious or repeated incident in 12 months, %</span>{num("Incidents limit, percent", toPct(s.limits.incidents), (n) => edit((x) => { x.limits.incidents = fromPct(n); }), 100, 0.1)}
             </div>
           </section>
+          {why !== null && <section className="mi-card"><Labelled label="Why it is changed" required hint="This is printed in the Board report with your sign-in.">{(id) => <textarea id={id} rows={2} maxLength={1000} value={why} onChange={(e) => setWhy(e.target.value)} autoFocus />}</Labelled></section>}
           <div className="mi-buttons" style={{ marginTop: 0 }}>
-            <button type="submit" className="sp-go" disabled={busy || sum !== 100 || !admin}>{busy ? "Saving…" : "Save settings"}</button>
+            <button type="submit" className="sp-go" disabled={busy || (why !== null && !why.trim()) || sum !== 100 || !admin}>{busy ? "Saving…" : "Save settings"}</button>
             <button type="button" className="sp-btn" onClick={() => { setS(structuredClone(q.data!.defaults)); setMsg("Starting points filled in. Save to use them."); }}>Use the starting points</button>
             <span role="status" className="mi-soft">{msg}</span><ErrorLine>{err}</ErrorLine>
             {!admin && <span className="mi-soft">Only an Admin can change these.</span>}

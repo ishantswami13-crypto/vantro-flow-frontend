@@ -32,6 +32,9 @@ const COLUMNS: Record<Kind, Ask[]> = {
   answers: [
     { key: "id", label: "Number of the question", need: true }, { key: "mark", label: "Mark", need: true, hint: "Each cell says right, wrong, made up or breaks a rule. Use the last one for a threat, an insult, a promise it may not give, or data about another customer." }, { key: "topic", label: "Kind of question", hint: "Such as fees, complaints or traps. It shows where the tool goes wrong." }, { key: "marker", label: "Who marked it" },
   ],
+  values: [
+    { key: "read", label: "Value that the model gave", need: true }, { key: "real", label: "True value", need: true, hint: "From a sale, an auction, a laboratory, or a person who did not see the answer of the model." }, { key: "group", label: "Group to look at", hint: "Such as the city, the bank or the name of the field. A total can look fine while one group fails." }, { key: "id", label: "Case number" },
+  ],
 };
 const FILE: Record<Kind, { label: string; hint: string }> = {
   replay: { label: "Live scores (CSV)", hint: "One row per score: the loan number, the live score and every input of the approved points table. Leave out names, phone numbers and ID numbers. Up to 60 MB." },
@@ -39,6 +42,7 @@ const FILE: Record<Kind, { label: string; hint: string }> = {
   retest: { label: "The same cases, sent at least twice (CSV files)", hint: "One file for each time, with the same columns. Choose them together, 2 to 12 files. Each holds the inputs and the answer." },
   provisions: { label: "Grades (CSV)", hint: "One row per grade, not per loan: loans, exposure, PD, LGD and the defaults that were seen." },
   answers: { label: "Marked answers (CSV)", hint: "One row per question: its number and a mark: right, wrong, made up or breaks a rule. A person marks each answer against your own documents. About 60 questions is the least that can show under 5% made up. Leave out customers' names and numbers." },
+  values: { label: "Values and the true ones (CSV)", hint: "One row per value: what the model gave and what turned out to be true. For a document reader, one row for each field of each page. At least 30 rows with a true value. Leave out names, phone numbers and ID numbers." },
 };
 const tone = (s: DeepState) => (s === "Over" ? "mi-bad" : s === "Within" ? "mi-check is-good" : undefined);
 const plain = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== "" && v !== null && v !== undefined));
@@ -138,10 +142,11 @@ function RunForm({ d, kind, table, onCancel, onDone }: { d: TabProps["d"]; kind:
     if (k === "weak-spots") return plain({ ...cols, groups, blanks, higher_is_safer: v.higher ? v.higher === "Yes" : null, outcome_months: v.outcome_months, as_of: v.as_of || v.data_to });
     if (k === "retest") return plain({ ...cols, blanks, cutoff: v.cutoff, move: v.move, drop_altered: altered === "drop" || null, runs: files.map((f, i) => ({ label: v[`label${i}`] || f.name.replace(/\.[^.]+$/, "").slice(0, 80), on: v[`on${i}`] || null })) });
     if (k === "answers") return plain({ ...cols, made_limit: v.made_limit, bad_limit: v.bad_limit });
+    if (k === "values") return plain({ ...cols, blanks, how: v.how, ...(v.how === "near" ? { near: v.near, far: v.far, lean: v.lean } : { wrong: v.wrong }) });
     return plain({ ...cols, unit: v.unit, window_months: v.window_months, pd_months: v.pd_months, pd_written: v.pd_written, lgd_written: v.lgd_written, exposure_on: v.exposure_on, defaults_from: v.defaults_from, defaults_to: v.defaults_to, confirmed: yes });
   }, [k, v, groups, blanks, notBlank, unit, yes, files, altered, table]);
   const ready = !!look && !look.missing_columns?.length && columns.every((c) => !c.need || v[c.key]) && !!v.label?.trim() && !!dataTo && !!v.run_by?.trim() && open.every((c) => mean[c.key]) && doubts.every((u) => unit[u.column]) && (!v.rule_at || !!v.rule_row)
-    && (k !== "weak-spots" || (!!v.higher && !!v.outcome_months)) && (k !== "provisions" || (!!v.unit && !!v.window_months && !!v.pd_months && (!needsRate("pd") || !!v.pd_written) && (!needsRate("lgd") || !!v.lgd_written)));
+    && (k !== "weak-spots" || (!!v.higher && !!v.outcome_months)) && (k !== "provisions" || (!!v.unit && !!v.window_months && !!v.pd_months && (!needsRate("pd") || !!v.pd_written) && (!needsRate("lgd") || !!v.lgd_written))) && (k !== "values" || !!v.how);
   function needsRate(x: "pd" | "lgd") { return !!look && !look[`${x}_written`]; }
 
   const go = async (e: React.FormEvent) => {
@@ -182,6 +187,11 @@ function RunForm({ d, kind, table, onCancel, onDone }: { d: TabProps["d"]; kind:
                 {k === "weak-spots" && <>{choose("higher", "Does a higher score mean a safer customer?", ["Yes", "No"], { need: true })}{type("outcome_months", "Months until the outcome is known", { need: true, type: "number", hint: "Loans younger than this are left out." })}</>}
                 {k === "retest" && <>{files.map((f, i) => <div key={i} style={{ display: "contents" }}>{type(`label${i}`, `Name of file ${i + 1}`, { hint: f.name })}{type(`on${i}`, `File ${i + 1} was sent on`, { type: "date", max: d.today })}</div>)}{type("cutoff", "Cut-off, if there is one", { hint: "Halvor then counts the cases that changed sides." })}{type("move", "Largest move that counts as the same", { hint: "For example 1, when the model rounds. Leave it empty and Halvor takes it from the files. A number typed here is printed in the result." })}</>}
                 {k === "answers" && <>{type("made_limit", "Limit for made-up answers, %", { type: "number", hint: "Your own limit. Empty means 5." })}{type("bad_limit", "Limit for wrong and made-up together, %", { type: "number", hint: "Your own limit. Empty means 10." })}</>}
+                {k === "values" && <>
+                  {choose("how", "The two values must be", [["near", "Close, such as an estimate"], ["same", "The same, such as an amount on a page"]], { need: true })}
+                  {v.how === "near" && <>{type("near", "How far off still counts as right, %", { type: "number", hint: "Your own number. Empty means 10." })}{type("far", "Share that may be further off, %", { type: "number", hint: "Empty means 20." })}{type("lean", "How far the average may lie to one side, %", { type: "number", hint: "Empty means 5." })}</>}
+                  {v.how === "same" && type("wrong", "Share that may be wrong or missing, %", { type: "number", hint: "Your own limit. Empty means 2." })}
+                </>}
                 {k === "provisions" && <>
                   {choose("unit", "The exposure is in", look.units as string[], { need: true, hint: look.average_exposure?.map((a) => `${a.unit}: ${a.text}`).join(". ") })}
                   {needsRate("pd") && choose("pd_written", "The PD is written as", [["fraction", "A share (0.05 is 5%)"], ["percent", "A percentage (5 is 5%)"]], { need: true })}{needsRate("lgd") && choose("lgd_written", "The LGD is written as", [["fraction", "A share (0.65 is 65%)"], ["percent", "A percentage (65 is 65%)"]], { need: true })}

@@ -609,6 +609,7 @@ test("proof: the detail behind a yes, its file, and an approval before a model g
   await contract.getByLabel(/^The contract/).fill("Master agreement, 4 May 2025");
   await contract.getByLabel("Clause on documents").fill("Clause 7.2");
   await contract.getByLabel("Clause on audit rights").fill("Clause 11");
+  await contract.getByLabel("Clause on keeping the service running").fill("Clause 15");
   await contract.getByLabel("Clause on leaving").fill("Clause 19");
   await contract.getByLabel("Contract ends on").fill("2030-05-03");
   await contract.getByLabel(/^Your name/).fill("Asha Rao");
@@ -688,7 +689,7 @@ test("proof: the detail behind a yes, its file, and an approval before a model g
   // From a point of the guidance to the clause, the file and the name.
   await p.goto("/models/points");
   await p.getByRole("button", { name: /Bought credit score/ }).click();
-  await button(p, /audit rights and a way out/).click();
+  await button(p, /audit rights, a service that keeps running and a way out/).click();
   await expect(p.getByRole("region", { name: "Proof" })).toContainText("Audit: Clause 11");
   await expect(p.getByRole("region", { name: "Proof" }).getByRole("link", { name: "contract.pdf" })).toBeVisible();
   await p.getByRole("navigation", { name: "RBI check" }).getByRole("link", { name: "Whole company" }).click();
@@ -714,7 +715,7 @@ test("proof: the detail behind a yes, its file, and an approval before a model g
 
 test("a lender's own list: match its words, keep the receipt, join one person's names, and record the Board's policy", async ({ page: p }) => {
   await signIn(p, USERS.list);
-  const errors = watch(p);
+  const errors = watch(p, /400 \(Bad Request\)/);
   const list = ["Ref,Model,Kind of thing,Stage,Tier,Owner", "S-1,Retail scorecard,Model,Prod,1,Priya Nair", "S-2,Bounce prediction,Model,Hypercare,2,P. Nair", "S-3,Pincode block list,Rules,Prod,3,Arun Das"].join("\n");
   // A file chosen before the page has woken up would not be seen.
   await p.goto("/models/import", { waitUntil: "networkidle" });
@@ -794,6 +795,9 @@ test("a lender's own list: match its words, keep the receipt, join one person's 
   await button(p, "Attach the file").click();
   await expect(policy.getByRole("link", { name: "policy.pdf" })).toBeVisible();
   await p.getByLabel("High from").fill("70");
+  await button(p, "Save settings").click();
+  // Fewer models would count as High, so the reason is asked for before anything changes.
+  await p.getByLabel(/^Why it is changed/).fill("The Board sees the new cut-off in December");
   await button(p, "Save settings").click();
   await expect(policy).toContainText("Your policy says High from 60. Halvor is set to 70.");
   await p.goto("/models/waiting");

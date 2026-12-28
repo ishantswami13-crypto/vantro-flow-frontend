@@ -78,8 +78,8 @@ type Part = { key: string; label: string; field: Omit<QuickField, "key" | "label
 // The limits of an agent and the reasons for a refusal have cards of their own.
 const CLAIMS: Record<Exclude<ClaimKey, "agent" | "reasons">, { title: string; why: string; add: string; none: string; parts: Part[] }> = {
   contract: {
-    title: "Vendor contract", add: "Write down the clauses", none: "No clause", why: "The RBI asks that the contract covers documents, audit rights and leaving the vendor (paragraph 45).",
-    parts: [{ key: "contract", label: "The contract and its date", field: { required: true, wide: true } }, { key: "documents", label: "Clause on documents", field: { hint: "The number, or empty if there is none." } }, { key: "audit", label: "Clause on audit rights", field: {} }, { key: "exit", label: "Clause on leaving", field: {} }, { key: "ends_on", label: "Contract ends on", field: { type: "date" } },
+    title: "Vendor contract", add: "Write down the clauses", none: "No clause", why: "The RBI asks that the contract covers documents, audit rights, keeping the service running and leaving the vendor (paragraph 45).",
+    parts: [{ key: "contract", label: "The contract and its date", field: { required: true, wide: true } }, { key: "documents", label: "Clause on documents", field: { hint: "The number, or empty if there is none." } }, { key: "audit", label: "Clause on audit rights", field: {} }, { key: "continuity", label: "Clause on keeping the service running", field: {} }, { key: "exit", label: "Clause on leaving", field: {} }, { key: "ends_on", label: "Contract ends on", field: { type: "date" } }, { key: "register", label: "Line in your outsourcing register", field: { hint: "If you treat it as an outsourcing. Halvor does not decide that." } },
       { key: "mitigants", label: "What the vendor does not give, and what you do about it", field: { type: "long", wide: true, hint: "Paragraph 45 asks for this when a clause is missing. For example: we test its output each quarter, and a second vendor is ready." } }],
   },
   notice: {

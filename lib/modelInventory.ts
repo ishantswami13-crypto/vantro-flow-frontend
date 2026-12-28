@@ -16,7 +16,7 @@ export type TierDecision = {
   reason: string; decided_by: string; decided_on: string; account_email: string | null; created_at: string;
 };
 export type FieldKey =
-  | "model_ref" | "name" | "version" | "kind" | "kind_reason" | "status" | "business_area" | "intended_use" | "used_for" | "model_type" | "acts_alone" | "source" | "vendor" | "vendor_contract"
+  | "model_ref" | "name" | "version" | "kind" | "kind_reason" | "status" | "business_area" | "intended_use" | "used_for" | "model_type" | "acts_alone" | "personal_data" | "source" | "vendor" | "vendor_contract"
   | "customer_facing" | "customers_told" | "owner" | "developer" | "validator" | "approver" | "commissioned_on" | "last_validated_on" | "exception_ends_on" | "decommissioned_on"
   | "inputs_from" | "feeds_into" | "fallback" | "switch_off_by" | "past_findings";
 export type SwitchedOff = { on: string; at: string; by: string; reason: string; drill: boolean; confirmed: { on: string; by: string } | null };
@@ -69,18 +69,19 @@ export type ModelChange = { id: string; size: "Small" | "Big"; what: string; why
 export type Check = {
   id: string; is_reference: boolean; reference_id: string | null; label: string; data_to: string; higher_is_safer: boolean; run_by: string; state: CheckState; created_at: string;
   limits: { psiWatch: number; psiOver: number; giniDrop: number; cutoff?: number };
-  result: { rows: number; /** What the cut-off does. `own`: a yes or no score, which has its own. */ cut?: { at: number; own: boolean; flagged: number; share: number; caught: number | null; right: number | null } | null; blank: number; /** Rows left out because their score is a code for no score. */ coded?: number; /** The range that holds the true Gini 19 times out of 20. */ giniRange?: [number, number] | null; edges: number[]; spread: number[]; known: number; bads: number; gini: number | null; ks: number | null; powerNote: string | null; psi: number | null; /** The most that chance alone gives with this many rows. */ psiLuck?: number | null; giniChange: number | null; reasons: string[] };
+  result: { rows: number; /** What the cut-off does. `own`: a yes or no score, which has its own. */ cut?: { at: number; own: boolean; flagged: number; share: number; caught: number | null; right: number | null } | null; blank: number; /** Rows left out because their score is a code for no score. */ coded?: number; /** The range that holds the true Gini 19 times out of 20. */ giniRange?: [number, number] | null; edges: number[]; spread: number[]; known: number; bads: number; gini: number | null; ks: number | null; powerNote: string | null; psi: number | null; /** The most that chance alone gives with this many rows. */ psiLuck?: number | null; giniChange: number | null; /** The file by name and the columns that were read. */ source?: { file: string | null; columns: Record<string, string | null> }; /** The same check for each product, when the file names them. */ by_product?: ProductCheck[]; reasons: string[] };
 };
+export type ProductCheck = { name: string; rows: number; few?: boolean; known?: number; bads?: number; gini?: number | null; psi?: number | null; state?: CheckState | null; was?: { gini: number | null } };
 export type FairGroup = { name: string; n: number; approved: number; rate: number | null; ratio: number | null; known: number; bad_rate: number | null; few: boolean; low: boolean };
 export type Fairness = { id: string; attribute: string; label: string; data_to: string; least_ratio: number; run_by: string; state: Exclude<CheckState, "Reference">; created_at: string; result: { rows: number; blank: number; top: string; groups: FairGroup[]; reasons: string[] } };
 type Power = { gini: number; ks: number };
 export type Challenge = { id: string; other: string; label: string; data_to: string; least_gap: number; run_by: string; state: Exclude<CheckState, "Reference">; created_at: string; result: { rows: number; blank: number; bads: number; mine: Power; other: Power; gap: number; sure: boolean; caught: { share: number; mine: number; other: number }[]; reasons: string[] } };
-export type OverrideReview = { id: string; label: string; data_to: string; most: number; run_by: string; state: Exclude<CheckState, "Reference">; created_at: string; result: { rows: number; referred: number; blank: number; over: number; up: number; down: number; rate: number; up_bad: number | null; usual_bad: number | null; by_reason: { name: string; up: number; down: number }[]; reasons: string[] } };
+export type OverrideReview = { id: string; label: string; data_to: string; most: number; run_by: string; state: Exclude<CheckState, "Reference">; created_at: string; result: { rows: number; referred: number; blank: number; over: number; up: number; down: number; rate: number; up_bad: number | null; usual_bad: number | null; by_reason: { name: string; up: number; down: number }[]; /** Branch by branch, the highest share first. */ by_place?: { name: string; n: number; over: number; rate: number; few: boolean; far: boolean }[]; place_count?: number; reasons: string[] } };
 export type IncidentStep = { id: number; kind: "Update" | "Escalated" | "Stopped" | "Closed"; severity?: string | null; told?: string | null; step_at?: string | null; step_on: string; note: string | null; customers: number | null; cause: string | null; put_right: string | null; done_by: string };
 export type Incident = { id: string; kind: string; severity: string; title: string; detail: string | null; happened_on: string; noticed_on: string; reported_by: string; state: "Open" | "Stopped" | "Closed"; customers_now: number | null; steps: IncidentStep[]; /** What it was first written down as, when that changed. */ severity_first?: string | null };
 /** What is missing for one point: a `field` of the record, or something done `at` a tab of the model's page. */
 export type Point = { key: string; paragraph: string; ask: string; missing: { text: string; field?: FieldKey; at?: string }[] };
-export type PointModel = { id: string; model_ref: string; name: string; status: string; model_type: string | null; kind: string | null; tier: AnyTier; points: Point[]; missing: number; values: Partial<Record<FieldKey, string | null>> };
+export type PointModel = { id: string; model_ref: string; name: string; status: string; model_type: string | null; kind: string | null; tier: AnyTier; points: Point[]; missing: number; /** Other RBI rules that a word in the record points to. */ other: { about: string; why: string }[]; values: Partial<Record<FieldKey, string | null>> };
 export type PointsView = { today: string; types: string[]; fields: Field[]; models: PointModel[] };
 export type DrillStep = { id: number; kind: "Note" | "Stopped" | "Finished" | "Cancelled"; note: string | null; stopped: boolean | null; nothing_calls: boolean | null; fallback_worked: boolean | null; done_by: string | null; created_at: string; minute: number };
 export type Drill = { id: string; model_id: string; name: string; model_ref: string; place: string; target_minutes: number | null; started_by: string; created_at: string; stopped_at: string | null; state: "Running" | "Stopped" | "Finished" | "Cancelled"; minutes: number | null; result: string | null; steps: DrillStep[]; proofs: Proof[] };
@@ -171,7 +172,7 @@ export type Settings = {
   weights: { Materiality: number; Complexity: number; Other: number };
   cutoffs: { High: number; Medium: number };
   alwaysHigh: { decidesAndHarms: boolean; bigMoneyRegulated: boolean };
-  limits: { overdueValidation: number; exceptions: number; oneVendor: number };
+  limits: { overdueValidation: number; exceptions: number; oneVendor: number; outside: number; incidents: number };
 };
 export type Lists = {
   status: string[]; types: string[]; tiers: Tier[]; results: string[]; gapStatus: string[]; fields: Field[]; factors: Factor[];
@@ -405,7 +406,7 @@ export const modelsApi = {
   bulkFields: (body: { ids: string[]; set: Record<string, string>; replace: boolean }) => send<{ changed: number; kept: number; own: number; waiting: number }>("POST", "/bulk/fields", body),
   bulkLook: (body: { what: BulkWhat; to: string; ids: string[]; ends_on?: string; as_asked?: boolean; not_as_asked?: boolean }) => send<{ rows: BulkRow[] }>("POST", "/bulk/look", body),
   bulkDecide: (body: Body) => send<{ done: number }>("POST", "/bulk/decide", body),
-  saveSettings: (s: Settings) => send<{ settings: Settings }>("PUT", "/settings", s),
+  saveSettings: (s: Settings, reason?: string) => send<{ settings: Settings }>("PUT", "/settings", { ...s, reason }),
   async importFile(file: File, o: { fingerprint?: string; columns?: ColumnChoice | "ask"; rows?: string[]; answers?: RowAnswers; same?: Record<string, string> } = {}): Promise<ImportPreview | MatchAsk> {
     const form = new FormData();
     form.append("file", file);
