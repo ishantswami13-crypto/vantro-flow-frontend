@@ -27,19 +27,19 @@ export type Model = Record<FieldKey, string | null> & {
   next_validation_on: string | null; last_switch_test_on: string | null; /** The latest one, whatever came of it. */ last_switch_test: { on: string; result: "Pass" | "Partly" | "Fail" } | null; next_switch_test_on: string | null; tier_review_due: string | null; /** When the results must be checked again. */ next_check_on: string | null; /** Why the tier must be looked at again before its date. */ tier_again: string[];
   builtin: string | null; switch: SwitchedOff | null; signals: { open: number; overdue: number; waiting: number; incidents: number; check: { state: CheckState; data_to: string } | null } | null; missing: string[]; attention: string[]; created_at: string; updated_at: string;
   /** Which cards belong on its page. Only with one model. */
-  cards?: { agent: boolean; reasons: boolean };
+  cards?: { agent: boolean; reasons: boolean; /** Other cards that the guidance asks for on this model. */ more: string[] };
   proofs: Proof[]; claims: Partial<Record<ClaimKey, Claim>>; kind_check: KindCheck | null; go_live: GoLiveState;
   /** The tier in the lender's own list, as the last import gave it. */
   claimed_tier: Tier | null;
 };
 /** One attached file. `sha256` is its fingerprint, made when it was added. */
-export type About = "validation" | "finding" | "incident" | "drill" | "contract" | "notice" | "fallback" | "agent" | "reasons" | "stress" | "explain" | "retired" | "go_live" | "policy" | "gap";
+export type About = "validation" | "finding" | "incident" | "drill" | "contract" | "notice" | "fallback" | "agent" | "reasons" | "stress" | "explain" | "retired" | "built_on" | "data_place" | "exit_plan" | "training" | "document" | "approved_file" | "go_live" | "policy" | "gap";
 export type Proof = {
   id: string; about: About; ref_id: string | null; file_name: string; size: number; sha256: string; note: string | null; added_by: string; account_email: string | null; created_at: string;
   taken_back: { by: string; reason: string; account_email: string | null; created_at: string } | null;
 };
 /** What stands behind a yes: clause numbers, the words customers see, who runs the fallback, what an AI agent may do, or the reasons for a refusal. */
-export type ClaimKey = "contract" | "notice" | "fallback" | "agent" | "reasons" | "switch_off" | "stress" | "explain" | "retired";
+export type ClaimKey = "contract" | "notice" | "fallback" | "agent" | "reasons" | "switch_off" | "stress" | "explain" | "retired" | "built_on" | "data_place" | "exit_plan" | "training" | "document" | "approved_file";
 export type Claim = { detail: Record<string, string | null>; /** The version of the model it was written for. */ model_version?: string | null; said_by: string; account_email: string | null; created_at: string };
 export type KindAnswers = Record<string, "yes" | "no" | "unsure">;
 export type KindQuestion = { key: string; ask: string; hint: string | null };
@@ -79,8 +79,8 @@ export type Fairness = { id: string; attribute: string; label: string; data_to: 
 type Power = { gini: number; ks: number };
 export type Challenge = { id: string; other: string; label: string; data_to: string; least_gap: number; run_by: string; state: Exclude<CheckState, "Reference">; created_at: string; result: { rows: number; blank: number; bads: number; mine: Power; other: Power; gap: number; sure: boolean; caught: { share: number; mine: number; other: number }[]; reasons: string[] } };
 export type OverrideReview = { id: string; label: string; data_to: string; most: number; run_by: string; state: Exclude<CheckState, "Reference">; created_at: string; result: { rows: number; referred: number; blank: number; over: number; up: number; down: number; rate: number; up_bad: number | null; usual_bad: number | null; by_reason: { name: string; up: number; down: number }[]; /** Branch by branch, the highest share first. */ by_place?: { name: string; n: number; over: number; rate: number; few: boolean; far: boolean }[]; place_count?: number; reasons: string[] } };
-export type IncidentStep = { id: number; kind: "Update" | "Escalated" | "Stopped" | "Closed" | "Money" | "Answered" | "Mistake"; severity?: string | null; told?: string | null; step_at?: string | null; step_on: string; note: string | null; customers: number | null; cause: string | null; put_right: string | null; loss?: number | null; recovered?: number | null; loss_type?: string | null; risk_ref?: string | null; done_by: string };
-export type Incident = { id: string; kind: string; severity: string; title: string; detail: string | null; happened_on: string; noticed_on: string; reported_by: string; state: "Open" | "Stopped" | "Closed" | "Mistake"; complaint_no?: string | null; reply_due_on?: string | null; answered_on?: string | null; answer?: string | null; loss?: number | null; recovered?: number | null; loss_type?: string | null; risk_ref?: string | null; customers_now: number | null; steps: IncidentStep[]; /** What it was first written down as, when that changed. */ severity_first?: string | null };
+export type IncidentStep = { id: number; kind: "Update" | "Escalated" | "Stopped" | "Closed" | "Money" | "Answered" | "Ombudsman" | "Mistake"; outcome?: string | null; reference?: string | null; due_on?: string | null; from_insurer?: number | null; severity?: string | null; told?: string | null; step_at?: string | null; step_on: string; note: string | null; customers: number | null; cause: string | null; put_right: string | null; loss?: number | null; recovered?: number | null; loss_type?: string | null; risk_ref?: string | null; done_by: string };
+export type Incident = { id: string; kind: string; severity: string; title: string; detail: string | null; happened_on: string; noticed_on: string; reported_by: string; state: "Open" | "Stopped" | "Closed" | "Mistake"; complaint_no?: string | null; reply_due_on?: string | null; answered_on?: string | null; answer?: string | null; reply?: string | null; ombudsman?: IncidentStep | null; model_version?: string | null; from_insurer?: number | null; loss?: number | null; recovered?: number | null; loss_type?: string | null; risk_ref?: string | null; customers_now: number | null; steps: IncidentStep[]; /** What it was first written down as, when that changed. */ severity_first?: string | null };
 /** What is missing for one point: a `field` of the record, or something done `at` a tab of the model's page. */
 export type Point = { key: string; paragraph: string; ask: string; missing: { text: string; field?: FieldKey; at?: string }[] };
 export type PointModel = { id: string; model_ref: string; name: string; status: string; model_type: string | null; kind: string | null; tier: AnyTier; points: Point[]; missing: number; /** Other RBI rules that a word in the record points to. */ other: { about: string; why: string }[]; values: Partial<Record<FieldKey, string | null>> };
@@ -116,7 +116,7 @@ export type Reading = { found: number; dropped: number; read: number; of: number
 export type Team = {
   me: { access: Access; member: boolean; email: string | null }; company: string | null; owner: string | null; two_people: boolean; two_step: boolean; owner_code_on: boolean; levels: Access[];
   members: { id: string; email: string; access: Access; joined_at: string; code_on: boolean }[]; invites: { id: string; email: string; access: Access; expires_at: string }[];
-  log: { detail: { did: string; email?: string; access?: string; was?: string }; account_email: string | null; created_at: string }[];
+  log: { detail: { did: string; why?: string; email?: string; access?: string; was?: string }; account_email: string | null; created_at: string }[];
 };
 export type SignIns = { total: number; lines: { email: string | null; what: string; detail: string | null; ip: string | null; device: string | null; at: string }[] };
 /** What one person holds. `id` stands for the name, so that no name is in an address. */
@@ -180,7 +180,7 @@ export type Settings = {
 };
 export type Lists = {
   status: string[]; types: string[]; tiers: Tier[]; results: string[]; gapStatus: string[]; fields: Field[]; factors: Factor[];
-  reasons: string[]; outcomes: string[]; sources: string[]; severity: string[]; incidents: string[]; lossTypes: string[]; explain: string[]; missing: string[]; missingField: Record<string, FieldKey | "tier">; checks: string[]; rbi: { title: string; date: string; url: string }; kindQuestions: KindQuestion[];
+  reasons: string[]; outcomes: string[]; sources: string[]; severity: string[]; incidents: string[]; replies: string[]; rulings: string[]; lossTypes: string[]; explain: string[]; missing: string[]; missingField: Record<string, FieldKey | "tier">; checks: string[]; rbi: { title: string; date: string; url: string }; kindQuestions: KindQuestion[];
 };
 export type Limit = { key: string; name: string; count: number; of: number; now: number; limit: number; over: boolean; vendor?: string | null; /** What Settings says, where the policy of the Board is stricter and counts instead. */ in_settings?: number; note?: string };
 export type Summary = { entries: number; models: number; rules: number; live: number; byTier: Record<string, number>; withMissing: number; missingFields: number; withAttention: number; missing: Record<string, number>; attention: Record<string, number>; limits: Limit[] };
@@ -372,7 +372,7 @@ export const modelsApi = {
   signAccess: (body: Body) => send<AccessReviews>("POST", "/team/access-reviews", body),
   setAccess: (id: string, access: string) => send<Team>("PATCH", `/team/members/${id}`, { access }),
   removeMember: (id: string) => request<Team>(`${API}/team/members/${id}`, { method: "DELETE" }),
-  twoPeople: (on: boolean) => send<Team>("PUT", "/team/two-people", { on }),
+  twoPeople: (on: boolean, why?: string) => send<Team>("PUT", "/team/two-people", { on, why }),
   needCode: (on: boolean) => send<Team>("PUT", "/team/two-step", { on }),
   signIns: () => request<SignIns>(`${API}/team/sign-ins`),
   downloadSignIns: () => download(`${API}/team/sign-ins?file=csv`, "GET", "sign-ins.csv"),

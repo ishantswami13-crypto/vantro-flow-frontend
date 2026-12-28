@@ -13,7 +13,7 @@ import { Reasons } from "@/components/models/reasons";
 import { can, count, day, modelsApi, plusMonths, stamp, todayIST, type About, type Access, type Behind, type Changed, type Claim, type ClaimKey, type Detail, type GoLiveStep, type Proof } from "@/lib/modelInventory";
 
 type Props = { d: Detail; onSaved: (r: Changed) => void };
-const TYPES = ".pdf,.xlsx,.xls,.docx,.csv,.txt,.eml,.msg,.png,.jpg,.jpeg,.py,.ipynb,.r,.sas,.sql,.json", LIMIT = 20;
+const TYPES = ".pdf,.xlsx,.xlsm,.xlsb,.xls,.ods,.docx,.csv,.txt,.eml,.msg,.png,.jpg,.jpeg,.py,.ipynb,.r,.sas,.sql,.json", LIMIT = 20;
 const size = (n: number) => (n < 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
 
 /** A link, not a button, so that a Viewer can open a file where the rest of the page is locked. */
@@ -32,6 +32,7 @@ function FileLine({ p, access, onTaken }: { p: Proof; access?: Access; onTaken?:
         {back ? <><del>{p.file_name}</del> <span className="mi-soft">Taken back by {back.by} on {stamp(back.created_at)}. {back.reason}</span></> : <FileLink p={p} onError={setErr} />}
         <div className="mi-soft">{size(p.size)}, added by {p.added_by} on {stamp(p.created_at)}{p.account_email && `, signed in as ${p.account_email}`}</div>
         {p.note && <div className="mi-soft">{p.note}</div>}
+        {/\.(xlsm|xlsb)$/i.test(p.file_name) && !back && <div className="mi-soft">This kind of file can hold macros. Open it with macros switched off.</div>}
         {act === "print" && <div className="mi-soft">Fingerprint (SHA-256) <span className="mi-print">{p.sha256}</span></div>}
         <ErrorLine>{err}</ErrorLine>
       </div>
@@ -51,7 +52,7 @@ function AttachForm<R>({ onAdd, onSaved, onCancel }: { onAdd: (f: File, v: Recor
   return (
     <QuickForm submit="Attach the file" busyText="Attaching…" onCancel={onCancel} ready={!!file && !big} onSubmit={async (v) => { const r = await onAdd(file!, v); onSaved(r); }}
       fields={[{ key: "note", label: "What it shows" }, { key: "added_by", label: "Your name", required: true }]}>
-      <div style={{ marginTop: 14 }}><Labelled label="File" required hint={big ? `This file is ${size(file!.size)}. The limit is ${LIMIT} MB.` : `PDF, Excel, Word, CSV, email, picture or code, up to ${LIMIT} MB. Halvor keeps its fingerprint, so a later change shows.`}>{(id) => <input id={id} type="file" accept={TYPES} style={{ height: "auto" }} onChange={(e) => setFile(e.target.files?.[0] || null)} />}</Labelled></div>
+      <div style={{ marginTop: 14 }}><Labelled label="File" required hint={big ? `This file is ${size(file!.size)}. The limit is ${LIMIT} MB.` : `PDF, Excel, Word, CSV, email, picture or code, up to ${LIMIT} MB. Halvor keeps its fingerprint, so a later change shows. It does not look for viruses.`}>{(id) => <input id={id} type="file" accept={TYPES} style={{ height: "auto" }} onChange={(e) => setFile(e.target.files?.[0] || null)} />}</Labelled></div>
     </QuickForm>
   );
 }
@@ -76,9 +77,34 @@ export function ProofFiles({ d, about, refId, onSaved }: Props & { about: About;
 // ---- the detail behind each yes -------------------------------------------
 type Part = { key: string; label: string; field: Omit<QuickField, "key" | "label">; /** The choices come from the server. */ explain?: boolean };
 /** Parts that may stay empty without anything being wrong. */
-const MAY_BE_EMPTY = ["went", "ends_on", "mitigants", "next", "controls", "told", "replaced_by", "keep_until"];
+const MAY_BE_EMPTY = ["went", "ends_on", "mitigants", "next", "controls", "told", "replaced_by", "keep_until", "differs", "libraries", "checked", "allowed"];
 // The limits of an agent and the reasons for a refusal have cards of their own.
+const REQ = { required: true } as const, LONG = { type: "long", wide: true } as const, DATE = { type: "date" } as const;
 const CLAIMS: Record<Exclude<ClaimKey, "agent" | "reasons">, { title: string; why: string; add: string; none: string; submit?: string; parts: Part[] }> = {
+  document: {
+    title: "The finished model document", add: "Write it down", none: "Not written down", why: "Halvor drafts it on the Overview tab. When your team has finished it, say where it is kept and attach it here (paragraph 23).",
+    parts: [{ key: "where", label: "Its name, and where it is kept", field: { ...LONG, ...REQ } }, { key: "written_by", label: "Written by", field: REQ }, { key: "written_on", label: "Date of this version", field: { ...DATE, ...REQ } }, { key: "agreed_by", label: "Read and agreed by", field: { hint: "Someone other than the writer." } }],
+  },
+  training: {
+    title: "Who was trained on it", add: "Write down the training", none: "Not written down", why: "People who work with its results should know what it can do, and when to go against it (paragraph 58).",
+    parts: [{ key: "who", label: "Who was trained, and how many", field: { ...LONG, ...REQ } }, { key: "what", label: "What they learned", field: { ...LONG, ...REQ, hint: "For example: what it looks at, where it is weak, how to overrule it and whom to tell." } }, { key: "trained_on", label: "Trained on", field: { ...DATE, ...REQ } }, { key: "by", label: "Trained by", field: REQ }, { key: "checked", label: "How you know that they understood", field: LONG }, { key: "next_due", label: "Next training due", field: DATE }],
+  },
+  exit_plan: {
+    title: "How to leave this vendor", add: "Write down the plan", none: "Not written down", why: "What you do when the vendor stops, raises the price or is no longer good enough (paragraphs 45 and 46).",
+    parts: [{ key: "replacement", label: "What would take its place", field: { ...LONG, ...REQ } }, { key: "notice", label: "Notice in the contract", field: { ...REQ, hint: "For example: 90 days." } }, { key: "time", label: "How long the move takes", field: REQ }, { key: "data_back", label: "How you get your data and records back", field: { ...LONG, ...REQ } }, { key: "owner", label: "Who leads the move", field: REQ }, { key: "rehearsed_on", label: "Last rehearsed on", field: DATE }, { key: "review_on", label: "Next review of the plan", field: DATE }],
+  },
+  data_place: {
+    title: "Where customer data goes", add: "Write it down", none: "Not written down", why: "For a model that runs on somebody else's cloud or AI service. Your outsourcing and digital lending rules may ask where data is kept. Halvor writes down your answer and does not judge it.",
+    parts: [{ key: "service", label: "The cloud or AI service", field: { ...REQ, hint: "Or: our own servers." } }, { key: "sent", label: "What is sent to it", field: { ...LONG, ...REQ } }, { key: "countries", label: "Countries where it is processed and kept", field: REQ }, { key: "abroad", label: "Does any of it leave India", field: { type: "choice", options: ["No", "Yes", "Not known"], required: true } }, { key: "kept", label: "How long the service keeps it, and whether it trains on it", field: LONG }, { key: "allowed", label: "Who agreed to that, and on what ground", field: { ...LONG, hint: "Needed when data leaves India." } }],
+  },
+  built_on: {
+    title: "What it is built on", add: "Write it down", none: "Not written down", why: "A language model stands on one that somebody else published. When that one changes, so does yours (paragraphs 46 and 47).",
+    parts: [{ key: "base", label: "The exact model, and who published it", field: { ...LONG, ...REQ } }, { key: "revision", label: "Its revision, and the fingerprint of its files", field: LONG }, { key: "licence", label: "Its licence, and what that allows", field: LONG }, { key: "service", label: "The company whose service it runs on", field: { hint: "Or: our own servers." } }, { key: "libraries", label: "Main libraries, with versions", field: { ...LONG, hint: "One on a line." } }, { key: "watched", label: "How you learn that the base changed", field: LONG }],
+  },
+  approved_file: {
+    title: "The approved file", add: "Write it down", none: "Not written down", why: "For a model that is a spreadsheet or a script. Attach the approved copy, and Halvor can tell if the file in use is still the same one.",
+    parts: [{ key: "place", label: "Where the approved file is kept", field: { ...REQ, wide: true } }, { key: "who_changes", label: "Who may change it", field: REQ }, { key: "checked_on", label: "File in use last compared on", field: DATE }, { key: "differs", label: "What differed", field: LONG }],
+  },
   stress: {
     title: "Test with wrong, extreme or hostile input", add: "Write down the test", none: "Not written down", why: "What it does with missing, extreme or false values, or with somebody who tries to trick it (paragraph 50).",
     parts: [{ key: "tried", label: "What was tried", field: { type: "long", required: true, wide: true, hint: "For example: income left empty, income of 1 crore, a PAN used twice, and an instruction hidden in a document." } }, { key: "found", label: "What happened", field: { type: "long", required: true, wide: true } }, { key: "tested_on", label: "Tested on", field: { type: "date", required: true } }, { key: "tested_by", label: "Tested by", field: { required: true } }, { key: "held", label: "Did it hold up?", field: { type: "choice", options: ["Yes", "Partly", "No"], required: true } }, { key: "next", label: "What must change", field: { type: "long", wide: true, hint: "Needed when it did not hold up fully." } }],
@@ -110,6 +136,24 @@ const CLAIMS: Record<Exclude<ClaimKey, "agent" | "reasons">, { title: string; wh
   },
 };
 
+/** Holds the file in use against the approved copy. The file stays in the browser. */
+function SameFile({ files }: { files: Proof[] }) {
+  const [said, setSaid] = useState<{ ok: boolean; text: string } | null>(null);
+  if (!files.length) return <p className="mi-soft" style={{ marginTop: 12 }}>Attach the approved copy to compare the file in use with it.</p>;
+  const look = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    const sum = [...new Uint8Array(await crypto.subtle.digest("SHA-256", await f.arrayBuffer()))].map((b) => b.toString(16).padStart(2, "0")).join("");
+    const hit = files.find((p) => p.sha256 === sum), last = files[files.length - 1];
+    setSaid(hit === last ? { ok: true, text: `${f.name} is the approved file, down to the last byte.` } : hit ? { ok: false, text: `${f.name} is an older approved file, ${hit.file_name}. The newest is ${last.file_name}.` } : { ok: false, text: `${f.name} is not the approved file ${last.file_name}. Even saving it again without a change makes it another file, so open both and compare them.` });
+  };
+  return (
+    <div style={{ marginTop: 14 }}>
+      <Labelled label="Compare the file in use" hint="It stays on this computer.">{(id) => <input id={id} type="file" onChange={look} />}</Labelled>
+      {said && <p role="status" className={said.ok ? "mi-text" : "mi-text mi-bad"} style={{ marginTop: 6 }}>{said.text}</p>}
+    </div>
+  );
+}
+
 export function ClaimCard({ d, onSaved, k }: Props & { k: keyof typeof CLAIMS }) {
   const [edit, setEdit] = useState(false);
   const t = CLAIMS[k], c: Claim | undefined = d.model.claims[k], m = d.model, may = can(d.access, k === "retired" ? "Approver" : "Editor");
@@ -124,18 +168,24 @@ export function ClaimCard({ d, onSaved, k }: Props & { k: keyof typeof CLAIMS })
         <p className="mi-soft" style={{ marginTop: 12 }}>Written down by {c.said_by} on {stamp(c.created_at)}{c.account_email && `, signed in as ${c.account_email}`}{c.model_version && `, for version ${c.model_version}`}</p>
       </>}
       {edit && <QuickForm submit={t.submit || "Save"} onCancel={() => setEdit(false)} start={start} onSubmit={async (b) => { onSaved(await modelsApi.saveClaim(m.id, { ...b, claim: k })); setEdit(false); }}
-        fields={[...t.parts.map((p) => ({ key: p.key, label: p.label, ...p.field, ...(p.explain && { options: d.lists.explain }), ...(["tried_on", "tested_on", "retired_on"].includes(p.key) && { max: d.today }) })), { key: "said_by", label: "Your name", required: true }]} />}
+        fields={[...t.parts.map((p) => ({ key: p.key, label: p.label, ...p.field, ...(p.explain && { options: d.lists.explain }), ...(["tried_on", "tested_on", "retired_on", "written_on", "trained_on", "rehearsed_on", "checked_on"].includes(p.key) && { max: d.today }) })), { key: "said_by", label: "Your name", required: true }]} />}
+      {k === "approved_file" && <SameFile files={d.model.proofs.filter((p) => p.about === "approved_file" && !p.taken_back)} />}
       {k !== "switch_off" && (k !== "retired" || c) && <ProofFiles d={d} about={k} onSaved={onSaved} />}
     </section>
   );
 }
 
-const PLACE: Record<About, string> = { validation: "Validation", finding: "Finding", incident: "Incident", drill: "Switch-off drill", contract: "Vendor contract", notice: "What customers are told", fallback: "What takes over", agent: "What this agent may do", reasons: "Reasons for a refusal", stress: "Test with hostile input", explain: "How far results can be explained", retired: "Taken out of use", go_live: "Approval to go live", policy: "Board policy", gap: "Whole company" };
+const PLACE: Record<About, string> = { validation: "Validation", finding: "Finding", incident: "Incident", drill: "Switch-off drill", contract: "Vendor contract", notice: "What customers are told", fallback: "What takes over", agent: "What this agent may do", reasons: "Reasons for a refusal", stress: "Test with hostile input", built_on: "What it is built on", data_place: "Where customer data goes", exit_plan: "How to leave the vendor", training: "Who was trained on it", document: "The model document", approved_file: "The approved file", explain: "How far results can be explained", retired: "Taken out of use", go_live: "Approval to go live", policy: "Board policy", gap: "Whole company" };
 export function ProofTab({ d, onSaved }: Props) {
   const m = d.model, vendor = m.source === "Vendor" || m.source === "In-house on a vendor model";
   // Shown where it applies, and where something was written down before the record changed.
   const has = (k: "agent" | "reasons") => !!m.claims[k] || m.proofs.some((p) => p.about === k);
   const agent = !!m.cards?.agent || has("agent"), refuses = !!m.cards?.reasons || has("reasons");
+  // A card stands open where the guidance asks for it, or where something is written down. The others are one button each.
+  const [opened, setOpened] = useState<string[]>([]), may = can(d.access, "Editor");
+  const asks = new Set(m.cards?.more);
+  const MORE = (["document", "training", "exit_plan", "built_on", "data_place", "approved_file"] as const).filter((k) => k !== "exit_plan" || vendor);
+  const shown = (k: (typeof MORE)[number]) => !!m.claims[k] || opened.includes(k) || asks.has(k) || m.proofs.some((p) => p.about === k);
   const rest = m.proofs.filter((p) => !(p.about in CLAIMS) && p.about !== "agent" && p.about !== "reasons");
   return (
     <>
@@ -146,6 +196,14 @@ export function ProofTab({ d, onSaved }: Props) {
       <ClaimCard d={d} k="fallback" onSaved={onSaved} />
       {(m.model_type || m.claims.stress) && <ClaimCard d={d} k="stress" onSaved={onSaved} />}
       <ClaimCard d={d} k="explain" onSaved={onSaved} />
+      {MORE.filter(shown).map((k) => <ClaimCard key={k} d={d} k={k} onSaved={onSaved} />)}
+      {may && MORE.some((k) => !shown(k)) && (
+        <section className="mi-card" aria-labelledby="mi-more-h">
+          <h2 id="mi-more-h" className="mi-h2">Also keep with this model</h2>
+          <p className="mi-soft" style={{ marginTop: 6 }}>Only where it fits. Nothing here counts as open until you need it.</p>
+          <div className="mi-buttons" style={{ flexWrap: "wrap" }}>{MORE.filter((k) => !shown(k)).map((k) => <button key={k} type="button" className="sp-btn" onClick={() => setOpened([...opened, k])}>{CLAIMS[k].title}</button>)}</div>
+        </section>
+      )}
       {(m.status !== "Under development" || m.claims.retired) && <ClaimCard d={d} k="retired" onSaved={onSaved} />}
       <section className="mi-card" aria-labelledby="mi-pf-h">
         <h2 id="mi-pf-h" className="mi-h2">{rest.length ? `${count(rest.length, "file")} on other lines` : "Files on other lines"}</h2>

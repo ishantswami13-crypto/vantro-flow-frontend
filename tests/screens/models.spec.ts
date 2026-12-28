@@ -622,7 +622,7 @@ test("proof: the detail behind a yes, its file, and an approval before a model g
   await contract.getByLabel("What it shows").fill("Signed copy");
   await button(p, "Attach the file").click();
   await expect(contract.getByRole("alert")).toContainText("This is not a real .pdf file");
-  await contract.getByLabel(/^File/).setInputFiles({ name: "contract.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\nsigned\n%%EOF") });
+  await contract.getByLabel(/^File/).setInputFiles({ name: "contract.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\nsigned\nstartxref\n0\n%%EOF") });
   await button(p, "Attach the file").click();
   await expect(contract).toContainText("added by Asha Rao");
   const [d] = await Promise.all([p.waitForEvent("download"), contract.getByRole("link", { name: "contract.pdf" }).click()]);
@@ -791,7 +791,7 @@ test("a lender's own list: match its words, keep the receipt, join one person's 
   await policy.locator('button[type="submit"]').click();
   await expect(policy).toContainText("Version 1.0, approved on 12 Nov 2026 by Board of directors. Minute: 7(b).");
   await policy.getByRole("button", { name: "Attach the signed policy" }).click();
-  await policy.getByLabel(/^File/).setInputFiles({ name: "policy.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\nsigned\n%%EOF") });
+  await policy.getByLabel(/^File/).setInputFiles({ name: "policy.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\nsigned\nstartxref\n0\n%%EOF") });
   await button(p, "Attach the file").click();
   await expect(policy.getByRole("link", { name: "policy.pdf" })).toBeVisible();
   await p.getByLabel("High from").fill("70");

@@ -72,7 +72,7 @@ function People({ t }: { t: Team }) {
       {t.log.length > 0 && (
         <div className="mi-group">
           <h3 className="mi-h3" style={{ margin: 0 }}>What changed in the team</h3>
-          <ul className="mi-hist" style={{ marginTop: 6 }}>{(all ? t.log : t.log.slice(0, 5)).map((l, i) => <li key={i}>{l.detail.did.charAt(0).toUpperCase() + l.detail.did.slice(1)}{l.detail.email ? `: ${l.detail.email}` : ""}{l.detail.access ? `, ${l.detail.was ? `${l.detail.was} to ` : ""}${l.detail.access}` : ""}<div className="mi-soft">{stamp(l.created_at)}{l.account_email ? `, by ${l.account_email}` : ""}</div></li>)}</ul>
+          <ul className="mi-hist" style={{ marginTop: 6 }}>{(all ? t.log : t.log.slice(0, 5)).map((l, i) => <li key={i}>{l.detail.did.charAt(0).toUpperCase() + l.detail.did.slice(1)}{l.detail.email ? `: ${l.detail.email}` : ""}{l.detail.access ? `, ${l.detail.was ? `${l.detail.was} to ` : ""}${l.detail.access}` : ""}<div className="mi-soft">{stamp(l.created_at)}{l.account_email ? `, by ${l.account_email}` : ""}{l.detail.why ? `. Why: ${l.detail.why}` : ""}</div></li>)}</ul>
           {t.log.length > 5 && !all && <button type="button" className="sp-link" onClick={() => setAll(true)}>Show all {t.log.length}</button>}
         </div>
       )}
@@ -95,11 +95,13 @@ function TwoPeople({ t }: { t: Team }) {
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const flip = async () => { setBusy(true); setErr(null); try { qc.setQueryData(KEY, await modelsApi.twoPeople(!t.two_people)); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } };
+  const [why, setWhy] = useState(false);
+  const flip = async () => { if (t.two_people) { setWhy(true); return; } setBusy(true); setErr(null); try { qc.setQueryData(KEY, await modelsApi.twoPeople(true)); } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } };
   return (
     <section className="mi-card" aria-labelledby="mi-two-h">
       <div className="mi-row"><h2 id="mi-two-h" className="mi-h2">A second person must approve: {t.two_people ? "on" : "off"}</h2><button type="button" className="sp-btn" disabled={busy} onClick={flip}>{t.two_people ? "Turn it off" : "Turn it on"}</button></div>
-      <p className="mi-text" style={{ marginTop: 10 }}>When it is on, the sign-in that scored a model cannot approve its tier, and the sign-in that asked for a change cannot approve it.</p>
+      <p className="mi-text" style={{ marginTop: 10 }}>When it is on, the sign-in that scored a model cannot approve its tier, and the sign-in that asked for a change cannot approve it. Neither the scorer nor the developer lets a model go live, and whoever switched a model off cannot start it again alone.</p>
+      {why && <QuickForm submit="Turn it off" onCancel={() => setWhy(false)} onSubmit={async (b) => { qc.setQueryData(KEY, await modelsApi.twoPeople(false, b.why)); setWhy(false); }} fields={[{ key: "why", label: "Why one person may now approve alone", type: "long", required: true, wide: true, hint: "It stays in the history, and the list for an inspector names the days without the rule." }]} />}
       <ErrorLine>{err}</ErrorLine>
     </section>
   );
