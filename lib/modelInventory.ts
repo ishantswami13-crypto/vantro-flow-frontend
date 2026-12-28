@@ -118,6 +118,7 @@ export type Team = {
   members: { id: string; email: string; access: Access; joined_at: string; code_on: boolean }[]; invites: { id: string; email: string; access: Access; expires_at: string }[];
   log: { detail: { did: string; email?: string; access?: string; was?: string }; account_email: string | null; created_at: string }[];
 };
+export type SignIns = { total: number; lines: { email: string | null; what: string; detail: string | null; ip: string | null; device: string | null; at: string }[] };
 /** What one person holds. `id` stands for the name, so that no name is in an address. */
 export type Holdings = {
   id: string; name: string; kinds: { key: string; label: string; items: { id: string; model_id: string | null; title: string }[] }[];
@@ -292,7 +293,7 @@ export const modelsApi = {
   /** `was`: what the screen showed, so that nobody else's newer value is replaced unseen. */
   update: (id: string, body: Partial<Record<FieldKey, string | null>> & { was?: Partial<Record<FieldKey, string>> }) => send<Changed>("PATCH", `/models/${id}`, body),
   remove: (id: string) => request<{ success: boolean }>(`${API}/models/${id}`, { method: "DELETE" }),
-  score: (id: string, body: { scores: number[]; scored_by: string; score_note: string }) => send<Changed>("PUT", `/models/${id}/scores`, body),
+  score: (id: string, body: { scores: number[]; scored_by: string; score_note: string; was?: number[] | null }) => send<Changed>("PUT", `/models/${id}/scores`, body),
   decide: (id: string, body: { action: "approve" | "change"; tier?: Tier; decided_by: string; reason: string; committee_on?: string; committee_minute?: string; seen: { score: number; tier: Tier; decision: string | null } }) => send<Changed>("POST", `/models/${id}/tier-decision`, body),
   switchTest: (id: string, body: Record<string, unknown>) => send<Changed>("POST", `/models/${id}/switch-tests`, body),
   switch: (id: string, body: Record<string, unknown>) => send<Changed>("POST", `/models/${id}/switch`, body),
@@ -373,6 +374,8 @@ export const modelsApi = {
   removeMember: (id: string) => request<Team>(`${API}/team/members/${id}`, { method: "DELETE" }),
   twoPeople: (on: boolean) => send<Team>("PUT", "/team/two-people", { on }),
   needCode: (on: boolean) => send<Team>("PUT", "/team/two-step", { on }),
+  signIns: () => request<SignIns>(`${API}/team/sign-ins`),
+  downloadSignIns: () => download(`${API}/team/sign-ins?file=csv`, "GET", "sign-ins.csv"),
   trust: () => request<Trust>(`${API}/trust`),
   signingKey: () => request<{ key: string }>(`${API}/trust/key`),
   checkFile: (file: File) => upload<FileCheck>("/trust/file", file, {}),
@@ -404,14 +407,14 @@ export const modelsApi = {
   deliveryNote: (id: string, body: Body) => download(`${API}/full-reviews/${id}/delivery`, "POST", "delivery-note.docx", body),
   downloadReview: (id: string, what: "progress" | "report" | "request" | "policy" | "interviews" | "points" | "slides") => download(`${API}/full-reviews/${id}/${what}`, "GET", { progress: "progress-note.docx", report: "readiness-review.pdf", request: "what-we-need-from-you.docx", policy: "model-risk-policy-draft.docx", interviews: "interview-questions.docx", points: "points-for-your-reply.xlsx", slides: "readiness-review-slides.pptx" }[what]),
   gaps: () => request<{ today: string; gaps: Gap[]; totals: GapTotals; inspector: InspectorGroup[]; unconfirmed: number; access: Access; statuses: string[]; rbi: Lists["rbi"] }>(`${API}/gaps`),
-  updateGap: (key: string, body: Partial<Pick<Gap, "status" | "owner" | "due_on" | "missing" | "evidence">>) => send<{ gap: Gap; totals: GapTotals }>("PATCH", `/gaps/${key}`, body),
+  updateGap: (key: string, body: Partial<Pick<Gap, "status" | "owner" | "due_on" | "missing" | "evidence">> & { was?: Record<string, string | null> }) => send<{ gap: Gap; totals: GapTotals }>("PATCH", `/gaps/${key}`, body),
   /** One owner and one date for every open requirement that has none. */
   assignGaps: (body: { owner: string; due_on: string }) => send<{ changed: number }>("POST", "/gaps/assign", body),
   sayInUse: (body: { done_by: string; rows: InUseRow[] }) => send<{ live: number; waits: number; other: number }>("POST", "/in-use", body),
   bulkFields: (body: { ids: string[]; set: Record<string, string>; replace: boolean }) => send<{ changed: number; kept: number; own: number; waiting: number }>("POST", "/bulk/fields", body),
   bulkLook: (body: { what: BulkWhat; to: string; ids: string[]; ends_on?: string; as_asked?: boolean; not_as_asked?: boolean }) => send<{ rows: BulkRow[] }>("POST", "/bulk/look", body),
   bulkDecide: (body: Body) => send<{ done: number }>("POST", "/bulk/decide", body),
-  saveSettings: (s: Settings, reason?: string) => send<{ settings: Settings }>("PUT", "/settings", { ...s, reason }),
+  saveSettings: (s: Settings, reason?: string, seen?: Settings) => send<{ settings: Settings }>("PUT", "/settings", { ...s, reason, seen }),
   async importFile(file: File, o: { fingerprint?: string; columns?: ColumnChoice | "ask"; rows?: string[]; answers?: RowAnswers; same?: Record<string, string> } = {}): Promise<ImportPreview | MatchAsk> {
     const form = new FormData();
     form.append("file", file);

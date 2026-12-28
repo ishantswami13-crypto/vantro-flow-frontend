@@ -11,6 +11,7 @@ import { AccessReviewCard } from "@/components/models/accessReview";
 import { useFreshInventory } from "@/components/models/former";
 import { CheckFile } from "@/components/models/fileCheck";
 import { QuickForm } from "@/components/models/forms";
+import { SignInsCard } from "@/components/models/signIns";
 import { Leaver } from "@/components/models/leaver";
 import { ErrorLine, Labelled, LoadProblem, ModelsShell } from "@/components/models/ui";
 import { OFFLINE } from "@/lib/offline";
@@ -27,7 +28,7 @@ export default function TeamPage() {
     <ModelsShell title="Team and security" note="Give each person their own sign-in, so the history shows who did what.">
       {q.isLoading && <p className="mi-soft" role="status">Loading…</p>}
       {q.isError && <LoadProblem error={q.error} retry={() => q.refetch()} />}
-      {q.data && <div className="mi-col" style={{ maxWidth: 820 }}><People t={q.data} />{can(q.data.me.access, "Approver") && <Leaving access={q.data.me.access} />}<AccessReviewCard access={q.data.me.access} />{q.data.me.access === "Admin" && <TwoPeople t={q.data} />}<TwoStepCard onOn={() => q.refetch()} />{q.data.me.access === "Admin" && <NeedCode t={q.data} />}<RecordCheck /><CheckFile />{q.data.me.access === "Admin" && <Handover />}{!q.data.me.member && !q.data.members.length && <Join />}</div>}
+      {q.data && <div className="mi-col" style={{ maxWidth: 820 }}><People t={q.data} />{can(q.data.me.access, "Approver") && <Leaving access={q.data.me.access} />}<AccessReviewCard access={q.data.me.access} />{q.data.me.access === "Admin" && <TwoPeople t={q.data} />}<TwoStepCard onOn={() => q.refetch()} />{q.data.me.access === "Admin" && <NeedCode t={q.data} />}{q.data.me.access === "Admin" && <SignInsCard />}<RecordCheck /><CheckFile />{q.data.me.access === "Admin" && <Handover />}{!q.data.me.member && !q.data.members.length && <Join />}</div>}
     </ModelsShell>
   );
 }

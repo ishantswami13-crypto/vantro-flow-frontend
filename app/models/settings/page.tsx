@@ -21,12 +21,13 @@ const fromPct = (v: number) => Math.round(v * 10) / 1000;
 export default function ModelSettingsPage() {
   const q = useOverview();
   const qc = useQueryClient();
-  const [s, setS] = useState<Settings | null>(null);
+  // What the page showed when it was opened, so that nobody writes over what a colleague saved since.
+  const [s, setS] = useState<Settings | null>(null), [seen, setSeen] = useState<Settings | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [why, setWhy] = useState<string | null>(null), [words, setWords] = useState(false);
-  useEffect(() => { if (q.data && !s) setS(structuredClone(q.data.settings)); }, [q.data, s]);
+  useEffect(() => { if (q.data && !s) { setS(structuredClone(q.data.settings)); setSeen(q.data.settings); } }, [q.data, s]);
   const edit = (f: (x: Settings) => void) => { const x = structuredClone(s!); f(x); setS(x); setMsg(null); };
   const admin = can(q.data?.access, "Admin");
   const sum = s ? Math.round((s.weights.Materiality + s.weights.Complexity + s.weights.Other) * 1000) / 10 : 100;
@@ -35,8 +36,8 @@ export default function ModelSettingsPage() {
     e.preventDefault();
     setBusy(true); setErr(null); setMsg(null);
     try {
-      await modelsApi.saveSettings(s!, why?.trim() || undefined);
-      setWhy(null);
+      const saved = await modelsApi.saveSettings(s!, why?.trim() || undefined, seen || undefined);
+      setSeen(saved.settings); setWhy(null);
       await Promise.all([qc.invalidateQueries({ queryKey: ["model-inventory"] }), qc.invalidateQueries({ queryKey: ["model-inventory-gaps"] })]);
       setMsg("Saved. Every tier and due date now follows these.");
     } catch (x) {

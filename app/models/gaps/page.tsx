@@ -124,6 +124,8 @@ function Inspector({ groups }: { groups: InspectorGroup[] }) {
 
 function Edit({ g, statuses, done }: { g: Gap; statuses: string[]; done: (saved: boolean) => void }) {
   const qc = useQueryClient();
+  // Only what was changed here is sent, with what stood there before, so a colleague's change is never undone.
+  const [was] = useState({ status: g.status as string, owner: g.owner || "", due_on: g.due_on || "", missing: g.missing || "", evidence: g.evidence || "" });
   const [v, setV] = useState({ status: g.status, owner: g.owner || "", due_on: g.due_on || "", missing: g.missing || "", evidence: g.evidence || "" });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -131,7 +133,8 @@ function Edit({ g, statuses, done }: { g: Gap; statuses: string[]; done: (saved:
     e.preventDefault();
     setBusy(true); setErr(null);
     try {
-      await modelsApi.updateGap(g.key, v);
+      const changed = (Object.keys(was) as (keyof typeof was)[]).filter((k) => v[k] !== was[k]);
+      if (changed.length) await modelsApi.updateGap(g.key, { ...Object.fromEntries(changed.map((k) => [k, v[k]])), was: Object.fromEntries(changed.map((k) => [k, was[k]])) });
       await qc.invalidateQueries({ queryKey: ["model-inventory-gaps"] });
       qc.invalidateQueries({ queryKey: ["model-inventory"], exact: true });
       done(true);

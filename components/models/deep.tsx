@@ -134,18 +134,20 @@ function RunForm({ d, kind, table, onCancel, onDone }: { d: TabProps["d"]; kind:
     for (const b of look ? codesOf(look) : []) for (const c of b.codes) { const a = c.sure ? "yes" : mean[`${b.column} ${c.code}`]; if (a) ((a === "yes" ? blanks : notBlank)[b.column] ||= []).push(c.code); }
     return { blanks, notBlank };
   }, [look, mean]);
+  // Some systems write 2.5 for two and a half lakh. The heading says so, or a person does.
+  const cash = (k === "replay" || k === "weak-spots") && v.amount ? look?.amount_units?.[v.amount] : undefined, cashUnit = cash ? v[`amount_unit ${v.amount}`] || cash.unit || "" : "";
   // Cases sent again have no data period of their own, only the day they were last sent.
   const sent = files.map((_, i) => v[`on${i}`]).filter(Boolean).sort().at(-1), dataTo = v.data_to || (k === "retest" ? sent : "") || "";
   const options = useMemo(() => {
     const cols = Object.fromEntries(COLUMNS[k].map((c) => [c.key, v[c.key]]));
-    if (k === "replay") return plain({ ...cols, groups, blanks, not_blank: notBlank, units: Object.fromEntries(Object.entries(unit).map(([a, b]) => [a, b === "same" ? b : Number(b)])), rule: v.rule_at ? { column: table!.card.characteristics[Number(v.rule_at)].column, row: v.rule_row, value: v.rule_value, since: v.rule_since } : null });
-    if (k === "weak-spots") return plain({ ...cols, groups, blanks, higher_is_safer: v.higher ? v.higher === "Yes" : null, outcome_months: v.outcome_months, as_of: v.as_of || v.data_to });
+    if (k === "replay") return plain({ ...cols, amount_unit: cashUnit, groups, blanks, not_blank: notBlank, units: Object.fromEntries(Object.entries(unit).map(([a, b]) => [a, b === "same" ? b : Number(b)])), rule: v.rule_at ? { column: table!.card.characteristics[Number(v.rule_at)].column, row: v.rule_row, value: v.rule_value, since: v.rule_since } : null });
+    if (k === "weak-spots") return plain({ ...cols, amount_unit: cashUnit, groups, blanks, higher_is_safer: v.higher ? v.higher === "Yes" : null, outcome_months: v.outcome_months, as_of: v.as_of || v.data_to });
     if (k === "retest") return plain({ ...cols, blanks, cutoff: v.cutoff, move: v.move, drop_altered: altered === "drop" || null, runs: files.map((f, i) => ({ label: v[`label${i}`] || f.name.replace(/\.[^.]+$/, "").slice(0, 80), on: v[`on${i}`] || null })) });
     if (k === "answers") return plain({ ...cols, made_limit: v.made_limit, bad_limit: v.bad_limit });
     if (k === "values") return plain({ ...cols, blanks, how: v.how, ...(v.how === "near" ? { near: v.near, far: v.far, lean: v.lean } : { wrong: v.wrong }) });
     return plain({ ...cols, unit: v.unit, window_months: v.window_months, pd_months: v.pd_months, pd_written: v.pd_written, lgd_written: v.lgd_written, exposure_on: v.exposure_on, defaults_from: v.defaults_from, defaults_to: v.defaults_to, confirmed: yes });
-  }, [k, v, groups, blanks, notBlank, unit, yes, files, altered, table]);
-  const ready = !!look && !look.missing_columns?.length && columns.every((c) => !c.need || v[c.key]) && !!v.label?.trim() && !!dataTo && !!v.run_by?.trim() && open.every((c) => mean[c.key]) && doubts.every((u) => unit[u.column]) && (!v.rule_at || !!v.rule_row)
+  }, [k, v, groups, blanks, notBlank, unit, yes, files, altered, table, cashUnit]);
+  const ready = !!look && !look.missing_columns?.length && columns.every((c) => !c.need || v[c.key]) && !!v.label?.trim() && !!dataTo && !!v.run_by?.trim() && open.every((c) => mean[c.key]) && doubts.every((u) => unit[u.column]) && (!v.rule_at || !!v.rule_row) && (!cash || !!cashUnit)
     && (k !== "weak-spots" || (!!v.higher && !!v.outcome_months)) && (k !== "provisions" || (!!v.unit && !!v.window_months && !!v.pd_months && (!needsRate("pd") || !!v.pd_written) && (!needsRate("lgd") || !!v.lgd_written))) && (k !== "values" || !!v.how);
   function needsRate(x: "pd" | "lgd") { return !!look && !look[`${x}_written`]; }
 
@@ -184,6 +186,7 @@ function RunForm({ d, kind, table, onCancel, onDone }: { d: TabProps["d"]; kind:
               {!!look.missing_columns?.length && <p className="mi-text mi-bad" style={{ marginTop: 8 }}>The points table needs {look.missing_columns.map((c) => `"${c}"`).join(", ")}, which the file does not have. Add {look.missing_columns.length === 1 ? "it" : "them"} and choose the file again.</p>}
               <div className="mi-form" style={{ marginTop: 14 }}>
                 {columns.map((c) => choose(c.key, c.label, look.headings, c))}
+                {cash && <Labelled label="The amount is in" required hint={cash.sizes.map((a) => `${a.unit}: ${a.text}`).join(". ") + ". That is the middle loan."}>{(i) => <select id={i} value={cashUnit} onChange={(e) => put(`amount_unit ${v.amount}`, e.target.value)}><option value="">Choose</option>{cash.sizes.map((a) => <option key={a.unit}>{a.unit}</option>)}</select>}</Labelled>}
                 {k === "weak-spots" && <>{choose("higher", "Does a higher score mean a safer customer?", ["Yes", "No"], { need: true })}{type("outcome_months", "Months until the outcome is known", { need: true, type: "number", hint: "Loans younger than this are left out." })}</>}
                 {k === "retest" && <>{files.map((f, i) => <div key={i} style={{ display: "contents" }}>{type(`label${i}`, `Name of file ${i + 1}`, { hint: f.name })}{type(`on${i}`, `File ${i + 1} was sent on`, { type: "date", max: d.today })}</div>)}{type("cutoff", "Cut-off, if there is one", { hint: "Halvor then counts the cases that changed sides." })}{type("move", "Largest move that counts as the same", { hint: "For example 1, when the model rounds. Leave it empty and Halvor takes it from the files. A number typed here is printed in the result." })}</>}
                 {k === "answers" && <>{type("made_limit", "Limit for made-up answers, %", { type: "number", hint: "Your own limit. Empty means 5." })}{type("bad_limit", "Limit for wrong and made-up together, %", { type: "number", hint: "Your own limit. Empty means 10." })}</>}

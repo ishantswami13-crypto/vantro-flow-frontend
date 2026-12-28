@@ -12,7 +12,7 @@ type Saved = (r: Changed) => void;
 
 export function Scorecard({ model, factors, settings, onSaved, onCancel }: { model: Model; factors: Factor[]; settings: Settings; onSaved: Saved; onCancel: () => void }) {
   const [scores, setScores] = useState<(number | null)[]>(() => model.scores || factors.map(() => null));
-  const [by, setBy] = useState(lastName);
+  const [was] = useState(model.scores), [by, setBy] = useState(lastName);
   const [note, setNote] = useState(model.score_note || "");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -24,7 +24,7 @@ export function Scorecard({ model, factors, settings, onSaved, onCancel }: { mod
     if (left) return;
     setBusy(true); setErr(null);
     keepName(by);
-    try { onSaved(await modelsApi.score(model.id, { scores: scores as number[], scored_by: by, score_note: note })); } catch (x) { setErr((x as Error).message); setBusy(false); }
+    try { onSaved(await modelsApi.score(model.id, { scores: scores as number[], scored_by: by, score_note: note, was })); } catch (x) { setErr((x as Error).message); setBusy(false); }
   };
   return (
     <form onSubmit={save} className="mi-decide">
@@ -95,11 +95,11 @@ export function DecideForm({ model, action, onSaved, onCancel, onStale }: { mode
   );
 }
 
-export type QuickField = { key: string; label: string; type?: "text" | "long" | "date" | "time" | "choice" | "password"; /** A one-time code: offered by the phone, not remembered. */ code?: boolean; options?: readonly string[]; required?: boolean; hint?: string; wide?: boolean; max?: string; length?: number; /** Height of a long text. */ rows?: number };
+export type QuickField = { key: string; label: string; type?: "text" | "long" | "date" | "time" | "choice" | "password"; /** A one-time code: offered by the phone, not remembered. */ code?: boolean; newPassword?: boolean; options?: readonly string[]; required?: boolean; hint?: string; wide?: boolean; max?: string; length?: number; /** Height of a long text. */ rows?: number };
 
 /** A short form drawn from a list of fields. It stays open, with what was typed, when saving fails. */
 export function QuickForm({ fields, start = {}, submit, busyText = "Saving…", onSubmit, onCancel, ready = true, onChange, children }: {
-  fields: QuickField[]; start?: Record<string, string>; submit: string; busyText?: string; onSubmit: (v: Record<string, string>) => Promise<void>; onCancel: () => void; ready?: boolean; /** What is in the fields after each change. */ onChange?: (v: Record<string, string>) => void; children?: React.ReactNode;
+  fields: QuickField[]; start?: Record<string, string>; submit: string; busyText?: string; onSubmit: (v: Record<string, string>) => Promise<void>; onCancel?: () => void; ready?: boolean; /** What is in the fields after each change. */ onChange?: (v: Record<string, string>) => void; children?: React.ReactNode;
 }) {
   const first = (f: QuickField) => start[f.key] || (startsAsMe(f.label) ? lastName() : "");
   const [v, setV] = useState<Record<string, string>>(() => Object.fromEntries(fields.map((f) => [f.key, first(f)])));
@@ -123,13 +123,13 @@ export function QuickForm({ fields, start = {}, submit, busyText = "Saving…", 
               const put = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => { const next = { ...v, [f.key]: e.target.value }; setV(next); onChange?.(next); };
               if (f.type === "choice") return <select id={id} value={at(f)} onChange={put}><option value="">Choose</option>{f.options!.map((o) => <option key={o} value={o}>{o}</option>)}</select>;
               if (f.type === "long") return <textarea id={id} rows={f.rows || 2} value={at(f)} maxLength={f.length || 4000} onChange={put} />;
-              return <input id={id} type={f.type || "text"} autoComplete={f.code ? "one-time-code" : f.type === "password" ? "current-password" : undefined} max={f.max} list={f.key === "owner" ? "mi-people" : undefined} maxLength={f.type === "date" || f.type === "time" ? undefined : f.length || 300} value={at(f)} onChange={put} />;
+              return <input id={id} type={f.type || "text"} autoComplete={f.code ? "one-time-code" : f.type === "password" ? (f.newPassword ? "new-password" : "current-password") : undefined} max={f.max} list={f.key === "owner" ? "mi-people" : undefined} maxLength={f.type === "date" || f.type === "time" ? undefined : f.length || 300} value={at(f)} onChange={put} />;
             }}
           </Labelled>
         ))}
       </div>
       {children}
-      <div className="mi-buttons"><button type="submit" className="sp-go" disabled={busy || !whole || !ready}>{busy ? busyText : submit}</button><button type="button" className="sp-btn" onClick={onCancel}>Cancel</button><ErrorLine>{err}</ErrorLine></div>
+      <div className="mi-buttons"><button type="submit" className="sp-go" disabled={busy || !whole || !ready}>{busy ? busyText : submit}</button>{onCancel && <button type="button" className="sp-btn" onClick={onCancel}>Cancel</button>}<ErrorLine>{err}</ErrorLine></div>
     </form>
   );
 }

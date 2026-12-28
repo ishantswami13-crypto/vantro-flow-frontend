@@ -26,6 +26,7 @@ export type Look = {
   blanks?: { column: string; codes: Code[] }[] | Record<string, Code[]>; groups?: (string | { column: string; suggested: boolean; note: string | null })[];
   missing_columns?: string[]; dates?: { from: string; to: string } | null; inputs?: string[]; only_in_some?: string[];
   unit?: string | null; pd_written?: string | null; lgd_written?: string | null; average_exposure?: { unit: string; text: string }[]; ask?: string[]; confirm?: { key: string; text: string }[];
+  amount_units?: Record<string, { unit: string | null; sizes: { unit: string; text: string }[] }>;
 };
 export type Line = { column: string; bins: { text: string; points: number }[] };
 export type OneScore = { score: number; base: number; lines: { column: string; value: string; bin: string; points: number }[]; cut_off: number | null; passes: boolean | null; outside: { text: string }[]; version: string };

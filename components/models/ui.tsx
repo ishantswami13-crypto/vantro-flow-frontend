@@ -9,6 +9,7 @@ import { usePathname } from "next/navigation";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { TwoStepCard } from "@/components/auth/TwoStepCard";
 import { DemoBar } from "@/components/models/demo";
+import { OwnPassword } from "@/components/models/ownPassword";
 import { FormerMember } from "@/components/models/former";
 import { UnsavedGuard } from "@/components/models/unsaved";
 import { day, modelsApi, todayIST, useOverview, useShortMenu, useWaitingCount, type AnyTier, type Field, type Model } from "@/lib/modelInventory";
@@ -72,6 +73,7 @@ export function ErrorLine({ children }: { children: React.ReactNode }) {
 
 export function LoadProblem({ error, retry }: { error: unknown; retry: () => void }) {
   if ((error as { code?: string })?.code === "NEEDS_TWO_STEP") return <div style={{ maxWidth: 820 }}><TwoStepCard needed onOn={retry} /></div>;
+  if ((error as { code?: string })?.code === "NEEDS_OWN_PASSWORD") return <OwnPassword message={(error as Error).message} onDone={retry} />;
   if ((error as { code?: string })?.code === "FORMER_MEMBER") return <FormerMember message={(error as Error).message} />;
   return (
     <div className="mi-card" role="alert">

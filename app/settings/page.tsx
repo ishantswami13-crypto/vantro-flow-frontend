@@ -23,7 +23,7 @@ import { api, getUser, clearAuth, type DunningRule, type DeliveryLine, type Deli
 import { INDUSTRY_OPTIONS, setBusinessType } from "@/lib/businessTypes";
 import { RegionSettingsCard } from "@/components/settings/RegionSettingsCard";
 import { getRegion, taxLabel } from "@/lib/locale";
-import { OFFLINE } from "@/lib/offline";
+import { MIN_PASSWORD, OFFLINE } from "@/lib/offline";
 
 const BASE = process.env.NEXT_PUBLIC_API_URL || "https://vantro-flow-backend-production.up.railway.app";
 
@@ -177,7 +177,7 @@ function SettingsPageInner() {
   const handleProfileSave  = async (e: React.FormEvent) => {
     e.preventDefault();
     if (profile.password && !profile.current_password) { setError("Enter your current password to set a new one."); return; }
-    if (profile.password && profile.password.length < 8) { setError("The new password must be at least 8 characters."); return; }
+    if (profile.password && profile.password.length < MIN_PASSWORD) { setError(`The new password must be at least ${MIN_PASSWORD} characters.`); return; }
     await save({ owner_name: profile.full_name, phone: profile.phone });
     if (profile.password) {
       setSaving(true);
