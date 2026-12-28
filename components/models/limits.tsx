@@ -3,7 +3,7 @@
 // Limits of the company that are passed, and what was decided about each one:
 // bring it back, or accept it until a day. Halvor only writes it down.
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { QuickForm } from "@/components/models/forms";
 import { can, day, modelsApi, type Access, type Limit } from "@/lib/modelInventory";
@@ -13,10 +13,13 @@ const undecided = (l: Limit) => l.decision?.state !== "Stands";
 
 export function OverLimits({ limits, access, today }: { limits: Limit[]; access: Access; today: string }) {
   const over = limits.filter((l) => l.over), open = over.filter(undecided).length;
+  const box = useRef<HTMLDetailsElement>(null);
+  // Waiting for me links here, so what it points at is open.
+  useEffect(() => { if (window.location.hash === "#mi-limits-h" && box.current) { box.current.open = true; box.current.scrollIntoView(); } }, []);
   if (!over.length) return null;
   return (
-    <details className="mi-card mi-how" id="mi-limits-h">
-      <summary><h2 className="mi-h2">Over your limits</h2><span className="mi-soft">{over.map((l) => `${l.name.replace(/^Live models /, "")} ${Math.round(l.now * 100)}%`).join(", ")}. {open ? `${open} without a decision that stands` : "Each has a decision"}</span></summary>
+    <details ref={box} className="mi-card mi-how" id="mi-limits-h">
+      <summary><h2 className="mi-h2">Over your limits</h2><span className="mi-soft">{over.length} passed. {open ? `${open} without a decision that stands` : "Each has a decision"}</span></summary>
       <ul className="mi-hist">{over.map((l) => <One key={l.key} l={l} access={access} today={today} />)}</ul>
     </details>
   );
