@@ -144,11 +144,11 @@ export function groupBy<T>(list: T[], key: (t: T) => string): [string, T[]][] {
 }
 
 /** A button for a download that takes a moment. */
-export function DownloadButton({ what, arg, children, primary = false, plain = false, onError }: { what: "report" | "template" | "evidence" | "partner" | "plan"; /** For the partner summary: only the models used for this. */ arg?: string; children: React.ReactNode; primary?: boolean; /** Looks like a link. */ plain?: boolean; onError: (m: string | null) => void }) {
+export function DownloadButton({ what, arg, children, primary = false, plain = false, onError }: { what: "report" | "template" | "evidence" | "pack" | "partner" | "plan"; /** For the partner summary: only the models used for this. */ arg?: string; children: React.ReactNode; primary?: boolean; /** Looks like a link. */ plain?: boolean; onError: (m: string | null) => void }) {
   const [busy, setBusy] = useState(false);
   const go = async () => {
     setBusy(true); onError(null);
-    try { await { report: modelsApi.downloadReport, evidence: modelsApi.downloadEvidence, partner: () => modelsApi.downloadPartner(arg), plan: modelsApi.downloadSwitchPlan, template: modelsApi.downloadTemplate }[what](); } catch (e) { onError((e as Error).message); } finally { setBusy(false); }
+    try { await { report: modelsApi.downloadReport, evidence: modelsApi.downloadEvidence, pack: modelsApi.downloadEvidencePack, partner: () => modelsApi.downloadPartner(arg), plan: modelsApi.downloadSwitchPlan, template: modelsApi.downloadTemplate }[what](); } catch (e) { onError((e as Error).message); } finally { setBusy(false); }
   };
   return <button type="button" className={plain ? "sp-link" : primary ? "sp-go" : "sp-btn"} disabled={busy} onClick={go}>{busy ? "Preparing…" : children}</button>;
 }

@@ -443,6 +443,8 @@ export const modelsApi = {
   downloadPaper: (id: string) => download(`${API}/models/${id}/paper`, "POST", "approval-paper.pdf"),
   downloadDocument: (id: string) => download(`${API}/models/${id}/document`, "POST", "model-document.docx"),
   downloadEvidence: () => download(`${API}/evidence`, "POST", "rbi-evidence.pdf"),
+  downloadEvidencePack: () => download(`${API}/evidence/pack`, "POST", "rbi-evidence-pack.zip"),
+  downloadHistory: (from: string, to: string) => download(`${API}/history?from=${from}&to=${to}`, "GET", `model-history-${from}-to-${to}.xlsx`),
   demo: () => request<Demo>(`${API}/demo`),
   openDemo: () => send<Demo>("POST", "/demo", {}),
   leaveDemo: () => request<Demo>(`${API}/demo`, { method: "DELETE" }),
