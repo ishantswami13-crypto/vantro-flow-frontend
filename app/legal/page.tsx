@@ -14,9 +14,9 @@ export const metadata: Metadata = pageMetadata({
 export const viewport: Viewport = { themeColor: "#0F0E0D" };
 
 const DOCS: Array<[string, string, string]> = [
-  ["/terms", "Terms of Service", "The agreement for using Fortheon"],
+  ["/terms", "Terms of Service", "The terms for our work and for Halvor"],
   ["/privacy", "Privacy Policy", "What we collect, why, and your choices"],
-  ["/security", "Security and Control", "Every control in place today, and what is absent"],
+  ["/security", "Security and Control", "How Halvor is built, and what we do not claim"],
   ["/security#disclosure", "Vulnerability Disclosure", "How to report a security issue privately"],
 ];
 
@@ -24,7 +24,7 @@ export default function LegalPage() {
   return (
     <HxShell>
       <JsonLd data={breadcrumb("/legal", "Legal")} />
-      <Hero variant="stack" kicker="Legal" title="Legal" lead="These documents govern how you use Fortheon and how we handle your data." cta={null} />
+      <Hero variant="stack" kicker="Legal" title="Legal" lead="The documents that cover our work, this website and Halvor, and how we handle your data." cta={null} />
       <section className="hx-s pt96 pb160" aria-label="Documents">
         <div className="hx-w hx-2">
           <h2 className="hx-h2 hx-r">Policies and Terms</h2>

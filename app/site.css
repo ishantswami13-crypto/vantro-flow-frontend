@@ -265,6 +265,17 @@
 .sl-start .pr-steps b { display: block; margin-top: 18px; font-family: var(--serif); font-size: 26px; font-weight: 400; letter-spacing: -0.015em; }
 .sl-start .pr-steps p { margin-top: 10px; }
 .sl-start .pr-off-k { margin-top: 48px !important; }
+.sl-start .pr-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--fg); }
+.sl-start .pr-plans > li { display: flex; flex-direction: column; padding: 28px 28px 8px 0; }
+.sl-start .pr-plans > li + li { padding-left: 28px; border-left: 1px solid var(--line); }
+.sl-start .pr-plans h3 { margin: 0 !important; font-family: var(--sl-sans) !important; font-size: 17px !important; font-weight: 600 !important; letter-spacing: -0.01em; color: var(--fg) !important; }
+.sl-start .pr-plans p { margin: 0; font-size: 15px; line-height: 1.6; color: var(--fg2); }
+.sl-start .pr-plans .pr-amt { margin: 22px 0 18px; }
+.sl-start .pr-amt b { font-family: var(--serif); font-size: clamp(38px, 3.6vw, 52px); font-weight: 400; line-height: 1; letter-spacing: -0.02em; color: var(--fg); white-space: nowrap; margin-right: 6px; }
+.sl-start .pr-amt span:first-child { margin-right: 4px; }
+.sl-start .pr-plans ul { list-style: none; margin: 22px 0 24px; padding: 0; }
+.sl-start .pr-plans ul li { padding: 10px 0; border-top: 1px solid var(--line); font-size: 14.5px; line-height: 1.5; color: var(--fg); }
+.sl-start .pr-plans .pr-now { margin-top: auto; font-size: 13.5px; }
 .sl-start .qa { border-top: 1px solid var(--fg); }
 .sl-start .qa details { border-bottom: 1px solid var(--line); }
 .sl-start .qa summary { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 64px; padding: 16px 0; cursor: pointer; list-style: none; font-size: 17px; font-weight: 600; color: var(--fg); }
@@ -360,6 +371,8 @@
   .sl-start .ih-grid { grid-template-columns: minmax(0, 1fr); }
   .sl-start .ih-grid li, .sl-start .ih-grid li:first-child { padding: 22px 0 16px; border-left: 0; border-top: 1px solid var(--line); }
   .sl-start .ih-grid li:first-child { border-top: 0; }
+  .sl-start .pr-plans { grid-template-columns: minmax(0, 1fr); }
+  .sl-start .pr-plans > li, .sl-start .pr-plans > li + li { padding: 26px 0; border-left: 0; border-bottom: 1px solid var(--line); }
   .sl-start .pr-steps, .sl-start .co-pr { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
   .sl-start .pr-steps li, .sl-start .co-pr li { border-bottom: 1px solid var(--line); padding-bottom: 22px; }
 }

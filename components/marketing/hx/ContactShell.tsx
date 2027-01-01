@@ -26,7 +26,7 @@ export function ContactShell({ title, lead, children, wide }: { title: React.Rea
       <footer className="hx-c-foot">
         <Link href="/security">Security</Link>
         <Link href="/legal">Legal</Link>
-        <span>© {new Date().getFullYear()} Fortheon, Inc.</span>
+        <span>© {new Date().getFullYear()} Fortheon</span>
       </footer>
     </div>
   );

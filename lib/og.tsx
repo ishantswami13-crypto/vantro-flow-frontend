@@ -58,7 +58,7 @@ export async function ogImage({ kicker, title, italic }: { kicker: string; title
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ display: "flex", height: 1, marginBottom: 26, backgroundColor: LINE }} />
           <div style={{ display: "flex", justifyContent: "space-between", fontFamily: "Jakarta", fontSize: 20, color: FAINT }}>
-            <span>Read-only connections · Every figure sourced · Nothing sent without approval</span>
+            <span>Every model listed · A person decides each risk tier · A report for the Board</span>
           </div>
         </div>
       </div>

@@ -3,6 +3,7 @@ import { preload } from "react-dom";
 import { TopBar } from "@/components/marketing/site/TopBar";
 import StarlaneMark from "@/components/brand/StarlaneMark";
 import { Texture, type TextureTone } from "@/components/marketing/home2/Texture";
+import { SITE_ONLY } from "@/lib/site";
 import { HxMotion } from "./Interactive";
 import "@/app/topbar.css";
 import "@/app/hx.css";
@@ -13,14 +14,14 @@ import "@/app/hx.css";
 const FONTS = ["newsreader-normal-latin", "hanken-grotesk-normal-latin"];
 
 export const FOOT: Array<{ h: string; links: Array<[string, string]> }> = [
-  { h: "Platform", links: [["/platform", "Overview"], ["/platform/agents", "Agents"], ["/platform/command-center", "Command Center"], ["/platform/decisions", "Decisions"], ["/platform/vault", "Vault"], ["/platform/memory", "Memory"], ["/platform/connectors", "Connectors"], ["/download", "Desktop bridge"]] },
-  { h: "Solutions", links: [["/solutions/finance-teams", "Finance Teams"], ["/solutions/owners", "Owners & Founders"], ["/solutions/collections", "Collections"], ["/solutions/global-trade", "Exporters & Global Trade"], ["/solutions/distribution", "Distribution & Wholesale"], ["/solutions/manufacturing", "Manufacturing"]] },
-  { h: "Company", links: [["/pilots", "Customers"], ["/security", "Security"], ["/company", "About"], ["/pricing", "Pricing & Pilots"], ["/access", "Request a Demo"]] },
-  { h: "Resources", links: [["/resources", "Resources Hub"], ["/product", "Product Guide"], ["/integrations", "Integrations"], ["/legal", "Legal"], ["/privacy", "Privacy Policy"], ["/terms", "Terms"]] },
-  { h: "Account", links: [["/login", "Sign in"], ["/signup", "Create account"], ["/download", "Download"]] },
+  { h: "Platform", links: [["/platform", "Overview"], ["/#features", "Every Feature"], ["/solutions/nbfc#inventory", "Model Inventory"], ["/solutions/nbfc#tier", "Risk Tiers"], ["/solutions/nbfc#gaps", "RBI Gap Tracker"], ["/solutions/nbfc#board", "Board Report"], ["/#offline", "Runs Offline"]] },
+  { h: "Solutions", links: [["/solutions/nbfc", "NBFCs"], ["/#faq", "Questions"]] },
+  { h: "Company", links: [["/readiness-pack", "Readiness Pack"], ["/security", "Security"], ["/company", "About"], ["/pricing", "Pricing"], ["/access", "Request a Demo"]] },
+  { h: "Legal", links: [["/legal", "Legal"], ["/privacy", "Privacy Policy"], ["/terms", "Terms"]] },
+  ...(SITE_ONLY ? [] : [{ h: "Account", links: [["/login", "Sign in"], ["/signup", "Create account"], ["/download", "Download"]] as Array<[string, string]> }]),
 ];
 
-export function HxFooter({ cta = "Put agents to work on your finance operations" }: { cta?: string }) {
+export function HxFooter({ cta = "See model risk for your NBFC" }: { cta?: string }) {
   return (
     <footer className="hx-foot">
       <div className="hx-w">
@@ -31,7 +32,7 @@ export function HxFooter({ cta = "Put agents to work on your finance operations"
         <div className="hx-foot-g">
           <div className="hx-foot-mark">
             <Link href="/" aria-label="Halvor home"><StarlaneMark variant="glyph" size={38} /></Link>
-            <p>© {new Date().getFullYear()} Fortheon, Inc. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} Fortheon. All rights reserved.</p>
           </div>
           {FOOT.map((c) => (
             <nav key={c.h} className="hx-foot-col" aria-label={c.h}>
@@ -41,7 +42,7 @@ export function HxFooter({ cta = "Put agents to work on your finance operations"
           ))}
         </div>
         <div className="hx-foot-legal">
-          <span>Product views on this site show sample data on a fictional business.</span>
+          <span>Product views on this site show sample data on a made-up business.</span>
         </div>
       </div>
     </footer>

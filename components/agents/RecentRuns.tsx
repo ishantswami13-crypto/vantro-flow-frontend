@@ -6,6 +6,7 @@
 
 import Link from "next/link";
 import { osApi, type AgentInfo, type AgentRun } from "@/lib/os";
+import { agentLabel } from "@/components/os/MissionsList";
 import { useLoad } from "@/components/os/shared";
 import { Lettermark, ago } from "@/components/v32/ui";
 
@@ -39,7 +40,7 @@ export default function RecentRuns({ agents }: { agents: AgentInfo[] }) {
       )}
       {data?.map((r) => {
         const a = byKey.get(r.agentKey);
-        const name = a?.name || r.agentKey;
+        const name = a?.name || agentLabel(r.agentKey);
         const st = STATUS[r.status] || STATUS.running;
         return (
           <Link key={r.id} href={`/agents/${encodeURIComponent(r.agentKey)}/run/${r.id}`} className="ag-row">

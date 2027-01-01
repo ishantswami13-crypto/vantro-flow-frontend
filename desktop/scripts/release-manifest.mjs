@@ -64,7 +64,7 @@ const manifest = {
   product: 'Starlane',
   version,
   channel,
-  label: channel === 'beta' ? `Starlane ${version} Beta` : `Starlane ${version} Pilot`,
+  label: channel === 'beta' ? `Halvor ${version} Beta` : `Halvor ${version} Pilot`,
   published_at: publishedAt,
   git_sha: sha,
   signed: process.env.WINDOWS_CODE_SIGNED === '1',

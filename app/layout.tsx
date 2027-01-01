@@ -6,6 +6,7 @@ import { PostHogProvider } from "@/components/providers/PostHogProvider";
 import ReactQueryProvider from "@/components/providers/ReactQueryProvider";
 import { Analytics } from "@vercel/analytics/next";
 import CookieBanner from "@/components/CookieBanner";
+import HalvorIntro from "@/components/brand/HalvorIntro";
 import AuthenticatedRequestBridge from "@/components/providers/AuthenticatedRequestBridge";
 import { SITE, SITE_URL } from "@/lib/site";
 
@@ -71,6 +72,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
+        <HalvorIntro />
         <AuthenticatedRequestBridge />
         <PostHogProvider>
           <ReactQueryProvider>{children}</ReactQueryProvider>

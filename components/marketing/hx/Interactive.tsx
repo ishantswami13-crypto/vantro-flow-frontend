@@ -59,14 +59,14 @@ function useAutoplay(ref: React.RefObject<HTMLElement | null>, ms: number, next:
 }
 
 /** A grid of source names; each cell cross-fades to the next name on its own beat. */
-export function SourceGrid({ sets, className = "" }: { sets: string[][]; className?: string }) {
+export function SourceGrid({ sets, className = "", label = "Sources Halvor reads" }: { sets: string[][]; className?: string; label?: string }) {
   const [n, setN] = useState(0);
   const ref = useRef<HTMLUListElement>(null);
   const next = useCallback(() => setN((v) => (v + 1) % sets.length), [sets.length]);
   useAutoplay(ref, 3200, next, n);
   const cells = sets[0].length;
   return (
-    <ul ref={ref} className={`hx-src ${className}`} aria-label="Sources Halvor reads">
+    <ul ref={ref} className={`hx-src ${className}`} aria-label={label}>
       {Array.from({ length: cells }, (_, i) => (
         <li key={i}>
           {sets.map((set, s) => (

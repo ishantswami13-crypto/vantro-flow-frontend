@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
+import HalvorMarkAnimated from "@/components/brand/HalvorMarkAnimated";
 import { useEffect, useRef, useState } from "react";
 
 export function useNavScroll(ref: React.RefObject<HTMLElement | null>) {
@@ -43,7 +44,7 @@ export function Nav({ tone = "light" }: { tone?: "light" | "dark" }) {
   return (
     <>
       <nav aria-label="Main navigation" className={`sl-nav${tone === "dark" ? " sl-nav-dark" : ""}`} ref={navRef}>
-        <Link href="/" aria-label="Halvor home" className="sl-wordmark sl-wordmark-lockup"><StarlaneWordmark height={19} title={null} /></Link>
+        <Link href="/" aria-label="Halvor home" className="sl-wordmark sl-wordmark-lockup"><span style={{display:"inline-flex",alignItems:"center",gap:9}}><HalvorMarkAnimated size={24} /><StarlaneWordmark height={19} title={null} /></span></Link>
         <div className="sl-navlinks">
           <div className="sl-navmid">
             {LINKS.map(([href, label]) => (

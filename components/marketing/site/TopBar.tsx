@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import StarlaneWordmark from "@/components/brand/StarlaneWordmark";
+import { SITE_ONLY } from "@/lib/site";
 import { MENUS, PLAIN, LOGIN, type Menu } from "./topbar-data";
 
 // The public top bar: a sticky header with the wordmark, six destinations,
@@ -177,7 +178,7 @@ export function TopBar() {
             })}
           </ul>
           <div className="tb-act">
-            <div className={`tb-login${login ? " is-open" : ""}`}>
+            {!SITE_ONLY && <div className={`tb-login${login ? " is-open" : ""}`}>
               <button type="button" className="tb-btn tb-btn-line" aria-expanded={login} aria-haspopup="true" onClick={() => { setLogin((v) => !v); setOpen(null); }}>
                 Login<Chevron />
               </button>
@@ -186,7 +187,7 @@ export function TopBar() {
                   <li key={href}><Link href={href} onClick={closeAll}><span>{label}</span><small>{sub}</small></Link></li>
                 ))}
               </ul>
-            </div>
+            </div>}
             <Link href="/access" className="tb-btn tb-btn-solid">Request a Demo</Link>
             <button type="button" className="tb-burger" aria-label={mobile ? "Close menu" : "Open menu"} aria-expanded={mobile} aria-controls="tb-mobile" onClick={() => setMobile((v) => !v)}>
               <span className={mobile ? "x" : ""}><i /><i /></span>
@@ -223,7 +224,7 @@ export function TopBar() {
           {MENUS.slice(2).map((m) => <MobileSec key={m.id} m={m} open={mobileSec === m.id} toggle={() => setMobileSec(mobileSec === m.id ? null : m.id)} onNavigate={closeAll} />)}
         </ul>
         <div className="tb-m-act">
-          <Link href="/login" className="tb-btn tb-btn-line" onClick={closeAll}>Login</Link>
+          {!SITE_ONLY && <Link href="/login" className="tb-btn tb-btn-line" onClick={closeAll}>Login</Link>}
           <Link href="/access" className="tb-btn tb-btn-solid" onClick={closeAll}>Request a Demo</Link>
         </div>
       </div>

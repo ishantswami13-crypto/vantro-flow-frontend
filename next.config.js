@@ -66,7 +66,11 @@ const securityHeaders = [
   },
 ];
 
+// The public website on Cloudflare is plain files (scripts/build-site.mjs).
+const siteOnly = process.env.NEXT_PUBLIC_SITE_ONLY === '1';
+
 const nextConfig = {
+  ...(siteOnly ? { output: 'export' } : {}),
   reactStrictMode: true,
   poweredByHeader: false,
   // Suppress TS/ESLint errors during Vercel builds — fix incrementally
@@ -78,7 +82,7 @@ const nextConfig = {
   images: {
     domains: ['vantroflow.com', 'razorpay.com', 'res.cloudinary.com'],
   },
-  // Apply security headers to all routes
+  // Apply security headers to all routes (the website build writes its own _headers file)
   async headers() {
     return [
       {

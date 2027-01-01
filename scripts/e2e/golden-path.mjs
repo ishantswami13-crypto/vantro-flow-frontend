@@ -94,7 +94,7 @@ await v.getByText('Install the Halvor Tally bridge').waitFor();
 check('no app download offered while no build is published', (await v.getByRole('button', { name: 'Download for Windows' }).count()) === 0 && (await v.getByText('Halvor on your other devices').count()) === 0);
 const [dl] = await Promise.all([v.waitForEvent('download'), v.getByRole('button', { name: /Download tally-sync.mjs/ }).click()]);
 const dlPath = await dl.path();
-check('bridge downloaded from setup page', rf(dlPath, 'utf8').includes('Fortheon Tally Connector'));
+check('bridge downloaded from setup page', rf(dlPath, 'utf8').includes('Halvor Tally Connector'));
 if (process.env.E2E_SHOTS) await v.screenshot({ path: 'e2e-download.png', fullPage: true });
 
 console.log('— Flow C: owner connects Tally from Sources');

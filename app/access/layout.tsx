@@ -5,7 +5,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/access",
   title: "Request a pilot",
   description:
-    "Apply for a private Halvor pilot in three short steps: your company, the systems you run, and what you want to change. You see an explained assessment straight away.",
+    "Ask for a readiness pack, a full model risk review, the yearly platform or a demo.",
 });
 
 export default function AccessLayout({ children }: { children: React.ReactNode }) {

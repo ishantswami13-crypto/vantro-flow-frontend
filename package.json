@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "build:site": "node scripts/build-site.mjs",
     "lint": "eslint app components lib --ext .ts,.tsx",
     "security:secrets": "node scripts/frontend-env-guard.js",
     "test:auth-mode": "node scripts/auth-mode-test.js",

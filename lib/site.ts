@@ -6,16 +6,18 @@ import type { Metadata } from "next";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://vantro-flow-frontend.vercel.app").replace(/\/+$/, "");
 
+/** True in the public website build (scripts/build-site.mjs), which leaves the signed-in app and its links out. */
+export const SITE_ONLY = process.env.NEXT_PUBLIC_SITE_ONLY === "1";
+
 export const SITE = {
   name: "Halvor",
-  legalName: "Fortheon, Inc.",
-  tagline: "Know what changed before it costs you",
+  /** Placeholder until the registered name is confirmed: the brand name only. */
+  legalName: "Fortheon",
+  tagline: "Model risk for NBFCs",
   description:
-    "Halvor reads the systems your business already runs, raises the few changes that matter each morning with the evidence behind every figure, and leaves every decision to a person.",
+    "Halvor helps Non-Banking Financial Companies (NBFCs) manage model risk: one list of every model, a risk tier a person decides, a tracker for the RBI guidance of 3 December 2026, and a report for the Board.",
   twitter: "@ishantswami13",
   locale: "en_US",
-  /** Where the company is based. */
-  location: "New York, NY",
 };
 
 // This site is Halvor's. Halvor is the first product of Fortheon, the company
@@ -27,18 +29,19 @@ export const PRODUCT = {
 };
 
 // Legal identity used by /terms and /privacy. Edit these in one place.
-// ASSUMED values (set 2026-11-03, pending the company's confirmed details):
-// entityName, address and governingLaw/venue. dataLocation is left null so
+// The registered name, address, governing law and courts are not confirmed yet,
+// so they are null and the pages say so (or leave the line out) rather than
+// state a guess. Set them here once the owner confirms them. dataLocation is left null so
 // the privacy policy does not state a server region nobody has confirmed;
 // set it (e.g. "the United States") once the hosting region is known.
 export const LEGAL = {
-  entityName: "Fortheon, Inc.",
-  address: "New York, NY, USA",
-  governingLaw: "the State of New York, USA",
-  venue: "the state and federal courts located in New York County, New York",
-  email: "ishantswami13@gmail.com",
+  entityName: "Fortheon",
+  address: null as string | null,
+  governingLaw: null as string | null,
+  venue: null as string | null,
+  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "ishantswami13@gmail.com",
   dataLocation: null as string | null,
-  lastUpdated: "3 November 2026",
+  lastUpdated: "27 December 2026",
 };
 
 export function pageMetadata({ path, title, description, absoluteTitle }: {
