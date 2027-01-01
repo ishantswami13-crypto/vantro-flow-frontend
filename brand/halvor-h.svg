@@ -1,2 +1,19 @@
-<!-- Halvor H. Court pillars forming H. New logo 2027-01-01. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><path d="M120 60 H380 V150 H350 V850 H380 V940 H120 V850 H150 V150 H120 Z M620 60 H880 V150 H850 V850 H880 V940 H620 V850 H650 V150 H620 Z M350 455 H650 V545 H350 Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><g fill="currentColor">
+    <g>
+      <path d="M125 55 H415 V105 H395 Q375 105 375 130 H165 Q165 105 145 105 H125 Z"/>
+      <rect x="152" y="140" width="236" height="14"/>
+      <rect x="160" y="162" width="220" height="10"/>
+      <rect x="170" y="182" width="200" height="636"/>
+      <rect x="160" y="828" width="220" height="10"/>
+      <rect x="152" y="846" width="236" height="14"/>
+      <path d="M165 870 Q165 895 145 895 H125 V945 H415 V895 H395 Q375 895 375 870 Z"/>
+    </g>
+    <g>
+      <path d="M585 55 H875 V105 H855 Q835 105 835 130 H625 Q625 105 605 105 H585 Z"/>
+      <rect x="612" y="140" width="236" height="14"/>
+      <rect x="620" y="162" width="220" height="10"/>
+      <rect x="630" y="182" width="200" height="636"/>
+      <rect x="620" y="828" width="220" height="10"/>
+      <rect x="612" y="846" width="236" height="14"/>
+      <path d="M625 870 Q625 895 605 895 H585 V945 H875 V895 H855 Q835 895 835 870 Z"/>
+    </g><rect x="370" y="455" width="260" height="90"/></g></svg>

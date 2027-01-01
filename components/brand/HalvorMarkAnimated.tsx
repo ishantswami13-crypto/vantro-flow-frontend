@@ -1,22 +1,37 @@
-// Halvor court-pillars H with a quiet build-in animation: pillars rise,
-// crossbar draws across, then a soft light passes. Respects reduced motion.
+// Halvor exact court-pillars H, animated build-in.
 export default function HalvorMarkAnimated({ size = 26 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 1000 1000" aria-hidden="true" style={{ flexShrink: 0, overflow: "visible" }}>
       <style>{`
-        .hv-pillar { transform-origin: 50% 100%; animation: hvRise 1.1s cubic-bezier(.22,1,.36,1) both; }
-        .hv-pillar-r { animation-delay: .18s; }
-        .hv-bar { transform-origin: 0% 50%; animation: hvBar .7s cubic-bezier(.22,1,.36,1) .75s both; }
-        .hv-glow { animation: hvGlow 3.2s ease-in-out 1.6s infinite; }
+        .hv-p { transform-origin: 50% 100%; animation: hvRise 1.1s cubic-bezier(.22,1,.36,1) both; }
+        .hv-pr { animation-delay: .18s; }
+        .hv-b { transform-origin: 0% 50%; animation: hvBar .7s cubic-bezier(.22,1,.36,1) .75s both; }
         @keyframes hvRise { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
         @keyframes hvBar { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
-        @keyframes hvGlow { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
-        @media (prefers-reduced-motion: reduce) { .hv-pillar,.hv-bar,.hv-glow { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .hv-p,.hv-b { animation: none; } }
       `}</style>
-      <g fill="currentColor" className="hv-glow">
-        <path className="hv-pillar" d="M120 60 H380 V150 H350 V850 H380 V940 H120 V850 H150 V150 H120 Z" />
-        <path className="hv-pillar hv-pillar-r" d="M620 60 H880 V150 H850 V850 H880 V940 H620 V850 H650 V150 H620 Z" />
-        <path className="hv-bar" d="M350 455 H650 V545 H350 Z" />
+      <g fill="currentColor">
+        <g className="hv-p">
+    <g>
+      <path d="M125 55 H415 V105 H395 Q375 105 375 130 H165 Q165 105 145 105 H125 Z"/>
+      <rect x="152" y="140" width="236" height="14"/>
+      <rect x="160" y="162" width="220" height="10"/>
+      <rect x="170" y="182" width="200" height="636"/>
+      <rect x="160" y="828" width="220" height="10"/>
+      <rect x="152" y="846" width="236" height="14"/>
+      <path d="M165 870 Q165 895 145 895 H125 V945 H415 V895 H395 Q375 895 375 870 Z"/>
+    </g></g>
+        <g className="hv-p hv-pr">
+    <g>
+      <path d="M585 55 H875 V105 H855 Q835 105 835 130 H625 Q625 105 605 105 H585 Z"/>
+      <rect x="612" y="140" width="236" height="14"/>
+      <rect x="620" y="162" width="220" height="10"/>
+      <rect x="630" y="182" width="200" height="636"/>
+      <rect x="620" y="828" width="220" height="10"/>
+      <rect x="612" y="846" width="236" height="14"/>
+      <path d="M625 870 Q625 895 605 895 H585 V945 H875 V895 H855 Q835 895 835 870 Z"/>
+    </g></g>
+        <rect className="hv-b" x="370" y="455" width="260" height="90" />
       </g>
     </svg>
   );
