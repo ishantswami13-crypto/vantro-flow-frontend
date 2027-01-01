@@ -41,6 +41,10 @@ for (const e of readdirSync(path.join(ROOT, "app"), { withFileTypes: true })) if
 PAGES.forEach((p) => copy(`app/${p}`));
 LEFT_OUT.forEach((p) => rmSync(path.join(WORK, p), { recursive: true, force: true }));
 PUBLIC.forEach((p) => copy(`public/${p}`));
+// Halvor logo film ships as base64 text in the repo; decode to a real mp4.
+mkdirSync(path.join(WORK, "public/film"), { recursive: true });
+writeFileSync(path.join(WORK, "public/film/halvor-logo-animation.mp4"),
+  Buffer.from(readFileSync(path.join(ROOT, "public/film/halvor-logo-animation.mp4.b64"), "utf8"), "base64"));
 CONFIG.forEach(copy);
 writeFileSync(path.join(WORK, "public/manifest.json"), JSON.stringify({
   name: "Halvor by Fortheon", short_name: "Halvor", description: "Model risk for NBFCs.", start_url: "/", display: "browser",
